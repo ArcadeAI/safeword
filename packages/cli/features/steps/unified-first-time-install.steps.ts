@@ -2071,11 +2071,11 @@ Then('Claude is the only failed surface offered for retry', function (this: Unif
     ['claude'],
   );
   const retryActions = envelope.next_actions?.filter(action =>
-    action.command?.startsWith('safeword install'),
+    /^safeword (?:install|(?:claude|codex) install)\b/u.test(action.command ?? ''),
   );
   assert.deepEqual(
     retryActions?.map(action => action.command),
-    ['safeword install --agents=claude'],
+    ['safeword claude install'],
   );
   assert.equal(
     envelope.next_actions?.some(action => action.command === '/reload-plugins'),
@@ -2102,11 +2102,9 @@ Given(
 
 When('the user runs the reported Claude retry', function (this: UnifiedInstallWorld) {
   const envelope = JSON.parse(this.result.stdout) as { next_actions?: { command?: string }[] };
-  assert.equal(
-    envelope.next_actions?.some(action => action.command === 'safeword install --agents=claude'),
-    true,
-  );
-  runInstall(this, ['--agents', 'claude']);
+  const retry = envelope.next_actions?.find(action => action.command === 'safeword claude install');
+  assert.ok(retry?.command);
+  runRawCommand(this, retry.command.split(' ').slice(1));
 });
 
 Then('Claude converges to healthy', function (this: UnifiedInstallWorld) {
@@ -2454,11 +2452,11 @@ Then('the next action retries only Claude', function (this: UnifiedInstallWorld)
     next_actions?: { command?: string }[];
   };
   const retries = envelope.next_actions?.filter(action =>
-    action.command?.startsWith('safeword install'),
+    /^safeword (?:install|(?:claude|codex) install)\b/u.test(action.command ?? ''),
   );
   assert.deepEqual(
     retries?.map(action => action.command),
-    ['safeword install --agents=claude'],
+    ['safeword claude install'],
   );
 });
 
@@ -2555,11 +2553,11 @@ Then(
       next_actions?: { command?: string }[];
     };
     const retries = envelope.next_actions?.filter(action =>
-      action.command?.startsWith('safeword install'),
+      /^safeword (?:install|(?:claude|codex) install)\b/u.test(action.command ?? ''),
     );
     assert.deepEqual(
       retries?.map(action => action.command),
-      ['safeword install --agents=claude'],
+      ['safeword claude install'],
     );
   },
 );

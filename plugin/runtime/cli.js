@@ -86951,15 +86951,21 @@ function normalizedProjectInstallAction(action, surface, surfaceByName) {
   const target = surfaceByName.get(unifiedInstall[1] ?? "");
   if (target === undefined)
     return surface.result.changed ? [action] : [];
-  return target.result.state === "failed" ? [action] : [];
-}
-function normalizedProfileInstallAction(action, surface) {
-  const profileInstall = /^safeword (claude|codex) install$/u.exec(action.command);
-  if (profileInstall === null)
-    return [action];
-  if (surface.result.state !== "failed" || surface.name !== profileInstall[1])
+  if (target.result.state !== "failed")
     return [];
-  return [{ ...action, command: `safeword install --agents=${surface.name}` }];
+  return [{ ...action, command: retryInstallCommand(target.name, surface.result) }];
+}
+function retryInstallCommand(agent, project) {
+  return project?.ok && project.state !== "action_required" ? `safeword ${agent} install` : `safeword install --agents=${agent}`;
+}
+function normalizedProfileInstallAction(action, surface, project) {
+  const profile = /^safeword (claude|codex) install$/u.exec(action.command)?.[1];
+  const agent = profile ?? /^safeword install --agents=(claude|codex)$/u.exec(action.command)?.[1];
+  if (agent === undefined)
+    return [action];
+  if (surface.result.state !== "failed" || surface.name !== agent)
+    return [];
+  return [{ ...action, command: retryInstallCommand(agent, project) }];
 }
 function normalizedInstallNextAction(action, surface, surfaceByName) {
   if (!("command" in action))
@@ -86967,7 +86973,7 @@ function normalizedInstallNextAction(action, surface, surfaceByName) {
   if (projectReloadSuperseded(action.command, surface, surfaceByName))
     return [];
   const projectAction = normalizedProjectInstallAction(action, surface, surfaceByName);
-  return projectAction ?? normalizedProfileInstallAction(action, surface);
+  return projectAction ?? normalizedProfileInstallAction(action, surface, surfaceByName.get("project")?.result);
 }
 function normalizedInstallNextActions(surface, surfaceByName) {
   return surface.result.nextActions.flatMap((action) => normalizedInstallNextAction(action, surface, surfaceByName));
