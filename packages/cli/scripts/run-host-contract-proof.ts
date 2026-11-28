@@ -241,7 +241,7 @@ function readNativeScenarios(repoRoot: string, report: string): FeatureResult['e
   return feature.elements;
 }
 
-function parseNativeProof(args: readonly string[], codexActionsOnly?: boolean): string {
+function parseNativeProof(args: readonly string[]): string {
   const proof = args[1];
   assert.ok(
     proof &&
@@ -256,22 +256,12 @@ function parseNativeProof(args: readonly string[], codexActionsOnly?: boolean): 
       ].includes(proof),
   );
   assert.deepEqual(args, ['--proof', proof, '--require-targets']);
-  assert.ok(!codexActionsOnly || proof === 'native-codex');
   return proof;
 }
 
 /** Required pilot: preserve the actual Cucumber failure, never equate setup with RED. */
-function runNativeProof(
-  args: readonly string[],
-  options: { codexActionsOnly?: boolean; completed?: CompletedNativeCases } = {},
-): number {
-  const { codexActionsOnly, completed } = options;
-  const proof = parseNativeProof(args, codexActionsOnly);
-  const actions = codexActionsOnly
-    ? codexCases().filter(row => /-(?:allowed|denied)-write$/u.test(row.id))
-    : undefined;
-  if (actions) assert.equal(actions.length, 2);
-
+function runNativeProof(args: readonly string[], completed?: CompletedNativeCases): number {
+  const proof = parseNativeProof(args);
   const repoRoot = nodePath.resolve(import.meta.dirname, '../../..');
   const reportDirectory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-host-contract-proof-'));
   const report = nodePath.join(reportDirectory, 'cucumber.json');
@@ -284,7 +274,6 @@ function runNativeProof(
       'node_modules/@cucumber/cucumber/bin/cucumber.js',
       '--config',
       `packages/cli/tests/fixtures/host-contract/cucumber.${proof}.mjs`,
-      ...(actions?.flatMap(row => ['--name', `^${row.scenario}$`]) ?? []),
       '--format',
       'progress',
       '--format',
@@ -300,11 +289,13 @@ function runNativeProof(
     (left, right) => left.line - right.line,
   );
   const group = nativeGroups[proof as keyof typeof nativeGroups];
-  if (actions || group) {
-    const population = actions
-      ? { cases: actions, runtime: 'CLI', host: 'Codex' as const }
-      : { cases: group.cases(), runtime: group.runtime, host: group.host };
-    return nativeResult(repoRoot, report, scenarios, result.status, { ...population, completed });
+  if (group) {
+    return nativeResult(repoRoot, report, scenarios, result.status, {
+      cases: group.cases(),
+      runtime: group.runtime,
+      host: group.host,
+      completed,
+    });
   }
   return standaloneNativeResult(proof, {
     repoRoot,
@@ -432,14 +423,13 @@ function runProof(): number {
   }
 }
 
-function runPortableProof(codexOnly = false, completed?: CompletedNativeCases): number {
-  const cases = portableCases()
-    .filter(row => !codexOnly || row.host === 'Codex')
-    .toSorted((a, b) => a.id.localeCompare(b.id));
+function runPortableProof(): number {
+  const cases = portableCases().toSorted((a, b) => a.id.localeCompare(b.id));
   console.log(`PORTABLE_REQUIRED_CASES: ${JSON.stringify(cases.map(row => row.id))}`);
   for (const key of [
     'SAFEWORD_CODEX_TEST_CONFIG',
-    ...(codexOnly ? [] : ['SAFEWORD_CURSOR_CLI', 'SAFEWORD_CURSOR_TEST_CONFIG']),
+    'SAFEWORD_CURSOR_CLI',
+    'SAFEWORD_CURSOR_TEST_CONFIG',
   ])
     assert.ok(process.env[key], `HOST_CONTRACT_PROOF_UNAVAILABLE: ${key} required`);
   const repoRoot = nodePath.resolve(import.meta.dirname, '../../..');
@@ -470,7 +460,6 @@ function runPortableProof(codexOnly = false, completed?: CompletedNativeCases): 
         cases: [row],
         host: row.host,
         runtime: row.runtime,
-        completed,
       });
     }),
   );
@@ -538,24 +527,12 @@ function runHeadlessQualification(): number {
   if (propagation !== 0) return propagation;
   assertHeadlessPropagationReport(nodePath.join(directory, 'resource-results.json'));
   const completed: CompletedNativeCases = { directory, ids: [], reports: {} };
-  // The Cursor CLI group already includes its portable row.
-  for (const proof of ['native-claude', 'native-cursor-cli']) {
-    const native = runNativeProof(['--proof', proof, '--require-targets'], { completed });
+  // Both CLI groups with portable cases run those rows through their native configuration.
+  for (const proof of ['native-claude', 'native-cursor-cli', 'native-codex']) {
+    const native = runNativeProof(['--proof', proof, '--require-targets'], completed);
     if (native !== 0) return native;
   }
-  const codex = runNativeProof(['--proof', 'native-codex', '--require-targets'], {
-    codexActionsOnly: true,
-    completed,
-  });
-  if (codex !== 0) return codex;
-  const portable = runPortableProof(true, completed);
-  if (portable !== 0) return portable;
-  const expected = [
-    ...claudeCases(),
-    ...cursorCliCases(),
-    ...codexCases().filter(row => /-(?:allowed|denied)-write$/u.test(row.id)),
-    ...portableCases().filter(row => row.host === 'Codex'),
-  ].map(row => row.id);
+  const expected = [...claudeCases(), ...cursorCliCases(), ...codexCases()].map(row => row.id);
   assert.equal(new Set(expected).size, expected.length, 'Duplicate required Cucumber case');
   assert.deepEqual(
     completed.ids.toSorted((left, right) => left.localeCompare(right)),
