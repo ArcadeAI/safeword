@@ -302,10 +302,19 @@ case "$*" in
     ;;
   'plugin add safeword@safeword --json')
     printf 'enabled' > "$SAFEWORD_CODEX_STATE"
+    config="$CODEX_HOME/config.toml"
+    if ! grep -Fqx '[plugins."safeword@safeword"]' "$config" 2>/dev/null; then
+      printf '%s\n' '[plugins."safeword@safeword"]' 'enabled = true' >> "$config"
+    fi
     echo '{"pluginId":"safeword@safeword"}'
     ;;
   'plugin remove safeword@safeword --json')
     printf 'absent' > "$SAFEWORD_CODEX_STATE"
+    config="$CODEX_HOME/config.toml"
+    if [ -f "$config" ]; then
+      awk '$0 == "[plugins.\\"safeword@safeword\\"]" { getline; next } { print }' "$config" > "$config.tmp"
+      mv "$config.tmp" "$config"
+    fi
     echo '{"pluginId":"safeword@safeword"}'
     ;;
   'plugin list --json')
