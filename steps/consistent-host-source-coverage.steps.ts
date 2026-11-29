@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { After, Given, Then, When } from '@cucumber/cucumber';
 
@@ -30,6 +30,42 @@ interface CoverageWorld extends SafewordWorld {
   unregisteredPath?: string;
   check?: ReturnType<typeof runContractRepoCheck>;
 }
+
+Given(
+  'one supported host has no disposition for a shared behavior',
+  { timeout: 60_000 },
+  function (this: CoverageWorld) {
+    this.checkout = createContractRepoFixture();
+    const registry = path.join(this.checkout, 'packages/cli/src/lifecycle/integrations.ts');
+    const original = readFileSync(registry, 'utf8');
+    const disposition = "['architecture.done-advice', 'observe'],";
+    assert.equal(original.split(disposition).length, 2, 'Expected exactly one Cursor disposition');
+    writeFileSync(registry, original.replace(disposition, ''));
+  },
+);
+
+Then(
+  'it rejects the change and identifies the missing behavior and host',
+  function (this: CoverageWorld) {
+    assert.ok(this.check);
+    assert.equal(this.check.status, 2);
+    const result = JSON.parse(this.check.output);
+    assert.ok(
+      result.findings.some(
+        (finding: {
+          code: string;
+          severity: string;
+          metadata?: { host?: string; behavior_id?: string };
+        }) =>
+          finding.code === 'HOST_CONTRACT_FACET_DISPOSITION_MISSING' &&
+          finding.severity === 'error' &&
+          finding.metadata?.host === 'cursor' &&
+          finding.metadata.behavior_id === 'architecture.done-advice',
+      ),
+      'The coverage check must name the missing Cursor behavior',
+    );
+  },
+);
 
 Given(
   'a new canonical {string} is present but absent from the derived host coverage',

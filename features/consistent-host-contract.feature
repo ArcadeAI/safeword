@@ -53,7 +53,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the maintainer runs the required coverage check without selecting hosts
       Then the check passes with complete coverage for Claude Code, Codex, Cursor, and both supported OpenCode V2 runtime lanes
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: A missing host disposition prevents completion
       Given one supported host has no disposition for a shared behavior
       When the required coverage check runs
