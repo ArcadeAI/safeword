@@ -9,7 +9,18 @@ import hostReleases from '../../src/lifecycle/host-releases.json' with { type: '
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../../src/schema.js';
 
 const [state, profile, project, packageDirectory] = process.argv.slice(2);
-if (state === 'unknown') {
+if (state === 'desktop') {
+  mock.module('../../../opencode-v2-plugin/src/native-parent.js', () => ({
+    readNativeParent: () => ({
+      serverPid: process.pid,
+      parentPid: process.ppid,
+      serverExecutable: process.execPath,
+      parentExecutable: '/Applications/OpenCode.app/Contents/MacOS/OpenCode',
+      serverArguments: ['serve', '--stdio', '--port', '0'],
+      parentArguments: [],
+    }),
+  }));
+} else if (state === 'unknown') {
   mock.module('../../../opencode-v2-plugin/src/native-parent.js', () => ({
     readNativeParent: () => {
       /* No OS process facts available. */
@@ -20,7 +31,7 @@ const { readNativeParent } = await import('../../../opencode-v2-plugin/src/nativ
 const { dedicatedRuntime, observeNativeActivation } =
   await import('../../../opencode-v2-plugin/src/native-activation.js');
 const parent = readNativeParent();
-assert.equal(Boolean(parent), state === 'unsupported');
+assert.equal(Boolean(parent), state !== 'unknown');
 assert.equal(dedicatedRuntime(parent), 'unknown');
 observeNativeActivation(
   { profile, project, packageDirectory, version: hostReleases.opencode.version, layout },

@@ -71,11 +71,24 @@ Given(
         ],
         { cwd: this.project, env, encoding: 'utf8', timeout: 60_000 },
       );
+      assert.ifError(run.error);
       assert.equal(run.status, 2, run.stderr || run.stdout);
       return JSON.parse(run.stdout);
     };
-    const first = this.install();
-    assert.equal(first.state, 'action_required');
+    const repo = path.resolve(import.meta.dirname, '..');
+    for (const args of [
+      ['plugin', 'marketplace', 'add', repo, '--json'],
+      ['plugin', 'add', 'safeword', '--marketplace', 'safeword', '--json'],
+    ]) {
+      const setup = spawnSync(this.binary, ['--enable', 'plugins', ...args], {
+        cwd: this.project,
+        env,
+        encoding: 'utf8',
+        timeout: 30_000,
+      });
+      assert.ifError(setup.error);
+      assert.equal(setup.status, 0, setup.stderr);
+    }
     await untrustedHooks(this);
   },
 );

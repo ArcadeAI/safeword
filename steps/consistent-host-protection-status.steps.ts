@@ -253,3 +253,57 @@ Then(
     }
   },
 );
+
+Given(
+  'OpenCode CLI and TUI have applicable proof but Desktop dispatch has not been proved',
+  { timeout: 180_000 },
+  async function (this: World) {
+    await setup(this);
+    assertHealthyProtection(this.control.status);
+  },
+);
+When(
+  'Safeword evaluates protection for OpenCode Desktop',
+  { timeout: 60_000 },
+  async function (this: World) {
+    const { profile, project, candidate } = this.control;
+    const activation = path.join(profile, CONFORMANCE_RUN_LAYOUT.activation);
+    const backup = activation + '.desktop-control';
+    renameSync(activation, backup);
+    this.restore = () => {
+      rmSync(activation, { recursive: true, force: true });
+      renameSync(backup, activation);
+    };
+    cpSync(backup, activation, { recursive: true });
+    execFileSync('bun', [
+      path.resolve(
+        import.meta.dirname,
+        '../packages/cli/tests/helpers/opencode-unavailable-parent.mjs',
+      ),
+      'desktop',
+      profile,
+      project,
+      candidate,
+    ]);
+    await this.requestStatus();
+  },
+);
+Then(
+  'Desktop remains advisory without inheriting CLI or TUI enforcement claims',
+  function (this: World) {
+    assert.equal(this.status.conformant, true);
+    assert.equal(this.status.activated, false);
+    assert.equal(this.status.pre_tool, 'unavailable');
+    assert.deepEqual(Object.keys(this.status.runtime_lanes ?? {}).sort(), ['CLI', 'TUI']);
+    for (const runtime of ['CLI', 'TUI'] as const) {
+      const guard = this.status.runtime_lanes?.[runtime]?.guarantees.find(
+        row => row.id === 'reject_action',
+      );
+      const before = this.control.status.runtime_lanes?.[runtime]?.guarantees.find(
+        row => row.id === 'reject_action',
+      );
+      assert.ok(before?.proof_id && guard?.proof_id === before.proof_id);
+      assert.equal(guard.state, 'unavailable');
+    }
+  },
+);

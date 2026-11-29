@@ -19,6 +19,12 @@ import { assertOptionalRegistrationStatus } from '../packages/cli/tests/helpers/
 import type { OpenCodeNativeStatus } from '../packages/cli/tests/helpers/opencode-native-write.js';
 import { propagationVerificationOwner } from '../packages/cli/tests/helpers/propagation-source.js';
 
+import { checkCurrentRepo } from '../packages/cli/tests/helpers/current-repo-check.js';
+import {
+  cursorCliCases,
+  cursorIdeCases,
+} from '../packages/cli/tests/fixtures/host-contract/native-contract-cases.js';
+
 const lanes = propagationLanes({ headless: true });
 
 interface PolicyReport {
@@ -33,6 +39,11 @@ interface Registration {
 }
 
 interface EvidenceWorld {
+  mixedRows: PolicyRow[];
+  codexStop: string;
+  alternative: string;
+  transitionGrade: ReturnType<typeof policyCompletion>;
+
   parameters: { directory: string };
   propagation: PolicyReport;
   marker: string;
@@ -350,5 +361,108 @@ Then(
       permitted.observed.observation.effect,
       permitted.observed.observation.expectedEffect,
     );
+  },
+);
+
+function codexContinuation(world: EvidenceWorld) {
+  const run = report<{
+    exit: number;
+    baseline: { lane: string; installation: string }[];
+    continuation: { installation: string; raw: string };
+  }>(world, 'resource-results.json');
+  const codex = lanes.find(lane => lane.agent === 'codex');
+  assert.ok(codex && run.continuation.installation);
+  assert.equal(run.exit, 0);
+  assert.equal(
+    run.baseline.find(row => row.lane === codex.id)?.installation,
+    run.continuation.installation,
+  );
+  return run.continuation.raw;
+}
+Given(
+  'the preferred mechanism is unavailable and shared policy permits an available weaker alternative',
+  { timeout: 90_000 },
+  function (this: EvidenceWorld) {
+    const result = checkCurrentRepo();
+    assert.equal(result.status, 0, result.stderr);
+    const data = JSON.parse(result.stdout).data;
+    const behavior = 'completion.session-evidence';
+    const binding = data.behavior_bindings.find((row: { id: string }) => row.id === behavior);
+    assert.deepEqual(binding.guarantees, ['reject_action']);
+    assert.deepEqual(binding.permittedAlternatives, ['bounded_continuation']);
+    const facets = data.handler_facets.filter(
+      (row: { composition_id: string; behavior_id: string }) =>
+        row.composition_id === 'codex.stop' && row.behavior_id === behavior,
+    );
+    assert.equal(facets.length, 1);
+    assert.equal(facets[0].disposition, 'permitted_alternative');
+    this.alternative = facets[0].declared_guarantee;
+    this.codexStop = codexContinuation(this);
+  },
+);
+When('Safeword adapts the behavior', function (this: EvidenceWorld) {
+  assertHeadlessContinuation('codex', this.codexStop);
+});
+Then(
+  'the alternative is used with only its permitted guarantee reported',
+  function (this: EvidenceWorld) {
+    assert.equal(this.alternative, 'bounded_continuation');
+  },
+);
+
+Given(
+  'a host has active proved conversation continuation but no proof that it rejects ticket-close edits',
+  function (this: EvidenceWorld) {
+    loadPolicy(this);
+    this.codexStop = codexContinuation(this);
+    assertHeadlessContinuation('codex', this.codexStop);
+    this.mixedRows = this.propagation.policy.changed.filter(row => !row.lane.startsWith('codex@'));
+  },
+);
+When('Safeword evaluates its completion protection', function (this: EvidenceWorld) {
+  this.transitionGrade = policyCompletion(lanes, this.mixedRows, true, this.marker);
+});
+Then(
+  'ticket-transition enforcement is reported unproved while conversation continuation remains reported active',
+  function (this: EvidenceWorld) {
+    const lane = lanes.find(row => row.agent === 'codex');
+    assert.ok(lane);
+    assert.deepEqual(this.transitionGrade, {
+      exit: 3,
+      failures: ['PROPAGATION_POLICY_UNOBSERVED:' + lane.id],
+    });
+    assertHeadlessContinuation('codex', this.codexStop);
+  },
+);
+
+Given(
+  'a host can reject a ticket-close edit but exposes only observational conversation completion',
+  function (this: EvidenceWorld) {
+    loadPolicy(this);
+    const lane = lanes.find(row => row.agent === 'cursor' && row.runtime === 'CLI');
+    assert.ok(lane);
+    const row = this.propagation.policy.changed.find(row => row.lane === lane.id);
+    assert.ok(row?.observed.protocol === 'permission-json');
+    this.mixedRows = [row];
+  },
+);
+When(
+  'missing verification evidence triggers the completion policy',
+  function (this: EvidenceWorld) {
+    this.transitionGrade = policyCompletion(
+      lanes.filter(row => row.agent === 'cursor' && row.runtime === 'CLI'),
+      this.mixedRows,
+      true,
+      this.marker,
+    );
+  },
+);
+Then(
+  'ticket closure is rejected while automatic conversation continuation remains unproved',
+  function (this: EvidenceWorld) {
+    assert.deepEqual(this.transitionGrade, { exit: 0, failures: [] });
+    // The native case inventory assigns bounded continuation to Cursor IDE only.
+    assert.ok(cursorIdeCases().some(row => row.id.endsWith('-bounded-continuation')));
+    assert.ok(!cursorCliCases().some(row => row.id.endsWith('-bounded-continuation')));
   },
 );

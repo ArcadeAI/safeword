@@ -170,7 +170,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given two available mechanisms satisfy a behavior and shared policy ranks the second-discovered mechanism above the first
       When Safeword adapts the behavior to the selected host
       Then it selects the higher-ranked verified mechanism without asking the user to choose
-
+    @headless-native-evidence
     Scenario: A permitted weaker alternative reports its actual guarantee
       Given the preferred mechanism is unavailable and shared policy permits an available weaker alternative
       When Safeword adapts the behavior
@@ -215,13 +215,13 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | OpenCode V2 | 2.4.1 | CLI |
         | OpenCode V2 | 2.4.1 | TUI |
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Ticket rejection cannot masquerade as conversation continuation
       Given a host can reject a ticket-close edit but exposes only observational conversation completion
       When missing verification evidence triggers the completion policy
       Then ticket closure is rejected while automatic conversation continuation remains unproved
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Conversation continuation cannot masquerade as ticket-transition enforcement
       Given a host has active proved conversation continuation but no proof that it rejects ticket-close edits
       When Safeword evaluates its completion protection
@@ -293,7 +293,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When Safeword evaluates the outstanding verification requirement
       Then verification remains unmet and another automatic continuation is not claimed
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-protection-status
     Scenario: OpenCode Desktop cannot inherit CLI or TUI enforcement proof
       Given OpenCode CLI and TUI have applicable proof but Desktop dispatch has not been proved
       When Safeword evaluates protection for OpenCode Desktop
