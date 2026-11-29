@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { After, Given, Then } from '@cucumber/cucumber';
+import hostReleases from '../packages/cli/src/lifecycle/host-releases.json' with { type: 'json' };
+import { CONFORMANCE_RUN_LAYOUT } from '../packages/cli/src/schema.js';
+import { SAFEWORD_ENROLLMENT_MARKER } from '../packages/cli/src/utils/configured-paths.js';
+import {
+  assertHealthyProtection,
+  prepareHealthyProtection,
+} from '../packages/cli/tests/helpers/opencode-healthy-status.js';
+import type { OpenCodeNativeStatus } from '../packages/cli/tests/helpers/opencode-native-write.js';
+
+type Control = Awaited<ReturnType<typeof prepareHealthyProtection>>;
+let prepared: Promise<Control> | undefined;
+interface World {
+  control: Control;
+  status: OpenCodeNativeStatus;
+  requestStatus(): Promise<void>;
+  identity?: string;
+  restore?: () => void;
+}
+
+async function setup(world: World) {
+  const file = process.env.SAFEWORD_OPENCODE_TEST_CONFIG;
+  assert.ok(file, 'A prepared private OpenCode installation is required');
+  prepared ??= prepareHealthyProtection(JSON.parse(readFileSync(file, 'utf8')));
+  world.control = await prepared;
+  world.requestStatus = async () => {
+    world.status = await world.control.actor.readPublicStatus();
+  };
+}
+
+Given(
+  'the selected host has active trusted hooks and applicable package and runtime proof',
+  { timeout: 180_000 },
+  async function (this: World) {
+    await setup(this);
+  },
+);
+Then(
+  'the contracted protection is reported active with its actual guarantee',
+  function (this: World) {
+    assertHealthyProtection(this.status);
+  },
+);
+
+Given(
+  'the selected host has valid current applicable package and runtime conformance evidence and a supporting capability declaration, but its required integration has protection state {string}',
+  { timeout: 180_000 },
+  async function (this: World, state: string) {
+    await setup(this);
+    const { profile, project, candidate } = this.control;
+    const activation = path.join(profile, CONFORMANCE_RUN_LAYOUT.activation);
+    const target =
+      state === 'disabled' ? path.join(project, SAFEWORD_ENROLLMENT_MARKER) : activation;
+    const backup = target + '.status-control';
+    renameSync(target, backup);
+    this.restore = () => {
+      rmSync(target, { recursive: true, force: true });
+      renameSync(backup, target);
+    };
+    if (state === 'missing' || state === 'disabled') return;
+    cpSync(backup, target, { recursive: true });
+    switch (state) {
+      case 'untrusted':
+        writeFileSync(path.join(target, 'integrity.key'), Buffer.alloc(32));
+        break;
+      case 'failed':
+        // Simulate failed publication: the latest history no longer has a readable head.
+        rmSync(path.join(target, 'heads'), { recursive: true });
+        break;
+      case 'unknown':
+      case 'unsupported':
+        execFileSync('bun', [
+          path.resolve(
+            import.meta.dirname,
+            '../packages/cli/tests/helpers/opencode-unavailable-parent.mjs',
+          ),
+          state,
+          profile,
+          project,
+          candidate,
+        ]);
+        break;
+      default:
+        assert.fail('Unexpected protection state: ' + state);
+    }
+  },
+);
+
+Then('the affected protection is not reported active', function (this: World) {
+  assert.equal(this.status.installed, true);
+  assert.equal(this.status.conformant, true);
+  assert.equal(this.status.activated, false);
+  assert.equal(this.status.pre_tool, 'unavailable');
+  for (const runtime of ['CLI', 'TUI'] as const) {
+    const guard = this.status.runtime_lanes?.[runtime]?.guarantees.find(
+      row => row.id === 'reject_action',
+    );
+    const original = this.control.status.runtime_lanes?.[runtime]?.guarantees.find(
+      row => row.id === 'reject_action',
+    );
+    assert.ok(original?.proof_id && guard?.proof_id === original.proof_id);
+    assert.equal(guard.state, 'unavailable');
+  }
+});
+
+After({ tags: '@headless-protection-status', timeout: 60_000 }, async function (this: World) {
+  if (!this.restore) return;
+  this.restore();
+  assertHealthyProtection(await this.control.actor.readPublicStatus());
+});
+
+Given(
+  'protection was proved before its {string} changed without renewed proof',
+  { timeout: 180_000 },
+  async function (this: World, identity: string) {
+    await setup(this);
+    this.identity = identity;
+    const { profile, candidate, directory } = this.control;
+    const target =
+      identity === 'host version'
+        ? path.join(directory, 'bin/opencode')
+        : identity === 'package content'
+          ? path.join(candidate, 'catalogue.json')
+          : path.join(profile, 'opencode.jsonc');
+    const backup = target + '.status-control';
+    renameSync(target, backup);
+    this.restore = () => {
+      rmSync(target, { force: true });
+      renameSync(backup, target);
+    };
+    if (identity === 'host version') {
+      const [major, minor] = hostReleases.opencode.version.split('.');
+      writeFileSync(
+        target,
+        '#!/bin/sh\n[ "$1" = "--version" ] || exit 1\necho "opencode v' +
+          major +
+          '.' +
+          (Number(minor) + 1) +
+          '.0"\n',
+        { mode: 0o755 },
+      );
+    } else if (identity === 'package content') {
+      writeFileSync(target, readFileSync(backup, 'utf8') + '\n');
+    } else {
+      assert.equal(identity, 'trust configuration');
+      const config = JSON.parse(readFileSync(backup, 'utf8'));
+      config.permission = { bash: 'deny' };
+      writeFileSync(target, JSON.stringify(config));
+    }
+  },
+);
+
+Then(
+  'the affected protection is reported not active with stale evidence requiring renewal',
+  function (this: World) {
+    assert.equal(this.status.activated, false);
+    assert.equal(this.status.conformant, false);
+    assert.equal(this.status.pre_tool, 'unavailable');
+    const result = JSON.parse(
+      readFileSync(path.join(this.control.directory, 'public-status.json'), 'utf8'),
+    );
+    writeFileSync(
+      path.join(this.control.directory, this.identity + '-status.json'),
+      JSON.stringify(result),
+    );
+    assert.ok(
+      result.findings.some((row: { code: string }) =>
+        ['OPENCODE_V2_CONFORMANCE_REQUIRED', 'OPENCODE_VERSION_UNSUPPORTED'].includes(row.code),
+      ),
+    );
+    assert.ok(
+      result.next_actions.some((row: { instruction?: string }) =>
+        /current local conformance|supports this OpenCode version/iu.test(row.instruction ?? ''),
+      ),
+    );
+  },
+);

@@ -41,6 +41,32 @@ headless even when fixture data names Cursor IDE. No such control grants IDE
 activation. Shared source tests and generated checks continue to cover the full
 declared contract.
 
+## Headless closeout order — 2026-11-29
+
+1. Run the public `safeword status` command on a disposable installation with
+   current conformance proof and working native activation. Require the actual
+   guarantee and proof identity. Establish this positive control before testing
+   unavailable protection.
+2. Reuse that installation for the six activation examples. Vary one condition
+   per example and require the remaining conformance evidence to stay applicable.
+   Keep each example's result independent. Use the public command for the other
+   reporting cases, including changing the host version, package or trust after
+   a working baseline. Fix product code only for a reproduced wrong answer.
+3. For skill propagation, change a shared essential rule in a disposable copy of
+   its canonical source. Exercise a shipped skill that consumes the rule on all
+   five headless installations and check the loaded revision and optional guide.
+4. Run the combined headless qualification on the final commit before closing.
+   Keep the Cursor IDE observations in XHMWSC and the Explain improvements in
+   their follow-up.
+
+The first public-status run exposed a false active claim when the enrolled
+project marker disappeared. Product commit `91b382d80` makes activation depend
+on the same enrollment marker the plugin uses. The `@headless-protection-status`
+group now exercises the healthy installation, all six activation faults, and
+three changes that invalidate prior proof. All ten examples passed through
+the public CLI. Each control restored the same disposable installation.
+The combined runner records their exact feature lines and report digest.
+
 ## Rule: consistent-host-contract.SWM1.R1 — Shared behavior has one authoritative definition
 
 ### Scenario: One shared policy change reaches every applicable agent

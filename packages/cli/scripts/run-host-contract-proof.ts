@@ -526,7 +526,8 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
-type ExampleGroup = 'lifecycle' | 'source-coverage' | 'admission' | 'native-evidence';
+type ExampleGroup =
+  'lifecycle' | 'source-coverage' | 'admission' | 'native-evidence' | 'protection-status';
 
 function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGroup) {
   const run = spawnSync(
@@ -655,6 +656,12 @@ function runHeadlessQualification(): number {
     nodePath.join(directory, coverageReport),
     'source-coverage',
   );
+  const protectionReport = 'protection-status-cucumber.json';
+  const protectionLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, protectionReport),
+    'protection-status',
+  );
   const admissionReport = 'admission-cucumber.json';
   const admissionLines = runHeadlessExamples(
     repoRoot,
@@ -672,6 +679,7 @@ function runHeadlessQualification(): number {
     lifecycleReport,
     coverageReport,
     admissionReport,
+    protectionReport,
     'inputs.json',
     'resource-results.json',
     'opencode-cases.json',
@@ -691,6 +699,7 @@ function runHeadlessQualification(): number {
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
         native_evidence_example_lines: nativeEvidenceLines,
         lifecycle_example_lines: lifecycleLines,
+        protection_status_example_lines: protectionLines,
         admission_example_lines: admissionLines,
         source_coverage_example_lines: coverageLines,
         controls: {

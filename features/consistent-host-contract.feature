@@ -243,13 +243,13 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.TBU1.R2
   Rule: consistent-host-contract.TBU1.R2 — Active protection is distinguished from host potential
 
-    @surface.safeword-cli
+    @surface.safeword-cli @headless-protection-status
     Scenario: Applicable activation and conformance evidence reports protection active
       Given the selected host has active trusted hooks and applicable package and runtime proof
       When the builder requests Safeword status
       Then the contracted protection is reported active with its actual guarantee
 
-    @rejection
+    @rejection @headless-protection-status
     Scenario Outline: Unavailable activation cannot inherit a healthy claim
       Given the selected host has valid current applicable package and runtime conformance evidence and a supporting capability declaration, but its required integration has protection state "<state>"
       When the builder requests Safeword status
@@ -264,7 +264,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | unknown |
         | unsupported |
 
-    @rejection
+    @rejection @headless-protection-status
     Scenario Outline: Invalidated evidence cannot retain the previous protection claim
       Given protection was proved before its "<identity>" changed without renewed proof
       When the builder requests Safeword status
