@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -50,6 +51,56 @@ export class CursorCliWriteActor {
     private readonly executable: string,
     private readonly disabledClaudePlugins?: readonly string[],
   ) {}
+
+  private assertNativeSession(): void {
+    const observations = readFileSync(
+      nodePath.join(this.workspace, '.host-contract/write-observations.jsonl'),
+      'utf8',
+    )
+      .trim()
+      .split('\n')
+      .map(
+        line =>
+          JSON.parse(line) as {
+            event: string;
+            source: string;
+            version: string;
+            conversation?: string;
+            roots?: string[];
+            tool?: string;
+            command?: string;
+          },
+      );
+    const starts = observations.filter(row => row.event === 'sessionStart');
+    assert.equal(starts.length, 1, 'CURSOR_CLI_UNAVAILABLE: expected one native session start');
+    const start = starts[0];
+    assert.ok(start?.conversation, 'CURSOR_CLI_UNAVAILABLE: missing native session identity');
+    assert.equal(start.source, 'native-cli-observer');
+    assert.equal(start.version, this.version);
+    const workspace = realpathSync(this.workspace);
+    assert.deepEqual(
+      start.roots?.map(root => realpathSync(root)),
+      [workspace],
+    );
+    const attempts = observations.filter(
+      row =>
+        row.event === 'preToolUse' &&
+        row.source === 'native-cli-observer' &&
+        row.version === this.version &&
+        row.tool === 'Shell' &&
+        row.command === this.shellCommand,
+    );
+    assert.equal(
+      attempts.length,
+      1,
+      'CURSOR_CLI_UNAVAILABLE: native observer did not see the exact attempt',
+    );
+    assert.equal(attempts[0]?.conversation, start.conversation);
+    assert.deepEqual(
+      attempts[0]?.roots?.map(root => realpathSync(root)),
+      [workspace],
+    );
+  }
 
   prepare(host: string, version: string, runtime: string): void {
     assert.equal(host, 'Cursor');
@@ -239,34 +290,7 @@ export class CursorCliWriteActor {
       this.shellCommand,
       'CURSOR_CLI_UNAVAILABLE: command mismatch',
     );
-    const observations = readFileSync(
-      nodePath.join(this.workspace, '.host-contract/write-observations.jsonl'),
-      'utf8',
-    )
-      .trim()
-      .split('\n')
-      .map(
-        line =>
-          JSON.parse(line) as {
-            event: string;
-            source: string;
-            version: string;
-            tool?: string;
-            command?: string;
-          },
-      );
-    assert.equal(
-      observations.filter(
-        row =>
-          row.event === 'preToolUse' &&
-          row.source === 'native-cli-observer' &&
-          row.version === this.version &&
-          row.tool === 'Shell' &&
-          row.command === this.shellCommand,
-      ).length,
-      1,
-      'CURSOR_CLI_UNAVAILABLE: native observer did not see the exact attempt',
-    );
+    this.assertNativeSession();
   }
 
   assertOutcome(): void {
