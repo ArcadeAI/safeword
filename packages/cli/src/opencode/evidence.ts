@@ -8,6 +8,7 @@ import {
   readConformanceAttempts,
 } from '../host-contract/conformance-run.js';
 import { CONFORMANCE_RUN_LAYOUT } from '../schema.js';
+import { hasSafewordProjectMarker } from '../utils/configured-paths.js';
 import { VERSION } from '../version.js';
 import type { OpenCodeV2Capture } from './conformance-fixture.js';
 import { isSha256 } from './records.js';
@@ -137,7 +138,10 @@ export function readOpenCodeV2Lane(identity: V2Identity, now: number) {
     };
   const capture = current.payload.observations as OpenCodeV2Capture | undefined;
   const conformant = matchingProof(current, capture);
-  const activated = conformant && freshActivation(identity, now);
+  const activated =
+    conformant &&
+    hasSafewordProjectMarker(identity.project_directory) &&
+    freshActivation(identity, now);
   const cause = rejectionCause(capture);
   const state = guaranteeState(activated, current.payload.outcome);
   return {

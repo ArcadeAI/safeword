@@ -82313,7 +82313,7 @@ function readOpenCodeV2Lane(identity, now) {
     };
   const capture = current.payload.observations;
   const conformant = matchingProof(current, capture);
-  const activated = conformant && freshActivation(identity, now);
+  const activated = conformant && hasSafewordProjectMarker2(identity.project_directory) && freshActivation(identity, now);
   const cause = rejectionCause(capture);
   const state = guaranteeState(activated, current.payload.outcome);
   return {
@@ -82334,6 +82334,7 @@ var hash = (value) => createHash45("sha256").update(value).digest("hex");
 var init_evidence = __esm(() => {
   init_conformance_run();
   init_schema();
+  init_configured_paths();
   init_version();
   init_v2_enrollment();
 });
