@@ -65,7 +65,7 @@ When(
   { timeout: 300_000 },
   async function (this: MixedWorld) {
     assert.ok(this.migration);
-    await this.migration.turn('Reply with OK.', '', 'mixed-upgrade');
+    await this.migration.observePromptActivation('mixed-upgrade');
   },
 );
 
@@ -83,16 +83,7 @@ function assertNativeAuthority(actor: ClaudeNativeContractActor, capture: string
   const init = actor.events(capture).find(row => row.type === 'system' && row.subtype === 'init');
   assert.ok(init?.session_id);
   assert.equal(init.plugins?.filter(plugin => plugin.name === 'safeword').length, 1);
-  assert.ok(
-    actor
-      .observations()
-      .some(
-        row =>
-          row.input.session_id === init.session_id &&
-          row.input.hook_event_name === 'UserPromptSubmit' &&
-          row.status === 0,
-      ),
-  );
+  assert.ok(actor.hasSuccessfulPrompt(init.session_id));
 }
 
 function assertMigratedProject(actor: ClaudeNativeContractActor) {

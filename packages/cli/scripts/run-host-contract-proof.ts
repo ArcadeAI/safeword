@@ -408,7 +408,7 @@ function runProof(): number {
       const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-lifecycle-'));
       const report = nodePath.join(directory, 'cucumber.json');
       console.log(`Lifecycle feature report: ${report}`);
-      runHeadlessLifecycle(nodePath.resolve(import.meta.dirname, '../../..'), report);
+      runHeadlessExamples(nodePath.resolve(import.meta.dirname, '../../..'), report, 'lifecycle');
       return 0;
     }
     if (process.argv[3] === 'portable-components') {
@@ -526,7 +526,9 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
-function runHeadlessLifecycle(repoRoot: string, report: string) {
+type ExampleGroup = 'lifecycle' | 'source-coverage';
+
+function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGroup) {
   const run = spawnSync(
     nodePath.join(repoRoot, 'scripts/dev'),
     [
@@ -535,7 +537,7 @@ function runHeadlessLifecycle(repoRoot: string, report: string) {
       'tsx',
       'node_modules/@cucumber/cucumber/bin/cucumber.js',
       '--config',
-      'packages/cli/tests/fixtures/host-contract/cucumber.lifecycle.mjs',
+      `packages/cli/tests/fixtures/host-contract/cucumber.${group}.mjs`,
       '--format',
       'summary',
       '--format',
@@ -543,21 +545,23 @@ function runHeadlessLifecycle(repoRoot: string, report: string) {
     ],
     { cwd: repoRoot, stdio: 'inherit', timeout: nativeProofTimeout('native-codex') },
   );
-  assert.equal(run.status, 0, `Lifecycle execution incomplete: ${report}`);
-  return assertLifecycleExamples(readNativeScenarios(repoRoot, report));
+  assert.equal(run.status, 0, `${group} execution incomplete: ${report}`);
+  return assertFeatureExamples(readNativeScenarios(repoRoot, report), group);
 }
 
 const byLine = (left: { line: number }, right: { line: number }) => left.line - right.line;
 
-export function assertLifecycleExamples(actual: FeatureResult['elements']) {
+export function assertFeatureExamples(actual: FeatureResult['elements'], group: ExampleGroup) {
   const expected = headlessFeatureCases().filter(row =>
-    row.tags.includes('@consistent-host-contract.TBU2.R2'),
+    group === 'lifecycle'
+      ? row.tags.includes('@consistent-host-contract.TBU2.R2')
+      : row.name === 'A newly shipped component cannot disappear from coverage',
   );
-  assert.ok(expected.length, 'No lifecycle cases in the headless contract');
+  assert.ok(expected.length, `No ${group} cases in the headless contract`);
   for (const row of actual) {
     assert.ok(
       row.steps.every(step => step.result.status === 'passed'),
-      `Lifecycle case failed: ${row.line}`,
+      `${group} case failed: ${row.line}`,
     );
   }
   assert.deepEqual(
@@ -575,7 +579,7 @@ export function assertLifecycleExamples(actual: FeatureResult['elements']) {
         steps: row.steps,
       }))
       .toSorted(byLine),
-    'Lifecycle report differs from the contracted feature examples',
+    `${group} report differs from the contracted feature examples`,
   );
   return actual.map(row => row.line);
 }
@@ -631,7 +635,17 @@ function runHeadlessQualification(): number {
   assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   assert.equal(inputs.source_head, sourceHead, 'Propagation used a different source revision');
   const lifecycleReport = 'lifecycle-cucumber.json';
-  const lifecycleLines = runHeadlessLifecycle(repoRoot, nodePath.join(directory, lifecycleReport));
+  const lifecycleLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, lifecycleReport),
+    'lifecycle',
+  );
+  const coverageReport = 'source-coverage-cucumber.json';
+  const coverageLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, coverageReport),
+    'source-coverage',
+  );
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Lifecycle controls changed tracked source');
   const receiptReport = 'architecture-receipt-controls.json';
@@ -640,6 +654,7 @@ function runHeadlessQualification(): number {
   assert.equal(trackedChanges(), '', 'Architecture receipt controls changed tracked source');
   const reports = [
     lifecycleReport,
+    coverageReport,
     'inputs.json',
     'resource-results.json',
     'opencode-cases.json',
@@ -658,6 +673,7 @@ function runHeadlessQualification(): number {
         admission_eligible: false,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
         lifecycle_example_lines: lifecycleLines,
+        source_coverage_example_lines: coverageLines,
         controls: {
           continuation_limits: ['claude', 'codex'],
           architecture_receipts: 'reduced-current-approved-stale-and-unapproved-refused',

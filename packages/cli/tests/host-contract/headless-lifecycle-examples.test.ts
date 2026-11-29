@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { describe, expect, it } from 'vitest';
 
-import { assertLifecycleExamples } from '../../scripts/run-host-contract-proof.js';
+import { assertFeatureExamples } from '../../scripts/run-host-contract-proof.js';
 import { headlessFeatureCases } from '../fixtures/host-contract/native-contract-cases.js';
 
 describe('headless lifecycle feature coverage', () => {
@@ -14,6 +14,9 @@ describe('headless lifecycle feature coverage', () => {
     name: row.name,
     steps: row.steps.map(name => ({ name, result: { status: 'passed' } })),
   }));
+
+  const assertLifecycleExamples = (actual: Parameters<typeof assertFeatureExamples>[0]) =>
+    assertFeatureExamples(actual, 'lifecycle');
 
   it('accepts all contracted examples in any execution order', () => {
     expect(assertLifecycleExamples(report.toReversed())).toEqual(

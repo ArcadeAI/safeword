@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/name-replacements -- Accepted execution-plan proof filename. */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -10,6 +10,10 @@ import {
   fixtureSource,
   runContractRepoCheck as runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
+import {
+  addUnregisteredComponent,
+  unregisteredComponents,
+} from '../helpers/unregistered-component.js';
 
 const fixtures: string[] = [];
 const intendedSources = JSON.parse(
@@ -343,23 +347,12 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
     );
   }, 60_000);
 
-  it.each([
-    ['skill', 'skills/unaccounted-contract/SKILL.md'],
-    ['guide', 'guides/unaccounted-contract.md'],
-    ['native command wrapper', 'commands/unaccounted-contract.md'],
-    ['helper-agent entrypoint', 'agents/unaccounted-contract.md'],
-  ])(
+  it.each(Object.entries(unregisteredComponents))(
     'names an unaccounted %s through the real check',
     (_kind, sourcePath) => {
       const directory = createContractRepoFixture();
       fixtures.push(directory);
-      const relativePath = `packages/cli/templates/${sourcePath}`;
-      const target = nodePath.join(directory, relativePath);
-      mkdirSync(nodePath.dirname(target), { recursive: true });
-      writeFileSync(
-        target,
-        '---\nname: unaccounted-contract\ndescription: An unaccounted canonical component.\n---\n\nFollow this canonical workflow.\n',
-      );
+      const relativePath = addUnregisteredComponent(directory, sourcePath);
       const result = runContractRepoCheck(directory);
       expect(result.status).toBe(2);
       const report = JSON.parse(result.output.trim()) as {
