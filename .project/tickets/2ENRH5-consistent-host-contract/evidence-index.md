@@ -48,3 +48,18 @@ Five independent reviews covered all 193 tracked files in the final delivery rev
 | 3 | 46 | `793ec3d9-7514-4947-bc07-39bc0a85f03b` |
 | 4 | 48 | `4254d88b-fe55-4e7b-8702-bffacfe6b9b6` |
 | 5 | 18 | `24d63231-436f-49cd-9940-5b9df228672f` |
+
+## Headless component checks, November 29
+
+The Cursor CLI guard change is in `07cbd685a`. Regression tests through `ae46ed53d` exercise the generated hook commands and check the exact private profile inventory. A failed startup or replaced enrollment left one working guard. The same private profile did not grant enrollment to a sibling checkout. The live comparison in `08d63b8de` observed an allowed write and a denied ticket write through each of the two CLI setups. Both used the same policy bytes. The support catalogue still lists one official Cursor CLI delivery.
+
+| Headless check | Passed | Evidence boundary |
+| --- | ---: | --- |
+| OpenCode | 20 | Actual CLI and TUI runs with a freshly generated package |
+| Claude Code | 4 | Actual private CLI using the matching plugin identity |
+| Cursor CLI | 4 | Actual CLI using the generated plugin |
+| Codex | 4 | Actual private CLI. The separate catalogue hook approval is outstanding. |
+| Source coverage, admission, protection status and lifecycle | 46 | Current Cucumber runs, including public commands in disposable projects |
+| Native evidence reader | 17 | Current scenario code using preserved native inputs, with fresh controls where the scenario requires them |
+
+The component-report index SHA-256 is `d059df2c5138f75c92d4a74a27679b5e84553611e0da3ed9d7bd2ce5dee4d93e`. These counts describe individual runs. The combined headless qualification remains open. The CLI write comparison establishes behavior through each setup; customer-facing selection between two supported mechanisms requires its own proof.
