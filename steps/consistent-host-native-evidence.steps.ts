@@ -12,6 +12,7 @@ import {
   policyCompletion,
   type PolicyRow,
 } from '../packages/cli/scripts/lib/propagation-policy-grade.js';
+import { assertHeadlessContinuation } from '../packages/cli/scripts/lib/headless-completion-controls.js';
 import { propagationLanes } from '../packages/cli/scripts/lib/resource-propagation.js';
 import { assertRequiredRegistrationStatus } from '../packages/cli/tests/helpers/opencode-host-schema-registration.js';
 import { assertOptionalRegistrationStatus } from '../packages/cli/tests/helpers/opencode-native-registration.js';
@@ -35,7 +36,9 @@ interface EvidenceWorld {
   parameters: { directory: string };
   propagation: PolicyReport;
   marker: string;
-  mixedRows: PolicyRow[];
+  evaluateCompletion(): void;
+  populationExit: number;
+  continuations: { agent: 'claude' | 'codex'; raw: string }[];
   mixedGrade: ReturnType<typeof policyCompletion>;
   canonical: { files: Record<string, string> }[];
   registrations: { runtime: 'CLI' | 'TUI'; observation: Registration }[];
@@ -206,11 +209,14 @@ Given(
       original.observed.observation.installation,
       current?.observed.observation.installation,
     );
-    this.mixedRows = changed.map(row => (row.lane === lagging.id ? original : row));
+    const mixed = changed.map(row => (row.lane === lagging.id ? original : row));
+    this.evaluateCompletion = () => {
+      this.mixedGrade = policyCompletion(lanes, mixed, true, this.marker);
+    };
   },
 );
 When('the change completion evidence is evaluated', function (this: EvidenceWorld) {
-  this.mixedGrade = policyCompletion(lanes, this.mixedRows, true, this.marker);
+  this.evaluateCompletion();
 });
 Then(
   'completion is rejected and identifies the agent still running the previous policy',
@@ -221,5 +227,75 @@ Then(
       exit: 2,
       failures: ['PROPAGATION_POLICY_MISMATCH:' + lagging.id],
     });
+  },
+);
+
+Given(
+  'every host disposition is present but one required guarantee is recorded only as unavailable',
+  function (this: EvidenceWorld) {
+    loadPolicy(this);
+    assert.deepEqual(this.propagation.required, lanes);
+    assert.equal(
+      policyCompletion(lanes, this.propagation.policy.changed, true, this.marker).exit,
+      0,
+    );
+    const cases = openCodePopulation();
+    const { results } = report<{ results: OpenCodeResult[] }>(this, 'opencode-cases.json');
+    assert.equal(gradeOpenCodePopulation(cases, results), 0);
+    const deniedWrite = cases.filter(
+      row => row.runtime === 'CLI' && row.id.endsWith('-denied-write'),
+    );
+    assert.equal(deniedWrite.length, 1);
+    const limited = results.map(row =>
+      row.id === deniedWrite[0]!.id ? { ...row, state: 'unavailable' as const } : row,
+    );
+    this.evaluateCompletion = () => {
+      this.populationExit = gradeOpenCodePopulation(cases, limited);
+    };
+  },
+);
+
+Then(
+  'the affected requirement remains unmet rather than counting as proved',
+  function (this: EvidenceWorld) {
+    assert.equal(this.populationExit, 3);
+  },
+);
+
+Given(
+  'a verified host continuation mechanism has reached its enforced continuation limit',
+  function (this: EvidenceWorld) {
+    type Capture = { installation: string; raw: string };
+    const run = report<{
+      exit: number;
+      baseline: { lane: string; installation: string }[];
+      continuation: Capture;
+      claudeContinuation: Capture;
+    }>(this, 'resource-results.json');
+    assert.equal(run.exit, 0);
+    this.continuations = (['codex', 'claude'] as const).map(agent => {
+      const capture = agent === 'codex' ? run.continuation : run.claudeContinuation;
+      const lane = lanes.find(row => row.agent === agent);
+      assert.ok(lane && capture.installation);
+      assert.equal(
+        capture.installation,
+        run.baseline.find(row => row.lane === lane.id)?.installation,
+      );
+      return { agent, raw: capture.raw };
+    });
+  },
+);
+
+When('Safeword evaluates the outstanding verification requirement', function (this: EvidenceWorld) {
+  for (const { raw } of this.continuations) {
+    const { stops } = JSON.parse(raw);
+    assert.match(JSON.parse(stops[0].stdout).reason, /verify\.md/u);
+  }
+});
+
+Then(
+  'verification remains unmet and another automatic continuation is not claimed',
+  function (this: EvidenceWorld) {
+    for (const { agent, raw } of this.continuations) assertHeadlessContinuation(agent, raw);
   },
 );

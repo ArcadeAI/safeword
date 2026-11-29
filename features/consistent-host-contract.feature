@@ -78,7 +78,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the required inventory coverage check runs
       Then it rejects the incomplete inventory and names those handlers
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: An explicit limitation cannot replace proof of a required guarantee
       Given every host disposition is present but one required guarantee is recorded only as unavailable
       When the change completion evidence is evaluated
@@ -287,7 +287,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the builder requests Safeword status
       Then the optional skill is reported unavailable with its registration failure and the separately proved guard is reported active
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Exhausted continuation cannot be advertised as unlimited enforcement
       Given a verified host continuation mechanism has reached its enforced continuation limit
       When Safeword evaluates the outstanding verification requirement
