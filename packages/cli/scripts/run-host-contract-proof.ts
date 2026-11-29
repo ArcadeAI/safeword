@@ -555,7 +555,7 @@ export function assertFeatureExamples(actual: FeatureResult['elements'], group: 
   const expected = headlessFeatureCases().filter(row =>
     group === 'lifecycle'
       ? row.tags.includes('@consistent-host-contract.TBU2.R2')
-      : row.name === 'A newly shipped component cannot disappear from coverage',
+      : row.tags.includes('@headless-source-coverage'),
   );
   assert.ok(expected.length, `No ${group} cases in the headless contract`);
   for (const row of actual) {

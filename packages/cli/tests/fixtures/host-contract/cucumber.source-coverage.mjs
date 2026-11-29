@@ -4,7 +4,7 @@ import { hostContractFeature } from './native-contract-cases.js';
 
 export default {
   paths: [hostContractFeature],
-  name: ['^A newly shipped component cannot disappear from coverage$'],
+  tags: '@headless-source-coverage',
   import: [
     path.resolve(
       import.meta.dirname,

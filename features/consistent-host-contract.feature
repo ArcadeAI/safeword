@@ -47,7 +47,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.SWM1.R2
   Rule: consistent-host-contract.SWM1.R2 — Every supported agent is accounted for automatically
 
-    @surface.safeword-cli
+    @surface.safeword-cli @headless-source-coverage
     Scenario: Coverage includes every supported host without an author checklist
       Given a shared behavior has a disposition for every supported host
       When the maintainer runs the required coverage check without selecting hosts
@@ -59,7 +59,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the required coverage check runs
       Then it rejects the change and identifies the missing behavior and host
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario Outline: A newly shipped component cannot disappear from coverage
       Given a new canonical "<component>" is present but absent from the derived host coverage
       When the required coverage check runs
@@ -72,7 +72,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | native command wrapper |
         | helper-agent entrypoint |
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: The inventory includes handlers beyond the five common events
       Given shipped session-end, asynchronous, and shell handlers have no contract classification
       When the required inventory coverage check runs
