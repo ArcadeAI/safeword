@@ -1,9 +1,10 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it } from 'vitest';
 
 import {
+  createCleanContractReader,
   createContractRepoFixture,
   runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
@@ -23,6 +24,11 @@ function report(root: string) {
     };
   };
 }
+const clean = createCleanContractReader(report);
+beforeAll(() => {
+  expect(clean().findings).toEqual([]);
+}, 60_000);
+
 const ids = ['v2.enrollment', 'v2.ticket.observation', 'v2.worker.prompt', 'v2.worker.context'];
 it.each([
   [
@@ -102,7 +108,6 @@ it.each([
     roots.push(root);
     const file = nodePath.join(root, path),
       original = readFileSync(file, 'utf8');
-    expect(report(root).findings).toEqual([]);
     expect(original).toContain(from);
     writeFileSync(
       file,
@@ -118,9 +123,7 @@ it.each([
   },
 );
 it('accounts for enrollment, ticket observation and both worker callbacks with their owners', () => {
-  const root = createContractRepoFixture();
-  roots.push(root);
-  const current = report(root);
+  const current = clean();
   expect(
     current.data.callback_boundaries?.map(row => [row.id, row.disposition, row.owner]),
     'V2_BOUNDARY_ACCOUNTING_MISSING',
