@@ -15,6 +15,10 @@ import {
   portableCases,
 } from '../tests/fixtures/host-contract/native-contract-cases.js';
 import {
+  assertCursorCliAuthorityInventory,
+  collectCursorCliAuthority,
+} from './lib/cursor-cli-authority-proof.js';
+import {
   assertHeadlessContinuation,
   runArchitectureReceiptControls,
 } from './lib/headless-completion-controls.js';
@@ -28,6 +32,7 @@ import { propagationLanes } from './lib/resource-propagation.js';
 interface CompletedNativeCases {
   directory: string;
   ids: string[];
+  cursorAuthority?: string[];
   reports: Record<string, string>;
 }
 
@@ -293,12 +298,14 @@ function runNativeProof(args: readonly string[], completed?: CompletedNativeCase
   );
   const group = nativeGroups[proof as keyof typeof nativeGroups];
   if (group) {
-    return nativeResult(repoRoot, report, scenarios, result.status, {
+    const featureStatus = nativeResult(repoRoot, report, scenarios, result.status, {
       cases: group.cases(),
       runtime: group.runtime,
       host: group.host,
       completed,
     });
+    if (featureStatus !== 0 || proof !== 'native-cursor-cli') return featureStatus;
+    return runCursorAuthority(reportDirectory, completed);
   }
   return standaloneNativeResult(proof, {
     repoRoot,
@@ -306,6 +313,27 @@ function runNativeProof(args: readonly string[], completed?: CompletedNativeCase
     scenarios,
     status: result.status,
   });
+}
+
+function runCursorAuthority(reportDirectory: string, completed?: CompletedNativeCases): number {
+  try {
+    const directory = completed?.directory ?? reportDirectory;
+    const control = collectCursorCliAuthority(directory);
+    if (completed) {
+      completed.cursorAuthority = control.ids;
+      completed.reports[control.file] = control.digest;
+    }
+    console.log(`Cursor CLI authority cases passed: ${nodePath.join(directory, control.file)}`);
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(message);
+    return /NATIVE_GUARD_DISPATCH_MISSING|ALLOWED_SIDE_EFFECT_MISSING|CURSOR_CLI_ENROLLMENT_LEAK/u.test(
+      message,
+    )
+      ? 2
+      : 3;
+  }
 }
 
 function standaloneNativeResult(
@@ -610,6 +638,7 @@ function runHeadlessQualification(): number {
     const native = runNativeProof(['--proof', proof, '--require-targets'], completed);
     if (native !== 0) return native;
   }
+  assertCursorCliAuthorityInventory(completed.cursorAuthority ?? []);
   const expected = [...claudeCases(), ...cursorCliCases(), ...codexCases()].map(row => row.id);
   assert.equal(new Set(expected).size, expected.length, 'Duplicate required Cucumber case');
   assert.deepEqual(
@@ -696,6 +725,7 @@ function runHeadlessQualification(): number {
         source_head: sourceHead,
         purpose: 'diagnostic-only',
         admission_eligible: false,
+        cursor_cli_authority_controls: completed.cursorAuthority,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
         native_evidence_example_lines: nativeEvidenceLines,
         lifecycle_example_lines: lifecycleLines,

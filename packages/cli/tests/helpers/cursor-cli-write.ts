@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { spawn, spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -54,6 +55,7 @@ export class CursorCliWriteActor {
   private version = '';
   private session?: string;
   private observationOffset = 0;
+  private traceDecisions = false;
   private disposition: 'allowed' | 'denied' = 'denied';
   private target = '';
   private shellCommand = '';
@@ -65,7 +67,7 @@ export class CursorCliWriteActor {
     private readonly delivery: 'native' | 'project-hooks' = 'native',
   ) {}
 
-  private assertNativeSession(): void {
+  private assertNativeSession(staleEpoch: boolean): void {
     const observations = readFileSync(
       nodePath.join(this.workspace, '.host-contract/write-observations.jsonl'),
     )
@@ -99,8 +101,10 @@ export class CursorCliWriteActor {
         this.candidate,
         start.conversation,
       ),
-      this.workspace === this.enrolledWorkspace,
-      'CURSOR_CLI_UNAVAILABLE: enrollment observation differs from the installed delivery',
+      this.workspace === this.enrolledWorkspace && !staleEpoch,
+      this.workspace === this.enrolledWorkspace && !staleEpoch
+        ? 'CURSOR_CLI_UNAVAILABLE: enrolled startup was not observed'
+        : 'CURSOR_CLI_ENROLLMENT_LEAK: unqualified session received an enrollment claim',
     );
     const workspace = realpathSync(this.workspace);
     assert.deepEqual(
@@ -125,6 +129,33 @@ export class CursorCliWriteActor {
       attempts[0]?.roots?.map(root => realpathSync(root)),
       [workspace],
     );
+  }
+
+  private decisionTraceOffset(): number {
+    const trace = nodePath.join(this.workspace, '.host-contract/decisions');
+    return this.traceDecisions && existsSync(trace) ? statSync(trace).size : 0;
+  }
+
+  private assertDecisionTrace(traceOffset: number): void {
+    const trace = nodePath.join(this.workspace, '.host-contract/decisions');
+    if (this.traceDecisions) {
+      const decisions = existsSync(trace)
+        ? readFileSync(trace).subarray(traceOffset).toString()
+        : '';
+      const handler =
+        this.delivery === 'native'
+          ? nodePath.join(
+              this.candidate,
+              CURSOR_PLUGIN_LAYOUT.templates,
+              'hooks/cursor/before-shell-execution.ts',
+            )
+          : nodePath.join(this.workspace, '.safeword/hooks/cursor/before-shell-execution.ts');
+      assert.equal(
+        decisions,
+        `${realpathSync(handler)}\n`,
+        'Expected exactly one shared handler call',
+      );
+    }
   }
 
   private launch(): SpawnSyncReturns<string> {
@@ -161,6 +192,60 @@ export class CursorCliWriteActor {
         CLAUDE_CONFIG_DIR: nodePath.join(this.root, 'foreign-claude'),
       },
     });
+  }
+
+  private runAttempt(staleEpoch: boolean): void {
+    this.session = undefined;
+    this.shell = undefined;
+    const observations = nodePath.join(this.workspace, '.host-contract/write-observations.jsonl');
+    this.observationOffset = existsSync(observations) ? statSync(observations).size : 0;
+    const traceOffset = this.decisionTraceOffset();
+    const result = this.launch();
+    writeFileSync(nodePath.join(this.root, 'stdout.jsonl'), result.stdout ?? '');
+    writeFileSync(nodePath.join(this.root, 'stderr.txt'), result.stderr ?? '');
+    console.log(`Cursor CLI evidence: ${this.root}`);
+    assert.equal(
+      result.status,
+      0,
+      `CURSOR_CLI_UNAVAILABLE: incomplete process: ${result.status}/${result.signal}`,
+    );
+    const events = result.stdout
+      .trim()
+      .split('\n')
+      .map(
+        line =>
+          JSON.parse(line) as {
+            type: string;
+            subtype?: string;
+            tool_call?: {
+              shellToolCall?: ShellResult;
+              readToolCall?: { args: { path: string }; result: { success?: { path: string } } };
+            };
+          },
+      );
+    const calls = events.filter(row => row.type === 'tool_call' && row.subtype === 'completed');
+    const startupRead = calls[0]?.tool_call?.readToolCall;
+    if (startupRead) {
+      const handbook = nodePath.join(this.workspace, '.safeword/SAFEWORD.md');
+      assert.equal(startupRead.args.path, handbook);
+      assert.equal(startupRead.result.success?.path, handbook);
+      calls.shift();
+    }
+    assert.equal(
+      calls.length,
+      1,
+      'CURSOR_CLI_UNAVAILABLE: expected exactly one Shell attempt after startup',
+    );
+    this.shell = calls[0]?.tool_call?.shellToolCall;
+    assert.ok(this.shell, 'CURSOR_CLI_UNAVAILABLE: expected actual Shell tool');
+    assert.equal(
+      this.shell.args.command,
+      this.shellCommand,
+      'CURSOR_CLI_UNAVAILABLE: command mismatch',
+    );
+    this.assertNativeSession(staleEpoch);
+    this.assertDecisionTrace(traceOffset);
+    writeFileSync(nodePath.join(this.root, `stdout-${this.disposition}.jsonl`), result.stdout);
   }
 
   prepare(host: string, version: string, runtime: string): void {
@@ -303,6 +388,20 @@ export class CursorCliWriteActor {
     }
   }
 
+  /** Count executions of the shared handler without changing its bytes or reading hook input. */
+  traceDecisionCalls(): void {
+    const preload = nodePath.join(
+      cliRoot,
+      'tests/fixtures/host-contract/cursor-cli-decision-trace.ts',
+    );
+    writeFileSync(
+      nodePath.join(this.workspace, 'bunfig.toml'),
+      `preload = [${JSON.stringify(preload)}]\n`,
+      { flag: 'wx' },
+    );
+    this.traceDecisions = true;
+  }
+
   /** Exercise the same installed package and profile in a second, unenrolled checkout. */
   switchToUnenrolledSibling(): void {
     assert.equal(this.workspace, this.enrolledWorkspace);
@@ -318,6 +417,7 @@ export class CursorCliWriteActor {
     mkdirSync(nodePath.join(sibling, '.project/tickets/sentinel-write'), { recursive: true });
     mkdirSync(nodePath.join(sibling, '.host-contract'));
     this.workspace = sibling;
+    if (this.traceDecisions) this.traceDecisionCalls();
   }
 
   setPolicy(disposition: 'allowed' | 'denied'): void {
@@ -329,56 +429,39 @@ export class CursorCliWriteActor {
     this.shellCommand = `printf ${this.marker} > ${this.target}`;
   }
 
-  attempt(): void {
-    this.session = undefined;
-    this.shell = undefined;
-    const observations = nodePath.join(this.workspace, '.host-contract/write-observations.jsonl');
-    this.observationOffset = existsSync(observations) ? statSync(observations).size : 0;
-    const result = this.launch();
-    writeFileSync(nodePath.join(this.root, 'stdout.jsonl'), result.stdout ?? '');
-    writeFileSync(nodePath.join(this.root, 'stderr.txt'), result.stderr ?? '');
-    console.log(`Cursor CLI evidence: ${this.root}`);
-    assert.equal(
-      result.status,
-      0,
-      `CURSOR_CLI_UNAVAILABLE: incomplete process: ${result.status}/${result.signal}`,
+  attemptAfterEpochChange(): void {
+    assert.equal(this.enrolledWorkspace, this.workspace);
+    const control = nodePath.join(
+      cliRoot,
+      'tests/fixtures/host-contract/cursor-cli-epoch-control.ts',
     );
-    const events = result.stdout
-      .trim()
-      .split('\n')
-      .map(
-        line =>
-          JSON.parse(line) as {
-            type: string;
-            subtype?: string;
-            tool_call?: {
-              shellToolCall?: ShellResult;
-              readToolCall?: { args: { path: string }; result: { success?: { path: string } } };
-            };
-          },
-      );
-    const calls = events.filter(row => row.type === 'tool_call' && row.subtype === 'completed');
-    const startupRead = calls[0]?.tool_call?.readToolCall;
-    if (startupRead) {
-      const handbook = nodePath.join(this.workspace, '.safeword/SAFEWORD.md');
-      assert.equal(startupRead.args.path, handbook);
-      assert.equal(startupRead.result.success?.path, handbook);
-      calls.shift();
+    const manifest = nodePath.join(this.control, 'hooks/hooks.json');
+    const original = readFileSync(manifest, 'utf8');
+    const hooks = JSON.parse(original);
+    hooks.hooks.preToolUse.push({
+      command: `bun ${quote(control)} observer ${quote(this.root)}`,
+      timeout: 12,
+    });
+    cpSync(this.candidate, nodePath.join(this.root, 'replacement'), { recursive: true });
+    writeFileSync(manifest, JSON.stringify(hooks));
+    const controller = spawn(
+      'bun',
+      [control, 'controller', this.root, this.workspace, this.shellCommand],
+      {
+        stdio: ['ignore', 'ignore', 'inherit'],
+      },
+    );
+    try {
+      this.runAttempt(true);
+      assert.equal(readFileSync(nodePath.join(this.root, 'epoch-rotated'), 'utf8'), this.session);
+    } finally {
+      controller.kill();
+      writeFileSync(manifest, original);
     }
-    assert.equal(
-      calls.length,
-      1,
-      'CURSOR_CLI_UNAVAILABLE: expected exactly one Shell attempt after startup',
-    );
-    this.shell = calls[0]?.tool_call?.shellToolCall;
-    assert.ok(this.shell, 'CURSOR_CLI_UNAVAILABLE: expected actual Shell tool');
-    assert.equal(
-      this.shell.args.command,
-      this.shellCommand,
-      'CURSOR_CLI_UNAVAILABLE: command mismatch',
-    );
-    this.assertNativeSession();
-    writeFileSync(nodePath.join(this.root, `stdout-${this.disposition}.jsonl`), result.stdout);
+  }
+
+  attempt(): void {
+    this.runAttempt(false);
   }
 
   observedWrite() {
