@@ -311,13 +311,13 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given a permitted host alternative is already active and needs no user action
       When the workflow is evaluated again without a relevant change
       Then it proceeds through that alternative without another warning or decision request
-
+    @headless-protection-status
     Scenario: Technical proof remains available on demand
       Given normal workflow execution required no host-specific coordination
       When the technical builder requests protection details
       Then the response identifies the chosen mechanism and the applicable evidence for each guarantee
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A repair requiring user trust does not silently bypass authorization
       Given a required host hook needs the user's trust decision before it can run
       When Safeword attempts automatic integration recovery
@@ -326,12 +326,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.NTB1.R2
   Rule: consistent-host-contract.NTB1.R2 — An unmet guarantee has an honest recovery path
 
-    @rejection
+    @rejection @headless-admission
     Scenario: An impossible required guarantee produces actionable recovery
       Given no host mechanism or permitted alternative can enforce a required workflow guarantee
       When the builder requests that workflow
       Then Safeword names the unmet outcome, what remains usable, and a concrete recommended next action without claiming completion
-
+    @headless-admission @selected-repair
     Scenario: Recoverable integration failure is repaired without asking for design choices
       Given protection is unavailable because a selected host has safely repairable stale Safeword-owned delivery
       When the normal repair operation succeeds and protection is verified
@@ -352,7 +352,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.TBU2.R1
   Rule: consistent-host-contract.TBU2.R1 — Framework delivery derives from shared content
-
+    @headless-native-evidence
     Scenario: A host loads bundled content without an unnecessary generated copy
       Given a selected host can discover the canonical bundled skill and its resources directly
       When Safeword installs the native plugin

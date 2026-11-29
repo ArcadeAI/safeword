@@ -144,9 +144,12 @@ interface SelectionWorld extends SafewordWorld {
   sibling?: { installation: string; config: Buffer };
 }
 
-After({ tags: '@consistent-host-contract.TBU2.R2' }, function (this: SelectionWorld) {
-  if (this.selection) rmSync(this.selection.root, { recursive: true, force: true });
-});
+After(
+  { tags: '@consistent-host-contract.TBU2.R2 or @selected-repair' },
+  function (this: SelectionWorld) {
+    if (this.selection) rmSync(this.selection.root, { recursive: true, force: true });
+  },
+);
 
 function prepareSelection(world: SelectionWorld) {
   const descriptor =
@@ -389,5 +392,48 @@ Then(
           row.id === 'safeword-explain' && row.state === 'active',
       ),
     );
+  },
+);
+
+Given(
+  'protection is unavailable because a selected host has safely repairable stale Safeword-owned delivery',
+  { timeout: 180_000 },
+  function (this: SelectionWorld) {
+    prepareSelection(this);
+    const fixture = this.selection;
+    assert.ok(fixture);
+    assert.equal(fixture.run('install').state, 'changed');
+    fixture.verifyActive();
+    const config = JSON.parse(readFileSync(fixture.config, 'utf8'));
+    assert.equal(config.plugins.length, 2);
+    config.plugins = ['unrelated'];
+    writeFileSync(fixture.config, JSON.stringify(config));
+    const status = fixture.run('status', [], 2);
+    assert.equal(status.state, 'action_required');
+    assert.equal(
+      status.data.surfaces.find((surface: { name: string }) => surface.name === 'opencode')?.data
+        .activated,
+      false,
+    );
+  },
+);
+When(
+  'the normal repair operation succeeds and protection is verified',
+  { timeout: 180_000 },
+  function (this: SelectionWorld) {
+    assert.ok(this.selection);
+    const result = this.selection.run('install');
+    assert.equal(result.state, 'changed');
+    this.selection.verifyActive();
+  },
+);
+Then(
+  'the workflow resumes with the restored guarantee without asking the user how to package or translate it',
+  function (this: SelectionWorld) {
+    assert.ok(this.selection);
+    const plugins = JSON.parse(readFileSync(this.selection.config, 'utf8')).plugins;
+    assert.ok(plugins.includes('unrelated'));
+    assert.equal(plugins.length, 2);
+    assert.equal(existsSync(this.selection.probe), false);
   },
 );

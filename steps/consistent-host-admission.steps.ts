@@ -38,6 +38,7 @@ interface AdmissionWorld {
     data: {
       surfaces: {
         name: string;
+        state: string;
         data: { installed: boolean; activated: boolean; conformant: boolean };
       }[];
     };
@@ -60,7 +61,7 @@ function cli(world: AdmissionWorld, args: string[], env: NodeJS.ProcessEnv) {
 }
 
 Given(
-  /^(?:a project has a selected OpenCode package installed|a package and capability declaration are structurally valid but installed-host conformance did not run)$/,
+  /^(?:a project has a selected OpenCode package installed|a package and capability declaration are structurally valid but installed-host conformance did not run|no host mechanism or permitted alternative can enforce a required workflow guarantee)$/,
   { timeout: 60_000 },
   function (this: AdmissionWorld) {
     this.root = mkdtempSync(path.join(tmpdir(), 'safeword-unlisted-'));
@@ -262,3 +263,31 @@ When('release evidence is evaluated for its claimed enforcement', function (this
 Then('the claim is rejected as missing runtime proof', function (this: AdmissionWorld) {
   assert.throws(this.evaluateRelease, /Missing qualification reports/u);
 });
+
+When('the builder requests that workflow', function (this: AdmissionWorld) {
+  // Request the pre-action protection available for this selected package on an unsupported release.
+  const run = cli(
+    this,
+    ['status', '--json', '--no-input', '--offline', '--agents=opencode'],
+    this.environment('2.999.0'),
+  );
+  assert.equal(run.status, 2, run.stderr);
+  this.status = JSON.parse(run.stdout);
+});
+Then(
+  'Safeword names the unmet outcome, what remains usable, and a concrete recommended next action without claiming completion',
+  function (this: AdmissionWorld) {
+    assert.equal(this.status.state, 'action_required');
+    const project = this.status.data.surfaces.find(row => row.name === 'project');
+    assert.equal(project?.state, 'healthy');
+    const host = this.status.data.surfaces.find(row => row.name === 'opencode');
+    assert.equal(host?.data.installed, true);
+    assert.equal(host.data.activated, false);
+    assert.equal(host.data.conformant, false);
+    assert.ok(
+      this.status.next_actions.some(action =>
+        /update Safeword.*restart OpenCode/iu.test(action.instruction),
+      ),
+    );
+  },
+);

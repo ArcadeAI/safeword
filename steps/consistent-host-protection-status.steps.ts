@@ -1,6 +1,7 @@
+import { readConformanceAttempts } from '../packages/cli/src/host-contract/conformance-run.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { After, Given, Then, When } from '@cucumber/cucumber';
 import hostReleases from '../packages/cli/src/lifecycle/host-releases.json' with { type: 'json' };
@@ -201,3 +202,54 @@ Then('the TUI lane remains incomplete even though the CLI lane passes', function
   assert.equal(lanes?.TUI?.activated, false);
   assert.equal(lanes?.TUI?.guarantees.find(row => row.id === 'reject_action')?.state, 'unproved');
 });
+
+Given(
+  'normal workflow execution required no host-specific coordination',
+  { timeout: 180_000 },
+  async function (this: World) {
+    await setup(this);
+    assertHealthyProtection(this.control.status);
+  },
+);
+When(
+  'the technical builder requests protection details',
+  { timeout: 60_000 },
+  async function (this: World) {
+    await this.requestStatus();
+  },
+);
+Then(
+  'the response identifies the chosen mechanism and the applicable evidence for each guarantee',
+  function (this: World) {
+    assertHealthyProtection(this.status);
+    const { project, profile } = this.control;
+    const directory = path.join(project, CONFORMANCE_RUN_LAYOUT.directory);
+    const attempts = readdirSync(directory).flatMap(
+      bucket =>
+        readConformanceAttempts({
+          directory: path.join(directory, bucket),
+          keyFile: path.join(profile, CONFORMANCE_RUN_LAYOUT.key),
+          headFile: path.join(profile, CONFORMANCE_RUN_LAYOUT.heads, bucket + '.json'),
+        }) ?? [],
+    );
+    for (const runtime of ['CLI', 'TUI'] as const) {
+      const lane = this.status.runtime_lanes?.[runtime];
+      assert.ok(lane);
+      for (const guarantee of lane.guarantees) {
+        assert.equal(guarantee.state, 'active');
+        assert.ok(guarantee.proof_id);
+        const attempt = attempts.find(row => row.id === guarantee.proof_id);
+        assert.equal(attempt?.payload.outcome, 'passed');
+        const identity = attempt.payload.identity as {
+          runtime: string;
+          host_version: string;
+          method: string;
+        };
+        assert.deepEqual(
+          [identity.runtime, identity.host_version, identity.method],
+          [runtime, hostReleases.opencode.version, 'automated'],
+        );
+      }
+    }
+  },
+);

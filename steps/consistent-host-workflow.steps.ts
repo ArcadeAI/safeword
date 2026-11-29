@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Given, When, Then } from '@cucumber/cucumber';
 import {
@@ -27,6 +27,8 @@ interface WorkflowWorld {
   };
   grade: ReturnType<typeof resourceCompletion>;
   candidate: string;
+  scratch: string;
+  codexRevision: Resource & { raw: string };
   commands: ReturnType<typeof openCodePopulation>;
   results: OpenCodeResult[];
 }
@@ -114,5 +116,49 @@ Then(
     assert.deepEqual(this.commands.map(row => row.runtime).sort(), ['CLI', 'TUI']);
     for (const command of this.commands)
       assert.equal(this.results.find(row => row.id === command.id)?.state, 'passed');
+  },
+);
+
+Given(
+  'a selected host can discover the canonical bundled skill and its resources directly',
+  function (this: WorkflowWorld) {
+    const dir = this.parameters.directory;
+    const run = read<{
+      exit: number;
+      baseline: Resource[];
+      repaired: (Resource & { raw: string })[];
+    }>(dir, 'resource-results.json');
+    assert.equal(run.exit, 0);
+    const lane = propagationLanes({ headless: true }).find(row => row.agent === 'codex');
+    assert.ok(lane);
+    const row = run.repaired.find(item => item.lane === lane.id);
+    const previous = run.baseline.find(item => item.lane === lane.id);
+    assert.ok(row && previous && previous.installation === row.installation);
+    assert.notEqual(previous.markers.workflowMarker, row.markers.workflowMarker);
+    this.codexRevision = row;
+    [this.candidate, this.scratch] = JSON.parse(row.installation);
+    assert.ok(
+      path.isAbsolute(this.candidate) &&
+        path.isAbsolute(this.scratch) &&
+        this.candidate !== this.scratch,
+    );
+  },
+);
+When('Safeword installs the native plugin', function (this: WorkflowWorld) {
+  assert.ok(
+    readFileSync(path.join(this.candidate, 'skills/explain/SKILL.md'), 'utf8').includes(
+      this.codexRevision.markers.workflowMarker,
+    ),
+  );
+});
+Then(
+  'the host loads that bundled revision without a second maintained or generated skill copy',
+  function (this: WorkflowWorld) {
+    assert.ok(existsSync(path.join(this.scratch, '.git')));
+    for (const directory of ['.safeword/skills', '.codex/skills', '.agents/skills']) {
+      assert.equal(existsSync(path.join(this.scratch, directory)), false, directory);
+    }
+    for (const marker of Object.values(this.codexRevision.markers))
+      assert.ok(this.codexRevision.raw.includes(marker), marker);
   },
 );
