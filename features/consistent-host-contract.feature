@@ -121,7 +121,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given a host integration dispatches a protected action without consulting the shared decision boundary
       When the required policy-boundary checks exercise that route
       Then the checks reject the route because the denied action reaches the side-effect boundary
-
+    @headless-native-evidence
     Scenario: A route applying the shared decision passes boundary validation
       Given a host route uses the shared decision boundary and blocks its denied sentinel write while permitting its allowed sentinel write
       When the required policy-boundary checks exercise that route
@@ -133,7 +133,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the required policy ownership checks run
       Then the change fails with the competing rule owner identified
 
-    @rejection
+    @rejection @headless-admission
     Scenario: A package declaration cannot substitute for runtime proof
       Given a package and capability declaration are structurally valid but installed-host conformance did not run
       When release evidence is evaluated for its claimed enforcement
@@ -176,7 +176,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When Safeword adapts the behavior
       Then the alternative is used with only its permitted guarantee reported
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: An adapter cannot invent a weaker fallback
       Given the required mechanism is unavailable and shared policy permits no weaker alternative
       And the host adapter offers advisory guidance instead
@@ -301,7 +301,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.NTB1.R1
   Rule: consistent-host-contract.NTB1.R1 — Routine host differences need no user coordination
-
+    @headless-native-evidence
     Scenario: Routine adaptation needs no packaging or host checklist decisions
       Given each supported agent has a verified implementation of the requested shared workflow
       When the builder requests that workflow change without naming agents or mechanisms
@@ -357,7 +357,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given a selected host can discover the canonical bundled skill and its resources directly
       When Safeword installs the native plugin
       Then the host loads that bundled revision without a second maintained or generated skill copy
-
+    @headless-native-evidence
     Scenario: Necessary format translation preserves canonical content
       Given a selected host requires a native wrapper to discover a shared workflow
       When Safeword derives and installs that wrapper
@@ -391,7 +391,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Cursor | 2026.11.05-86047df   | CLI     |
         | Cursor | 3.29.9              | IDE     |
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: Duplicate native and compatibility registration is rejected
       Given a native plugin already supplies a workflow and a compatibility bridge would register a second active copy
       When Safeword reconciles framework delivery

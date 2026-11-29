@@ -5,6 +5,10 @@ import path from 'node:path';
 import { After, Given, When, Then } from '@cucumber/cucumber';
 
 import {
+  assertClaudePluginAssetReferences,
+  type GeneratedClaudePluginAsset,
+} from '../packages/cli/src/claude-plugin/catalogue.js';
+import {
   adapter,
   checkOwners,
   commitOwners,
@@ -19,6 +23,8 @@ import {
 import { restoreParallelIntakeOwner } from '../packages/cli/tests/helpers/parallel-intake-owner.js';
 
 interface OwnerWorld {
+  claudeAssets: GeneratedClaudePluginAsset[];
+  reconcileAssets(): void;
   ownerCheckout: string;
   baseline: string;
   candidate: string;
@@ -185,6 +191,35 @@ Then(
   },
 );
 
+Given(
+  'a native plugin already supplies a workflow and a compatibility bridge would register a second active copy',
+  function (this: OwnerWorld) {
+    const relativePath = 'skills/explain/SKILL.md';
+    this.claudeAssets = [
+      {
+        relativePath,
+        content: readFileSync(path.resolve(import.meta.dirname, '../plugin', relativePath), 'utf8'),
+      },
+    ];
+    assertClaudePluginAssetReferences(this.claudeAssets);
+    this.claudeAssets.push({
+      relativePath: 'commands/explain.md',
+      content: 'Follow the installed skill in skills/explain/SKILL.md.',
+    });
+  },
+);
+When('Safeword reconciles framework delivery', function (this: OwnerWorld) {
+  this.reconcileAssets = () => assertClaudePluginAssetReferences(this.claudeAssets);
+});
+Then(
+  'it rejects competing activation and identifies the single intended delivery owner',
+  function (this: OwnerWorld) {
+    assert.throws(
+      this.reconcileAssets,
+      /Duplicate Claude plugin invocation explain: skills\/explain\/SKILL\.md and commands\/explain\.md/u,
+    );
+  },
+);
 After({ tags: '@headless-source-coverage' }, function (this: OwnerWorld) {
   if (this.ownerCheckout)
     rmSync(path.dirname(this.ownerCheckout), { recursive: true, force: true });

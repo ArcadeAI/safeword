@@ -6,6 +6,7 @@ export default {
   paths: [hostContractFeature],
   tags: '@headless-native-evidence',
   import: [
+    path.resolve(import.meta.dirname, '../../../../../steps/consistent-host-workflow.steps.ts'),
     path.resolve(import.meta.dirname, '../../../../../steps/consistent-host-status.steps.ts'),
     path.resolve(
       import.meta.dirname,

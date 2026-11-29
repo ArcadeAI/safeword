@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { Given, When, Then } from '@cucumber/cucumber';
+import {
+  openCodePopulation,
+  gradeOpenCodePopulation,
+  type OpenCodeResult,
+} from '../packages/cli/scripts/lib/opencode-population.js';
+import {
+  propagationLanes,
+  resourceCompletion,
+  type ResourceObservation,
+} from '../packages/cli/scripts/lib/resource-propagation.js';
+import { openCodeV2PayloadDigest } from '../packages/cli/src/opencode/v2-enrollment.js';
+import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../packages/cli/src/schema.js';
+
+type Resource = ResourceObservation & { installation: string };
+interface WorkflowWorld {
+  parameters: { directory: string };
+  revisions: Resource['markers'][];
+  observations: {
+    baseline: Resource[];
+    repaired: Resource[];
+    required: ReturnType<typeof propagationLanes>;
+    exit: number;
+  };
+  grade: ReturnType<typeof resourceCompletion>;
+  candidate: string;
+  commands: ReturnType<typeof openCodePopulation>;
+  results: OpenCodeResult[];
+}
+function read<T>(directory: string, file: string): T {
+  assert.ok(path.isAbsolute(directory));
+  return JSON.parse(readFileSync(path.join(directory, file), 'utf8'));
+}
+
+Given(
+  'each supported agent has a verified implementation of the requested shared workflow',
+  function (this: WorkflowWorld) {
+    const dir = this.parameters.directory;
+    this.revisions = read<{ canonical: Resource['markers'][] }>(dir, 'inputs.json').canonical;
+    this.observations = read(dir, 'resource-results.json');
+    assert.equal(this.observations.exit, 0);
+    const lanes = propagationLanes({ headless: true });
+    assert.deepEqual(this.observations.required, lanes);
+    assert.deepEqual(resourceCompletion(lanes, this.revisions[0]!, this.observations.baseline), {
+      exit: 0,
+      failures: [],
+    });
+  },
+);
+When(
+  'the builder requests that workflow change without naming agents or mechanisms',
+  function (this: WorkflowWorld) {
+    const final = this.revisions.at(-1);
+    assert.ok(final && this.revisions[0]?.workflowMarker !== final.workflowMarker);
+    this.grade = resourceCompletion(
+      propagationLanes({ headless: true }),
+      final,
+      this.observations.repaired,
+    );
+  },
+);
+Then(
+  'Safeword covers every supported host without requesting packaging, hook, or fallback choices',
+  function (this: WorkflowWorld) {
+    assert.deepEqual(this.grade, { exit: 0, failures: [] });
+    for (const row of this.observations.repaired)
+      assert.equal(
+        row.installation,
+        this.observations.baseline.find(old => old.lane === row.lane)?.installation,
+      );
+  },
+);
+
+Given(
+  'a selected host requires a native wrapper to discover a shared workflow',
+  function (this: WorkflowWorld) {
+    const config = process.env.SAFEWORD_OPENCODE_TEST_CONFIG;
+    assert.ok(config);
+    this.candidate = JSON.parse(readFileSync(config, 'utf8')).v2CandidatePackage;
+    const commands = read<{ name: string; workflow: string }[]>(this.candidate, layout.commands);
+    assert.deepEqual(
+      commands.filter(row => row.name === 'bdd').map(row => row.workflow),
+      ['bdd'],
+    );
+    const skills = read<{ name: string; relativePath: string }[]>(this.candidate, layout.catalogue);
+    assert.deepEqual(
+      skills
+        .filter(row => row.name === 'bdd')
+        .map(row => path.join(layout.skills, row.relativePath)),
+      ['skills/bdd/SKILL.md'],
+    );
+  },
+);
+When('Safeword derives and installs that wrapper', function (this: WorkflowWorld) {
+  const report = read<{
+    candidate_payload_sha256: string;
+    results: OpenCodeResult[];
+    exit: number;
+  }>(this.parameters.directory, 'opencode-cases.json');
+  assert.equal(report.candidate_payload_sha256, openCodeV2PayloadDigest(this.candidate));
+  assert.equal(report.exit, 0);
+  const required = openCodePopulation();
+  assert.equal(gradeOpenCodePopulation(required, report.results), 0);
+  this.commands = required.filter(row => row.kind === 'commands');
+  this.results = report.results;
+});
+Then(
+  'invoking the native entrypoint loads the canonical workflow and resolves its packaged resources',
+  function (this: WorkflowWorld) {
+    // The native command actor checks the command argument, loaded workflow, guide and helper origin.
+    assert.deepEqual(this.commands.map(row => row.runtime).sort(), ['CLI', 'TUI']);
+    for (const command of this.commands)
+      assert.equal(this.results.find(row => row.id === command.id)?.state, 'passed');
+  },
+);

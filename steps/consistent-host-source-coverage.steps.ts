@@ -32,6 +32,63 @@ interface CoverageWorld extends SafewordWorld {
 }
 
 Given(
+  'the required mechanism is unavailable and shared policy permits no weaker alternative',
+  { timeout: 60_000 },
+  function (this: CoverageWorld) {
+    this.checkout = createContractRepoFixture();
+    const baseline = runContractRepoCheck(this.checkout);
+    assert.equal(baseline.status, 0);
+    const { behavior_adoptions } = JSON.parse(baseline.output).data;
+    const routes = behavior_adoptions.filter(
+      (row: { host: string; behavior_id: string }) =>
+        row.host === 'claude' && row.behavior_id === 'quality.pre-tool',
+    );
+    assert.ok(routes.length > 0);
+    for (const row of routes) assert.deepEqual(row.guarantees, ['reject_action']);
+  },
+);
+
+Given('the host adapter offers advisory guidance instead', function (this: CoverageWorld) {
+  assert.ok(this.checkout);
+  const registry = path.join(this.checkout, 'packages/cli/src/lifecycle/integrations.ts');
+  appendFileSync(
+    registry,
+    "\nconst advisory = PRODUCTION_INTEGRATIONS.find(row => row.id === 'claude')!.capabilities;\n(advisory.lifecycle as Record<string,string>).pre_tool = 'observe';\n",
+  );
+});
+
+When(
+  'Safeword evaluates the guarantee for that adapter',
+  { timeout: 60_000 },
+  function (this: CoverageWorld) {
+    assert.ok(this.checkout);
+    this.check = runContractRepoCheck(this.checkout);
+  },
+);
+
+Then(
+  'the required guarantee remains unmet and is not reported as enforced',
+  function (this: CoverageWorld) {
+    assert.equal(this.check?.status, 2);
+    const result = JSON.parse(this.check.output);
+    assert.ok(
+      result.findings.some(
+        (row: { code: string; metadata?: { behavior_id: string; host: string } }) =>
+          row.code === 'HOST_CONTRACT_BINDING_CAPABILITY_UNSUPPORTED' &&
+          row.metadata?.behavior_id === 'quality.pre-tool' &&
+          row.metadata.host === 'claude',
+      ),
+    );
+    assert.ok(
+      !result.data.behavior_adoptions.some(
+        (row: { behavior_id: string; host: string }) =>
+          row.behavior_id === 'quality.pre-tool' && row.host === 'claude',
+      ),
+    );
+  },
+);
+
+Given(
   'one supported host has no disposition for a shared behavior',
   { timeout: 60_000 },
   function (this: CoverageWorld) {

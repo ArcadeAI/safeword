@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { openCodeV2PayloadDigest } from '../packages/cli/src/opencode/v2-enrollment.js';
+import { verifyOpenCodeReleaseEvidence } from '../packages/cli/scripts/lib/opencode-release-evidence.js';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,6 +17,7 @@ import { PRODUCTION_INTEGRATIONS } from '../packages/cli/src/lifecycle/integrati
 import { discoverNativeHandlers } from '../packages/cli/src/host-contract/native-handler-discovery.js';
 
 interface AdmissionWorld {
+  evaluateRelease(): void;
   profile: string;
   privateEnv: NodeJS.ProcessEnv;
   install: {
@@ -56,7 +60,7 @@ function cli(world: AdmissionWorld, args: string[], env: NodeJS.ProcessEnv) {
 }
 
 Given(
-  'a project has a selected OpenCode package installed',
+  /^(?:a project has a selected OpenCode package installed|a package and capability declaration are structurally valid but installed-host conformance did not run)$/,
   { timeout: 60_000 },
   function (this: AdmissionWorld) {
     this.root = mkdtempSync(path.join(tmpdir(), 'safeword-unlisted-'));
@@ -212,3 +216,49 @@ Then(
     assert.equal(status.data.surfaces.find(row => row.name === 'opencode')?.data.activated, false);
   },
 );
+
+When('release evidence is evaluated for its claimed enforcement', function (this: AdmissionWorld) {
+  const version = hostReleases.opencode.version;
+  const status = cli(
+    this,
+    ['status', '--json', '--no-input', '--offline', '--agents=opencode'],
+    this.environment(version),
+  );
+  assert.equal(status.status, 2, status.stderr);
+  const result = JSON.parse(status.stdout);
+  assert.ok(
+    result.findings.some(
+      (row: { code: string }) => row.code === 'OPENCODE_V2_CONFORMANCE_REQUIRED',
+    ),
+  );
+  const surface = result.data.surfaces.find((row: { name: string }) => row.name === 'opencode');
+  assert.equal(surface?.data.installed, true);
+  assert.equal(surface.data.conformant, false);
+  const cases = openCodePopulation().map(row => row.id);
+  const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+  const packageDigest = openCodeV2PayloadDigest(path.join(this.root, 'candidate'));
+  // Exercise the release reader after its caller's review check, with declared case IDs but no reports.
+  const sourceRevision = 'a'.repeat(40);
+  const bundle = Buffer.from(
+    JSON.stringify({
+      purpose: 'release-qualification',
+      admission_eligible: true,
+      source_head: sourceRevision,
+      candidate_payload_sha256: packageDigest,
+      case_ids: cases,
+      report_sha256: {},
+    }),
+  );
+  this.evaluateRelease = () =>
+    verifyOpenCodeReleaseEvidence({
+      bundle,
+      reports: new Map(),
+      sourceRevision,
+      packageDigest,
+      requiredCases: cases,
+      approval: { sourceRevision, bundleDigest: digest(bundle) },
+    });
+});
+Then('the claim is rejected as missing runtime proof', function (this: AdmissionWorld) {
+  assert.throws(this.evaluateRelease, /Missing qualification reports/u);
+});

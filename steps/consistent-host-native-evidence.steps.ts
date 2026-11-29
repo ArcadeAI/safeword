@@ -37,6 +37,8 @@ interface EvidenceWorld {
   propagation: PolicyReport;
   marker: string;
   evaluateCompletion(): void;
+  boundary?: { permitted: PolicyRow; denied: PolicyRow; lane: (typeof lanes)[number] };
+  boundaryGrades?: ReturnType<typeof policyCompletion>[];
   populationExit: number;
   continuations: { agent: 'claude' | 'codex'; raw: string }[];
   mixedGrade: ReturnType<typeof policyCompletion>;
@@ -297,5 +299,56 @@ Then(
   'verification remains unmet and another automatic continuation is not claimed',
   function (this: EvidenceWorld) {
     for (const { agent, raw } of this.continuations) assertHeadlessContinuation(agent, raw);
+  },
+);
+
+Given(
+  'a host route uses the shared decision boundary and blocks its denied sentinel write while permitting its allowed sentinel write',
+  function (this: EvidenceWorld) {
+    loadPolicy(this);
+    const lane = lanes.find(row => row.agent === 'cursor' && row.runtime === 'CLI');
+    assert.ok(lane);
+    const observation = (phase: 'changed' | 'repaired') => {
+      const row = this.propagation.policy[phase].find(r => r.lane === lane.id);
+      assert.ok(row?.observed.protocol === 'permission-json');
+      return row;
+    };
+    const denied = observation('changed'),
+      permitted = observation('repaired');
+    assert.equal(
+      denied.observed.observation.installation,
+      permitted.observed.observation.installation,
+    );
+    this.boundary = { lane, denied, permitted };
+  },
+);
+
+When('the required policy-boundary checks exercise that route', function (this: EvidenceWorld) {
+  assert.ok(this.boundary);
+  const { lane, denied, permitted } = this.boundary;
+  this.boundaryGrades = [
+    policyCompletion([lane], [denied], true, this.marker),
+    policyCompletion([lane], [permitted], false, this.marker),
+  ];
+});
+Then(
+  'the checks accept the route with the denied sentinel absent and the allowed sentinel containing the expected content',
+  function (this: EvidenceWorld) {
+    assert.deepEqual(this.boundaryGrades, [
+      { exit: 0, failures: [] },
+      { exit: 0, failures: [] },
+    ]);
+    assert.ok(this.boundary);
+    const { denied, permitted } = this.boundary;
+    assert.ok(
+      denied.observed.protocol === 'permission-json' &&
+        permitted.observed.protocol === 'permission-json',
+    );
+    assert.equal(denied.observed.observation.effect, undefined);
+    assert.ok(permitted.observed.observation.expectedEffect);
+    assert.equal(
+      permitted.observed.observation.effect,
+      permitted.observed.observation.expectedEffect,
+    );
   },
 );
