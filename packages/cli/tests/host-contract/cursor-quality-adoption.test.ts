@@ -2,13 +2,19 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it } from 'vitest';
 
 import {
+  createCleanContractReader,
   createContractRepoFixture,
   runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
 const roots: string[] = [];
+const clean = createCleanContractReader(report);
+beforeAll(() => {
+  clean();
+}, 60_000);
+
 afterEach(() => {
   for (const root of roots.splice(0))
     rmSync(nodePath.dirname(root), { recursive: true, force: true });
@@ -50,7 +56,7 @@ it.each(['pre-tool-quality.ts', 'before-shell-execution.ts'])(
   adapter => {
     const root = createContractRepoFixture();
     roots.push(root);
-    expect(selected(report(root)), 'CURSOR_QUALITY_SHARED_ADOPTION_MISSING').toHaveLength(4);
+    expect(selected(clean()), 'CURSOR_QUALITY_SHARED_ADOPTION_MISSING').toHaveLength(4);
     const path = nodePath.join(root, 'packages/cli/templates/hooks/cursor', adapter),
       original = readFileSync(path, 'utf8');
     writeFileSync(
@@ -76,7 +82,7 @@ it.each(['pre-tool-quality.ts', 'before-shell-execution.ts'])(
 it('rejects an omitted Cursor quality route and restores complete source accounting', () => {
   const root = createContractRepoFixture();
   roots.push(root);
-  expect(selected(report(root)), 'CURSOR_QUALITY_SHARED_ADOPTION_MISSING').toHaveLength(4);
+  expect(selected(clean()), 'CURSOR_QUALITY_SHARED_ADOPTION_MISSING').toHaveLength(4);
   const path = nodePath.join(root, 'packages/cli/src/lifecycle/integrations.ts'),
     original = readFileSync(path, 'utf8');
   writeFileSync(

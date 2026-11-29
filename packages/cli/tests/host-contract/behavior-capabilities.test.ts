@@ -1,18 +1,24 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it } from 'vitest';
 
 import {
   type LifecycleCapabilities,
   supportsBehaviorGuarantee,
 } from '../../src/lifecycle/integrations.js';
 import {
+  createCleanContractReader,
   createContractRepoFixture,
   runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
 
 const roots: string[] = [];
+const clean = createCleanContractReader(report);
+beforeAll(() => {
+  clean();
+}, 60_000);
+
 afterEach(() => {
   for (const root of roots.splice(0))
     rmSync(nodePath.dirname(root), { recursive: true, force: true });
@@ -58,7 +64,7 @@ it.each([
     roots.push(root);
     const path = nodePath.join(root, 'packages/cli/src/lifecycle/integrations.ts');
     const original = readFileSync(path, 'utf8');
-    const baseline = report(root).data.behavior_adoptions.filter(
+    const baseline = clean().data.behavior_adoptions.filter(
       row => row.host === 'claude' && row.behavior_id === behavior,
     );
     expect(baseline).toHaveLength(count);

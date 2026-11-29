@@ -2,9 +2,10 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import {
+  createCleanContractReader,
   createContractRepoFixture as createContractRepoFixture,
   fixtureSource,
   runContractRepoCheck as runContractRepoCheck,
@@ -17,6 +18,11 @@ const intendedSources = JSON.parse(
     'utf8',
   ),
 ) as { baseline: string; paths: string[]; additions: string[] };
+const clean = createCleanContractReader(runContractRepoCheck);
+beforeAll(() => {
+  clean();
+}, 60_000);
+
 afterEach(() => {
   for (const directory of fixtures.splice(0))
     rmSync(nodePath.dirname(directory), { recursive: true, force: true });
@@ -105,7 +111,7 @@ const retiredCursorWorkflowPurpose = {
   it('discovers native Claude dispatch groups and native Cursor package hooks', () => {
     const directory = createContractRepoFixture();
     fixtures.push(directory);
-    const result = runContractRepoCheck(directory);
+    const result = clean();
     type Report = { data: { handler_inventory: { source_family?: string; event: string }[] } };
     const report = JSON.parse(result.output.trim()) as Report;
     const counts = (value: Report, family: string) => {
@@ -161,7 +167,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
   it('discovers Codex and the sole OpenCode V2 native registration family', () => {
     const directory = createContractRepoFixture();
     fixtures.push(directory);
-    const result = runContractRepoCheck(directory);
+    const result = clean();
     const report = JSON.parse(result.output.trim()) as {
       data: {
         missing_handler_inventory: string[];
@@ -246,7 +252,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
     const originalBindings = existsSync(nodePath.join(directory, bindingsPath))
       ? fixtureSource(directory, bindingsPath)
       : undefined;
-    const baseline = JSON.parse(runContractRepoCheck(directory).output.trim()) as {
+    const baseline = JSON.parse(clean().output.trim()) as {
       findings: { code: string; metadata?: { handler_path?: string } }[];
     };
     expect(
@@ -314,9 +320,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
   }, 60_000);
 
   it('reports every intended shipped source from the independently frozen baseline', () => {
-    const directory = createContractRepoFixture();
-    fixtures.push(directory);
-    const result = runContractRepoCheck(directory);
+    const result = clean();
     const report = JSON.parse(result.output.trim()) as {
       data: { source_inventory?: { path: string }[] };
       findings: { code: string }[];
