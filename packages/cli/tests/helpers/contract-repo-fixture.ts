@@ -101,6 +101,21 @@ export function createContractRepoFixture(options?: { generated?: boolean }): st
   return checkout;
 }
 
+/** Capture the clean result once per suite without retaining a writable checkout. */
+export function createCleanContractReader<T extends object>(read: (directory: string) => T) {
+  let result: T | undefined;
+  return () => {
+    if (result) return result;
+    const directory = createContractRepoFixture();
+    try {
+      result = read(directory);
+      return result;
+    } finally {
+      rmSync(nodePath.dirname(directory), { recursive: true, force: true });
+    }
+  };
+}
+
 function validIncompleteReport(status: number | null, stdout: string): boolean {
   if (status !== 3) return false;
   const report = JSON.parse(stdout) as { state?: string; errors?: unknown[] };

@@ -1,14 +1,20 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeAll, expect, it } from 'vitest';
 
 import {
+  createCleanContractReader,
   createContractRepoFixture,
   runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
 
 const fixtures: string[] = [];
+const clean = createCleanContractReader(runContractRepoCheck);
+beforeAll(() => {
+  clean();
+}, 60_000);
+
 afterEach(() => {
   for (const directory of fixtures.splice(0))
     rmSync(nodePath.dirname(directory), { recursive: true, force: true });
@@ -81,7 +87,7 @@ it.each([
 it('rejects a product pin that disagrees with the independent current snapshot', () => {
   const directory = createContractRepoFixture();
   fixtures.push(directory);
-  const baseline = runContractRepoCheck(directory);
+  const baseline = clean();
   expect(baseline.entrypoint).toBe('packages/cli/scripts/check-host-contract.ts');
   expect(baseline.status, baseline.output).toBe(0);
   expect(JSON.parse(baseline.output).state).toBe('healthy');
