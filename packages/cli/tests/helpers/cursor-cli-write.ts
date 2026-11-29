@@ -13,6 +13,10 @@ import {
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
+import {
+  enrollCursorCli,
+  hasCurrentCursorCliSession,
+} from '../../src/lifecycle/cursor-cli-enrollment.js';
 import { configurePrivateImports } from './cursor-cli-private-imports.js';
 
 const cliRoot = nodePath.resolve(import.meta.dirname, '../..');
@@ -77,6 +81,15 @@ export class CursorCliWriteActor {
     assert.ok(start?.conversation, 'CURSOR_CLI_UNAVAILABLE: missing native session identity');
     assert.equal(start.source, 'native-cli-observer');
     assert.equal(start.version, this.version);
+    assert.ok(
+      hasCurrentCursorCliSession(
+        nodePath.join(this.root, 'profile'),
+        this.workspace,
+        this.candidate,
+        start.conversation,
+      ),
+      'CURSOR_CLI_UNAVAILABLE: installed guard session has no current enrollment observation',
+    );
     const workspace = realpathSync(this.workspace);
     assert.deepEqual(
       start.roots?.map(root => realpathSync(root)),
@@ -159,6 +172,9 @@ export class CursorCliWriteActor {
         }),
       );
     }
+    const profile = nodePath.join(this.root, 'profile');
+    mkdirSync(profile, { recursive: true });
+    enrollCursorCli(profile, this.workspace, this.candidate);
     mkdirSync(nodePath.join(this.control, '.cursor-plugin'), { recursive: true });
     mkdirSync(nodePath.join(this.control, 'hooks'));
     writeFileSync(
