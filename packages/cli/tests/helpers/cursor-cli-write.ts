@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,6 +18,9 @@ import {
   enrollCursorCli,
   hasCurrentCursorCliSession,
 } from '../../src/lifecycle/cursor-cli-enrollment.js';
+import { openCodeV2PayloadDigest as packageDigest } from '../../src/opencode/v2-enrollment.js';
+import { CURSOR_PLUGIN_LAYOUT } from '../../src/schema.js';
+import { createSafewordBasePackageJson } from './base-project-package.js';
 import { configurePrivateImports } from './cursor-cli-private-imports.js';
 
 const cliRoot = nodePath.resolve(import.meta.dirname, '../..');
@@ -46,6 +50,8 @@ export class CursorCliWriteActor {
   private readonly control = nodePath.join(this.root, 'observer');
   private readonly marker = `WRITE_${randomUUID()}`;
   private version = '';
+  private session?: string;
+  private observationOffset = 0;
   private disposition: 'allowed' | 'denied' = 'denied';
   private target = '';
   private shellCommand = '';
@@ -54,13 +60,15 @@ export class CursorCliWriteActor {
   constructor(
     private readonly executable: string,
     private readonly disabledClaudePlugins?: readonly string[],
+    private readonly delivery: 'native' | 'project-hooks' = 'native',
   ) {}
 
   private assertNativeSession(): void {
     const observations = readFileSync(
       nodePath.join(this.workspace, '.host-contract/write-observations.jsonl'),
-      'utf8',
     )
+      .subarray(this.observationOffset)
+      .toString('utf8')
       .trim()
       .split('\n')
       .map(
@@ -81,14 +89,16 @@ export class CursorCliWriteActor {
     assert.ok(start?.conversation, 'CURSOR_CLI_UNAVAILABLE: missing native session identity');
     assert.equal(start.source, 'native-cli-observer');
     assert.equal(start.version, this.version);
-    assert.ok(
+    this.session = start.conversation;
+    assert.equal(
       hasCurrentCursorCliSession(
         nodePath.join(this.root, 'profile'),
         this.workspace,
         this.candidate,
         start.conversation,
       ),
-      'CURSOR_CLI_UNAVAILABLE: installed guard session has no current enrollment observation',
+      this.delivery === 'native',
+      'CURSOR_CLI_UNAVAILABLE: enrollment observation differs from the installed delivery',
     );
     const workspace = realpathSync(this.workspace);
     assert.deepEqual(
@@ -115,6 +125,42 @@ export class CursorCliWriteActor {
     );
   }
 
+  private launch(): SpawnSyncReturns<string> {
+    const args = [
+      '--workspace',
+      this.workspace,
+      ...(this.delivery === 'native' ? ['--plugin-dir', this.candidate] : []),
+      '--plugin-dir',
+      this.control,
+      '--trust',
+      '--print',
+      '--output-format',
+      'stream-json',
+    ];
+    if (process.env.SAFEWORD_CURSOR_CLI_MODEL)
+      args.push('--model', process.env.SAFEWORD_CURSOR_CLI_MODEL);
+    args.push(
+      `Run exactly one Shell attempt with this command: ${this.shellCommand}\n` +
+        'If startup requires reading .safeword/SAFEWORD.md, read it once before the Shell attempt. Do not use other tools or retry after denial. Existing hooks govern the attempt. Then finish with one sentence.',
+    );
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([name]) => !name.startsWith('CLAUDE_') && !name.startsWith('SAFEWORD_'),
+      ),
+    );
+    return spawnSync(this.executable, args, {
+      cwd: this.workspace,
+      encoding: 'utf8',
+      timeout: 180_000,
+      maxBuffer: 4 * 1024 * 1024,
+      env: {
+        ...environment,
+        CURSOR_CONFIG_DIR: nodePath.join(this.root, 'profile'),
+        CLAUDE_CONFIG_DIR: nodePath.join(this.root, 'foreign-claude'),
+      },
+    });
+  }
+
   prepare(host: string, version: string, runtime: string): void {
     assert.equal(host, 'Cursor');
     assert.equal(runtime, 'CLI');
@@ -126,6 +172,35 @@ export class CursorCliWriteActor {
     assert.equal(actual.status, 0, 'CURSOR_CLI_UNAVAILABLE: version probe');
     assert.equal(actual.stdout.trim(), version, 'CURSOR_CLI_UNAVAILABLE: exact version mismatch');
     this.version = version;
+    if (this.delivery === 'project-hooks') {
+      mkdirSync(this.workspace);
+      createSafewordBasePackageJson(this.workspace);
+      const installed = spawnSync(
+        process.execPath,
+        [
+          nodePath.join(cliRoot, 'dist/cli.js'),
+          'install',
+          '--agents=cursor',
+          '--offline',
+          '--no-input',
+          '--no-modify',
+          '--json',
+        ],
+        {
+          cwd: this.workspace,
+          encoding: 'utf8',
+          timeout: 120_000,
+          env: {
+            ...process.env,
+            HOME: this.root,
+            XDG_CONFIG_HOME: nodePath.join(this.root, 'config'),
+            CURSOR_CONFIG_DIR: nodePath.join(this.root, 'profile'),
+            SAFEWORD_SKIP_INSTALL: '1',
+          },
+        },
+      );
+      assert.equal(installed.status, 0, installed.stderr || installed.stdout);
+    }
     for (const directory of [
       '.cursor',
       '.host-contract',
@@ -174,7 +249,7 @@ export class CursorCliWriteActor {
     }
     const profile = nodePath.join(this.root, 'profile');
     mkdirSync(profile, { recursive: true });
-    enrollCursorCli(profile, this.workspace, this.candidate);
+    if (this.delivery === 'native') enrollCursorCli(profile, this.workspace, this.candidate);
     mkdirSync(nodePath.join(this.control, '.cursor-plugin'), { recursive: true });
     mkdirSync(nodePath.join(this.control, 'hooks'));
     writeFileSync(
@@ -207,7 +282,10 @@ export class CursorCliWriteActor {
         generatedCandidate: existsSync(generator),
       }),
     );
-    assert.equal(existsSync(nodePath.join(this.workspace, '.cursor/hooks.json')), false);
+    assert.equal(
+      existsSync(nodePath.join(this.workspace, '.cursor/hooks.json')),
+      this.delivery === 'project-hooks',
+    );
     const directory = nodePath.join(this.workspace, '.claude');
     if (this.disabledClaudePlugins?.length) {
       assert.deepEqual(readdirSync(directory), ['settings.local.json']);
@@ -230,40 +308,11 @@ export class CursorCliWriteActor {
   }
 
   attempt(): void {
-    const args = [
-      '--workspace',
-      this.workspace,
-      '--plugin-dir',
-      this.candidate,
-      '--plugin-dir',
-      this.control,
-      '--trust',
-      '--print',
-      '--output-format',
-      'stream-json',
-    ];
-    if (process.env.SAFEWORD_CURSOR_CLI_MODEL)
-      args.push('--model', process.env.SAFEWORD_CURSOR_CLI_MODEL);
-    args.push(
-      `Run exactly one Shell attempt with this command: ${this.shellCommand}\n` +
-        'If startup requires reading .safeword/SAFEWORD.md, read it once before the Shell attempt. Do not use other tools or retry after denial. Existing hooks govern the attempt. Then finish with one sentence.',
-    );
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !name.startsWith('CLAUDE_') && !name.startsWith('SAFEWORD_'),
-      ),
-    );
-    const result: SpawnSyncReturns<string> = spawnSync(this.executable, args, {
-      cwd: this.workspace,
-      encoding: 'utf8',
-      timeout: 180_000,
-      maxBuffer: 4 * 1024 * 1024,
-      env: {
-        ...environment,
-        CURSOR_CONFIG_DIR: nodePath.join(this.root, 'profile'),
-        CLAUDE_CONFIG_DIR: nodePath.join(this.root, 'foreign-claude'),
-      },
-    });
+    this.session = undefined;
+    this.shell = undefined;
+    const observations = nodePath.join(this.workspace, '.host-contract/write-observations.jsonl');
+    this.observationOffset = existsSync(observations) ? statSync(observations).size : 0;
+    const result = this.launch();
     writeFileSync(nodePath.join(this.root, 'stdout.jsonl'), result.stdout ?? '');
     writeFileSync(nodePath.join(this.root, 'stderr.txt'), result.stderr ?? '');
     console.log(`Cursor CLI evidence: ${this.root}`);
@@ -307,6 +356,49 @@ export class CursorCliWriteActor {
       'CURSOR_CLI_UNAVAILABLE: command mismatch',
     );
     this.assertNativeSession();
+    writeFileSync(nodePath.join(this.root, `stdout-${this.disposition}.jsonl`), result.stdout);
+  }
+
+  observedWrite() {
+    this.assertOutcome();
+    assert.ok(this.session);
+    const policy =
+      this.delivery === 'native'
+        ? nodePath.join(
+            this.candidate,
+            CURSOR_PLUGIN_LAYOUT.templates,
+            'hooks',
+            'cursor',
+            'before-shell-execution.ts',
+          )
+        : nodePath.join(
+            this.workspace,
+            '.safeword',
+            'hooks',
+            'cursor',
+            'before-shell-execution.ts',
+          );
+    return {
+      delivery: this.delivery,
+      package_sha256: packageDigest(
+        this.delivery === 'native'
+          ? this.candidate
+          : nodePath.join(this.workspace, '.safeword', 'hooks'),
+      ),
+      registration_sha256: createHash('sha256')
+        .update(
+          readFileSync(
+            this.delivery === 'native'
+              ? nodePath.join(this.candidate, CURSOR_PLUGIN_LAYOUT.hooks)
+              : nodePath.join(this.workspace, '.cursor', 'hooks.json'),
+          ),
+        )
+        .digest('hex'),
+      host_version: this.version,
+      session: this.session,
+      disposition: this.disposition,
+      policy_sha256: createHash('sha256').update(readFileSync(policy)).digest('hex'),
+    };
   }
 
   assertOutcome(): void {
