@@ -67,6 +67,13 @@ export const PORTABLE_PLUGIN_LAYOUT = {
 /** Codex-native discovery resources; portable hosts retain their own registrations. */
 export { CODEX_WORKFLOW_LAYOUT } from './schema-layouts.js';
 
+/** Profile-owned state for native Cursor CLI conformance. */
+export const CURSOR_CLI_PROFILE_LAYOUT = {
+  enrollments: 'safeword/enrollments/cursor-cli',
+  activations: 'safeword/activations/cursor-cli',
+  profileLock: 'safeword/profile-mutation.lock',
+} as const;
+
 /** Native Cursor extension; workflow skills remain in the portable core. */
 export const CURSOR_PLUGIN_LAYOUT = {
   directory: 'cursor-plugin',

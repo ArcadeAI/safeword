@@ -2,13 +2,19 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
+import { cursorCliStartupObservation } from '../lifecycle/cursor-cli-enrollment.js';
 import { CURSOR_PLUGIN_LAYOUT } from '../schema.js';
 import { cursorPluginBindings } from './bindings.js';
 
-const binding = cursorPluginBindings().find(row => row.id === process.argv[2]);
+const bindings = cursorPluginBindings();
+const binding = bindings.find(row => row.id === process.argv[2]);
 if (!binding || process.argv.length !== 3) throw new Error('Unknown canonical Cursor hook binding');
 const root = nodePath.resolve(import.meta.dirname, '..');
 const input = readFileSync(0, 'utf8');
+const confirmStartup =
+  binding.id === bindings.find(row => row.event === 'sessionStart')?.id
+    ? cursorCliStartupObservation(input, root)
+    : undefined;
 function inputWorkspace(raw: string): string | undefined {
   try {
     const payload = JSON.parse(raw) as { workspace_roots?: unknown[] };
@@ -40,6 +46,13 @@ const result = spawnSync(
     },
   },
 );
+if (result.status === 0 && confirmStartup) {
+  try {
+    confirmStartup();
+  } catch {
+    process.stderr.write('Safeword could not record Cursor CLI session enrollment.\n');
+  }
+}
 process.stdout.write(result.stdout ?? '');
 process.stderr.write(result.stderr ?? '');
 if (result.error) process.stderr.write(`${result.error.message}\n`);
