@@ -69,6 +69,17 @@ All eleven examples passed through
 the public CLI. Each control restored the same disposable installation.
 The combined runner records their exact feature lines and report digest.
 
+The admission group also runs the V2 package generator, checks the derived
+registrations and CLI/TUI population, and executes a public install without an
+admitted package. The latter must give OpenCode-specific recovery, preserve
+the profile, and report inactive on a subsequent status read.
+
+A separate revised-skill probe edited the existing quality-review workflow,
+shared testing-rule owner and referenced testing procedure in a disposable
+source tree. Claude, Cursor CLI, OpenCode CLI and OpenCode TUI loaded the revised
+material. This is evidence for the updated revision only. The full example
+still requires the previous-to-current transition on all five installations.
+
 ## Rule: consistent-host-contract.SWM1.R1 — Shared behavior has one authoritative definition
 
 ### Scenario: One shared policy change reaches every applicable agent

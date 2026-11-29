@@ -397,13 +397,13 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When Safeword reconciles framework delivery
       Then it rejects competing activation and identifies the single intended delivery owner
 
-    @surface.opencode
+    @surface.opencode @headless-admission
     Scenario: Retired OpenCode V1 cannot remain an active delivery or proof lane
       Given OpenCode V2 is the sole supported OpenCode target
       When Safeword derives active delivery and the required OpenCode runtime population
       Then V1 has no active registration or generated delivery and no V1 runtime is selected or required while V2 CLI and TUI remain required
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-admission
     Scenario Outline: Retiring V1 cannot silently activate unproved V2 protection
       Given the OpenCode target is "<target>"
       When the normal OpenCode "<entrypoint>" entrypoint evaluates that target

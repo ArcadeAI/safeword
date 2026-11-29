@@ -1,13 +1,28 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { After, Given, Then } from '@cucumber/cucumber';
+import { After, Given, Then, When } from '@cucumber/cucumber';
 import { createSafewordBasePackageJson } from '../packages/cli/tests/helpers/base-project-package.js';
 import { selectOpenCodePackage } from '../packages/cli/tests/helpers/selected-opencode.js';
 
+import { OPENCODE_V2_PLUGIN_LAYOUT } from '../packages/cli/src/schema.js';
+import hostReleases from '../packages/cli/src/lifecycle/host-releases.json' with { type: 'json' };
+import { openCodePopulation } from '../packages/cli/scripts/lib/opencode-population.js';
+import { PRODUCTION_INTEGRATIONS } from '../packages/cli/src/lifecycle/integrations.js';
+import { discoverNativeHandlers } from '../packages/cli/src/host-contract/native-handler-discovery.js';
+
 interface AdmissionWorld {
+  profile: string;
+  privateEnv: NodeJS.ProcessEnv;
+  install: {
+    state: string;
+    findings: { code: string }[];
+    next_actions: { instruction?: string; command?: string }[];
+  };
+  handlers: ReturnType<typeof discoverNativeHandlers>;
+  cases: ReturnType<typeof openCodePopulation>;
   requestStatus(): void;
   root: string;
   project: string;
@@ -98,3 +113,102 @@ Then(
 After({ tags: '@headless-admission' }, function (this: AdmissionWorld) {
   if (this.root) rmSync(this.root, { recursive: true, force: true });
 });
+
+Given('OpenCode V2 is the sole supported OpenCode target', function () {
+  assert.match(hostReleases.opencode.version, /^2\./u);
+});
+When(
+  'Safeword derives active delivery and the required OpenCode runtime population',
+  { timeout: 60000 },
+  function (this: AdmissionWorld) {
+    const repo = path.resolve(import.meta.dirname, '..');
+    this.root = mkdtempSync(path.join(tmpdir(), 'safeword-derived-opencode-'));
+    const output = path.join(this.root, 'package');
+    const generated = spawnSync(
+      'bun',
+      [path.join(repo, 'packages/cli/scripts/generate-opencode-v2-plugin.ts'), '--output', output],
+      { cwd: repo, encoding: 'utf8', timeout: 50_000 },
+    );
+    assert.equal(generated.status, 0, generated.stderr);
+    const adapter = PRODUCTION_INTEGRATIONS.find(row => row.id === 'opencode');
+    assert.ok(adapter?.nativeHandlerSources);
+    this.handlers = adapter.nativeHandlerSources.flatMap(source =>
+      discoverNativeHandlers(repo, 'opencode', source),
+    );
+    this.cases = openCodePopulation();
+  },
+);
+Then(
+  'V1 has no active registration or generated delivery and no V1 runtime is selected or required while V2 CLI and TUI remain required',
+  function (this: AdmissionWorld) {
+    assert.ok(this.handlers.some(row => row.event === 'tool.execute.before'));
+    assert.ok(this.handlers.every(row => row.source_family === 'opencode-v2'));
+    assert.deepEqual([...new Set(this.cases.map(row => row.runtime))].sort(), ['CLI', 'TUI']);
+    assert.ok(this.cases.every(row => row.version === hostReleases.opencode.version));
+    const output = path.join(this.root, 'package');
+    assert.equal(existsSync(path.join(output, OPENCODE_V2_PLUGIN_LAYOUT.entry)), true);
+    assert.equal(existsSync(path.join(output, 'plugins/safeword.js')), false);
+  },
+);
+Given('the OpenCode target is {string}', function (this: AdmissionWorld, target: string) {
+  assert.equal(target, 'V2 package without current admission proof');
+  this.root = mkdtempSync(path.join(tmpdir(), 'safeword-unadmitted-'));
+  this.project = path.join(this.root, 'project');
+  this.profile = path.join(this.root, 'profile');
+  const bin = path.join(this.root, 'bin');
+  for (const dir of [this.project, this.profile, bin]) mkdirSync(dir);
+  createSafewordBasePackageJson(this.project);
+  writeFileSync(path.join(this.profile, 'opencode.jsonc'), '{"plugins":[]}');
+  writeFileSync(
+    path.join(bin, 'opencode'),
+    '#!/bin/sh\n[ "$1" = "--version" ] || exit 1\necho ' + hostReleases.opencode.version + '\n',
+    { mode: 0o755 },
+  );
+  this.privateEnv = {
+    HOME: this.root,
+    OPENCODE_CONFIG_DIR: this.profile,
+    XDG_CONFIG_HOME: this.root,
+    PATH: bin,
+    SAFEWORD_SKIP_INSTALL: '1',
+  };
+});
+When(
+  'the normal OpenCode {string} entrypoint evaluates that target',
+  { timeout: 60000 },
+  function (this: AdmissionWorld, entry: string) {
+    assert.equal(entry, 'installation');
+    const run = cli(
+      this,
+      ['install', '--agents=opencode', '--json', '--no-input', '--offline'],
+      this.privateEnv,
+    );
+    assert.equal(run.status, 2, run.stdout + run.stderr);
+    this.install = JSON.parse(run.stdout);
+  },
+);
+Then(
+  'it reports {string} with actionable recovery without installing V1 or claiming active protection',
+  function (this: AdmissionWorld, reason: string) {
+    assert.equal(reason, 'missing V2 admission');
+    assert.equal(this.install.state, 'action_required');
+    assert.ok(
+      this.install.findings.some(row => row.code === 'OPENCODE_V2_ADMISSION_REQUIRED'),
+      JSON.stringify(this.install.findings),
+    );
+    assert.ok(
+      this.install.next_actions.some(row =>
+        /opencode/iu.test(row.command ?? row.instruction ?? ''),
+      ),
+      JSON.stringify(this.install.next_actions),
+    );
+    assert.equal(readFileSync(path.join(this.profile, 'opencode.jsonc'), 'utf8'), '{"plugins":[]}');
+    assert.equal(existsSync(path.join(this.profile, 'plugins/safeword.js')), false);
+    const run = cli(
+      this,
+      ['status', '--agents=opencode', '--json', '--offline', '--no-input'],
+      this.privateEnv,
+    );
+    const status: AdmissionWorld['status'] = JSON.parse(run.stdout);
+    assert.equal(status.data.surfaces.find(row => row.name === 'opencode')?.data.activated, false);
+  },
+);
