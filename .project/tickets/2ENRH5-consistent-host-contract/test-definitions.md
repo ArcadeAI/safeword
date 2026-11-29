@@ -63,7 +63,9 @@ The first public-status run exposed a false active claim when the enrolled
 project marker disappeared. Product commit `91b382d80` makes activation depend
 on the same enrollment marker the plugin uses. The `@headless-protection-status`
 group now exercises the healthy installation, all six activation faults, and
-three changes that invalidate prior proof. All ten examples passed through
+three changes that invalidate prior proof. It also checks the real interval
+between CLI and TUI conformance: CLI proof alone leaves TUI unproved.
+All eleven examples passed through
 the public CLI. Each control restored the same disposable installation.
 The combined runner records their exact feature lines and report digest.
 

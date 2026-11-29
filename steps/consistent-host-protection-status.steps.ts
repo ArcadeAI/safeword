@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { After, Given, Then } from '@cucumber/cucumber';
+import { After, Given, Then, When } from '@cucumber/cucumber';
 import hostReleases from '../packages/cli/src/lifecycle/host-releases.json' with { type: 'json' };
 import { CONFORMANCE_RUN_LAYOUT } from '../packages/cli/src/schema.js';
 import { SAFEWORD_ENROLLMENT_MARKER } from '../packages/cli/src/utils/configured-paths.js';
@@ -179,3 +179,25 @@ Then(
     );
   },
 );
+
+Given(
+  'shared behavior has OpenCode V2 CLI conformance evidence but lacks the required TUI evidence',
+  { timeout: 180_000 },
+  async function (this: World) {
+    await setup(this);
+  },
+);
+When('the required coverage check evaluates OpenCode support', function (this: World) {
+  // Public CLI output captured after the CLI proof and before the TUI controller ran.
+  this.status = this.control.cliOnly;
+});
+Then('the TUI lane remains incomplete even though the CLI lane passes', function (this: World) {
+  assert.equal(this.status.conformant, false);
+  assert.equal(this.status.pre_tool, 'unavailable');
+  const lanes = this.status.runtime_lanes;
+  assert.equal(lanes?.CLI?.conformant, true);
+  assert.equal(lanes?.CLI?.guarantees.find(row => row.id === 'reject_action')?.state, 'active');
+  assert.equal(lanes?.TUI?.conformant, false);
+  assert.equal(lanes?.TUI?.activated, false);
+  assert.equal(lanes?.TUI?.guarantees.find(row => row.id === 'reject_action')?.state, 'unproved');
+});

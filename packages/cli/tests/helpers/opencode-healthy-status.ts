@@ -45,8 +45,8 @@ export async function prepareHealthyProtection(fixture: OpenCodeNativeFixture) {
     },
     ['CLI', 'TUI'],
   );
-  await actor.publicStatus('CLI');
+  const cliOnly = await actor.publicStatus('CLI');
   const status = await actor.publicStatus('TUI');
   assertHealthyProtection(status);
-  return { actor, directory, profile, project, candidate, status };
+  return { actor, directory, profile, project, candidate, status, cliOnly };
 }

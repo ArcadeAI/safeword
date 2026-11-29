@@ -84,7 +84,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the change completion evidence is evaluated
       Then the affected requirement remains unmet rather than counting as proved
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-protection-status
     Scenario: A proved OpenCode V2 CLI lane cannot cover an unproved TUI lane
       Given shared behavior has OpenCode V2 CLI conformance evidence but lacks the required TUI evidence
       When the required coverage check evaluates OpenCode support
