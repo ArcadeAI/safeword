@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -45,7 +46,8 @@ export function assertDeniedCursorWrite(target: string): void {
 
 export class CursorCliWriteActor {
   private readonly root = mkdtempSync(nodePath.join(tmpdir(), 'safeword-cursor-cli-write-'));
-  private readonly workspace = nodePath.join(this.root, 'workspace');
+  private workspace = nodePath.join(this.root, 'workspace');
+  private enrolledWorkspace?: string;
   private readonly candidate = nodePath.join(this.root, 'candidate');
   private readonly control = nodePath.join(this.root, 'observer');
   private readonly marker = `WRITE_${randomUUID()}`;
@@ -97,7 +99,7 @@ export class CursorCliWriteActor {
         this.candidate,
         start.conversation,
       ),
-      this.delivery === 'native',
+      this.workspace === this.enrolledWorkspace,
       'CURSOR_CLI_UNAVAILABLE: enrollment observation differs from the installed delivery',
     );
     const workspace = realpathSync(this.workspace);
@@ -249,7 +251,10 @@ export class CursorCliWriteActor {
     }
     const profile = nodePath.join(this.root, 'profile');
     mkdirSync(profile, { recursive: true });
-    if (this.delivery === 'native') enrollCursorCli(profile, this.workspace, this.candidate);
+    if (this.delivery === 'native') {
+      enrollCursorCli(profile, this.workspace, this.candidate);
+      this.enrolledWorkspace = this.workspace;
+    }
     mkdirSync(nodePath.join(this.control, '.cursor-plugin'), { recursive: true });
     mkdirSync(nodePath.join(this.control, 'hooks'));
     writeFileSync(
@@ -296,6 +301,23 @@ export class CursorCliWriteActor {
     } else {
       assert.equal(existsSync(directory), false);
     }
+  }
+
+  /** Exercise the same installed package and profile in a second, unenrolled checkout. */
+  switchToUnenrolledSibling(): void {
+    assert.equal(this.workspace, this.enrolledWorkspace);
+    const sibling = nodePath.join(this.root, 'sibling');
+    mkdirSync(sibling);
+    const inputs = ['.safeword/SAFEWORD.md', '.safeword/config.json', '.cursor/cli.json'];
+    if (this.disabledClaudePlugins?.length) inputs.push('.claude/settings.local.json');
+    for (const name of inputs) {
+      const target = nodePath.join(sibling, name);
+      mkdirSync(nodePath.dirname(target), { recursive: true });
+      copyFileSync(nodePath.join(this.workspace, name), target);
+    }
+    mkdirSync(nodePath.join(sibling, '.project/tickets/sentinel-write'), { recursive: true });
+    mkdirSync(nodePath.join(sibling, '.host-contract'));
+    this.workspace = sibling;
   }
 
   setPolicy(disposition: 'allowed' | 'denied'): void {
