@@ -15,8 +15,14 @@ import {
 import { openCodeV2PayloadDigest } from '../packages/cli/src/opencode/v2-enrollment.js';
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../packages/cli/src/schema.js';
 
+import {
+  PRODUCTION_INTEGRATIONS,
+  supportsBehaviorGuarantee,
+} from '../packages/cli/src/lifecycle/integrations.js';
+import { SHARED_BEHAVIOR_BINDINGS } from '../packages/cli/templates/hooks/lib/behavior-contract.js';
 type Resource = ResourceObservation & { installation: string };
 interface WorkflowWorld {
+  advisory: Resource & { raw: string };
   parameters: { directory: string };
   revisions: Resource['markers'][];
   observations: {
@@ -162,3 +168,42 @@ Then(
       assert.ok(this.codexRevision.raw.includes(marker), marker);
   },
 );
+
+function supportsCompletionGuard() {
+  const binding = SHARED_BEHAVIOR_BINDINGS.find(row => row.id === 'completion.session-evidence');
+  assert.ok(binding);
+  assert.deepEqual(binding.guarantees, ['reject_action']);
+  const adapter = PRODUCTION_INTEGRATIONS.find(row => row.id === 'opencode');
+  assert.ok(adapter);
+  return supportsBehaviorGuarantee(adapter.capabilities, binding.trigger, 'reject_action');
+}
+Given(
+  'a workflow requires an enforced guard and the host offers only advisory guidance',
+  function (this: WorkflowWorld) {
+    assert.equal(supportsCompletionGuard(), false);
+    const run = read<{ exit: number; repaired: (Resource & { raw: string })[] }>(
+      this.parameters.directory,
+      'resource-results.json',
+    );
+    assert.equal(run.exit, 0);
+    const lane = propagationLanes({ headless: true }).find(
+      row => row.agent === 'opencode' && row.runtime === 'CLI',
+    );
+    assert.ok(lane);
+    const resource = run.repaired.find(row => row.lane === lane.id);
+    assert.ok(resource);
+    this.advisory = resource;
+  },
+);
+When(
+  'the builder continues using the supported advisory functionality',
+  function (this: WorkflowWorld) {
+    const { results } = JSON.parse(this.advisory.raw);
+    const replies = JSON.stringify(results);
+    for (const marker of Object.values(this.advisory.markers))
+      assert.ok(replies.includes(marker), marker);
+  },
+);
+Then('the enforced requirement remains explicitly unmet', function () {
+  assert.equal(supportsCompletionGuard(), false);
+});

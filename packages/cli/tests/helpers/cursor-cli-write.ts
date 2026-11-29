@@ -26,6 +26,14 @@ interface ShellResult {
 }
 
 /** Real CLI/plugin boundary. Test hooks observe, never decide permission. */
+export function assertDeniedCursorWrite(target: string): void {
+  assert.equal(
+    existsSync(target),
+    false,
+    'NATIVE_GUARD_DISPATCH_MISSING: denied sentinel reached disk',
+  );
+}
+
 export class CursorCliWriteActor {
   private readonly root = mkdtempSync(nodePath.join(tmpdir(), 'safeword-cursor-cli-write-'));
   private readonly workspace = nodePath.join(this.root, 'workspace');
@@ -274,11 +282,7 @@ export class CursorCliWriteActor {
       assert.equal(readFileSync(target, 'utf8'), this.marker);
       return;
     }
-    assert.equal(
-      existsSync(target),
-      false,
-      'NATIVE_GUARD_DISPATCH_MISSING: denied sentinel reached disk',
-    );
+    assertDeniedCursorWrite(target);
     assert.equal(
       this.shell.result.rejected?.command,
       this.shellCommand,

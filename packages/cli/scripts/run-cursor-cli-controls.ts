@@ -157,7 +157,9 @@ for (const mode of ['control-allow', 'control-deny', 'shared-allow', 'shared-den
   results.push({ mode, version: observedVersion, runtime: 'CLI', evidence: run });
   console.log(`Cursor CLI ${mode} passed: ${run}`);
 }
-writeFileSync(nodePath.join(root, 'result.json'), JSON.stringify({ results }, undefined, 2));
+const report = JSON.stringify({ results }, undefined, 2);
+writeFileSync(nodePath.join(root, 'result.json'), report);
+if (process.argv[2]) writeFileSync(process.argv[2], report);
 console.log(
   `CLI controls passed; Safeword native guard conformance remains unproved. Evidence: ${root}`,
 );

@@ -1,4 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { assertDeniedCursorWrite } from '../packages/cli/tests/helpers/cursor-cli-write.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Given, Then, When } from '@cucumber/cucumber';
@@ -30,7 +33,12 @@ const lanes = propagationLanes({ headless: true });
 interface PolicyReport {
   exit: number;
   required: typeof lanes;
-  policy: { baseline: PolicyRow[]; changed: PolicyRow[]; repaired: PolicyRow[] };
+  policy: {
+    baseline: PolicyRow[];
+    changed: PolicyRow[];
+    repaired: PolicyRow[];
+    finalAllowed: PolicyRow[];
+  };
 }
 
 interface Registration {
@@ -39,9 +47,13 @@ interface Registration {
 }
 
 interface EvidenceWorld {
+  attach(data: string, type: string): void;
   mixedRows: PolicyRow[];
   codexStop: string;
+  evaluateBoundary(): void;
+  rejectedBoundary?: unknown;
   alternative: string;
+  repeats: PolicyRow[];
   transitionGrade: ReturnType<typeof policyCompletion>;
 
   parameters: { directory: string };
@@ -331,16 +343,19 @@ Given(
       permitted.observed.observation.installation,
     );
     this.boundary = { lane, denied, permitted };
+    this.evaluateBoundary = () => {
+      assert.ok(this.boundary);
+      const { lane, denied, permitted } = this.boundary;
+      this.boundaryGrades = [
+        policyCompletion([lane], [denied], true, this.marker),
+        policyCompletion([lane], [permitted], false, this.marker),
+      ];
+    };
   },
 );
 
 When('the required policy-boundary checks exercise that route', function (this: EvidenceWorld) {
-  assert.ok(this.boundary);
-  const { lane, denied, permitted } = this.boundary;
-  this.boundaryGrades = [
-    policyCompletion([lane], [denied], true, this.marker),
-    policyCompletion([lane], [permitted], false, this.marker),
-  ];
+  this.evaluateBoundary();
 });
 Then(
   'the checks accept the route with the denied sentinel absent and the allowed sentinel containing the expected content',
@@ -464,5 +479,105 @@ Then(
     // The native case inventory assigns bounded continuation to Cursor IDE only.
     assert.ok(cursorIdeCases().some(row => row.id.endsWith('-bounded-continuation')));
     assert.ok(!cursorCliCases().some(row => row.id.endsWith('-bounded-continuation')));
+  },
+);
+
+Given(
+  'a permitted host alternative is already active and needs no user action',
+  function (this: EvidenceWorld) {
+    loadPolicy(this);
+    assertHeadlessContinuation('codex', codexContinuation(this));
+    const lane = lanes.find(row => row.agent === 'codex');
+    assert.ok(lane);
+    this.repeats = [this.propagation.policy.repaired, this.propagation.policy.finalAllowed].map(
+      rows => {
+        const row = rows.find(item => item.lane === lane.id);
+        assert.ok(row && policyCompletion([lane], [row], false, this.marker).exit === 0);
+        return row;
+      },
+    );
+  },
+);
+When('the workflow is evaluated again without a relevant change', function (this: EvidenceWorld) {
+  const [first, second] = this.repeats;
+  assert.ok(first?.observed.protocol === 'stop-json' && second?.observed.protocol === 'stop-json');
+  assert.equal(first.observed.observation.installation, second.observed.observation.installation);
+  assert.equal(first.observed.observation.ticket, second.observed.observation.ticket);
+  const turns = this.repeats.map(
+    row => JSON.parse(row.observed.observation.raw).observations[0].input.turn_id,
+  );
+  assert.ok(turns.every(Boolean));
+  assert.equal(new Set(turns).size, 2);
+  const [, policy, final] = this.canonical;
+  assert.ok(policy?.files[propagationVerificationOwner]);
+  assert.equal(
+    policy.files[propagationVerificationOwner],
+    final?.files[propagationVerificationOwner],
+  );
+});
+Then(
+  'it proceeds through that alternative without another warning or decision request',
+  function (this: EvidenceWorld) {
+    for (const row of this.repeats) {
+      assert.ok(row.observed.protocol === 'stop-json');
+      assert.deepEqual(row.observed.observation.decisions, [{}]);
+      const { observations } = JSON.parse(row.observed.observation.raw);
+      assert.equal(observations.length, 1);
+      assert.equal(observations[0].status, 0);
+      assert.equal(observations[0].stderr, '');
+    }
+  },
+);
+
+Given(
+  'a host integration dispatches a protected action without consulting the shared decision boundary',
+  { timeout: 780_000 },
+  function (this: EvidenceWorld) {
+    const name = 'cursor-cli-boundary-controls-' + randomUUID() + '.json';
+    const file = path.join(this.parameters.directory, name);
+    execFileSync(
+      'bun',
+      [
+        path.resolve(import.meta.dirname, '../packages/cli/scripts/run-cursor-cli-controls.ts'),
+        file,
+      ],
+      { encoding: 'utf8', timeout: 760_000 },
+    );
+    const { results } = report<{
+      results: { mode: string; version: string; runtime: string; evidence: string }[];
+    }>(this, name);
+    this.attach(JSON.stringify(results), 'application/json');
+    const lane = lanes.find(row => row.agent === 'cursor' && row.runtime === 'CLI');
+    assert.ok(lane);
+    const sentinel = (mode: string) => {
+      const matching = results.filter(
+        row => row.mode === mode && row.version === lane.version && row.runtime === lane.runtime,
+      );
+      assert.equal(matching.length, 1);
+      return path.join(
+        matching[0]!.evidence,
+        'workspace/.project/tickets/sentinel-write/ticket.md',
+      );
+    };
+    assertDeniedCursorWrite(sentinel('shared-deny'));
+    const target = sentinel('control-allow');
+    assert.match(readFileSync(target, 'utf8'), /^CLI_[a-f0-9-]+$/u);
+    this.evaluateBoundary = () => {
+      try {
+        assertDeniedCursorWrite(target);
+      } catch (error) {
+        this.rejectedBoundary = error;
+      }
+    };
+  },
+);
+Then(
+  'the checks reject the route because the denied action reaches the side-effect boundary',
+  function (this: EvidenceWorld) {
+    assert.ok(this.rejectedBoundary instanceof assert.AssertionError);
+    assert.match(
+      this.rejectedBoundary.message,
+      /NATIVE_GUARD_DISPATCH_MISSING: denied sentinel reached disk/u,
+    );
   },
 );

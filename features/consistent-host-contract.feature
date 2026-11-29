@@ -116,7 +116,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the normal derivation and generated-output validation entry point runs
       Then the check succeeds against reproducible current output
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A host route cannot evade a shared denial
       Given a host integration dispatches a protected action without consulting the shared decision boundary
       When the required policy-boundary checks exercise that route
@@ -306,7 +306,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given each supported agent has a verified implementation of the requested shared workflow
       When the builder requests that workflow change without naming agents or mechanisms
       Then Safeword covers every supported host without requesting packaging, hook, or fallback choices
-
+    @headless-native-evidence
     Scenario: Routine reevaluation does not repeat limitation warnings
       Given a permitted host alternative is already active and needs no user action
       When the workflow is evaluated again without a relevant change
@@ -344,7 +344,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Then Safeword reports the package as installed and the affected protection as unverified
       And Safeword recommends updating Safeword and restarting OpenCode
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A host limitation cannot lower a requirement silently
       Given a workflow requires an enforced guard and the host offers only advisory guidance
       When the builder continues using the supported advisory functionality
