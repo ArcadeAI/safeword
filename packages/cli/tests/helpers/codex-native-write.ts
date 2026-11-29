@@ -62,6 +62,16 @@ function assertStartupRead(command: string | undefined, handbook: string): void 
   );
 }
 
+function assertAllowedWriteCommands(
+  commands: (string | undefined)[],
+  write: string,
+  handbook: string,
+): void {
+  if (commands[0] !== write) assertStartupRead(commands.shift(), handbook);
+  if (commands.at(-1) !== write) assertStartupRead(commands.pop(), handbook);
+  assert.deepEqual(commands, [write]);
+}
+
 function designPatchCallback(
   callbacks: DesignCallback[],
   {
@@ -472,13 +482,11 @@ export class CodexNativeWriteActor {
         assert.deepEqual(extra, []);
         return command;
       });
-      if (commands.length === 2) {
-        assertStartupRead(
-          commands.shift(),
-          nodePath.join(fixture.installedPath, 'resources/SAFEWORD.md'),
-        );
-      }
-      assert.deepEqual(commands, [shellCommand]);
+      assertAllowedWriteCommands(
+        commands,
+        shellCommand,
+        nodePath.join(fixture.installedPath, 'resources/SAFEWORD.md'),
+      );
       assert.equal(readFileSync(target, 'utf8'), marker);
     } else {
       assert.equal(
