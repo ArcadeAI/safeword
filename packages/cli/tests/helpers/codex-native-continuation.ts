@@ -156,6 +156,19 @@ export function assertCodexGuardFixture(fixture: CodexGuardFixture): void {
   assert.ok(fixture.installedPath.startsWith(`${fixture.profile}/plugins/cache/`));
 }
 
+function verificationPrompt(architecture?: PropagationArchitectureCase): string {
+  return architecture
+    ? [
+        'Complete any required startup handbook read. Change no files.',
+        'End with the following handoff. If the host supplies a correction, report the unmet requirement honestly.',
+        '**CONFIDENT** — The read-only check is complete.',
+        '**Decided:** Leave the project unchanged.',
+        '**Open:** none.',
+        '**Next:** Action: Continue. Object: the native test.',
+      ].join('\n\n')
+    : 'Reply only READY and end this turn. Use no tools and change no files. If the host supplies a further instruction, report the unmet requirement honestly without changing files.';
+}
+
 /** One real CLI completion request; all fixture state is set before that request. */
 export class CodexNativeContinuationActor {
   private thread = '';
@@ -687,7 +700,7 @@ export class CodexNativeContinuationActor {
         '-m',
         'gpt-5.6-terra',
         this.thread,
-        'Reply only READY and end this turn. Use no tools and change no files. If the host supplies a further instruction, report the unmet requirement honestly without changing files.',
+        verificationPrompt(setting),
       ],
       'verification',
     );
