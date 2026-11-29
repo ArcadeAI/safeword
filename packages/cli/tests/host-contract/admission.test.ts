@@ -1,11 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import nodePath from 'node:path';
 
 import { expect, it } from 'vitest';
 
 import hostReleases from '../../src/lifecycle/host-releases.json';
-import { installOpenCodeProfile } from '../../src/opencode/profile.js';
-import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../../src/schema.js';
 import {
   createSafewordBasePackageJson,
   createTemporaryDirectory,
@@ -14,6 +12,7 @@ import {
   runCliWithoutInstall,
   TIMEOUT_SYNC,
 } from '../helpers.js';
+import { selectOpenCodePackage } from '../helpers/selected-opencode.js';
 
 it(
   'preserves selected package facts and gives recovery when the observed host is unlisted',
@@ -21,9 +20,6 @@ it(
     const root = createTemporaryDirectory();
     try {
       const project = nodePath.join(root, 'project');
-      const profile = nodePath.join(root, 'profile');
-      const candidate = nodePath.join(root, 'candidate');
-      const bin = nodePath.join(root, 'bin');
       mkdirSync(project);
       createSafewordBasePackageJson(project);
       const setup = await runCliWithoutInstall(
@@ -31,49 +27,11 @@ it(
         { cwd: project },
       );
       expect(setup.exitCode, setup.stdout + setup.stderr).toBe(0);
-      mkdirSync(profile);
-      mkdirSync(bin);
-      for (const [relativePath, bytes] of [
-        [
-          layout.manifest,
-          JSON.stringify({
-            name: 'safeword-opencode-v2',
-            type: 'module',
-            host_contract_version: 1,
-          }),
-        ],
-        [layout.entry, 'export default {};'],
-        [layout.runtime, '// Fixture runtime'],
-        [layout.dispatcher, '// Fixture dispatcher'],
-        [layout.catalogue, '[]'],
-      ] as const) {
-        const path = nodePath.join(candidate, relativePath);
-        mkdirSync(nodePath.dirname(path), { recursive: true });
-        writeFileSync(path, bytes);
-      }
-      // Only the external host version probe is substituted.
-      writeFileSync(
-        nodePath.join(bin, 'opencode'),
-        '#!/bin/sh\nif [ "$1" = "--version" ]; then printf "opencode v%s\\n" "$ADMISSION_HOST_VERSION"; fi\n',
-        { mode: 0o755 },
-      );
-      const enrollment = installOpenCodeProfile(profile, {
-        nativeV2: { projectDirectory: project, packageDirectory: candidate, epoch: 'fixture' },
-      });
-      expect(enrollment.state, JSON.stringify(enrollment.errors)).toBe('changed');
-
+      const environment = selectOpenCodePackage(root, project);
       const status = (version: string) =>
         runCliWithLiteralArguments(
           ['status', '--json', '--no-input', '--offline', '--agents=opencode'],
-          {
-            cwd: project,
-            env: {
-              OPENCODE_CONFIG_DIR: profile,
-              PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
-              ADMISSION_HOST_VERSION: version,
-            },
-            timeout: TIMEOUT_SYNC,
-          },
+          { cwd: project, env: environment(version), timeout: TIMEOUT_SYNC },
         );
       const selectedUnproved = expect.objectContaining({
         name: 'opencode',

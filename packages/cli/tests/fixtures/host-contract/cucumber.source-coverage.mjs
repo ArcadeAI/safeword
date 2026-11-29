@@ -6,6 +6,7 @@ export default {
   paths: [hostContractFeature],
   tags: '@headless-source-coverage',
   import: [
+    path.resolve(import.meta.dirname, '../../../../../steps/consistent-host-ownership.steps.ts'),
     path.resolve(
       import.meta.dirname,
       '../../../../../steps/consistent-host-source-coverage.steps.ts',

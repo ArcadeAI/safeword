@@ -526,7 +526,7 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
-type ExampleGroup = 'lifecycle' | 'source-coverage';
+type ExampleGroup = 'lifecycle' | 'source-coverage' | 'admission';
 
 function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGroup) {
   const run = spawnSync(
@@ -555,7 +555,7 @@ export function assertFeatureExamples(actual: FeatureResult['elements'], group: 
   const expected = headlessFeatureCases().filter(row =>
     group === 'lifecycle'
       ? row.tags.includes('@consistent-host-contract.TBU2.R2')
-      : row.tags.includes('@headless-source-coverage'),
+      : row.tags.includes(`@headless-${group}`),
   );
   assert.ok(expected.length, `No ${group} cases in the headless contract`);
   for (const row of actual) {
@@ -646,6 +646,12 @@ function runHeadlessQualification(): number {
     nodePath.join(directory, coverageReport),
     'source-coverage',
   );
+  const admissionReport = 'admission-cucumber.json';
+  const admissionLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, admissionReport),
+    'admission',
+  );
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Lifecycle controls changed tracked source');
   const receiptReport = 'architecture-receipt-controls.json';
@@ -655,6 +661,7 @@ function runHeadlessQualification(): number {
   const reports = [
     lifecycleReport,
     coverageReport,
+    admissionReport,
     'inputs.json',
     'resource-results.json',
     'opencode-cases.json',
@@ -673,6 +680,7 @@ function runHeadlessQualification(): number {
         admission_eligible: false,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
         lifecycle_example_lines: lifecycleLines,
+        admission_example_lines: admissionLines,
         source_coverage_example_lines: coverageLines,
         controls: {
           continuation_limits: ['claude', 'codex'],

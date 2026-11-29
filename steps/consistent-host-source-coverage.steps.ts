@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { After, Given, Then, When } from '@cucumber/cucumber';
 
@@ -25,6 +26,7 @@ interface CoverageWorld extends SafewordWorld {
   checkout?: string;
   sharedBehavior?: string;
   currentReport?: ReturnType<typeof checkCurrentRepo>;
+  generatedCheck?: ReturnType<typeof codexGenerator>;
   unregisteredPath?: string;
   check?: ReturnType<typeof runContractRepoCheck>;
 }
@@ -151,6 +153,75 @@ Then(
   },
 );
 
-After({ tags: '@consistent-host-contract.SWM1.R2' }, function (this: CoverageWorld) {
+const debugOutput = 'skills/debug/SKILL.md';
+const revision = 'Record the observed failure before choosing a repair.';
+
+function codexGenerator(checkout: string, check: boolean) {
+  const result = spawnSync('bun', ['run', 'generate:codex-plugin', ...(check ? ['--check'] : [])], {
+    cwd: path.join(checkout, 'packages/cli'),
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  return result;
+}
+
+function assertStaleDebugSkill(result: ReturnType<typeof codexGenerator>) {
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /run generate:codex-plugin/u);
+  assert.ok(result.stderr.includes(`changed ${debugOutput}`), result.stderr);
+}
+
+Given(
+  /^(?:one host requires generated content and its output predates a canonical skill change|generated host outputs are stale after a canonical change)$/,
+  { timeout: 60_000 },
+  function (this: CoverageWorld) {
+    this.checkout = createContractRepoFixture();
+    const canonical = path.join(this.checkout, 'packages/cli/templates', debugOutput);
+    const generated = path.join(this.checkout, 'packages/cli/codex-plugin', debugOutput);
+    assert.ok(!readFileSync(canonical, 'utf8').includes(revision));
+    assert.ok(!readFileSync(generated, 'utf8').includes(revision));
+    appendFileSync(canonical, `\n${revision}\n`);
+  },
+);
+
+When(
+  'the required generated-output check runs',
+  { timeout: 60_000 },
+  function (this: CoverageWorld) {
+    assert.ok(this.checkout);
+    this.generatedCheck = codexGenerator(this.checkout, true);
+  },
+);
+Then('it fails and identifies the stale output and its repair', function (this: CoverageWorld) {
+  assert.ok(this.generatedCheck);
+  assertStaleDebugSkill(this.generatedCheck);
+});
+
+When(
+  'the normal derivation and generated-output validation entry point runs',
+  { timeout: 120_000 },
+  function (this: CoverageWorld) {
+    assert.ok(this.checkout);
+    assertStaleDebugSkill(codexGenerator(this.checkout, true));
+    const refresh = codexGenerator(this.checkout, false);
+    assert.equal(refresh.status, 0, refresh.stderr);
+    this.generatedCheck = codexGenerator(this.checkout, true);
+  },
+);
+
+Then('the check succeeds against reproducible current output', function (this: CoverageWorld) {
+  assert.ok(this.checkout && this.generatedCheck);
+  assert.equal(this.generatedCheck.status, 0, this.generatedCheck.stderr);
+  assert.ok(
+    readFileSync(
+      path.join(this.checkout, 'packages/cli/codex-plugin', debugOutput),
+      'utf8',
+    ).includes(revision),
+  );
+});
+
+After({ tags: '@headless-source-coverage' }, function (this: CoverageWorld) {
   if (this.checkout) rmSync(path.dirname(this.checkout), { recursive: true, force: true });
 });

@@ -32,12 +32,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the change completion evidence is evaluated
       Then completion is rejected and identifies the agent still running the previous policy
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: An interface that leaves parallel policy ownership does not count as consolidation
       Given a refactoring introduces a shared interface but retains independently authored equivalent host policy
       When maintenance reduction evidence is evaluated
       Then the consolidation claim is rejected and identifies the remaining parallel authoring paths
-
+    @headless-source-coverage
     Scenario: Completed consolidation identifies removed maintenance paths
       Given shared behavior previously required equivalent edits in multiple host policy owners
       And consolidation has replaced those owners with one shared decision and necessary host translations
@@ -105,12 +105,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.SWM1.R3
   Rule: consistent-host-contract.SWM1.R3 — Required checks prevent drift and policy bypasses
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: A stale generated host output fails the required check
       Given one host requires generated content and its output predates a canonical skill change
       When the required generated-output check runs
       Then it fails and identifies the stale output and its repair
-
+    @headless-source-coverage
     Scenario: Refreshing required outputs restores agreement
       Given generated host outputs are stale after a canonical change
       When the normal derivation and generated-output validation entry point runs
@@ -127,7 +127,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the required policy-boundary checks exercise that route
       Then the checks accept the route with the denied sentinel absent and the allowed sentinel containing the expected content
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: Independent host policy cannot become another authority
       Given a host adapter introduces its own decision implementation for an existing shared rule
       When the required policy ownership checks run
@@ -336,7 +336,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Given protection is unavailable because a selected host has safely repairable stale Safeword-owned delivery
       When the normal repair operation succeeds and protection is verified
       Then the workflow resumes with the restored guarantee without asking the user how to package or translate it
-
+    @headless-admission
     Scenario: An unlisted OpenCode version receives actionable recovery
       Given a project has a selected OpenCode package installed
       And the observed OpenCode version is outside the supported release inventory

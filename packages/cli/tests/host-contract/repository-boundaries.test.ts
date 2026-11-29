@@ -10,6 +10,7 @@ import {
   fixtureSource,
   runContractRepoCheck as runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
+import { restoreParallelIntakeOwner } from '../helpers/parallel-intake-owner.js';
 import { handlers, removeHandlerClassifications } from '../helpers/unclassified-handlers.js';
 import {
   addUnregisteredComponent,
@@ -377,33 +378,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
   it('rejects an interface that leaves the independent Codex intake predicate in place', () => {
     const directory = createContractRepoFixture();
     fixtures.push(directory);
-    const adapterPath = nodePath.join(directory, 'packages/cli/src/commands/codex-hook.ts');
-    let adapter = fixtureSource(directory, 'packages/cli/src/commands/codex-hook.ts');
-    if (!adapter.includes('function missingIntakeFields(')) {
-      const retired = readFileSync(
-        nodePath.resolve(
-          import.meta.dirname,
-          '../fixtures/host-contract/owners/codex-intake-predicate.txt',
-        ),
-        'utf8',
-      );
-      adapter += `\n${retired}`;
-      const start = adapter.indexOf('function runEnrolledPreToolUse(');
-      const anchor = '  if (!input) return;';
-      const insertion = adapter.indexOf(anchor, start) + anchor.length;
-      expect(start).toBeGreaterThan(-1);
-      expect(insertion).toBeGreaterThan(start);
-      adapter = `${adapter.slice(0, insertion)}\n  for (const targetPath of extractTargetPaths(input)) {\n    if (maybeDenyTestDefinitionsWrite(projectDirectory, targetPath)) return;\n  }${adapter.slice(insertion)}`;
-      writeFileSync(adapterPath, adapter);
-    }
-    const shared = fixtureSource(directory, 'packages/cli/templates/hooks/pre-tool-quality.ts');
-    // Both real implementations exist before the check. This is not a missing-import RED.
-    expect(adapter).toContain('function missingIntakeFields(');
-    expect(adapter).toContain('runEnrolledPreToolUse(');
-    expect(adapter).toContain(
-      'if (maybeDenyTestDefinitionsWrite(projectDirectory, targetPath)) return;',
-    );
-    expect(shared).toContain('test-definitions.md');
+    restoreParallelIntakeOwner(directory);
     const result = runContractRepoCheck(directory);
     expect(
       result.status,
