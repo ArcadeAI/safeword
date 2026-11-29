@@ -532,3 +532,5 @@ proves Safeword will avoid those risks.
 ## Cursor IDE qualification follow-up — 2026-11-21
 
 The user approved deferring foreground Cursor IDE qualification from the headless closeout. [XHMWSC](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/ticket.md) owns the real native and project-hooks IDE runs, the combined seven-delivery evidence, and the Cursor IDE exhausted follow-up limit case. This ticket may reach done after every remaining non-IDE obligation passes. The full proof remains unavailable until XHMWSC supplies the evidence. This deferral does not enable or admit any unverified protection. Cursor CLI remains in this ticket.
+
+2026-11-29: The user selected [direct-load guard continuity](cursor-cli-continuity.md). Keep the existing guard serving while the engineering fixture qualifies enrollment independently.
