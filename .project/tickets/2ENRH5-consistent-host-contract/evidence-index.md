@@ -63,3 +63,19 @@ The Cursor CLI guard change is in `07cbd685a`. Regression tests through `ae46ed5
 | Native evidence reader | 17 | Current scenario code using preserved native inputs, with fresh controls where the scenario requires them |
 
 The component-report index SHA-256 is `d059df2c5138f75c92d4a74a27679b5e84553611e0da3ed9d7bd2ce5dee4d93e`. These counts describe individual runs. The combined headless qualification remains open. The CLI write comparison establishes behavior through each setup; customer-facing selection between two supported mechanisms requires its own proof.
+
+### Required Cursor CLI controls
+
+The native Cursor CLI command in `cb42cecdc` ran all four catalogue and behavior scenarios and all four additional guard controls. The controls observed five separate sessions. The enrolled checkout allowed an ordinary write and denied a protected write. The sibling checkout, the session whose enrollment changed while a write was pending, and the checkout using project hooks each denied the protected write. Each action executed the shared shell guard exactly once. The control report SHA-256 is `eb32e3e4aedc88b21cdda2f0bfb7d7fad030d1efcf02a211219cfd6bf3b38371`. The combined headless command now requires these four distinct controls separately from the accepted feature examples.
+
+### Delivery review refresh
+
+At `07ff5d806`, the five independent reviews covered all 196 files in scope. Batches 1, 3, 4 and 5 were approved. Batch 2 requested changes. Its blocking finding is reproducible on main and on this branch with identical source bytes. A child ticket with a title and no Contribution heading can pass the contribution check. A one-line repair passed the missing, empty, placeholder and authored-section controls in a disposable checkout. That repair is pending disposition. Final cross-batch approval remains outstanding.
+
+| Batch | Files | Review receipt |
+| --- | ---: | --- |
+| 1 | 34 | `86282386-23c3-43ba-ba86-62adadd4378c` |
+| 2 | 49 | `39964103-6042-4fa3-9a80-c290abbcfc37` |
+| 3 | 47 | `5ed04302-41ca-403b-9909-cc6eefc4b8ae` |
+| 4 | 48 | `45b936d2-4101-4782-87d5-31c6bac528f1` |
+| 5 | 18 | `e79f7431-f242-475b-bc04-6be00c5c936c` |
