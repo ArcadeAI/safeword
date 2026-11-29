@@ -11,6 +11,7 @@ import {
   codexCases,
   cursorCliCases,
   cursorIdeCases,
+  headlessFeatureCases,
   portableCases,
 } from '../tests/fixtures/host-contract/native-contract-cases.js';
 import {
@@ -35,6 +36,8 @@ function reportDigest(report: string): string {
 }
 
 interface StepResult {
+  name?: string;
+  hidden?: boolean;
   result: { status: string; error_message?: string };
 }
 
@@ -374,8 +377,40 @@ function runOpenCodeProof(completed?: CompletedNativeCases, directory?: string):
   return 0;
 }
 
+function runCodexInternalWorkflows(): number {
+  assert.deepEqual(process.argv.slice(2), [
+    '--proof',
+    'native-codex-internal-workflows',
+    '--require-targets',
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [nodePath.join(import.meta.dirname, 'check-codex-internal-workflows.ts'), '--require-targets'],
+    {
+      cwd: nodePath.resolve(import.meta.dirname, '../../..'),
+      stdio: 'inherit',
+      timeout: 1_240_000,
+    },
+  );
+  return result.error || result.signal ? 3 : (result.status ?? 3);
+}
+
 function runProof(): number {
   try {
+    if (process.argv[3] === 'lifecycle' && process.argv[6] === 'feature-examples') {
+      assert.deepEqual(process.argv.slice(2), [
+        '--proof',
+        'lifecycle',
+        '--require-targets',
+        '--component',
+        'feature-examples',
+      ]);
+      const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-lifecycle-'));
+      const report = nodePath.join(directory, 'cucumber.json');
+      console.log(`Lifecycle feature report: ${report}`);
+      runHeadlessLifecycle(nodePath.resolve(import.meta.dirname, '../../..'), report);
+      return 0;
+    }
     if (process.argv[3] === 'portable-components') {
       assert.deepEqual(process.argv.slice(2), [
         '--proof',
@@ -394,26 +429,7 @@ function runProof(): number {
       assert.deepEqual(process.argv.slice(2), ['--proof', 'native-opencode', '--require-targets']);
       return runOpenCodeProof();
     }
-    if (process.argv[3] === 'native-codex-internal-workflows') {
-      assert.deepEqual(process.argv.slice(2), [
-        '--proof',
-        'native-codex-internal-workflows',
-        '--require-targets',
-      ]);
-      const result = spawnSync(
-        process.execPath,
-        [
-          nodePath.join(import.meta.dirname, 'check-codex-internal-workflows.ts'),
-          '--require-targets',
-        ],
-        {
-          cwd: nodePath.resolve(import.meta.dirname, '../../..'),
-          stdio: 'inherit',
-          timeout: 1_240_000,
-        },
-      );
-      return result.error || result.signal ? 3 : (result.status ?? 3);
-    }
+    if (process.argv[3] === 'native-codex-internal-workflows') return runCodexInternalWorkflows();
     return runNativeProof(process.argv.slice(2));
   } catch (error) {
     console.error(
@@ -510,6 +526,60 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
+function runHeadlessLifecycle(repoRoot: string, report: string) {
+  const run = spawnSync(
+    nodePath.join(repoRoot, 'scripts/dev'),
+    [
+      'node',
+      '--import',
+      'tsx',
+      'node_modules/@cucumber/cucumber/bin/cucumber.js',
+      '--config',
+      'packages/cli/tests/fixtures/host-contract/cucumber.lifecycle.mjs',
+      '--format',
+      'summary',
+      '--format',
+      `json:${report}`,
+    ],
+    { cwd: repoRoot, stdio: 'inherit', timeout: nativeProofTimeout('native-codex') },
+  );
+  assert.equal(run.status, 0, `Lifecycle execution incomplete: ${report}`);
+  return assertLifecycleExamples(readNativeScenarios(repoRoot, report));
+}
+
+const byLine = (left: { line: number }, right: { line: number }) => left.line - right.line;
+
+export function assertLifecycleExamples(actual: FeatureResult['elements']) {
+  const expected = headlessFeatureCases().filter(row =>
+    row.tags.includes('@consistent-host-contract.TBU2.R2'),
+  );
+  assert.ok(expected.length, 'No lifecycle cases in the headless contract');
+  for (const row of actual) {
+    assert.ok(
+      row.steps.every(step => step.result.status === 'passed'),
+      `Lifecycle case failed: ${row.line}`,
+    );
+  }
+  assert.deepEqual(
+    actual
+      .map(row => ({
+        line: row.line,
+        name: row.name,
+        steps: row.steps.filter(step => !step.hidden).map(step => step.name),
+      }))
+      .toSorted(byLine),
+    expected
+      .map(row => ({
+        line: row.line,
+        name: row.name,
+        steps: row.steps,
+      }))
+      .toSorted(byLine),
+    'Lifecycle report differs from the contracted feature examples',
+  );
+  return actual.map(row => row.line);
+}
+
 function runHeadlessQualification(): number {
   assert.deepEqual(process.argv.slice(2), [
     '--proof',
@@ -560,11 +630,21 @@ function runHeadlessQualification(): number {
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   assert.equal(inputs.source_head, sourceHead, 'Propagation used a different source revision');
+  const lifecycleReport = 'lifecycle-cucumber.json';
+  const lifecycleLines = runHeadlessLifecycle(repoRoot, nodePath.join(directory, lifecycleReport));
+  assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
+  assert.equal(trackedChanges(), '', 'Lifecycle controls changed tracked source');
   const receiptReport = 'architecture-receipt-controls.json';
   runArchitectureReceiptControls(repoRoot, nodePath.join(directory, receiptReport));
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Architecture receipt controls changed tracked source');
-  const reports = ['inputs.json', 'resource-results.json', 'opencode-cases.json', receiptReport];
+  const reports = [
+    lifecycleReport,
+    'inputs.json',
+    'resource-results.json',
+    'opencode-cases.json',
+    receiptReport,
+  ];
   const reportDigests = Object.fromEntries(
     reports.map(report => [report, reportDigest(nodePath.join(directory, report))]),
   );
@@ -577,6 +657,7 @@ function runHeadlessQualification(): number {
         purpose: 'diagnostic-only',
         admission_eligible: false,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
+        lifecycle_example_lines: lifecycleLines,
         controls: {
           continuation_limits: ['claude', 'codex'],
           architecture_receipts: 'reduced-current-approved-stale-and-unapproved-refused',
