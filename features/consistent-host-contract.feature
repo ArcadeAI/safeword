@@ -90,12 +90,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the required coverage check evaluates OpenCode support
       Then the TUI lane remains incomplete even though the CLI lane passes
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: New host capability cannot introduce a second shared policy owner
       Given a shared behavior needs a new host capability and its adapter implements the workflow policy independently
       When the required contract coverage and ownership checks run
       Then the change is rejected with the competing shared policy owner identified
-
+    @headless-source-coverage
     Scenario: New host capability extends mechanics while preserving shared policy
       Given a shared behavior needs a new host capability and its adapter adds only the required host mechanics
       And the workflow decision remains owned by the canonical shared policy
