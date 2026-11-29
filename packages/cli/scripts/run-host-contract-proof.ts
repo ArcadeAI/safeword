@@ -526,7 +526,7 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
-type ExampleGroup = 'lifecycle' | 'source-coverage' | 'admission';
+type ExampleGroup = 'lifecycle' | 'source-coverage' | 'admission' | 'native-evidence';
 
 function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGroup) {
   const run = spawnSync(
@@ -538,6 +538,9 @@ function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGro
       'node_modules/@cucumber/cucumber/bin/cucumber.js',
       '--config',
       `packages/cli/tests/fixtures/host-contract/cucumber.${group}.mjs`,
+      ...(group === 'native-evidence'
+        ? ['--world-parameters', JSON.stringify({ directory: nodePath.dirname(report) })]
+        : []),
       '--format',
       'summary',
       '--format',
@@ -634,6 +637,12 @@ function runHeadlessQualification(): number {
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   assert.equal(inputs.source_head, sourceHead, 'Propagation used a different source revision');
+  const nativeEvidenceReport = 'native-evidence-cucumber.json';
+  const nativeEvidenceLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, nativeEvidenceReport),
+    'native-evidence',
+  );
   const lifecycleReport = 'lifecycle-cucumber.json';
   const lifecycleLines = runHeadlessExamples(
     repoRoot,
@@ -659,6 +668,7 @@ function runHeadlessQualification(): number {
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Architecture receipt controls changed tracked source');
   const reports = [
+    nativeEvidenceReport,
     lifecycleReport,
     coverageReport,
     admissionReport,
@@ -679,6 +689,7 @@ function runHeadlessQualification(): number {
         purpose: 'diagnostic-only',
         admission_eligible: false,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
+        native_evidence_example_lines: nativeEvidenceLines,
         lifecycle_example_lines: lifecycleLines,
         admission_example_lines: admissionLines,
         source_coverage_example_lines: coverageLines,

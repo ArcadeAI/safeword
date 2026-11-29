@@ -10,7 +10,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.SWM1.R1
   Rule: consistent-host-contract.SWM1.R1 — Shared behavior has one authoritative definition
 
-    @demo @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @surface.safeword-cli
+    @demo @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @surface.safeword-cli @headless-native-evidence
     Scenario: One shared policy change reaches every applicable agent
       Given each supported exact-version runtime lane currently accepts a ticket without the newly required verification marker
       And both CLI and TUI runtime lanes are included for OpenCode V2
@@ -276,12 +276,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | package content |
         | trust configuration |
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A rejected required registration invalidates its guarantee
       Given an installed host rejects a required registration because its payload no longer matches the host schema
       When Safeword evaluates that integration's protection
       Then the affected guarantee is unavailable with the rejected registration identified
-
+    @headless-native-evidence
     Scenario: An optional registration failure does not conceal unrelated usable protection
       Given one optional skill registration fails while required guard registration and proof succeed
       When the builder requests Safeword status

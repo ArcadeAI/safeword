@@ -3,11 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { After, Given, When, Then } from '@cucumber/cucumber';
+import { After, Given, Then } from '@cucumber/cucumber';
 import { createSafewordBasePackageJson } from '../packages/cli/tests/helpers/base-project-package.js';
 import { selectOpenCodePackage } from '../packages/cli/tests/helpers/selected-opencode.js';
 
 interface AdmissionWorld {
+  requestStatus(): void;
   root: string;
   project: string;
   version: string;
@@ -60,17 +61,18 @@ Given(
   'the observed OpenCode version is outside the supported release inventory',
   function (this: AdmissionWorld) {
     this.version = '2.999.0';
+    this.requestStatus = () => {
+      const result = cli(
+        this,
+        ['status', '--json', '--no-input', '--offline', '--agents=opencode'],
+        this.environment(this.version),
+      );
+      assert.equal(result.status, 2, result.stdout + result.stderr);
+      this.status = JSON.parse(result.stdout);
+    };
   },
 );
-When('the builder requests Safeword status', { timeout: 60_000 }, function (this: AdmissionWorld) {
-  const result = cli(
-    this,
-    ['status', '--json', '--no-input', '--offline', '--agents=opencode'],
-    this.environment(this.version),
-  );
-  assert.equal(result.status, 2, result.stdout + result.stderr);
-  this.status = JSON.parse(result.stdout);
-});
+
 Then(
   'Safeword reports the package as installed and the affected protection as unverified',
   function (this: AdmissionWorld) {
