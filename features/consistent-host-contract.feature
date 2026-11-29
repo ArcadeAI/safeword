@@ -26,7 +26,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the normal delivery refresh is applied without a host list
       Then Claude Code, Codex, Cursor, and OpenCode V2 each load the revised skill including its current essential rules and resolve its revised optional guide without equivalent per-host authored edits
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A partially propagated revision cannot satisfy the shared change
       Given a shared policy revision has reached three supported agents while one still executes the previous rule
       When the change completion evidence is evaluated
