@@ -1,5 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
@@ -11,7 +21,7 @@ import {
   hasCurrentCursorCliSession,
 } from '../../src/lifecycle/cursor-cli-enrollment.js';
 import targets from '../../src/lifecycle/host-releases.json';
-import { CURSOR_PLUGIN_LAYOUT } from '../../src/schema.js';
+import { CURSOR_CLI_PROFILE_LAYOUT, CURSOR_PLUGIN_LAYOUT } from '../../src/schema.js';
 
 function workspace(root: string, name: string) {
   const project = nodePath.join(root, name);
@@ -142,4 +152,73 @@ it('keeps one working shell guard after the installed startup handler fails', ()
     'deny',
   );
   expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual([realpathSync(project)]);
+});
+
+it('runs the registered shell commands once after replacement enrollment', () => {
+  const { root, project, pkg, env, deliver, manifest } = fixture();
+  const profile = nodePath.join(root, 'profile');
+  const replacement = nodePath.join(root, 'replacement');
+  mkdirSync(profile);
+  env.CURSOR_CONFIG_DIR = profile;
+  const log = traceShellGuard(root, pkg);
+  cpSync(pkg, replacement, { recursive: true });
+  enrollCursorCli(profile, project, pkg);
+  deliver('sessionStart', project);
+  expect(hasCurrentCursorCliSession(profile, project, pkg, 'fixture-session')).toBe(true);
+  enrollCursorCli(profile, project, replacement);
+  expect(hasCurrentCursorCliSession(profile, project, pkg, 'fixture-session')).toBe(false);
+
+  const hooks = JSON.parse(manifest).hooks as Record<string, { command: string }[]>;
+  function runRegistered(command: string, plugin: string, event: string, shell?: string) {
+    const result = spawnSync('/bin/sh', ['-c', command], {
+      cwd: project,
+      encoding: 'utf8',
+      env: { ...env, CURSOR_PLUGIN_ROOT: plugin },
+      input: JSON.stringify({
+        cursor_version: targets.cursorCli.version,
+        hook_event_name: event,
+        workspace_roots: [project],
+        conversation_id: 'replacement-session',
+        command: shell,
+      }),
+    });
+    expect(result.status, result.stderr).toBe(0);
+    return result.stdout;
+  }
+  const startupCommands = hooks.sessionStart ?? [];
+  for (const { command } of startupCommands) runRegistered(command, replacement, 'sessionStart');
+  expect(hasCurrentCursorCliSession(profile, project, replacement, 'replacement-session')).toBe(
+    true,
+  );
+  const commands = [
+    [protectedWrite, 'deny'],
+    ['printf allowed', 'allow'],
+  ] as const;
+  for (const [action, decision] of commands) {
+    const responses = (hooks.beforeShellExecution ?? []).map(
+      ({ command }) =>
+        JSON.parse(runRegistered(command, pkg, 'beforeShellExecution', action)).permission,
+    );
+    expect(responses).toEqual([decision]);
+  }
+  expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual([
+    realpathSync(project),
+    realpathSync(project),
+  ]);
+  const files = readdirSync(profile, { recursive: true, withFileTypes: true }).filter(
+    entry => !entry.isDirectory(),
+  );
+  const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+  const checkout = digest(realpathSync(project));
+  const activation = nodePath.join(CURSOR_CLI_PROFILE_LAYOUT.activations, checkout);
+  const paths = files
+    .map(entry => nodePath.relative(profile, nodePath.join(entry.parentPath, entry.name)))
+    .toSorted((a, b) => a.localeCompare(b));
+  expect(paths).toEqual(
+    [
+      nodePath.join(activation, `${digest('fixture-session')}.json`),
+      nodePath.join(activation, `${digest('replacement-session')}.json`),
+      nodePath.join(CURSOR_CLI_PROFILE_LAYOUT.enrollments, `${checkout}.json`),
+    ].toSorted((a, b) => a.localeCompare(b)),
+  );
 });
