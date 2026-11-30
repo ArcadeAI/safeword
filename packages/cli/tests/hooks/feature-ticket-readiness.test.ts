@@ -15,13 +15,14 @@ function withProject(run: (projectDirectory: string) => void): void {
   }
 }
 
-function writeScopedFeatureTicket(projectDirectory: string): void {
+function writeScopedFeatureTicket(projectDirectory: string, parentJob?: string): void {
   writeTestFile(
     projectDirectory,
     '.project/tickets/099-test/ticket.md',
     [
       '---',
       'id: 099',
+      ...(parentJob ? [`parent_job: ${parentJob}`] : []),
       'type: feature',
       'phase: define-behavior',
       'scope: Build morning digest',
@@ -34,6 +35,25 @@ function writeScopedFeatureTicket(projectDirectory: string): void {
 }
 
 describe('feature ticket readiness helper (#404)', () => {
+  it.each([
+    ['missing', '# Child ticket', true],
+    ['empty', '## Contribution', true],
+    ['placeholder', '## Contribution\n<describe the contribution>', true],
+    ['authored', '## Contribution\nPreserve shared settings.', false],
+  ] as const)('checks a child ticket with a %s contribution', (_name, section, missing) => {
+    withProject(projectDirectory => {
+      writeTestFile(
+        projectDirectory,
+        '.project/tickets/099-test/spec.md',
+        `${section}\n## Rules\n#### parent.099.R1 — Preserve shared settings.\n`,
+      );
+      writeScopedFeatureTicket(projectDirectory, 'parent');
+      writeTestFile(projectDirectory, '.project/tickets/099-test/dimensions.md', 'skip: one case');
+      const { issues } = evaluateFeatureTicketReadiness(projectDirectory, '099-test');
+      expect(issues.map(issue => issue.item)).toEqual(missing ? ['spec.md Contribution'] : []);
+    });
+  });
+
   it('reports invalid spec content and invalid dimensions skip together', () => {
     withProject(projectDirectory => {
       writeScopedFeatureTicket(projectDirectory);

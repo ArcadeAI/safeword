@@ -81,7 +81,7 @@ function childSpecIssues(
     .slice(contributionStart + 1, contributionEnd === -1 ? lines.length : contributionEnd)
     .join('\n')
     .trim();
-  if (!contribution || contribution.startsWith('<')) {
+  if (contributionStart === -1 || !contribution || contribution.startsWith('<')) {
     addReadinessIssue(
       issues,
       'spec.md Contribution',
