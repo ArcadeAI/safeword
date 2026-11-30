@@ -2,14 +2,9 @@
 
 ## Current ownership of mechanism selection
 
-The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. The offline evidence-reader cases remain in 2ENRH5.
+The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. XHMWSC also owns the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
-This review covers the supporting CLI write observations and Cursor evidence-reader work in the existing PR 4 slice. The parent execution plan still owns the epic. Its PR 4 text follows verbatim for context. Approval of this slice applies only to the changes described here.
-
-1. Retain real Cursor CLI allow and deny observations as supporting evidence. XHMWSC owns production mechanism selection.
-2. For “Evidence from a different host version cannot satisfy the required target”, “Manual host observation cannot count as an automated check” and “Failed required target execution cannot be replaced silently”, exercise the admission reader offline against wrong-version, manual and failed Cursor records. Require the reason, tested boundary or failed-run identity specified by each scenario. Preserve the original record and verify that the status command reports the unmet requirement. An unsupported-agent error alone fails these assertions. Use the trusted writer and identity checks specified below. A test-side success writer cannot stand in for that boundary.
-3. Capture RED at each public entry point, then implement the minimum receipt reading required for GREEN. Run the existing admission suite and the affected feature cases. Keep the current version registry, evidence freshness rules, trust checks and deadlines.
-4. “Applicable automated target evidence satisfies the plugin claim” requires real successful native IDE evidence from XHMWSC. Keep it pending until supplied. “One shared skill change reaches every applicable agent” belongs to shared skill propagation and is outside this admission change. No installation into normal profiles, foreground IDE run, merge or release is part of this review.
+2ENRH5 retains the supporting Cursor CLI allow and deny observations and shared skill propagation. The public status checks and installed IDE qualification remain open in XHMWSC.
 
 ## Direct-load guard continuity
 
@@ -24,11 +19,9 @@ PR 4 tasks 3 and 5 own CLI enrollment observation and the separate IDE authority
 1. From the repository root run `scripts/dev bun packages/cli/scripts/run-host-contract-proof.ts --proof native-cursor-cli --require-targets` for the complete group in RED and GREEN. Read the per-case report to identify cursor-cli-unenrolled-sibling; attribute its RED only when that case reaches its policy assertion. Expect RED exit 2 for a wrong decision, exit 3 for an unavailable host and GREEN exit 0. Start with the unenrolled negative control in the existing real CLI write fixture. A disposable clean checkout, current CLI, generated plugin and observer must produce one correlated session start and Shell attempt. RED is the protected sentinel reaching disk or the unenrolled session receiving an enrollment claim. GREEN requires the original guard denial and no current enrollment evidence. A model, setup or network failure is inconclusive. Preserve the existing successful diagnostic run separately.
 2. Use the selected-host lifecycle controller, under project-then-profile locks, to write the diagnostic enrollment for the exact private profile, checkout realpath, current CLI target, generated package identity and epoch. The hook can record a matching native session start but cannot enroll a checkout. Keep the incumbent decision binding in all CLI states. The CLI startup observation has no suppression authority. Never treat explicit package loading as enrolled-session evidence.
 3. Extend the existing CLI fixture to enroll its disposable positive project before launching the real process. Require one decision owner and retain its actual allow and deny effects. If the pre-change sibling already gets the correct denial without an enrollment claim, record characterization and obtain RED from the missing positive enrollment observation. In the same profile, run the same generated bytes in an unenrolled second checkout and after changing the enrollment epoch. Require the existing guard decision and no current enrollment evidence in those cases. For a normal project-hook installation with the native package merely cached, require exactly one project decision and the original ticket denial. Explicitly competing prior user registrations remain unqualified for exclusive ownership. Missing identity, trust or session evidence is unavailable. Keep unrelated host settings and active profiles intact.
-4. Run the existing native-cursor-cli proof on the final package. Its success qualifies CLI dispatch only. The offline reader cases require signed fixture observations; XHMWSC owns installed IDE status and mechanism selection.
+4. Run the existing native-cursor-cli proof on the final package. Its success qualifies CLI dispatch only. XHMWSC owns Cursor IDE status, its evidence reader and mechanism selection.
 
 ### Dependency order and required results
-
-Run the offline reader cases first. In the matching automated control require status exit 2, the Cursor surface's `data.conformant === true`, `data.conformance.run_id` equal to the captured run, `data.conformance.boundary` equal to its observed boundary, and `data.activated === false`. Use those as the acceptance contract for the new reader. Require both successful conformance and the separately unmet activation condition in this single response.
 
 XHMWSC exercises production selection on registered IDE deliveries. The CLI fixture measures which protected writes each CLI delivery allows and denies.
 
@@ -36,15 +29,7 @@ Require the installed-package integration tests in `cursor-cli-direct-load.test.
 
 ## Acceptance fixtures for the scoped change
 
-From packages/cli, run `../../scripts/dev bun run test tests/host-contract/admission.test.ts` for the offline reader controls. Run `../../scripts/dev bun run test:smoke:live tests/host-contract/cursor-cli-write-mechanisms.live.test.ts` separately for the supporting CLI write observations. The offline reader fixtures invoke the public status command in disposable projects and require record-specific results. Setup or launch failures are inconclusive.
-
-- For receipt tests pin the project, package, registration, trust configuration and claimed boundary. Start each in a fresh test store. The isolated controller signs the fixture records through the normal writer, using distinct run IDs and no production credentials. Run the public status command above and check the returned finding identifies the correct disposition and run. Read the stored record again and compare its identity, method, version and boundary with the original.
-- **cursor-other-version**: issue an automated pass on a different host version. Expect exit 2, missing evidence for Cursor 3.29.9 and no substitution.
-- **cursor-manual-boundary**: submit a successful observation through the manual observation path, then request automated qualification using that same observation. Require refusal and preservation of the original manual method and run identity. Expect exit 2 for automated coverage, with the run still labeled manual and both its exact 3.29.9 version and observed boundary visible.
-- **cursor-failed-run**: finish the controller run as failed on 3.29.9. In the same store, retain separately signed successful controls for a different runtime and for a different version. Expect exit 2, unmet protection and the same failed run ID. Assert that the successful record remains available and is never selected for the required target.
-- **cursor-matching-automated**: finish the controlled fixture with a matching automated result. Require the production receipt reader to accept the matching boundary and run at its diagnostic boundary. The public status command must still report missing local IDE activation until the installed IDE hook supplies it. A healthy IDE claim and exit 0 require that independent input from XHMWSC. This positive control discriminates an always-reject reader. It is diagnostic only; only an actual installed IDE run can qualify the product claim.
-
-For these reader diagnostics the trusted capture controller must launch a disposable host fixture, send the synthetic guarded operation and observe its native-shaped response and filesystem outcome. Run the same fixture with an explicitly different target identity to produce the wrong-version control. It must execute the operation and retain the observed version, boundary, run ID and result in its checkpoint. The production writer seals that checkpoint in the isolated conformance store. Manual mode uses its separate labeled observation path. Test code must never author a handshake, activation, passing declaration or sealed result. These fixtures cannot qualify a customer binding.
+From packages/cli, run `../../scripts/dev bun run test:smoke:live tests/host-contract/cursor-cli-write-mechanisms.live.test.ts` for supporting CLI write observations.
 
 Only XHMWSC can qualify the customer-facing mechanism choice using current installed IDE declarations.
 
@@ -127,8 +112,7 @@ Review every tracked file in the five delivery directories and the headless proo
    active after upgrade without a per-project run; malformed managed bindings
    remain unproved. Required unsupported guarantees use action_required; optional
    absence cannot hide unrelated usable protection. A package assertion cannot
-   mint local activation. Add wrong-version, manual-as-automated and failed-run
-   substitution rejection plus matching automated positive control.
+   mint local activation. XHMWSC owns the four public Cursor status cases.
    Generate exact-current declarations for non-OpenCode deliveries and
    supported options. Same-host upgrades preserve options and require current
    proof plus fresh activation. For OpenCode V2, use the existing npm release:
@@ -429,10 +413,10 @@ their real CLI/process boundaries. Outline examples retain every approved row.
 | A route applying the shared decision passes boundary validation                       | PR 3                                                                            |
 | Independent host policy cannot become another authority                               | PR 3                                                                            |
 | A package declaration cannot substitute for runtime proof                             | PR 4                                                                            |
-| Evidence from a different host version cannot satisfy the required target             | PR 4                                                                            |
-| Manual host observation cannot count as an automated check                            | PR 4                                                                            |
-| Failed required target execution cannot be replaced silently                          | PR 4                                                                            |
-| Applicable automated target evidence satisfies the plugin claim | XHMWSC (installed native IDE) |
+| Evidence from a different host version cannot satisfy the required target | XHMWSC |
+| Manual host observation cannot count as an automated check | XHMWSC |
+| Failed required target execution cannot be replaced silently | XHMWSC |
+| Applicable automated target evidence satisfies the plugin claim | XHMWSC |
 | The strongest verified satisfying mechanism is selected | XHMWSC (installed IDE mechanism selection); PR 3 supplies shared policy |
 | A permitted weaker alternative reports its actual guarantee                           | PR 3, PR 4                                                                      |
 | An adapter cannot invent a weaker fallback                                            | PR 3, PR 4                                                                      |

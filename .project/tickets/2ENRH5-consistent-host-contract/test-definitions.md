@@ -2,7 +2,7 @@
 
 ## Current ownership of mechanism selection
 
-The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. The offline evidence-reader cases remain in 2ENRH5.
+The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. XHMWSC also owns the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 Feature source: `features/consistent-host-contract.feature`
 
@@ -30,7 +30,10 @@ No desktop observation or full demo is inferred from a 2ENRH5 checkbox.
 
 | Scenario | 2ENRH5 proof | XHMWSC proof |
 | --- | --- | --- |
-| Applicable automated target evidence satisfies the plugin claim | Offline evidence reader controls | Installed native IDE evidence for the plugin claim |
+| Evidence from a different host version cannot satisfy the required target | Transferred to XHMWSC | Public Cursor status check |
+| Manual host observation cannot count as an automated check | Transferred to XHMWSC | Public Cursor status check |
+| Failed required target execution cannot be replaced silently | Transferred to XHMWSC | Public Cursor status check |
+| Applicable automated target evidence satisfies the plugin claim | Transferred to XHMWSC | Public Cursor status check and installed native IDE evidence |
 | The strongest verified satisfying mechanism is selected | Supporting CLI write observations | Production selection in both orders and fallback |
 | One shared policy change reaches every applicable agent | Retained non-IDE policy observations and stale/repair controls | Both IDE deliveries and complete combined demo |
 | One shared skill change reaches every applicable agent | Retained non-IDE skill, guide and helper observations | Both IDE deliveries and complete combined resource proof |
@@ -42,10 +45,7 @@ No desktop observation or full demo is inferred from a 2ENRH5 checkbox.
 | Portable package loading proves only its portable components | Codex and Cursor CLI observations where applicable | Cursor IDE observation |
 | Applicable activation and conformance evidence reports protection active | Real CLI reader with applicable headless proof | Native IDE activation and upgraded project-hooks observations |
 
-Proof-reader negatives, wrong-version and manual-evidence controls remain
-headless even when fixture data names Cursor IDE. No such control grants IDE
-activation. Shared source tests and generated checks continue to cover the full
-declared contract.
+XHMWSC can run its four reader cases headlessly. Shared source tests and generated checks continue to cover the full declared contract.
 
 ## Headless closeout order — 2026-11-29
 
@@ -208,30 +208,19 @@ still requires the previous-to-current transition on all five installations.
 
 ### Scenario: Evidence from a different host version cannot satisfy the required target
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Manual host observation cannot count as an automated check
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Failed required target execution cannot be replaced silently
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Applicable automated target evidence satisfies the plugin claim
 
-Headless reader control only. Capture the initial public status failure and then verify the matching run, boundary and conformance result while IDE activation remains unverified.
-
-- [ ] RED
-- [ ] GREEN
-
-Pending in the [XHMWSC scenario ledger](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md).
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ## Rule: consistent-host-contract.TBU1.R1 — Host adaptation preserves the promised outcome
 
