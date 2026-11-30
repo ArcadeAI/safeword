@@ -1,5 +1,9 @@
 # Test Definitions: Reduce duplicated maintenance and agent drift
 
+## Current ownership of mechanism selection
+
+The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. The offline evidence-reader cases remain in 2ENRH5.
+
 Feature source: `features/consistent-host-contract.feature`
 
 Current-host-only amendment, 2026-11-07: the feature now names the five verified
@@ -26,6 +30,8 @@ No desktop observation or full demo is inferred from a 2ENRH5 checkbox.
 
 | Scenario | 2ENRH5 proof | XHMWSC proof |
 | --- | --- | --- |
+| Applicable automated target evidence satisfies the plugin claim | Offline evidence reader controls | Installed native IDE evidence for the plugin claim |
+| The strongest verified satisfying mechanism is selected | Supporting CLI write observations | Production selection in both orders and fallback |
 | One shared policy change reaches every applicable agent | Retained non-IDE policy observations and stale/repair controls | Both IDE deliveries and complete combined demo |
 | One shared skill change reaches every applicable agent | Retained non-IDE skill, guide and helper observations | Both IDE deliveries and complete combined resource proof |
 | A denied action has no side effect | All CLI/TUI rows | Cursor IDE native and project-hooks denial |
@@ -220,17 +226,18 @@ still requires the previous-to-current transition on all five installations.
 
 ### Scenario: Applicable automated target evidence satisfies the plugin claim
 
+Headless reader control only. Capture the initial public status failure and then verify the matching run, boundary and conformance result while IDE activation remains unverified.
+
 - [ ] RED
 - [ ] GREEN
-- [ ] REFACTOR
+
+Pending in the [XHMWSC scenario ledger](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md).
 
 ## Rule: consistent-host-contract.TBU1.R1 — Host adaptation preserves the promised outcome
 
 ### Scenario: The strongest verified satisfying mechanism is selected
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Pending in the [XHMWSC scenario ledger](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md).
 
 ### Scenario: A permitted weaker alternative reports its actual guarantee
 

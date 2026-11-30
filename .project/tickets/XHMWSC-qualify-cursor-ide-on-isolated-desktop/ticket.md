@@ -23,5 +23,6 @@ last_modified: 2026-11-22T00:46:24.387Z
 - Run both current Cursor IDE deliveries on a separate desktop or during an explicitly reserved window.
 - Prove that the same chat completes its automatic follow-up, records the native cap, and starts no additional turn while verification remains unmet.
 - Capture the combined seven-delivery result using the same retained installations for each applicable phase. Keep incomplete evidence ineligible for admission.
+- Verify installed native conformance and strongest-mechanism selection as specified in the [scenario ledger](test-definitions.md).
 
 Source ticket: [2ENRH5](../2ENRH5-consistent-host-contract/ticket.md).
