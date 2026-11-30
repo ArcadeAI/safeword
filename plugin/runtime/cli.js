@@ -72553,7 +72553,7 @@ function childSpecIssues(specContent, ticketId, parentJob) {
   const contributionEnd = lines.findIndex((line, index) => index > contributionStart && line.startsWith("## "));
   const contribution = lines.slice(contributionStart + 1, contributionEnd === -1 ? lines.length : contributionEnd).join(`
 `).trim();
-  if (!contribution || contribution.startsWith("<")) {
+  if (contributionStart === -1 || !contribution || contribution.startsWith("<")) {
     addReadinessIssue(issues, "spec.md Contribution", "missing or still placeholder text", "Describe the feature-specific contribution without copying the parent Product Plan.");
   }
   const rulePrefix = ticketId && parentJob ? `${parentJob}.${ticketId}.R` : undefined;

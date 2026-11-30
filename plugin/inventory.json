@@ -155,7 +155,7 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "468963b065abec6f8485efa6f93d4089d3111a82ceb3cedb8877c43dadbc975a"
+      "sha256": "e0486242821b97fef7e22224752c144d5c53434dfbb1a23e426ca482b34026d7"
     },
     {
       "path": "runtime/dispatch.js",
@@ -175,7 +175,7 @@
     },
     {
       "path": "runtime/hooks/lib/active-ticket.ts",
-      "sha256": "956a1ed1eb3d6f27f20621d92b448d8adb96b4b41f5dafe7e0d20b8c77c474d3"
+      "sha256": "a0cea453d2d033747eacb9c444332c0b6caa5ab70c609a14de0802f9f3c39a1b"
     },
     {
       "path": "runtime/hooks/lib/architecture-document-nudge.ts",
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "templates/hooks/lib/active-ticket.ts",
-      "sha256": "956a1ed1eb3d6f27f20621d92b448d8adb96b4b41f5dafe7e0d20b8c77c474d3"
+      "sha256": "a0cea453d2d033747eacb9c444332c0b6caa5ab70c609a14de0802f9f3c39a1b"
     },
     {
       "path": "templates/hooks/lib/architecture-document-nudge.ts",
