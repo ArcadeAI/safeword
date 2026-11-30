@@ -46,6 +46,8 @@ import {
   gatePhaseAdvance,
   hashArtifact,
   isReviewGateEnabled,
+  isSatisfyingCoordinatorReviewStamp,
+  isSatisfyingSkipStamp,
   reviewGateAppliesToPhase,
   parseReviewStamps,
   type ReviewStamp,
@@ -71,7 +73,8 @@ import {
   resolveToolProjectDirectory,
 } from './lib/project-directory.ts';
 import { reviewKindForPhase } from './lib/review-receipt.ts';
-import { verifiedStamps } from './lib/verify-stamp-claims.ts';
+import { createReviewReceiptReader } from './lib/read-receipt.ts';
+import { specialistClearedBeforeGeneral, verifiedStamps } from './lib/verify-stamp-claims.ts';
 import { evaluateTicketWrite } from './lib/phase-provenance.ts';
 import {
   evaluateCodingAuthorization,
@@ -1149,17 +1152,50 @@ if (isCanonicalTicketEdit) {
 if (isCanonicalTicketEdit) {
   const context = canonicalTicketEditContext();
   const exitedPhase = detectPhaseAdvance(context.priorContent, context.proposedContent);
-  // Phase first, then the flag: selective enforcement needs to know WHICH exit this
-  // is before it can decide whether the gate applies to it.
-  if (exitedPhase !== undefined && reviewGateAppliesTo(exitedPhase)) {
-    const ticketDirectory = nodePath.dirname(editedFile);
-    const phaseScope = reviewScope(nodePath.basename(ticketDirectory), 'phase', exitedPhase);
-    const stamps = readReviewStamps(phaseScope);
-    if (!gatePhaseAdvance(phaseScope, stamps).ok) {
-      deny(
-        `Phase "${exitedPhase}" has no independent review stamp — advancing is blocked until a fork review of the phase is logged.`,
-        `Run \`safeword review run ${reviewKindForPhase(exitedPhase)} <ticket.md and the work this phase produced>\`, then record its author_agent, actual_reviewer, independence, review id, and reviewer_model with \`bun "\${CLAUDE_PLUGIN_ROOT}"/runtime/hooks/write-review-stamp.ts --phase ${exitedPhase}\`. To stop gating this exit, narrow \`reviewGate\` in .safeword/config.json to the phases you want (or set it to false).`,
-      );
+  const feature = frontmatterFromContent(context.priorContent).type === 'feature';
+  const nextPhase = frontmatterFromContent(context.proposedContent).phase;
+  const enteringReview =
+    feature && exitedPhase === 'define-behavior' && nextPhase === 'scenario-gate';
+  const reopeningDraft =
+    feature && exitedPhase === 'scenario-gate' && nextPhase === 'define-behavior';
+  // Collect both approvals in one phase so changing the ticket cannot stale the first receipt.
+  const leavingReview = feature && exitedPhase === 'scenario-gate';
+  if (exitedPhase !== undefined && !enteringReview && !reopeningDraft) {
+    const ticketFolder = nodePath.basename(nodePath.dirname(editedFile));
+    const phases = leavingReview ? ['scenario-gate', 'define-behavior'] : [exitedPhase];
+    const readReceipt = createReviewReceiptReader(projectDirectory);
+    const ledger = recordedReviewStamps();
+    for (const phase of phases.filter(reviewGateAppliesTo)) {
+      const scope = reviewScope(ticketFolder, 'phase', phase);
+      const stamps = verifiedStamps(ledger, projectDirectory, scope, readReceipt);
+      if (!gatePhaseAdvance(scope, stamps).ok) {
+        deny(
+          `Phase "${phase}" has no independent review stamp — advancing is blocked until a fork review of the phase is logged.`,
+          `Run safeword review run ${reviewKindForPhase(phase)} on the phase output and record its receipt with write-review-stamp.ts --phase ${phase}.`,
+        );
+      }
+      if (leavingReview && phase === 'define-behavior' && reviewGateAppliesTo('scenario-gate')) {
+        const general = stamps.findLast(
+          item =>
+            isSatisfyingCoordinatorReviewStamp(scope, item) || isSatisfyingSkipStamp(scope, item),
+        );
+        if (
+          general?.reviewId &&
+          !general.skipReason &&
+          !specialistClearedBeforeGeneral(
+            ledger,
+            projectDirectory,
+            ticketFolder,
+            readReceipt(general.reviewId),
+            readReceipt,
+          )
+        ) {
+          deny(
+            'Scenario review must clear before general review of the same saved scenarios.',
+            'Obtain current specialist approval, then run quality-review on the saved scenario source and ledger before asking for acceptance.',
+          );
+        }
+      }
     }
   }
 }

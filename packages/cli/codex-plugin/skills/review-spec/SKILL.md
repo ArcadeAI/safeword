@@ -23,8 +23,7 @@ partitioning, and drafting scenarios. Do not copy or summarize the rubric into
 the BDD procedure; this skill is the single scenario-quality source.
 
 **Do not launch the independent review coordinator.** Authoring mode produces
-no review verdict or findings report. When the scenario set is ready for the
-user's completeness check, return control to the define-behavior procedure in
+no review verdict or findings report. When the draft is ready to save for independent review, return control to the define-behavior procedure in
 `bdd/SCENARIOS.md`.
 
 ## Review mode
@@ -313,4 +312,4 @@ Proposed: "Then later authentications use User Source B."
 
 ## After the review
 
-When invoked **auto-fire** from the bdd scenario-gate, hand control back to `bdd/SCENARIOS.md` for the Scenario Gate Exit (advance the phase to `plan-implementation` — the proof plan is recorded there per `bdd/PLAN_IMPLEMENTATION.md`; work-log). When invoked **manually**, stop after presenting findings — the driver decides what to fix and whether to re-run.
+When invoked **auto-fire** from the bdd scenario-gate, hand control back to `bdd/SCENARIOS.md` for the configured general review of the same revision, followed by human acceptance and the Scenario Gate Exit (advance the phase to `plan-implementation` — the proof plan is recorded there per `bdd/PLAN_IMPLEMENTATION.md`; work-log). When invoked **manually**, stop after presenting findings — the driver decides what to fix and whether to re-run.

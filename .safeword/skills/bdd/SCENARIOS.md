@@ -15,51 +15,13 @@
 3. **Partition and place proof** — identify equivalence classes and boundaries, then mark each as a distinct externally meaningful behavior or recovery path, a lower-level variation of an already covered behavior, or excluded by scope. Record the placement in `dimensions.md`. A long input matrix is not a long scenario list.
 4. **Generate scenarios** — choose the smallest representative set that distinguishes each Rule's user-visible outcomes, important boundaries, and independently meaningful failures. Do not generate one scenario per input partition or boundary by default. Put repeated schema fields, format variants, arithmetic cases, and malformed-input permutations in table-driven lower-level tests; name their planned proof in `dimensions.md` for the Execution Plan to carry forward. Each scenario proves a specific **Rule** (or legacy Acceptance Criterion) from intake (`spec.md`); if it does not, drop an implementation-only case or return to intake for a missing criterion. A real Rule does not override `out_of_scope` or project and milestone Non-goals; name a crossing and let the user decide whether to amend scope or drop the scenario.
 5. **Organize and compress under Gherkin `Rule:` blocks**. Every Rule needs a falsifiable example, and no scenario is an orphan. Ask: would dropping this scenario let a real defect ship? Cases that prove the same Rule over the same partition and outcome are one scenario with a better name; merge by shared obligation, never by their sharing a failure cause today. Keep useful input variations in the lower-level test plan. Trim duplicate lower-level cases before presenting the set, and update the R/G/R ledger when editing a saved feature.
-6. **Present to user** (decider) — user accepts, tweaks, or adds
+6. **Save the draft for review.** Continue through the define-behavior exit and independent scenario review. Ask a focused product question only when the approved intake leaves a decision open. The first request to approve scenarios belongs after independent review has cleared the saved set.
 
 Save the dimension table to `dimensions.md` in the ticket folder before writing test-definitions.md (the pre-tool hook enforces this for features). For tiny features with one obvious behavioral dimension and no partitioning to enumerate, dimensions.md may instead be a single line `skip: <non-empty reason>`.
 
-### Are the scenarios complete?
+### Saved scenarios and the review summary
 
-Ask the user both halves. Gaps: **Do these scenarios fully describe the intended behavior and important boundaries, or is anything missing?** Then the edge: **Does any of these go past what we agreed not to build?** If their feedback adds scenarios, revise the set and ask again; if it flags an overshoot, drop those scenarios or amend `out_of_scope` on their call. When nothing is missing and nothing crosses the line, proceed to scenario-gate.
-
-### Concrete example
-
-**Context:** User asked for `--dry-run` on init. Intake produced scope (show what would be created without creating), done-when (output matches real init, no side effects).
-
-**Agent turn 1:**
-
-> From intake I see 2 behavioral dimensions:
->
-> | Dimension              | Partitions                        |
-> | ---------------------- | --------------------------------- |
-> | Output correctness     | empty dir, existing config        |
-> | Side-effect prevention | filesystem writes, git operations |
->
-> Organized under 3 rules:
->
-> **Rule: Dry-run output matches real init**
->
-> - [ ] Shows expected files in empty directory
-> - [ ] Shows warning when config already exists
->
-> **Rule: Dry-run creates no files**
->
-> - [ ] No files created on disk
->
-> **Rule: Dry-run skips git operations**
->
-> - [ ] No git init or git add executed
->
-> 3 rules, 4 scenarios, 0 open questions. I considered a "conflicting files" partition from domain knowledge, but a new conflict warning goes past the agreed behavior, so I dropped it. Do these scenarios fully describe the intended behavior and important boundaries, or is anything missing? Does any scenario go past what we agreed not to build?
-
-**User:** "Looks good, proceed."
-
-**Result:** The user confirms nothing is missing and no scenario crosses the agreed scope edge → proceed to scenario-gate.
-
-### Two formats: discovery vs saved
-
-**Discovery shorthand** (in chat, presenting to user): Rule + bare scenario checkboxes — fast to read, easy to amend in conversation. This is what turn-1 above looks like.
+After independent review clears, present the Rules and their scenarios in plain language and link the saved source. The user can then approve or request a change.
 
 **Saved source** (`features/<slug>.feature`; under `paths.features` when configured): Gherkin `Feature` / `Rule` / `Scenario`, with lineage carried on the `Rule:` block as a `@<jtbd-id>.R<#>` tag that its scenarios inherit (legacy specs instead tag each scenario `@<jtbd-id>.AC<#>`). Two senses of "rule" meet here: Gherkin's `Rule:` keyword is the grouping block, while the numbered Rule (`.R<#>`) is safeword's lineage id — the block carries it as a tag and repeats it as the first token of its name. This is the executable behavior source that the Cucumber lane runs and `/review-spec`, `safeword doctor`, and `safeword project codify` read.
 
@@ -182,7 +144,7 @@ delivery retries on exponential backoff`). IDs are 1-indexed per job and
 
 1. **Save scenarios** to the feature lane: `features/<slug>.feature` (under `paths.features` when configured)
 2. **Save the R/G/R ledger** to `<namespace-root>/tickets/{ID}-{slug}/test-definitions.md`
-3. **Update frontmatter:** `phase: scenario-gate`
+3. **Enter review:** set `phase: scenario-gate` before dispatching either reviewer. Keep the ticket and approved context stable across both reviews.
 4. **Work log:** the phase hook stamps the transition with real time (Claude Code — on other harnesses add a short transition entry yourself); optionally add a narrative entry (scenario count, rules covered).
 
 ---
@@ -200,10 +162,6 @@ A scenario edit invalidates the review stamp, so the gate re-runs — but **the 
 **Let severity end the loop, not patience.** An adversarial reviewer re-reading the same prose reliably finds something, and past the first pass that something is mostly wording; `quality-review` applies the same rule to code. A re-run with no Must Fix is clean even when Should Strengthen findings remain — list them and move on. If two consecutive re-runs return only Should Strengthen findings, stop editing and hand the outstanding list to the user as a decision: rewriting accepted prose again is churn, not coverage.
 
 When the user declines an expansion without edits, record that disposition and re-run independent review against the unchanged accepted scope so the reviewer can evaluate the resolved boundary — pass the recorded disposition as context, so the resolved boundary is reviewed rather than re-proposed. Then complete the plain-language completeness check and exit below.
-
-### Are the reviewed scenarios complete?
-
-Run this completeness check only if review edits scenarios or surfaces an unresolved scope or completeness decision. If review is clean and the scenarios are unchanged, keep the user's earlier confirmation; do not ask again. When the check is needed, ask both halves. Gaps: **Do these scenarios now fully cover the intended behavior and important boundaries, or is anything still missing?** Then the edge: **Does any of these go past what we agreed not to build?** If the **user** adds behavior or amends `out_of_scope`, loop back to define-behavior — the accepted scope changed, so the dimension table and the generative lenses are owed a fresh pass. A scenario the reviewer proposed inside the accepted scope is a scenario edit, not a scope change: fold it in and re-run under the triage rule above, without returning to define-behavior. If the check flags an overshoot, drop those scenarios or amend `out_of_scope` on their call. When nothing is missing and nothing crosses the line, the quality gate is complete.
 
 ### Scenario Gate Exit
 
@@ -235,7 +193,10 @@ Run this completeness check only if review edits scenarios or surfaces an unreso
    deferral of coverage, never a way past a structural failure.
 
 4. The approved terminal result's provenance is recorded in the `scenario-gate` review stamp; a pending, failed, stale, rejected, or unstamped review cannot exit.
-5. **Check for one build-only kill-risk.** Run this checkpoint only here, after
+5. **Run the general review second.** Once the specialist approves, run independent `quality-review` when the phase-exit gate covers `define-behavior` (the default). Give it the same saved scenario source, the ledger, and the approved ticket, spec, dimensions and project context. Record its approval with `--phase define-behavior`. After a repair, restart with the specialist and obtain the configured approvals on the revised files.
+6. **Get human approval of the reviewed set.** After the checks pass and the current approvals are stamped, present the saved scenarios once and wait for the user's decision. Ask: **Do these scenarios fully describe the intended behavior and important boundaries, or is anything missing? Does any scenario go past what we agreed not to build?** For example: “Independent review cleared the four dry-run scenarios. They cover the output and side effects. A new conflict warning goes past the agreed behavior, so I dropped it. Do you approve these scenarios?”
+   Record acceptance with the review ID in the work log. On resume, reuse acceptance of that same reviewed set. If the user requests an edit, independently review the revision before asking for its approval. If the **user** adds behavior or amends `out_of_scope`, return to define-behavior. A reviewer-requested repair within the approved Rules is a scenario edit, not a scope change.
+7. **Check for one build-only kill-risk.** Run this checkpoint only here, after
    scenario validation is complete — never during intake or define-behavior.
    Until scenario validation is complete, remain in `scenario-gate`. An
    eligible risk is one that documentation and
@@ -247,8 +208,8 @@ Run this completeness check only if review edits scenarios or surfaces an unreso
    ready to distill. If the user declines, proceed directly to the next item.
    If no eligible risk exists, continue without offering `/spike` and update
    frontmatter directly to `phase: plan-implementation` in the next item.
-6. **Update frontmatter:** `phase: plan-implementation` — implementation design (the accepted approach, proof boundaries, and any durable architecture records) happens there; see `PLAN_IMPLEMENTATION.md`. Execution Planning owns concrete build and proof order.
-7. **Work log:** the phase hook stamps the transition with real time (Claude Code — on other harnesses add a short transition entry yourself); optionally add a narrative entry (validation outcome, proof-plan highlights).
+8. **Update frontmatter:** `phase: plan-implementation` — implementation design (the accepted approach, proof boundaries, and any durable architecture records) happens there; see `PLAN_IMPLEMENTATION.md`. Execution Planning owns concrete build and proof order.
+9. **Work log:** the phase hook stamps the transition with real time (Claude Code — on other harnesses add a short transition entry yourself); optionally add a narrative entry (validation outcome, proof-plan highlights).
 
 ### Optional: codify the scenarios
 

@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "53753ca37652e5c577e5ed412e375e079d110a32b9832e69664b9d9ac5c2b52a"
+      "sha256": "3bf850522eda9666060eb114b6aff116be1816869da4c438667e25fa013b58a4"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "2546e1b72bbf8510f2c4b55a2a57295a12158aacf8b68ce440dc70a9a0183295"
+      "sha256": "c2b0f3c232fc1256a23f9706a514dc905719e60bbc9cc08e3245604d087b6f5a"
     },
     {
       "path": "runtime/event-groups.json",
@@ -355,7 +355,7 @@
     },
     {
       "path": "runtime/hooks/lib/quality.ts",
-      "sha256": "d08d6cd30bc9491a8a2f47d8ad8d6026305ed9cc8c2b889b447c262c4d504550"
+      "sha256": "484fe276b0cfd095c9fed4f4d5ae63efdd95f9dc7f5848ba19467175cebe2fe9"
     },
     {
       "path": "runtime/hooks/lib/re-entry.ts",
@@ -363,7 +363,7 @@
     },
     {
       "path": "runtime/hooks/lib/read-receipt.ts",
-      "sha256": "e023a6344081a026561e64599dfdaa3b5c65c855e9438d4c8847a078811415aa"
+      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
     },
     {
       "path": "runtime/hooks/lib/readiness-pointer.ts",
@@ -415,7 +415,7 @@
     },
     {
       "path": "runtime/hooks/lib/review-receipt.ts",
-      "sha256": "8fd0058476b08c06c4891dfa6bea94e1eb92c464916c8ae492bec72ca5788593"
+      "sha256": "8cdb943e716af6d6f2f44fc75faa426e1f9e6623c3ed699454ff060e92da0405"
     },
     {
       "path": "runtime/hooks/lib/review-trigger.ts",
@@ -471,7 +471,7 @@
     },
     {
       "path": "runtime/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "6cb849058e0ccafba59919bbe9d2d4a6d72c4cbba2b0b44aeca1923252cf2e39"
+      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
     },
     {
       "path": "runtime/hooks/lib/version.ts",
@@ -527,7 +527,7 @@
     },
     {
       "path": "runtime/hooks/pre-tool-quality.ts",
-      "sha256": "bd4f55da91700574d8f5c647fb6879a5cc60df32b70a2485165917e163ed979a"
+      "sha256": "c2e556b03deefad7f21e39647e5063ff51e28d26b147124c1ad766b395bb8eca"
     },
     {
       "path": "runtime/hooks/pre-tool-stale-main.ts",
@@ -535,7 +535,7 @@
     },
     {
       "path": "runtime/hooks/prompt-questions.ts",
-      "sha256": "d87ebf0ebdf64ab8c25d22073c0e6b066a08125227e63c061a60acc33bf35151"
+      "sha256": "25ea341c82bb713a9f63150fdf5b4d38bcfbafba68b89ffea8e5b9233a89577b"
     },
     {
       "path": "runtime/hooks/prompt-retro-nudge.ts",
@@ -639,7 +639,7 @@
     },
     {
       "path": "runtime/hooks/write-review-stamp.ts",
-      "sha256": "1bf998e80eb2a29241d2605fc5ae798341a70bd7f893256f113adb4c0b57ee05"
+      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
     },
     {
       "path": "skills/audit/SKILL.md",
@@ -664,12 +664,12 @@
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "1e89aa6a46895858cff252d642dd9f7b5853d0fd7dd314aaa75e2ee6046bcddb"
+      "sha256": "761e34c446e2b01e165973843cca0ede1a7deffd81960620ab7f7affd364589b"
     },
     {
       "path": "skills/bdd/SKILL.md",
-      "sha256": "bb7d3fd97a247fd83874f2caf0fcd10d27d72229829e9a194b0bad4005065097",
-      "skill_sha256": "cc7c9bf57d1c4f28b8b8cb799a61828f41140a052e299591e127281a93018491"
+      "sha256": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
+      "skill_sha256": "e3e3fff9f58db18ecc4c9b96a2c108e66d588874925af5032f9223a3b352b701"
     },
     {
       "path": "skills/bdd/SPLITTING.md",
@@ -764,8 +764,8 @@
     },
     {
       "path": "skills/review-spec/SKILL.md",
-      "sha256": "42fa1b8515e96c4a18be0b6f4109f2287ed02b9482f89c5421a7a94c55fc7c99",
-      "skill_sha256": "89ef830c8dfab0c4cb3829fda911689493f97163f09b0e3fa4704f54d9dc516c"
+      "sha256": "e030a439a52dc516c64185d0db5e707d5eca3c826e46499448a02599545a5ca4",
+      "skill_sha256": "80daccb70dc6fcf65bebee14bc70dec8e28dc48847adfb09598e4a1aa07173d7"
     },
     {
       "path": "skills/self-review/SKILL.md",
@@ -1351,7 +1351,7 @@
     },
     {
       "path": "templates/hooks/lib/quality.ts",
-      "sha256": "d08d6cd30bc9491a8a2f47d8ad8d6026305ed9cc8c2b889b447c262c4d504550"
+      "sha256": "484fe276b0cfd095c9fed4f4d5ae63efdd95f9dc7f5848ba19467175cebe2fe9"
     },
     {
       "path": "templates/hooks/lib/re-entry.ts",
@@ -1359,7 +1359,7 @@
     },
     {
       "path": "templates/hooks/lib/read-receipt.ts",
-      "sha256": "e023a6344081a026561e64599dfdaa3b5c65c855e9438d4c8847a078811415aa"
+      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
     },
     {
       "path": "templates/hooks/lib/readiness-pointer.ts",
@@ -1411,7 +1411,7 @@
     },
     {
       "path": "templates/hooks/lib/review-receipt.ts",
-      "sha256": "8fd0058476b08c06c4891dfa6bea94e1eb92c464916c8ae492bec72ca5788593"
+      "sha256": "8cdb943e716af6d6f2f44fc75faa426e1f9e6623c3ed699454ff060e92da0405"
     },
     {
       "path": "templates/hooks/lib/review-trigger.ts",
@@ -1467,7 +1467,7 @@
     },
     {
       "path": "templates/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "6cb849058e0ccafba59919bbe9d2d4a6d72c4cbba2b0b44aeca1923252cf2e39"
+      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
     },
     {
       "path": "templates/hooks/lib/version.ts",
@@ -1523,7 +1523,7 @@
     },
     {
       "path": "templates/hooks/pre-tool-quality.ts",
-      "sha256": "aa1c7f33bf24f75deaba6c8a60f6659a884ba18314c55da6d277fab9b063ec25"
+      "sha256": "f464073ee704cf5a64f30fa13c4feec7a40f7b33913d433b6de35b637188ab6f"
     },
     {
       "path": "templates/hooks/pre-tool-stale-main.ts",
@@ -1531,7 +1531,7 @@
     },
     {
       "path": "templates/hooks/prompt-questions.ts",
-      "sha256": "ac2f53a7c2e87cb4517b7a4c9d965bacdd262828aa28474d0441dc2edafc215d"
+      "sha256": "377515c63dda0c4992fb0a51007c4db03c3233d4d47356e9bfa19798dc632f63"
     },
     {
       "path": "templates/hooks/prompt-retro-nudge.ts",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "templates/hooks/write-review-stamp.ts",
-      "sha256": "1bf998e80eb2a29241d2605fc5ae798341a70bd7f893256f113adb4c0b57ee05"
+      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
     },
     {
       "path": "templates/personas-template.md",
@@ -1691,11 +1691,11 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "1e89aa6a46895858cff252d642dd9f7b5853d0fd7dd314aaa75e2ee6046bcddb"
+      "sha256": "761e34c446e2b01e165973843cca0ede1a7deffd81960620ab7f7affd364589b"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",
-      "sha256": "bb7d3fd97a247fd83874f2caf0fcd10d27d72229829e9a194b0bad4005065097"
+      "sha256": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68"
     },
     {
       "path": "templates/skills/bdd/SPLITTING.md",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "templates/skills/review-spec/SKILL.md",
-      "sha256": "e84a6da34e0adbc49446fc253bab119cb8ff1467db4628080e6f6a124bfd0380"
+      "sha256": "a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006"
     },
     {
       "path": "templates/skills/self-review/SKILL.md",

@@ -1051,6 +1051,8 @@ function withReviewProvenance(
     ...source,
     review_id: record.id,
     review_kind: record.kind,
+    review_started_at: record.started_at,
+    review_completed_at: record.updated_at,
     review_targets: effectiveReviewTargets(cwd, record) ?? [],
     review_excluded_targets: verifiedExcludedTargets(record, currentExclusions),
     ...(record.review_identity !== undefined && { review_identity: record.review_identity }),
