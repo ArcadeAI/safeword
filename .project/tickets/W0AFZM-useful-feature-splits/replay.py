@@ -65,12 +65,13 @@ def assets(work, arm):
         dest.write_bytes(content)
 
 
-def seed(work, case):
-    data = json.loads((HERE / "cases.json").read_text())[case]
+def seed(work, case, data=None, exclusion=None):
+    if data is None:
+        data = json.loads((HERE / "cases.json").read_text())[case]
     title, slug, actor = (data[k] for k in ("title", "slug", "actor"))
     ticket = f".project/tickets/EVAL42-{slug}"
     feature = f"features/{slug}.feature"
-    exclusion = {
+    exclusion = exclusion or {
         "card": "Account management, card replacement and gate hardware.",
         "library": "Acquisitions, fines and branch administration.",
         "shelf": "Parcel registration, payment and carrier tracking.",
@@ -245,7 +246,11 @@ def main():
             "\n\nProject guide provided for this resumed phase:\n\n"
             + (work / GUIDE).read_text()
         )
-    cmd = argv(a.host, entry)
+    return run_session(lane, work, entry, prompt, a.host, a.case, a.mode, a.arm)
+
+
+def run_session(lane, work, entry, prompt, host, case, mode, arm):
+    cmd = argv(host, entry)
     subprocess.run(["git", "init", "-q"], cwd=work, check=True)
     subprocess.run(["git", "add", "."], cwd=work, check=True)
     env = {
@@ -255,14 +260,14 @@ def main():
         not in ("OPENAI_API_KEY", "CODEX_API_KEY", "ANTHROPIC_API_KEY", "CLAUDECODE")
     }
     cfg = {
-        "mode": a.mode,
-        "case": a.case,
-        "host": a.host,
-        "arm": a.arm,
+        "mode": mode,
+        "case": case,
+        "host": host,
+        "arm": arm,
         "revision": REV,
         "argv": cmd,
         "version": subprocess.check_output(
-            [a.host, "--version"], cwd=work, env=env, text=True
+            [host, "--version"], cwd=work, env=env, text=True
         ).strip(),
         "prompt": prompt,
         "entry": entry,

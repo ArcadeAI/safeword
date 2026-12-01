@@ -4,13 +4,12 @@ Splitting is **suggested, not mandatory** — user decides.
 
 ## When to Split
 
-| Checkpoint              | Trigger                               | Action                     |
-| ----------------------- | ------------------------------------- | -------------------------- |
-| **Entry**               | 2+ user stories OR vague scope        | Split into epic + features |
-| **define-behavior**     | >15 scenarios OR 3+ distinct clusters | Split by user journey      |
-| **plan-implementation** | >20 tasks OR 5+ major components      | Split by component/layer   |
-| **implement**           | >10 tests per slice                   | Break into smaller slices  |
-| **TDD Loop**            | >5 unit tests for single E2E          | Break E2E into steps       |
+| Checkpoint              | Trigger                          | Action                     |
+| ----------------------- | -------------------------------- | -------------------------- |
+| **Entry**               | 2+ user stories OR vague scope   | Split into epic + features |
+| **plan-implementation** | >20 tasks OR 5+ major components | Split by component/layer   |
+| **implement**           | >10 tests per slice              | Break into smaller slices  |
+| **TDD Loop**            | >5 unit tests for single E2E     | Break E2E into steps       |
 
 ## Entry Checkpoint Reasoning
 

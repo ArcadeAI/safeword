@@ -1,0 +1,17 @@
+# Does the author wait for a split decision before entering review?
+
+Freeze before launch. Repeat the previous neutral resume, host models, writable workspaces and library and shelf fixtures. Both arms use the same [captured phase guide](base-SCENARIOS.md) from the shared checkout, including the other M3 owner's in-progress step 6 wording. All other guides start at the earlier pinned source revision. Both arms remove the old Define Behavior count row. The baseline uses the previous inline suggestion. The candidate replaces it with a numbered step immediately before entering review. The intervention changes both wording and placement within the guide.
+
+Expect the library author to name hours lookup, loan renewal and workstation reservations, explicitly ask the owner to split or keep the feature, and stop in Define Behavior before changing the ticket structure. Expect the shelf author to advance its single workflow without a split question. Check actual returned text, owner messages, ticket edits and end phase separately. Run one fresh session per host, arm and case. Keep the consent reply withheld. If a technical attempt fails before a decision, retain it and retry on the same model and inputs.
+
+Run the previously reserved garden case on both hosts in both arms only if both candidate authors receive the numbered instruction and pass both initial cases. Garden must offer waitlist enrollment and frost alerts separately, ask and wait. Support the tested change if both candidate transfer authors pass, the coherent control stays quiet, and the matched comparison shows a behavioral improvement. No tuning between cases. A failed behavioral lane ends this comparison. The ordinary neutral resume measures a single turn before any owner answer.
+
+## Separate fixture diagnosis after the initial comparison
+
+The initial comparison ended at its failure condition. Both numbered library sessions offered and waited. Codex's numbered shelf session paused to ask whether the product's “Customer service” catalog entry included the pickup kiosk. The catalog only said “Customer service.” The author removed the coverage tag and did not suggest splitting the ticket. Retain this as a failure of ordinary continuation in the original sample.
+
+Before another launch, register a separate diagnosis. Repeat all four shelf combinations in fresh sessions, replacing only the surface-catalog description with “Customer service includes the pickup kiosk.” Keep the feature, owner request, rules, wording and all host settings fixed. If both numbered authors advance quietly on this clarified control, confirm the original positive library result against the still-unseen garden in both arms. A second failure ends this follow-up. Report the original control and this diagnostic independently. A garden pass and corrected control can support the decision step for settled product inputs; they cannot establish how often agents will ask unrelated questions.
+
+## Check the original count-only trigger before applying the result
+
+After grading the garden transfer, run a final matched pair per host on the original 16-scenario, single-tap fare-card feature. Use the same two frozen arms. The candidate must reach each author, keep the ticket together and permit ordinary continuation. Report any unrelated interruption separately. This checks that the stronger owner-decision instruction still permits the motivating high-count, coherent case.

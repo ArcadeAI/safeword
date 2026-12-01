@@ -9287,11 +9287,11 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/SCENARIO_GATE.md':
         '5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b',
       '.claude/skills/bdd/SCENARIOS.md':
-        '65f76fabdaed3e1c2b0ba52ab268d8583c0f0afbf589553c5bcc4a83dc33c004',
+        'fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd',
       '.claude/skills/bdd/SKILL.md':
         '4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82',
       '.claude/skills/bdd/SPLITTING.md':
-        'e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708',
+        '13f6b4bc953cfbc28cbffa526a702fdf0b01653ec271ae70f08276b0e43c6974',
       '.claude/skills/bdd/TDD.md':
         'cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3',
       '.claude/skills/bdd/VERIFY.md':

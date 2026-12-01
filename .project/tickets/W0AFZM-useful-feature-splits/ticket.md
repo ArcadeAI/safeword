@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-01T17:43:46.242Z
+last_modified: 2026-12-01T19:34:21.320Z
 ---
 
 # Suggest useful feature splits for authors
@@ -28,7 +28,9 @@ Save the findings and evidence links in this ticket directory so the M3 scorecar
 
 ## Decision
 
-**Test again before changing the shipped rule.** Direct delivery favored the independently useful workflows trigger on both hosts. It produced the expected decision in 8/8 host–case observations, including the reserved transfer. The current wording did so in 5/8. Only one of 16 ordinary resumes returned the trigger. All eight ordinary library and museum turns missed the useful split. All ten authors who asked waited for consent before restructuring. [Findings and per-host receipts](findings.md) · [Protocol](protocol.md)
+**Adopt a numbered owner decision before entering scenario review.** Claude and Codex offered the intended tickets and waited on both the library feature and the previously unseen garden. Both advanced the clarified parcel lookup and the coherent 16-scenario fare-card feature without asking to split. The original parcel control also recorded one unrelated Codex interruption over a missing surface definition. Replace the Phase 2 count-or-clusters rule with the tested exit step. [Final trial and receipts](phase-exit/results.md)
+
+The [wording trial](findings.md) established the distinction between useful workflows and scenario count. The [placement trial](placement/results.md) established that seeing a paragraph alone could still let both authors advance before the owner chose.
 
 ## Work Log
 
@@ -40,3 +42,6 @@ Save the findings and evidence links in this ticket directory so the M3 scorecar
 - 2026-12-01 Graded all 24 main-case turns before opening the reserved museum fixture. With direct delivery the candidate avoided both fare-card interruptions, offered all three library workflows on both hosts, and preserved the shelf control. The current library Codex author recovered from a provider capacity retry and offered the three workflows. The current Claude author counted six and skipped them. Starting the fresh museum transfer with both frozen arms.
 - 2026-12-01 One ordinary Codex museum baseline timed out after provider retries. It had read the inputs and produced no split decision. Preserved its [partial receipt](evidence/attempts/ordinary-museum-codex-current-timeout.json) and started a fresh run with the same inputs, host settings and stopping condition.
 - 2026-12-01T17:43:46.242Z Completed the museum transfer and verified all 32 matched first-turn receipts, source and prompt hashes, scenario counts and held-out launch ordering. Retained the timed-out attempt and excluded 12 incomplete-fixture pilot sessions. Recorded the wording result and the ordinary-delivery gap for M3.
+- 2026-12-01T18:05:12.339Z Verified eight new linked versus inline ordinary resumes across both hosts. The shelf control passed. The library consent checkpoint failed on both inline hosts, ending the trial before the reserved garden case. [Placement protocol and results](placement/results.md)
+- 2026-12-01T19:33:28.962Z Completed 20 numbered-step comparison sessions, including the separately scored surface-catalog diagnosis, unseen garden transfer and 16-scenario control. Applied the tested phase-exit step and removed the numeric trigger from the source guides. [Decisions and receipts](phase-exit/results.md)
+- 2026-12-01T19:34:21.320Z Verified the source and six host or bundled copies, all five generated surfaces, 281 mirror pairs and 11 contracts. The five targeted CLI suites passed all 98 tests. The adjacent M3 owner-choice guidance is present in every copy.

@@ -79,5 +79,6 @@ Rule: oauth-flow.PLO1.R2 — Authentication uses the current association
 
 1. **Save scenarios** to the feature lane: `features/<slug>.feature` (under `paths.features` when configured)
 2. **Save the R/G/R ledger** to `<namespace-root>/tickets/{ID}-{slug}/test-definitions.md`
-3. **Enter review:** set `phase: scenario-gate` and follow [SCENARIO_GATE.md](SCENARIO_GATE.md) before dispatching either reviewer. Keep the ticket and approved context stable across both reviews.
-4. **Work log:** the phase hook stamps the transition with real time (Claude Code — on other harnesses add a short transition entry yourself); optionally add a narrative entry (scenario count, rules covered).
+3. **Decide whether to split before review.** If the saved scenarios cover 2+ independently useful workflows (each delivers a user outcome on its own), name the proposed child tickets and ask the owner whether to split or keep one feature. Stay in `define-behavior` and stop here until the owner answers. For an accepted split, follow [SPLITTING.md](SPLITTING.md). For a single workflow or an owner decision to keep the ticket together, continue to review.
+4. **Enter review:** set `phase: scenario-gate` and follow [SCENARIO_GATE.md](SCENARIO_GATE.md) before dispatching either reviewer. Keep the ticket and approved context stable across both reviews.
+5. **Work log:** the phase hook stamps the transition with real time (Claude Code — on other harnesses add a short transition entry yourself); optionally add a narrative entry (scenario count, rules covered).

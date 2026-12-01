@@ -1,6 +1,8 @@
 # When to suggest a feature split in Define Behavior
 
-**M3 decision — test again before changing the shipped rule.** With the guide supplied, the workflow wording produced the expected offer or continuation in all eight host–case observations. The current wording did so in five of eight. Both hosts avoided the unnecessary fare-card interruption with the candidate and preserved the useful split on the unseen museum feature. Ordinary resume missed the useful library split on both hosts under both wordings. The smallest follow-up is a matched ordinary resume with this exact candidate row in the Phase 2 drafting guide versus behind the existing BDD link. Start with the library and shelf cases on both hosts.
+The subsequent numbered phase-exit trial led to adoption. [Final decision and receipts](phase-exit/results.md)
+
+**M3 decision — test again before changing the shipped rule.** With the guide supplied, the workflow wording produced the expected offer or continuation in all eight host–case observations. The current wording did so in five of eight. Both hosts avoided the unnecessary fare-card interruption with the candidate and preserved the useful split on the unseen museum feature. Ordinary resume missed the useful library split on both hosts under both wordings. The subsequent placement test reached both hosts, but neither paused on the library case. [Placement comparison](placement/results.md)
 
 ## Ordinary Phase 2 resume
 
