@@ -14,6 +14,12 @@ During publication the command now moves the file it intends to replace into its
 
 Two independent Claude reviews used the Safeword coordinator. The first identified the stuck recovery. The second approved the repair. Its remaining cautions include using the original plan for recovery and using a filesystem that supports hard links on the same volume. A conflicting edit can require a person to save it separately and restore the original file before retrying. Validation also expects a space after the Rule ID. The journal is local project state. [Node filesystem reference](https://nodejs.org/docs/latest-v24.x/api/fs.html) · [Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
 
+## Verification on the pushed code
+
+Commit `573ecf0eb` passed all 12 split regressions, the root build, TypeScript checks, changed-file lint, and the generated-surface and parity checks. Both packaged commands recreated two garden children and three crew children under the approved milestones, returned the same IDs on retry, and refused the incomplete plan. In a separate disposable run, retrying after each of 20 process exits during file publication produced two children every time.
+
+The repository-wide release checks are red. In hosted Node 22 tests, 12,388 passed, ten were skipped, and the OpenCode host test timed out on the same command that failed on the prior commit. The dependency audit again reported the critical `cross-spawn` advisory. Hosted lint stopped on an HTTP 500 downloading `actionlint`. The local Cucumber acceptance run reported 1,749 passing, 43 failing, 593 undefined and three skipped scenarios. We did not establish a baseline for every Cucumber failure. The full package suite ran in CI after the local copy queued behind another checkout. [Hosted verification](https://github.com/ArcadeAI/safeword/actions/runs/46750426790) · [Previous branch run](https://github.com/ArcadeAI/safeword/actions/runs/46743623739) · [Dependency audit](https://github.com/ArcadeAI/safeword/actions/runs/46750426790/job/143011696183)
+
 ## Reproduction
 
 From the repository root, run the CLI regressions with the local toolchain.
