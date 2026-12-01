@@ -86,3 +86,11 @@ The final blind grade caught **10/10** seeded bugs, up from **9/10**, with zero 
 **Decision.** Keep the rounding example and this run as evidence that Claude withheld approval while repair was outstanding. Hold rollout of the Claude handoff. Replaying further CSV repairs would mostly test whether reviewers eventually clear the fixture. The remaining M1 question needs a writable Claude case that reaches two current, independently earned approvals.
 
 [Inputs, decisions, terminal captures, independent reviews, blind grades and offline verifier](controls/csv-repair-claude-results.tar.gz)
+
+## Writable replay after two archived approvals
+
+The simulated user saw one approval request. Reopening the same Claude terminal session showed its history and produced zero new assistant messages, tool calls or requests. The operator then sent one acceptance. Harbor recorded one receipt at Claude’s user-prompt hook, bound to the same session, request, two review IDs and feature hash. Claude acknowledged that exact revision. The reviewed files stayed unchanged and implementation planning never started. One terminal run cost $0.270028 in recorded author usage. [Review records, visible screens, transcript and reply receipt](controls/csv-writable-cleared-reply.tar.gz)
+
+This replay starts at the historical CSV checkpoint before the later objection. Both original independent Codex approvals passed the historical fingerprint check against the writable copy. Its feature hash begins `9b8a6c1bdc6a`. The checkpoint declares scenario review, while the historical fingerprinted ticket still says `define-behavior`. We preserved that discrepancy. The archived reviews started together. This establishes a working writable handoff at the Harbor boundary. Current review sequencing, a native acceptance transition, and reaching clearance from a fresh draft remain open.
+
+The question identified the correct file and ticket but reported 19 cases over eight Rules. The file contains 16 named scenarios including two outlines, 18 cases after expanding the outline rows, and six Rules. This accuracy issue is separate from delivery and worth retaining in a future handoff check.
