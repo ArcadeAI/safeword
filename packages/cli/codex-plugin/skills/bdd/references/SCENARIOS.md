@@ -21,7 +21,7 @@ If `spec.md` `## Surfaces` lists `Affected:` entries, each affected surface need
 
 ### Killer Demo tag
 
-One tag per ticket. If a Killer Demo is declared, tag the one scenario proving its Payoff `@demo`. This is not an extra scenario written to satisfy a tag. To defer, record `skip: <reason>` on the local Killer Demo line or the child's `**Killer Demo:**` line under Parent References for an inherited demo. A missing demo is a should-strengthen unless an accepted Rule lacks proof.
+One tag per ticket. If a Killer Demo is declared, tag the one scenario proving its Payoff `@demo`. This is not an extra scenario written to satisfy a tag. To defer, record `skip: <reason>` on the local Killer Demo line or the child's `**Killer Demo:**` line under Parent References for an inherited demo. A missing demo is a should-strengthen unless its Payoff restates an accepted Rule that no scenario proves.
 
 **Progress ledger.** test-definitions.md is the R/G/R ledger. Keep the project-relative feature path and one literal `### Scenario:` heading per title, including outlines. Copy the title exactly. Leave the three checkboxes bare for the TDD hook. Keep Given/When/Then in the feature.
 

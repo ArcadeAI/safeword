@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "b9851a1df91a7b9568b62d0267b3f3960b2c15ff7855295682891d18a5c5d359"
+      "sha256": "d91535ec63618e089849d096a62f3a4785c38855eed90b5e5a98235aa7e3a5f8"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "f700ab78052ba7f6a00dc7274cada0f9ef44dc52d758d87eeedb5fe437db635e"
+      "sha256": "267088184d3b7587a22b81ba0368c15b51db81d942b76fe46054e300fbb59d65"
     },
     {
       "path": "runtime/event-groups.json",
@@ -664,11 +664,11 @@
     },
     {
       "path": "skills/bdd/SCENARIO_GATE.md",
-      "sha256": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516"
+      "sha256": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b"
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e"
+      "sha256": "65f76fabdaed3e1c2b0ba52ab268d8583c0f0afbf589553c5bcc4a83dc33c004"
     },
     {
       "path": "skills/bdd/SKILL.md",
@@ -768,7 +768,7 @@
     },
     {
       "path": "skills/review-spec/REVIEW.md",
-      "sha256": "001849d74c88d961a2d7f54ab5965d84a92a1f05a9c2008d8e6d70b98933b619"
+      "sha256": "17632d8d8c460318d64acdc695ff0d9d4fb2d52a5343d0118c1c246eeed05d40"
     },
     {
       "path": "skills/review-spec/SKILL.md",
@@ -1699,11 +1699,11 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIO_GATE.md",
-      "sha256": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516"
+      "sha256": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b"
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e"
+      "sha256": "65f76fabdaed3e1c2b0ba52ab268d8583c0f0afbf589553c5bcc4a83dc33c004"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",
@@ -1787,7 +1787,7 @@
     },
     {
       "path": "templates/skills/review-spec/REVIEW.md",
-      "sha256": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea"
+      "sha256": "2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd"
     },
     {
       "path": "templates/skills/review-spec/SKILL.md",

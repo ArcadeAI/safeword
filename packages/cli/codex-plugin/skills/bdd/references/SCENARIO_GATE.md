@@ -16,30 +16,28 @@ When the user declines an expansion without edits, record that disposition and r
 
 1. The independent `review-spec` Review-mode result confirms each scenario passes the vacuous-pass test and AODI (Atomic, Observable, Deterministic, Independent)
 2. Adversarial pass + cross-cutting checks complete, including coverage reconciliation and the proof-claim challenge; findings presented in the findings format (or confirmed clean)
-3. **The executable checks come back clean.** Run these before the stamp — they are the
-   only part of this gate that can return _nothing_, which is what lets it end:
+3. **Check the saved feature and its Rule coverage before stamping.**
 
    ```bash
    safeword project lint-gherkin <feature-file>
    safeword doctor
    ```
 
-   `lint-gherkin` is parser-backed: invalid Gherkin, an unnamed feature or scenario, a
-   duplicated scenario name, a `Scenario Outline` with no `Examples`, duplicate tags, a
-   `Rule:` whose name and lineage tag disagree. `doctor` reports lineage and coverage: a
-   scenario missing its single `@<jtbd-id>.R<#>` tag or carrying two, an uncovered Rule, a
-   stale ref, an orphan, an affected surface with no `@surface.*` tag. Neither judges
-   scenario _quality_ — vacuous-pass and AODI stay with `review-spec`, which is exactly why
-   these two are worth running: they are the external signal the reviewer's prose judgment
-   cannot talk itself out of. `lint-gherkin` findings are never skippable: source that cannot parse, or a
-   `Scenario Outline` with no `Examples`, cannot execute at all, so fix it and rerun
-   until the command is clean. `doctor`'s findings split by what they break. A lineage defect
-   (a scenario missing its tag or carrying two), a stale ref, or an orphan severs the
-   Rule-to-scenario link this gate exists to certify, so fix it. An untagged affected surface or a declared
-   Killer Demo may instead record an explicit `skip: <reason>` on the line [the drafting guide](SCENARIOS.md)
-   specifies. An uncovered Rule is not skippable: every criterion needs at
-   least one scenario, so cover it or drop the Rule. A skip is a recorded
-   deferral of coverage, never a way past a structural failure.
+   Fix every `lint-gherkin` finding on the feature and rerun until clean. This
+   includes invalid Gherkin, duplicate scenario names or tags, and outlines
+   without examples. Use `doctor` to check lineage and coverage across the project.
+   For this gate, resolve findings that affect the ticket's feature, accepted Rules
+   or inherited references. Report unrelated findings separately.
+
+   Fix missing or conflicting lineage tags, stale references and orphans that
+   break this ticket's Rule-to-scenario links. Cover every accepted Rule. If a
+   Rule should leave scope, return to intake for the owner's decision. The gate
+   stays blocked until the Rule is covered or the owner approves the scope change
+   and the revised scenarios are reviewed. For an untagged affected surface or
+   a declared Killer Demo, the [drafting guide](SCENARIOS.md) identifies where
+   to record an explicit `skip: <reason>`. A missing `@rejection` example alone
+   is advisory. If an accepted Rule requires the rejection, cover that outcome.
+   Review scenario quality with the vacuous-pass and AODI checks above.
 
 4. The approved terminal result's provenance is recorded in the `scenario-gate` review stamp; a pending, failed, stale, rejected, or unstamped review cannot exit.
 5. **Run the general review second.** Once the specialist approves, run independent `quality-review` when the phase-exit gate covers `define-behavior` (the default). Give it the same saved scenario source, the ledger, and the approved ticket, spec, dimensions and project context. Record its approval with `--phase define-behavior`. After a repair, restart with the specialist and obtain the configured approvals on the revised files.

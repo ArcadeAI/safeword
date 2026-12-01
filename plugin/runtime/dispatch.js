@@ -9285,9 +9285,9 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/PLAN_IMPLEMENTATION.md':
         'da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b',
       '.claude/skills/bdd/SCENARIO_GATE.md':
-        '508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516',
+        '5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b',
       '.claude/skills/bdd/SCENARIOS.md':
-        '3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e',
+        '65f76fabdaed3e1c2b0ba52ab268d8583c0f0afbf589553c5bcc4a83dc33c004',
       '.claude/skills/bdd/SKILL.md':
         '4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82',
       '.claude/skills/bdd/SPLITTING.md':
@@ -9329,7 +9329,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/retro/SKILL.md':
         'da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb',
       '.claude/skills/review-spec/REVIEW.md':
-        'd142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea',
+        '2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd',
       '.claude/skills/review-spec/SKILL.md':
         '5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df',
       '.claude/skills/self-review/SKILL.md':

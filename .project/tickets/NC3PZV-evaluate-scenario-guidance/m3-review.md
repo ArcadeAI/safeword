@@ -1,0 +1,34 @@
+# M3 review follow-up
+
+An independent Claude review of the original guides approved with seven warnings (review `1171ee9b-639d-46e4-8be0-930644752211`). All seven led to edits. [Original and follow-up review receipts](guide-review-receipts.json)
+
+| Reviewer concern | Change |
+| --- | --- |
+| An agent could remove an uncovered accepted Rule. | The gate requires coverage or an owner-approved scope change and review of the revised scenarios. |
+| A missing rejection tag could force an extra scenario. | The tag advisory alone can pass. An accepted Rule requiring the rejection still needs proof. |
+| Unrelated project findings could block this ticket. | The gate checks the ticket’s feature, Rules and inherited references. It reports unrelated findings separately. |
+| Reviewers could omit required project knowledge or demand it from every legacy ticket. | The command and prose identify the three required project files for a v1 ticket and explain which existing files to pass for legacy tickets. |
+| The example encouraged splitting a scenario solely because it had two assertions. | The worked finding now shows a settings page that can pass while login still uses the wrong source. It includes the full tally, offending phrase, reason and proposed proof. |
+| Any uncovered Rule could escalate a missing demo. | The missing demo escalates only when its own Payoff restates an unproved accepted Rule. |
+| A manual review of a closed ticket could write a phase stamp. | A standalone review reports its findings. Only the active BDD scenario gate runs the exit checks and stamps an approval. |
+
+[Scenario gate](../../../packages/cli/templates/skills/bdd/SCENARIO_GATE.md) · [Reviewer guide](../../../packages/cli/templates/skills/review-spec/REVIEW.md) · [Drafting guide](../../../packages/cli/templates/skills/bdd/SCENARIOS.md)
+
+Claude approved the three revised source guides in a new coordinator run, `c5947df7-a96e-470b-96a5-120be0697a08`. It asked whether the packet includes a child’s parent ticket and whether changes to supplied dimensions invalidate the review. The coordinator adds the parent ticket and spec for a v1 child. The fingerprint loop hashes every supplied context file, including dimensions. The reviewer also suggested a coordinator-side check for secret-bearing paths. The existing guide excludes secret-bearing files. A new coordinator feature is outside M3. The reviewer saw the owner-choice wording and the three guide edits above. The separate split-rule edit was outside this review packet. [Parent resolution](../../../packages/cli/src/review/packet.ts) · [Review fingerprint](../../../packages/cli/src/review/job.ts) · [Two-host dispatch records](../2E0WFX-conditional-scenario-guidance/findings.md#explicit-entry-and-ordinary-resume)
+
+## CI attribution
+
+The comparison uses PR head `f1348c29c` and stack base `c17b5fae3`. GitHub lists no check runs for that base SHA.
+
+- The dependency audit flagged cross-spawn 7.0.6. The lockfile is identical at the two commits. [Audit job](https://github.com/ArcadeAI/safeword/actions/runs/46710267114/job/142867501379)
+- Prettier reported 42 paths. None appears in the base-to-head diff. [Lint job](https://github.com/ArcadeAI/safeword/actions/runs/46710267114/job/142867502183)
+- Both Node jobs passed 771 of 772 CLI suites. Their sole failure was the OpenCode 1.18.23 host fixture timing out on `debug config`. Its test, helper, lockfile and CI workflow are identical at base and head. I ran the same test locally on the stack base and on the revised M3 guides. Both timed out on that exact command after 30 seconds. This reproduces the failure before M3. The underlying OpenCode startup cause remains open. [Node 22](https://github.com/ArcadeAI/safeword/actions/runs/46710267114/job/142867501825) · [Node 24](https://github.com/ArcadeAI/safeword/actions/runs/46710267114/job/142867501812)
+- The separate OpenCode conformance runner received a shutdown signal. Its log contains no final test verdict. [Conformance job](https://github.com/ArcadeAI/safeword/actions/runs/46710267114/job/142867501856)
+
+To repeat the local comparison, use a separate checkout for each revision. Run `scripts/dev bun install --frozen-lockfile` at the root, then `../../scripts/dev bun run test tests/opencode/host-contract.test.ts` from `packages/cli`. The seven M3 guide and documentation suites passed all 124 tests alongside the failing host fixture. All five generated surfaces, 281 mirror pairs and 11 contracts passed verification.
+
+## Owner decisions
+
+The conditional-route change shipped on this draft branch in `a7daac81d`. Both hosts saved two settled rows and waited when the owner still had to choose. Both saved four rows and advanced when the policy was already settled. [Four packaged trials](../2E0WFX-conditional-scenario-guidance/findings.md#fresh-check-of-the-packaged-wording)
+
+The separate W0AFZM study selected a numbered split decision after saving the scenarios and ledger. Both hosts proposed the intended split and waited on the library and unseen garden fixtures. Both advanced the 16-scenario fare-card feature as one workflow. The original Codex shelf control stopped for a surface-catalog question. With the kiosk mapping explicit, all four shelf authors advanced. The experiment covers the first turn before the owner replies. Its implementation and trial archive belong to W0AFZM.

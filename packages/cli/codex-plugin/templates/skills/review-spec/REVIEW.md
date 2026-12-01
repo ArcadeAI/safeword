@@ -30,15 +30,14 @@ the ticket names a parent in `Parent References`, resolve that parent's `spec.md
 and pass it next: a child inherits the parent's project and milestone non-goals
 as well as its Killer Demo, so a reviewer without the parent file cannot judge
 the child's full scope edge or tell whether `@demo` is missing, stale, or proving
-the wrong Payoff. Then pass the dimension table and every existing
-project-knowledge file, as supporting context.
-Unlike the bracketed paths, `ticket.md` is not optional in practice — every BDD
-ticket has one and dispatch should always pass it. `packet.ts` enforces only
-`spec.md`, so the lens's not-supplied clause covers a hand-run dispatch that
-skipped `ticket.md`, never a normal one. Without `ticket.md`, report the missing
-Scope boundary as a must-fix and require re-dispatch; a gate that never read
-`out_of_scope` has not cleared scope. Omit optional paths that do not exist; preserve the path
-and content of optional files that do exist, even when their content is blank.
+the wrong Payoff. Pass the dimension table when it exists. For a ticket declaring
+`product_plan_contract: v1`, the packet requires the configured principles,
+personas and surfaces files. Supply all three paths shown in the command below.
+For a legacy ticket, pass each project-knowledge file that exists.
+Omit optional paths that do not exist. Preserve the path and content of
+supplied files, including blank optional files. Always pass the ticket itself.
+Without `ticket.md`, report the missing scope boundary as a must-fix and
+require re-dispatch. The reviewer needs the ticket to read `out_of_scope`.
 Refuse dispatch when `spec.md` is absent, blank, or not the first context file.
 Context identity comes from each supplied path and basename, not a shifting
 optional position: `ticket.md`, parent `spec.md`, dimensions, principles,
@@ -96,13 +95,13 @@ rejected, blocked, or unreceipted result, do not stamp or advance.
 
 Fail closed: missing or unreadable required feature/spec inputs, dispatch
 failure, timeout, a malformed result, `request_changes`, unsatisfied required independence,
-changed review inputs, or stamp-write failure all leave the ticket in
-`scenario-gate`. A healthy
+changed review inputs, or stamp-write failure block the active scenario gate. A manual review reports the failure and preserves the ticket’s current phase. A healthy
 `REVIEW_PENDING` result is a handoff, not a failed route: keep its `review_id`,
 continue other useful work, and run its typed `nextActions` status command until
 the review is terminal. Never redispatch the same sources merely because that
-review is still pending. After an
-approval, record the returned author, actual reviewer, verified model when
+review is still pending. A standalone manual run ends with the findings and writes no stamp.
+In the active BDD scenario gate, run the executable checks in
+`bdd/SCENARIO_GATE.md` before stamping. After approval and those checks, record the returned author, actual reviewer, verified model when
 present, and independence with
 `bun .safeword/hooks/write-review-stamp.ts --review-id "review_id" --independence "independence" --author-agent "author_agent" --reviewer-agent "actual_reviewer" --model "reviewer_model" --phase scenario-gate`.
 Every value comes from the result you are stamping; drop `--model` when the
@@ -125,13 +124,14 @@ Report findings the way safeword talks to the user — lead with the answer, str
 - **End with `**Next:**`** — the single fix to start.
 
 ```text
-**Findings:** 1 must-fix, 0 should-strengthen.
+**Findings:** 1 must-fix, 0 should-strengthen, 0 looks-good.
 
-#### oauth.PO1.AC2.change_applies — Then joins two assertions with "and"
-Current: "Then the config shows B and later auths use B" — two independent observables.
-Proposed: "Then later authentications use User Source B."
+#### oauth.PO1.AC2.change_applies — A saved setting cannot prove which source handles the next login
+**Current** — Given logins use source A, when the operator selects B, then **the settings page displays B**.
+Why — The page can show B while the next login still authenticates against A.
+**Proposed** — Given an account exists only in B and logins use A, when the operator selects B and that account signs in, then it signs in successfully as its B identity.
 
-**Next:** split the AC2 scenario, then re-run the gate.
+**Next:** revise AC2 to exercise the next login and rerun the review.
 ```
 
 ## After the review

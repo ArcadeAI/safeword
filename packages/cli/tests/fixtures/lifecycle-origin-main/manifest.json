@@ -1,6 +1,6 @@
 {
   "originMainCommit": "f22e2997ba8ef68d3d198ca2d937bfbf35fdab87",
-  "templatesSha256": "a90f49c4659e9cb210a36e3ac729119fdf2287423feef9ef1c2921e408e6aec7",
+  "templatesSha256": "a604fca94f67a8008c022ac37549aa2325d324d0be0b27bc7d6864cc180daeee",
   "fixtures": {
     "claude-install": "fcc7df0c2c5f4e95aae0b2d1881131cc93c717fb4213c99fbae63bf556962683",
     "claude-check": "176cfa5b7e6ec1fe18915af5a8a6ca6b4a66559483a48531c34d7975030c16b8",
@@ -10,9 +10,9 @@
     "codex-check": "aca618fed680947930908f1a384607fc0777d741ead5c0fe7a6705c3e6fc610a",
     "codex-upgrade": "951d1453cd619a259446a1d1e528aaca32a9e8c090523f537fc77cd2a82e60aa",
     "codex-uninstall": "effa1ef02f2b7e7a8deeb74b1affb9161b9c220641cacf5ef935ddad156792ef",
-    "cursor-install": "f5e9e2de2b81b4eea54442e47c1a7b4de2202b7badc3466f59ba4e953af60b52",
-    "cursor-check": "7ec418f4a59ce253f69ac85b12231511998ecece259a2acb2659c44726c9d95f",
-    "cursor-upgrade": "0cff0419d08451b086dd147c50080f8a82c02b4d6885220ef50362714b433fe0",
+    "cursor-install": "0930da3da49f688a6b5ece461c9331530b169cd57625d18a9d1625775bfb7e10",
+    "cursor-check": "314766aebb285cf97e18171ddb2b0b8eead73b6006404b325e4a627829a2819c",
+    "cursor-upgrade": "160befe09f994595bc78a0d2125b46233ec9b228a237c1611900cccb5e4515fb",
     "cursor-uninstall": "3e82d1d50e265e997ed4aee41e9c3225566e540aa8c9cab1b635f054cd6a8b5d"
   }
 }
