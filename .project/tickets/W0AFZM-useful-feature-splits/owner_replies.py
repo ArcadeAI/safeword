@@ -18,6 +18,12 @@ ROOT = HERE / "owner-replies"
 REPLIES = {"split": "Split.", "keep": "Keep together."}
 
 
+def case_prefix(product_plan, transfer):
+    if transfer:
+        return "crew-"
+    return "v1-" if product_plan else ""
+
+
 def git(*args, cwd):
     return subprocess.check_output(["git", *args], cwd=cwd)
 
@@ -28,17 +34,17 @@ def archive(tree, paths, dest):
         tar.extractall(dest, filter="data")
 
 
-def prepare(work, product_plan=False):
+def prepare(work, product_plan=False, revision=REVISION, transfer=False):
     project = work / ".safeword"
     archive(
-        REVISION + ":packages/cli/templates",
+        revision + ":packages/cli/templates",
         ["SAFEWORD.md", "skills", "guides", "doc-templates"],
         project,
     )
     (project / "doc-templates").rename(project / "templates")
     bundle = work / "node_modules/safeword"
     archive(
-        REVISION + ":packages/cli/codex-plugin",
+        revision + ":packages/cli/codex-plugin",
         ["runtime", "templates", "resources", "package.json"],
         bundle,
     )
@@ -54,15 +60,21 @@ def prepare(work, product_plan=False):
         "config.json",
         {"paths": {"projectRoot": ".project"}, "ticketBridge": {"provider": "none"}},
     )
-    data = json.loads((HERE / "placement/garden.json").read_text())
+    fixture = HERE / (
+        "command-adoption/transfer.json" if transfer else "placement/garden.json"
+    )
+    data = json.loads(fixture.read_text())
+    exclusion = data.get(
+        "exclusion", "Membership billing, tools and weather forecasting."
+    )
     old = seed(
         work,
         "garden",
         data=data,
-        exclusion="Membership billing, tools and weather forecasting.",
+        exclusion=exclusion,
     )
     if product_plan:
-        directory = work / ".project/tickets/EVAL42-garden-service"
+        directory = work / ".project/tickets" / ("EVAL42-" + data["slug"])
         ticket = directory / "ticket.md"
         ticket.write_text(
             ticket.read_text().replace(
@@ -77,9 +89,27 @@ def prepare(work, product_plan=False):
             "- **Outcome:** Members can join the plot waitlist and receive frost advisories.\n"
             "- **Non-goals:** Membership billing, tools and weather forecasting.\n\n"
         )
+        frame = (ROOT / "product-frame.md").read_text()
+        if transfer:
+            outcomes = "; ".join(
+                then for rule in data["rules"] for _, then in rule["examples"]
+            )
+            frame = (
+                "## Product Bet\n\n"
+                f"- **Expected outcome:** {data['outcome']}\n"
+                f"- **Persona outcome inventory:** {data['actor']} — {outcomes}.\n"
+                "- **Known facts:** The owner approved the six situations in the Rules below.\n"
+                "- **Assumptions:** None.\n- **Unresolved product decisions:** None.\n"
+                "- **Success threshold:** All six approved outcomes occur as specified.\n"
+                f"- **Project non-goals:** {exclusion}\n"
+            )
+            shape = (
+                f"## Shape\n\n### {data['milestone']}\n\n"
+                f"- **Outcome:** {data['outcome']}\n- **Non-goals:** {exclusion}\n\n"
+            )
         spec.write_text(
             title
-            + (ROOT / "product-frame.md").read_text()
+            + frame
             + "\n## Jobs To Be Done"
             + jobs.replace("## Surfaces", shape + "## Surfaces")
         )
@@ -205,18 +235,27 @@ if __name__ == "__main__":
     parser.add_argument("reply", choices=REPLIES)
     parser.add_argument("raw", type=Path)
     parser.add_argument("--product-plan", action="store_true")
+    parser.add_argument(
+        "--revision", default=REVISION, help="committed guides and local runtime"
+    )
+    parser.add_argument(
+        "--transfer", action="store_true", help="run the unseen crew self-service split"
+    )
     a = parser.parse_args()
-    lane = a.raw.resolve() / (("v1-" if a.product_plan else "") + f"{a.host}-{a.reply}")
+    if a.transfer and not a.product_plan:
+        parser.error("--transfer needs --product-plan")
+    prefix = case_prefix(a.product_plan, a.transfer)
+    lane = a.raw.resolve() / (prefix + f"{a.host}-{a.reply}")
     if a.stage == "ask":
         lane.mkdir(parents=True, exist_ok=False)
         work = Path(tempfile.mkdtemp(prefix="sw-owner-garden-"))
-        entry = prepare(work, a.product_plan)
+        entry = prepare(work, a.product_plan, a.revision, a.transfer)
         dump(
             lane,
             "config.json",
             {
                 "host": a.host,
-                "revision": REVISION,
+                "revision": a.revision,
                 "entry": entry,
                 "workspace": str(work),
                 "host_version": subprocess.check_output(

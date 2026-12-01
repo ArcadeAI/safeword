@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-01T20:49:55.449Z
+last_modified: 2026-12-01T20:57:20.336Z
 ---
 
 # Suggest useful feature splits for authors
@@ -34,6 +34,8 @@ The [wording trial](findings.md) established the distinction between useful work
 
 After owners answered, both hosts kept one reviewable ticket in every decline trial. One of four split trials produced two children the reviewer could open. [Follow-up results and eight native sessions](owner-replies/results.md)
 
+With the split command installed, both hosts used it on the garden and unseen crew feature. All ten children from complete plans entered the local review-packet check. Both incomplete garden tickets stopped safely. [Native command-adoption trial](command-adoption/results.md)
+
 ## Work Log
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
@@ -50,3 +52,4 @@ After owners answered, both hosts kept one reviewable ticket in every decline tr
 - 2026-12-01T20:06:40.172Z Pushed the numbered-step change at e3aa8ebaf, then tested both owner replies on both hosts with compact and complete plans. Replayed all eight saved results through the review packet builder and isolated both Codex handoff failures on disposable copies. [Post-reply results](owner-replies/results.md)
 - 2026-12-01T20:30:47.229Z Added the local `ticket split` command. Replayed the saved compact and complete garden inputs through both packaged CLIs. Each rejected the incomplete plan before changing ticket files and returned two reviewable children for the complete plan, with the same IDs on retry. The [acceptance tests](../../../packages/cli/tests/commands/ticket-split.test.ts) cover write failure, process interruption and a second writer’s edit. Run `scripts/dev bun run test tests/commands/ticket-split.test.ts` from the checkout. This check exercised packaged commands directly. Agent choice and tracker-backed creation remain separate from these results.
 - 2026-12-01T20:49:55.449Z Reproduced a missing child test ledger during final publication and added a regression that requires rollback. TypeScript, lint, generated surfaces, parity and the packaged garden checks passed. The full CLI suite recorded 12,347 passes and four failures. The two reviewer fallback checks and the plan-repair scenario passed in the focused rerun. The OpenCode host-contract test still timed out at `opencode-ai@1.18.23 debug config`, including in an isolated copy of the pre-change revision d9629090b.
+- 2026-12-01T20:57:20.336Z Ran six fresh two-turn author sessions at 79d94767b. Checked guide delivery, actual invocation, the first-turn consent boundary, the saved tickets and independent packet preparation. Codex tried M1 on the incomplete plan and the command refused it. On the unseen M4 plan both hosts delivered three reviewable children. [Receipts and reproduction](command-adoption/results.md)
