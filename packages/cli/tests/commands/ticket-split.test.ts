@@ -1,9 +1,10 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { prepareReviewPacket } from '../../src/review/packet.js';
+import { approvedRules } from '../../src/ticket-split/rules.js';
 import { parseTicketMetadata } from '../../src/utils/ticket-metadata.js';
 import { createTemporaryDirectory, removeTemporaryDirectory, runCli } from '../helpers.js';
 
@@ -84,8 +85,87 @@ describe('an owner-approved garden split', () => {
     writeFileSync(path.join(cwd, 'features/plot-waitlist.feature'), 'another session');
     const retry = await split();
     expect(retry.exitCode).toBe(1);
+    expect(JSON.parse(retry.stdout).errors[0].retryable).toBe(false);
+    expect(readdirSync(path.join(cwd, '.project/tickets'))).toEqual(['EVAL42-garden-service']);
     expect(read('features/plot-waitlist.feature')).toBe('another session');
     expect(read(`${parent}/ticket.md`)).toBe(original[`${parent}/ticket.md`]);
+    renameSync(path.join(cwd, 'features/plot-waitlist.feature'), path.join(cwd, 'saved-edit.txt'));
+    const resolved = await split();
+    expect(resolved.exitCode, resolved.stdout).toBe(0);
+    expect(read('saved-edit.txt')).toBe('another session');
+  });
+  it('preserves an editor save between checking and removing the original feature', async () => {
+    seed('v1-');
+    const preload = path.join(cwd, 'save-feature.cjs');
+    writeFileSync(
+      preload,
+      [
+        "const fs = require('node:fs'), path = require('node:path');",
+        'const move = fs.renameSync;',
+        'fs.renameSync = (from, to) => {',
+        "  if (from === path.join(process.cwd(), 'features', 'garden-service.feature'))",
+        "    fs.writeFileSync(from, 'new owner edit');",
+        '  move(from, to);',
+        '};',
+        "require('node:module').syncBuiltinESMExports();",
+      ].join('\n'),
+    );
+    const result = await split({ NODE_OPTIONS: `--require=${preload}` });
+    expect(result.exitCode).toBe(1);
+    expect(read('features/garden-service.feature')).toBe('new owner edit');
+    expect(readdirSync(path.join(cwd, '.project/tickets'))).toEqual(['EVAL42-garden-service']);
+  });
+  it('resumes if interrupted while promoting the parent ticket', async () => {
+    seed('v1-');
+    const preload = path.join(cwd, 'exit-after-move.cjs');
+    writeFileSync(
+      preload,
+      [
+        "const fs = require('node:fs'), path = require('node:path');",
+        'const move = fs.renameSync;',
+        'fs.renameSync = (from, to) => {',
+        '  move(from, to);',
+        `  if (from === path.join(process.cwd(), '${parent}', 'ticket.md')) process.exit(73);`,
+        '};',
+        "require('node:module').syncBuiltinESMExports();",
+      ].join('\n'),
+    );
+    const stopped = await split({ NODE_OPTIONS: `--require=${preload}` });
+    expect(stopped.exitCode).toBe(73);
+    const retried = await split();
+    expect(retried.exitCode, retried.stdout).toBe(0);
+    expect(parseTicketMetadata(read(`${parent}/ticket.md`)).metadata.children).toHaveLength(2);
+  });
+
+  it('rejects a ledger that swaps two scenarios within a single child', () => {
+    seed('v1-');
+    const ledger = read(`${parent}/test-definitions.md`);
+    const shift = new Map([
+      [
+        'Three members are waiting and I have no waitlist entry',
+        'I subscribe to frost messages by email',
+      ],
+      [
+        'I subscribe to frost messages by email',
+        'Three members are waiting and I have no waitlist entry',
+      ],
+    ]);
+    const swapped = ledger.replaceAll(/^### Scenario: (.+)$/gmu, (heading, title: string) =>
+      shift.has(title) ? `### Scenario: ${shift.get(title)}` : heading,
+    );
+    const child = {
+      slug: 'garden',
+      parentJob: 'garden-service.USR1',
+      milestone: 'M1',
+      rules: children.flatMap(c => c.rules),
+    };
+    const emit = approvedRules(
+      read('features/garden-service.feature'),
+      swapped,
+      read(`${parent}/spec.md`),
+      [child],
+    );
+    expect(() => emit(child, 'ABC123', 'garden.feature')).toThrow('under each Rule');
   });
   it('rejects an unassigned workflow before publishing either child', async () => {
     const original = seed('v1-');
@@ -127,10 +207,10 @@ describe('an owner-approved garden split', () => {
       preload,
       [
         "const fs=require('node:fs'), path=require('node:path');",
-        "const rename=fs.renameSync, tickets=path.join(process.cwd(),'.project','tickets');",
+        "const link=fs.linkSync, tickets=path.join(process.cwd(),'.project','tickets');",
         'let removed=false;',
-        'fs.renameSync=(from,to)=>{',
-        '  rename(from,to);',
+        'fs.linkSync=(from,to)=>{',
+        '  link(from,to);',
         "  if (removed || to!==path.join(tickets,'EVAL42-garden-service','ticket.md')) return;",
         '  removed=true;',
         "  const folder=fs.readdirSync(tickets).find(name=>name.endsWith('-frost-alerts'));",

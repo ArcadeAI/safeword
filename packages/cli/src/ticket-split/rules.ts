@@ -1,6 +1,7 @@
 import type { Rule } from '@cucumber/messages';
 
 import { parseFeature, parseFeatureScenarios } from '../utils/gherkin-feature.js';
+import { computeSkipMask } from '../utils/markdown-sections.js';
 import { normalizeSlug } from '../utils/slug.js';
 import { parseScenarios } from '../utils/test-skeleton.js';
 
@@ -45,12 +46,12 @@ export function parseSplitPlan(value: unknown): SplitChild[] {
   return children;
 }
 
-function sectionEnd(lines: string[], i: number): number {
+function sectionEnd(lines: string[], skipped: boolean[], i: number): number {
   const depth = (lines[i] ?? '').indexOf(' ');
   let end = i + 1;
   while (end < lines.length) {
     const nextDepth = /^(#{1,6})\s/u.exec(lines[end] ?? '')?.[1]?.length;
-    if (nextDepth !== undefined && nextDepth <= depth) break;
+    if (skipped[end] === false && nextDepth !== undefined && nextDepth <= depth) break;
     end++;
   }
   return end;
@@ -58,12 +59,14 @@ function sectionEnd(lines: string[], i: number): number {
 
 function headingBlocks(content: string, heading: RegExp): Map<string, string> {
   const lines = content.split('\n');
+  const skipped = computeSkipMask(lines);
   const found = new Map<string, string>();
   for (const [i, line] of lines.entries()) {
+    if (skipped[i] === true) continue;
     const match = heading.exec(line);
     if (!match?.[1]) continue;
     if (found.has(match[1])) throw new Error(`Ambiguous heading for ${match[1]}`);
-    const end = sectionEnd(lines, i);
+    const end = sectionEnd(lines, skipped, i);
     found.set(match[1], lines.slice(i, end).join('\n').trimEnd());
   }
   return found;
@@ -160,13 +163,19 @@ export function approvedRules(
     const collect = (sections: Map<string | undefined, string>) =>
       child.rules.map(rule => sections.get(rule)).join('\n\n');
     // Change identifiers in tags and rule headings only. Example data and steps are approved text.
-    const rekey = (text: string) =>
-      text.replaceAll(/^(?:[ \t]*@|[ \t]*Rule:|## Rule:|#### )[^\n]*/gmu, line => replace(line));
+    const rekey = (text: string) => {
+      const rows = text.split('\n');
+      const skip = computeSkipMask(rows);
+      return rows
+        .map((row, i) =>
+          skip[i] === false && /^(?:## Rule:|#### )/u.test(row) ? replace(row) : row,
+        )
+        .join('\n');
+    };
     const featureHeader = [...header];
-    featureHeader[ast.location.line - 1] = (header[ast.location.line - 1] ?? '').replace(
-      ast.name,
-      () => child.slug,
-    );
+    const featureLine = header[ast.location.line - 1] ?? '';
+    featureHeader[ast.location.line - 1] =
+      `${featureLine.slice(0, featureLine.indexOf(':') + 1)} ${child.slug}`;
     const gherkin = bindFeature(
       `${featureHeader.join('\n').trimEnd()}\n\n${collect(blocks)}\n`,
       id,
@@ -175,17 +184,20 @@ export function approvedRules(
     const definitions = `# Test Definitions: ${child.slug}\n\nFeature source: \`${
       file
     }\`\n\n${rekey(collect(ledgerRules))}\n`;
-    const titles = parseFeatureScenarios(gherkin).map(s => s.title);
+    const scenarios = parseFeatureScenarios(gherkin);
+    const titles = scenarios.map(s => s.title);
+    const ruleTitles = (entries: { rule: string; title: string }[]) =>
+      entries
+        .map(s => JSON.stringify([s.rule.split(/\s/u, 1)[0], s.title]))
+        .toSorted((a, b) => a.localeCompare(b));
     if (
       titles.length === 0 ||
-      JSON.stringify(titles.toSorted((a, b) => a.localeCompare(b))) !==
-        JSON.stringify(
-          parseScenarios(definitions)
-            .map(s => s.title)
-            .toSorted((a, b) => a.localeCompare(b)),
-        )
+      JSON.stringify(ruleTitles(scenarios)) !==
+        JSON.stringify(ruleTitles(parseScenarios(definitions)))
     )
-      throw new Error(`Scenario titles must match their test ledger in ${child.slug}`);
+      throw new Error(
+        `Scenario titles must match their test ledger under each Rule in ${child.slug}`,
+      );
     return { gherkin, definitions, titles, rules: rekey(collect(specRules)), surfaces, replace };
   };
 }

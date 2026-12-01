@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/no-null -- The durable JSON journal represents an absent file with null. */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -186,11 +186,17 @@ export function prepareSplit(
     const promoted = parentText(split.children.map(c => c.id));
     publish(safePath(stage, ticketFile), promoted, false);
     reviewChildren(stage, split);
+    const mode = (file: string) => statSync(safePath(cwd, file)).mode & 0o777;
     split.changes.push(
-      { file: `${parent}/test-definitions-before-split.md`, before: null, after: ledgerBytes },
-      { file: source, before: featureBytes, after: null },
-      { file: ledgerFile, before: ledgerBytes, after: null },
-      { file: ticketFile, before: ticketBytes, after: promoted },
+      {
+        file: `${parent}/test-definitions-before-split.md`,
+        before: null,
+        after: ledgerBytes,
+        mode: mode(ledgerFile),
+      },
+      { file: source, before: featureBytes, after: null, mode: mode(source) },
+      { file: ledgerFile, before: ledgerBytes, after: null, mode: mode(ledgerFile) },
+      { file: ticketFile, before: ticketBytes, after: promoted, mode: mode(ticketFile) },
     );
     return split;
   } finally {

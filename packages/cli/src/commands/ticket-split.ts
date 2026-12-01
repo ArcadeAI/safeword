@@ -4,7 +4,15 @@ import path from 'node:path';
 
 import { type CliResult, createResult } from '../cli-protocol/result.js';
 import { withFileLock } from '../review/job.js';
-import { contents, publish, removeEmpty, safePath, update } from '../ticket-split/files.js';
+import {
+  contents,
+  publish,
+  recoverCapture,
+  removeEmpty,
+  safePath,
+  SplitConflict,
+  update,
+} from '../ticket-split/files.js';
 import {
   type ChildFiles,
   prepareSplit,
@@ -40,8 +48,8 @@ function childTargets(
     throw new Error('Unexpected child identity in pending split.');
   return [
     child.feature,
-    ...['ticket.md', 'spec.md', 'test-definitions.md', 'dimensions.md'].map(name =>
-      path.join(child.folder, name),
+    ...['ticket.md', 'spec.md', 'test-definitions.md', 'dimensions.md'].map(
+      name => `${child.folder}/${name}`,
     ),
   ];
 }
@@ -77,6 +85,14 @@ function validateReceipt(
   }
 }
 
+function parentIdentity(cwd: string, parent: string, pending: Split | undefined, id: string) {
+  const ticketFile = `${parent}/ticket.md`;
+  const original = pending?.inputs[ticketFile] ?? readFileSync(safePath(cwd, ticketFile), 'utf8');
+  const { metadata } = parseTicketMetadata(original);
+  if (metadata.id !== id) throw new Error('Ticket folder and ID disagree.');
+  return metadata;
+}
+
 function execute(cwd: string, id: string, plan: SplitChild[], journal: string): CliResult {
   const request = createHash('sha256')
     .update(JSON.stringify([id, plan]))
@@ -84,12 +100,10 @@ function execute(cwd: string, id: string, plan: SplitChild[], journal: string): 
   const directory = resolveTicketDirectory(cwd, id);
   if (!directory) throw new Error(`Unknown parent ticket ${id}`);
   const parent = path.relative(cwd, directory);
-  const { metadata } = parseTicketMetadata(
-    readFileSync(safePath(cwd, `${parent}/ticket.md`), 'utf8'),
-  );
-  if (metadata.id !== id) throw new Error('Ticket folder and ID disagree.');
-  const pending = contents(journal);
-  if (pending === null && metadata.type === 'epic' && metadata.split_request === request) {
+  const journalText = contents(journal);
+  const pending: Split | undefined = journalText === null ? undefined : JSON.parse(journalText);
+  const metadata = parentIdentity(cwd, parent, pending, id);
+  if (!pending && metadata.type === 'epic' && metadata.split_request === request) {
     return createResult({
       state: 'healthy',
       findings: [
@@ -102,8 +116,7 @@ function execute(cwd: string, id: string, plan: SplitChild[], journal: string): 
       data: { command: 'ticket split', children: metadata.children },
     });
   }
-  const split: Split =
-    pending === null ? prepareSplit(cwd, parent, request, plan) : JSON.parse(pending);
+  const split = pending ?? prepareSplit(cwd, parent, request, plan);
   validateReceipt(cwd, split, {
     parent,
     plan,
@@ -113,9 +126,11 @@ function execute(cwd: string, id: string, plan: SplitChild[], journal: string): 
         ? metadata.slug
         : path.basename(directory).slice(id.length + 1),
   });
-  checkInputs(cwd, split, pending === null ? 'before' : 'resume');
-  if (pending === null) publish(journal, JSON.stringify(split), true);
-  return applySplit(cwd, split, journal);
+  if (!pending) {
+    checkInputs(cwd, split, 'before');
+    publish(journal, JSON.stringify(split), true);
+  }
+  return applySplit(cwd, split, journal, Boolean(pending));
 }
 
 function checkInputs(cwd: string, split: Split, state: 'before' | 'resume' | 'after'): void {
@@ -143,19 +158,25 @@ function restoreSplit(cwd: string, split: Split, scratch: string): void {
   const conflicts: string[] = [];
   for (const change of split.changes.toReversed()) {
     try {
+      recoverCapture(cwd, change, scratch);
       update(cwd, change, scratch, true);
     } catch (error) {
       conflicts.push(error instanceof Error ? error.message : String(error));
     }
   }
   for (const child of split.children) removeEmpty(safePath(cwd, child.folder));
-  if (conflicts.length > 0) throw new Error(`Split recovery is pending. ${conflicts.join(' ')}`);
+  if (conflicts.length > 0)
+    throw new SplitConflict(`Split recovery is pending. ${conflicts.join(' ')}`);
 }
 
-function applySplit(cwd: string, split: Split, journal: string): CliResult {
+function applySplit(cwd: string, split: Split, journal: string, resuming: boolean): CliResult {
   const scratch = safePath(cwd, `${path.relative(cwd, journal)}.work`);
   mkdirSync(scratch, { recursive: true });
   try {
+    if (resuming) {
+      for (const change of split.changes) recoverCapture(cwd, change, scratch);
+      checkInputs(cwd, split, 'resume');
+    }
     for (const change of split.changes) update(cwd, change, scratch);
     checkInputs(cwd, split, 'after');
     reviewChildren(cwd, split);
@@ -215,7 +236,7 @@ export function splitTicketResult(root: string, id: string, file: string): CliRe
         {
           code: 'TICKET_SPLIT_FAILED',
           message: error instanceof Error ? error.message : String(error),
-          retryable: pending,
+          retryable: pending && !(error instanceof SplitConflict),
         },
       ],
     });

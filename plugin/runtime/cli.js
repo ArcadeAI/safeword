@@ -94804,8 +94804,9 @@ var init_lint_gherkin = __esm(() => {
 });
 
 // src/ticket-split/files.ts
-import { randomUUID as randomUUID21 } from "crypto";
+import { createHash as createHash53, randomUUID as randomUUID21 } from "crypto";
 import {
+  chmodSync as chmodSync6,
   existsSync as existsSync79,
   linkSync as linkSync4,
   lstatSync as lstatSync32,
@@ -94822,21 +94823,24 @@ function safePath2(root, relative) {
   if (!relative || path16.isAbsolute(relative) || relative.split(/[\\/]/u).some((p) => !p || p === ".." || p === "."))
     throw new Error(`Expected a project-relative path: ${relative}`);
   let current = root;
-  for (const part of relative.split(path16.sep)) {
+  const parts = path16.normalize(relative).split(path16.sep);
+  for (const part of parts) {
     current = path16.join(current, part);
     if (lstatSync32(current, { throwIfNoEntry: false })?.isSymbolicLink())
       throw new Error(`Cannot split through a symbolic link: ${current}`);
   }
   return current;
 }
-function publish(file, value, fresh, scratch = path16.dirname(file)) {
+function publish(file, value, fresh, scratch = path16.dirname(file), mode) {
   mkdirSync33(path16.dirname(file), { recursive: true });
   const temporary = path16.join(scratch, `${randomUUID21()}.tmp`);
   try {
     writeFileSync43(temporary, value, {
       flag: "wx",
-      mode: lstatSync32(file, { throwIfNoEntry: false })?.mode ?? 420
+      mode: mode ?? lstatSync32(file, { throwIfNoEntry: false })?.mode ?? 420
     });
+    if (mode !== undefined)
+      chmodSync6(temporary, mode & 511);
     if (fresh)
       linkSync4(temporary, file);
     else
@@ -94845,6 +94849,25 @@ function publish(file, value, fresh, scratch = path16.dirname(file)) {
     rmSync23(temporary, { force: true });
   }
 }
+function capturedFile(change, scratch) {
+  return path16.join(scratch, createHash53("sha256").update(change.file).digest("hex"));
+}
+function recoverCapture(root, change, scratch) {
+  const captured = capturedFile(change, scratch);
+  if (!existsSync79(captured))
+    return;
+  const file = safePath2(root, change.file);
+  try {
+    linkSync4(captured, file);
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    const saved = contents(captured);
+    if (saved !== change.before && saved !== change.after && contents(file) !== saved)
+      throw new SplitConflict(`Two edits at ${change.file}. Preserve the additional version at ${captured} before retrying.`);
+  }
+  unlinkSync10(captured);
+}
 function update(root, change, scratch, reverse = false) {
   const file = safePath2(root, change.file);
   const [expected, desired] = reverse ? [change.after, change.before] : [change.before, change.after];
@@ -94852,11 +94875,21 @@ function update(root, change, scratch, reverse = false) {
   if (current === desired)
     return;
   if (current !== expected)
-    throw new Error(`Concurrent edit at ${change.file}. Preserve it before retrying the split.`);
-  if (desired === null)
-    unlinkSync10(file);
-  else
-    publish(file, desired, expected === null, scratch);
+    throw new Error(`Concurrent edit at ${change.file}. Save your edit elsewhere and restore the file to its original state before retrying the same plan.`);
+  if (expected === null) {
+    if (desired !== null)
+      publish(file, desired, true, scratch, change.mode);
+    return;
+  }
+  const captured = capturedFile(change, scratch);
+  renameSync20(file, captured);
+  if (contents(captured) !== expected) {
+    recoverCapture(root, change, scratch);
+    throw new SplitConflict(`Another writer changed ${change.file} during the split.`);
+  }
+  if (desired !== null)
+    publish(file, desired, true, scratch, lstatSync32(captured).mode);
+  unlinkSync10(captured);
 }
 function removeEmpty(directory) {
   try {
@@ -94866,8 +94899,11 @@ function removeEmpty(directory) {
       throw error;
   }
 }
-var contents = (file) => existsSync79(file) ? readFileSync108(file, "utf8") : null;
-var init_files6 = () => {};
+var SplitConflict, contents = (file) => existsSync79(file) ? readFileSync108(file, "utf8") : null;
+var init_files6 = __esm(() => {
+  SplitConflict = class SplitConflict extends Error {
+  };
+});
 
 // src/ticket-split/rules.ts
 function planIdentifier(value) {
@@ -94888,12 +94924,12 @@ function parseSplitPlan(value) {
     throw new Error("Duplicate child slug.");
   return children;
 }
-function sectionEnd2(lines, i) {
+function sectionEnd2(lines, skipped, i) {
   const depth = (lines[i] ?? "").indexOf(" ");
   let end = i + 1;
   while (end < lines.length) {
     const nextDepth = /^(#{1,6})\s/u.exec(lines[end] ?? "")?.[1]?.length;
-    if (nextDepth !== undefined && nextDepth <= depth)
+    if (skipped[end] === false && nextDepth !== undefined && nextDepth <= depth)
       break;
     end++;
   }
@@ -94902,14 +94938,17 @@ function sectionEnd2(lines, i) {
 function headingBlocks(content, heading) {
   const lines = content.split(`
 `);
+  const skipped = computeSkipMask(lines);
   const found = new Map;
   for (const [i, line] of lines.entries()) {
+    if (skipped[i] === true)
+      continue;
     const match = heading.exec(line);
     if (!match?.[1])
       continue;
     if (found.has(match[1]))
       throw new Error(`Ambiguous heading for ${match[1]}`);
-    const end = sectionEnd2(lines, i);
+    const end = sectionEnd2(lines, skipped, i);
     found.set(match[1], lines.slice(i, end).join(`
 `).trimEnd());
   }
@@ -94987,9 +95026,16 @@ function approvedRules(feature, ledger, spec, children) {
     const collect = (sections) => child.rules.map((rule) => sections.get(rule)).join(`
 
 `);
-    const rekey = (text) => text.replaceAll(/^(?:[ \t]*@|[ \t]*Rule:|## Rule:|#### )[^\n]*/gmu, (line) => replace(line));
+    const rekey = (text) => {
+      const rows = text.split(`
+`);
+      const skip = computeSkipMask(rows);
+      return rows.map((row, i) => skip[i] === false && /^(?:## Rule:|#### )/u.test(row) ? replace(row) : row).join(`
+`);
+    };
     const featureHeader = [...header];
-    featureHeader[ast.location.line - 1] = (header[ast.location.line - 1] ?? "").replace(ast.name, () => child.slug);
+    const featureLine = header[ast.location.line - 1] ?? "";
+    featureHeader[ast.location.line - 1] = `${featureLine.slice(0, featureLine.indexOf(":") + 1)} ${child.slug}`;
     const gherkin = bindFeature(`${featureHeader.join(`
 `).trimEnd()}
 
@@ -95001,20 +95047,23 @@ Feature source: \`${file}\`
 
 ${rekey(collect(ledgerRules))}
 `;
-    const titles = parseFeatureScenarios(gherkin).map((s) => s.title);
-    if (titles.length === 0 || JSON.stringify(titles.toSorted((a, b) => a.localeCompare(b))) !== JSON.stringify(parseScenarios(definitions).map((s) => s.title).toSorted((a, b) => a.localeCompare(b))))
-      throw new Error(`Scenario titles must match their test ledger in ${child.slug}`);
+    const scenarios = parseFeatureScenarios(gherkin);
+    const titles = scenarios.map((s) => s.title);
+    const ruleTitles = (entries) => entries.map((s) => JSON.stringify([s.rule.split(/\s/u, 1)[0], s.title])).toSorted((a, b) => a.localeCompare(b));
+    if (titles.length === 0 || JSON.stringify(ruleTitles(scenarios)) !== JSON.stringify(ruleTitles(parseScenarios(definitions))))
+      throw new Error(`Scenario titles must match their test ledger under each Rule in ${child.slug}`);
     return { gherkin, definitions, titles, rules: rekey(collect(specRules)), surfaces, replace };
   };
 }
 var init_rules = __esm(() => {
   init_gherkin_feature();
+  init_markdown_sections();
   init_slug();
   init_test_skeleton();
 });
 
 // src/ticket-split/prepare.ts
-import { existsSync as existsSync80, mkdtempSync as mkdtempSync12, readFileSync as readFileSync109, rmSync as rmSync24 } from "fs";
+import { existsSync as existsSync80, mkdtempSync as mkdtempSync12, readFileSync as readFileSync109, rmSync as rmSync24, statSync as statSync19 } from "fs";
 import { tmpdir as tmpdir10 } from "os";
 import path17 from "path";
 function render(metadata, body) {
@@ -95153,7 +95202,13 @@ ${authored.surfaces}
     const promoted = parentText(split.children.map((c) => c.id));
     publish(safePath2(stage, ticketFile), promoted, false);
     reviewChildren(stage, split);
-    split.changes.push({ file: `${parent}/test-definitions-before-split.md`, before: null, after: ledgerBytes }, { file: source, before: featureBytes, after: null }, { file: ledgerFile, before: ledgerBytes, after: null }, { file: ticketFile, before: ticketBytes, after: promoted });
+    const mode = (file) => statSync19(safePath2(cwd, file)).mode & 511;
+    split.changes.push({
+      file: `${parent}/test-definitions-before-split.md`,
+      before: null,
+      after: ledgerBytes,
+      mode: mode(ledgerFile)
+    }, { file: source, before: featureBytes, after: null, mode: mode(source) }, { file: ledgerFile, before: ledgerBytes, after: null, mode: mode(ledgerFile) }, { file: ticketFile, before: ticketBytes, after: promoted, mode: mode(ticketFile) });
     return split;
   } finally {
     rmSync24(stage, { recursive: true, force: true });
@@ -95175,7 +95230,7 @@ var init_prepare = __esm(() => {
 });
 
 // src/commands/ticket-split.ts
-import { createHash as createHash53 } from "crypto";
+import { createHash as createHash54 } from "crypto";
 import { existsSync as existsSync81, mkdirSync as mkdirSync34, readFileSync as readFileSync110, realpathSync as realpathSync27, rmSync as rmSync25, unlinkSync as unlinkSync11 } from "fs";
 import path18 from "path";
 function childTargets(parent, source, child, slug) {
@@ -95183,7 +95238,7 @@ function childTargets(parent, source, child, slug) {
     throw new Error("Unexpected child identity in pending split.");
   return [
     child.feature,
-    ...["ticket.md", "spec.md", "test-definitions.md", "dimensions.md"].map((name) => path18.join(child.folder, name))
+    ...["ticket.md", "spec.md", "test-definitions.md", "dimensions.md"].map((name) => `${child.folder}/${name}`)
   ];
 }
 function validateReceipt(cwd, split, { parent, plan, request, slug }) {
@@ -95206,17 +95261,24 @@ function validateReceipt(cwd, split, { parent, plan, request, slug }) {
       throw new Error("Unexpected write in pending split.");
   }
 }
+function parentIdentity(cwd, parent, pending, id) {
+  const ticketFile = `${parent}/ticket.md`;
+  const original = pending?.inputs[ticketFile] ?? readFileSync110(safePath2(cwd, ticketFile), "utf8");
+  const { metadata } = parseTicketMetadata(original);
+  if (metadata.id !== id)
+    throw new Error("Ticket folder and ID disagree.");
+  return metadata;
+}
 function execute(cwd, id, plan, journal) {
-  const request = createHash53("sha256").update(JSON.stringify([id, plan])).digest("hex");
+  const request = createHash54("sha256").update(JSON.stringify([id, plan])).digest("hex");
   const directory = resolveTicketDirectory(cwd, id);
   if (!directory)
     throw new Error(`Unknown parent ticket ${id}`);
   const parent = path18.relative(cwd, directory);
-  const { metadata } = parseTicketMetadata(readFileSync110(safePath2(cwd, `${parent}/ticket.md`), "utf8"));
-  if (metadata.id !== id)
-    throw new Error("Ticket folder and ID disagree.");
-  const pending = contents(journal);
-  if (pending === null && metadata.type === "epic" && metadata.split_request === request) {
+  const journalText = contents(journal);
+  const pending = journalText === null ? undefined : JSON.parse(journalText);
+  const metadata = parentIdentity(cwd, parent, pending, id);
+  if (!pending && metadata.type === "epic" && metadata.split_request === request) {
     return createResult({
       state: "healthy",
       findings: [
@@ -95229,17 +95291,18 @@ function execute(cwd, id, plan, journal) {
       data: { command: "ticket split", children: metadata.children }
     });
   }
-  const split = pending === null ? prepareSplit(cwd, parent, request, plan) : JSON.parse(pending);
+  const split = pending ?? prepareSplit(cwd, parent, request, plan);
   validateReceipt(cwd, split, {
     parent,
     plan,
     request,
     slug: typeof metadata.slug === "string" ? metadata.slug : path18.basename(directory).slice(id.length + 1)
   });
-  checkInputs(cwd, split, pending === null ? "before" : "resume");
-  if (pending === null)
+  if (!pending) {
+    checkInputs(cwd, split, "before");
     publish(journal, JSON.stringify(split), true);
-  return applySplit(cwd, split, journal);
+  }
+  return applySplit(cwd, split, journal, Boolean(pending));
 }
 function checkInputs(cwd, split, state) {
   const changing = new Set(split.changes.map((c) => c.file));
@@ -95264,6 +95327,7 @@ function restoreSplit(cwd, split, scratch) {
   const conflicts = [];
   for (const change of split.changes.toReversed()) {
     try {
+      recoverCapture(cwd, change, scratch);
       update(cwd, change, scratch, true);
     } catch (error) {
       conflicts.push(error instanceof Error ? error.message : String(error));
@@ -95272,12 +95336,17 @@ function restoreSplit(cwd, split, scratch) {
   for (const child of split.children)
     removeEmpty(safePath2(cwd, child.folder));
   if (conflicts.length > 0)
-    throw new Error(`Split recovery is pending. ${conflicts.join(" ")}`);
+    throw new SplitConflict(`Split recovery is pending. ${conflicts.join(" ")}`);
 }
-function applySplit(cwd, split, journal) {
+function applySplit(cwd, split, journal, resuming) {
   const scratch = safePath2(cwd, `${path18.relative(cwd, journal)}.work`);
   mkdirSync34(scratch, { recursive: true });
   try {
+    if (resuming) {
+      for (const change of split.changes)
+        recoverCapture(cwd, change, scratch);
+      checkInputs(cwd, split, "resume");
+    }
     for (const change of split.changes)
       update(cwd, change, scratch);
     checkInputs(cwd, split, "after");
@@ -95331,7 +95400,7 @@ function splitTicketResult(root, id, file) {
         {
           code: "TICKET_SPLIT_FAILED",
           message: error instanceof Error ? error.message : String(error),
-          retryable: pending
+          retryable: pending && !(error instanceof SplitConflict)
         }
       ]
     });

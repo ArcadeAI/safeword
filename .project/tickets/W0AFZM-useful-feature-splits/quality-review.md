@@ -1,0 +1,38 @@
+# Wrap-up review of the feature split
+
+## Does the guide change the decision?
+
+Keep the numbered question immediately before scenario review. On both hosts, the 16-scenario fare-card feature stayed together. Each author named the three library workflows and waited for the owner. On the unseen garden feature both authors offered the two workflows and waited. Claude preferred keeping them together, which still gave the owner a real choice. The comparison showed a change on Claude. Codex also made the right choice under the old wording in the two matched positive cases. The original small parcel control stopped once on Codex over an ambiguous kiosk description. Both hosts advanced once the catalog answered that question. [Comparison and per-host receipts](phase-exit/results.md)
+
+The guide appearing in tool output and the author acting on it were graded separately. All six command-adoption sessions received the command instructions. Only the crew Codex session received those particular instructions before asking for consent. After consent, all six ran the command. The two incomplete garden plans stopped with the saved scenarios intact. The four complete plans produced ten children. On replay the approved outcomes appeared exactly once per run, each child's ledger matched its scenarios, and the review tool could open every child. The trial used one session per host and fixture. It did not observe independent approval of the children or what happened after an owner supplied a missing milestone. [Command trials](command-adoption/results.md) · [Earlier owner replies](owner-replies/results.md)
+
+## What did the code review change?
+
+The interrupted garden split exposed a recovery bug. After another editor saved a child feature, retrying used to leave unfinished child ticket directories on disk. The regression failed against the previous code. Recovery now removes the split's other writes, preserves the changed file and tells the caller when someone must resolve the conflict. The regression saves the edit separately, retries and checks that the split finishes.
+
+During publication the command now moves the file it intends to replace into its work directory and checks the captured bytes. A second writer can save between the initial read and that move. The test forces that timing and checks that the author's version survives. A separate test stops the process while the parent ticket is being promoted and retries. The split also checks scenario titles under their assigned Rule, so two swapped ledger entries in one child cannot pass on title count alone. [CLI regressions](../../../packages/cli/tests/commands/ticket-split.test.ts) · [File operations](../../../packages/cli/src/ticket-split/files.ts)
+
+Two independent Claude reviews used the Safeword coordinator. The first identified the stuck recovery. The second approved the repair. Its remaining cautions include using the original plan for recovery and using a filesystem that supports hard links on the same volume. A conflicting edit can require a person to save it separately and restore the original file before retrying. Validation also expects a space after the Rule ID. The journal is local project state. [Node filesystem reference](https://nodejs.org/docs/latest-v24.x/api/fs.html) · [Gherkin reference](https://cucumber.io/docs/gherkin/reference/)
+
+## Reproduction
+
+From the repository root, run the CLI regressions with the local toolchain.
+
+```sh
+scripts/dev bun run --cwd packages/cli test tests/commands/ticket-split.test.ts
+scripts/dev bun packages/cli/scripts/check-generated-surfaces.ts
+scripts/dev bun scripts/parity-check.ts
+```
+
+From this ticket directory, replay the saved sessions without launching new authors.
+
+```sh
+../../../scripts/dev python3 -B verify.py
+../../../scripts/dev python3 -B placement_receipts.py library shelf
+../../../scripts/dev python3 -B placement_receipts.py --phase-exit library shelf shelf-clarified garden card
+../../../scripts/dev python3 -B owner_reply_evidence.py
+../../../scripts/dev python3 -B owner_reply_evidence.py --product-plan
+../../../scripts/dev python3 -B owner_reply_evidence.py --command-adoption
+../../../scripts/dev python3 -B owner_reply_evidence.py --command-adoption --product-plan
+../../../scripts/dev python3 -B owner_reply_evidence.py --command-adoption --product-plan --transfer
+```
