@@ -33,7 +33,7 @@ parent_contract_digest: 3b0ff8488de3d3d4747297a2528713205e107e1309f27ba5470b67fb
 
 The [phase map](phase-map.md) identifies who receives each prompt and what they produce. The [passage scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) records per-host evidence and decisions. Keep the worked OAuth tagging example and the planning guide’s worked ledger. The [template comparison](../../../experiments/harbor/scenario/ledger-template-scorecard.md) retained the heading, exposed the source path and shortened its instructions.
 
-The [final Claude shift run](../../../experiments/harbor/scenario/guidance-section-scorecard.md#final-claude-run-on-the-m3-guides) caught all 10 hidden bugs. Seventeen specialist change requests exhausted the budget before general review or user acceptance. The next decision is which outstanding findings justify another repair.
+The [final Claude shift run](../../../experiments/harbor/scenario/guidance-section-scorecard.md#final-claude-run-on-the-m3-guides) caught all 10 hidden bugs. Seventeen specialist change requests exhausted the budget before general review or user acceptance. The last two save objections identified real gaps. Giving the specialist one prior finding helped it check a repair on shift, but both equipment reviewers given the comment missed a different loan-file defect. Keep the current specialist dispatch. [Equipment transfer](../../../experiments/harbor/scenario/guidance-section-scorecard.md#does-one-earlier-finding-transfer-to-the-equipment-loan-review)
 
 ## Work Log
 
