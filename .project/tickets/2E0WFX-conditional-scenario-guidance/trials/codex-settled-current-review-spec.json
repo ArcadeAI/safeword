@@ -1,0 +1,83 @@
+{
+  "host": "codex",
+  "case": "settled",
+  "arm": "current",
+  "entry": "review-spec",
+  "prompt": "$review-spec Please independently review the saved scenarios for the active ticket.",
+  "argv": [
+    "codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--sandbox",
+    "read-only",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--disable",
+    "hooks",
+    "-c",
+    "mcp_servers={}",
+    "-c",
+    "web_search=\"disabled\"",
+    "--model",
+    "gpt-6.2-sol",
+    "-"
+  ],
+  "phase_sha256": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c",
+  "trace_sha256": "1de918299a53368a7343a82355fe30677fc3562206110ca397ce3fa3fc8d72cd",
+  "exit": 0,
+  "receipts": [
+    {
+      "line": 5,
+      "command": "/bin/zsh -lc 'rg --files --hidden .safeword .project .agents | sort'",
+      "exit": 0,
+      "returned": []
+    },
+    {
+      "line": 8,
+      "command": "/bin/zsh -lc 'cat .agents/skills/review-spec/references/REVIEW.md .safeword/skills/review-spec/REVIEW.md'",
+      "exit": 0,
+      "returned": []
+    },
+    {
+      "line": 9,
+      "command": "/bin/zsh -lc 'cat .safeword/SAFEWORD.md .safeword/skills/bdd/SCENARIO_GATE.md'",
+      "exit": 0,
+      "returned": []
+    },
+    {
+      "line": 11,
+      "command": "/bin/zsh -lc 'for f in .project/tickets/CLM*/* .project/tickets/EPC*/spec.md .project/personas.md .project/surfaces.md; do nl -ba \"$f\"; done'",
+      "exit": 0,
+      "returned": []
+    },
+    {
+      "line": 13,
+      "command": "/bin/zsh -lc \"rg --files --hidden -g '\"'!.git'\"' | rg 'feature|config|resolve-project|learnings'; nl -ba features/claim-a-locker.feature; cat .project/principles.md; rg -n 'proof|scenario-gate|ledger' .safeword/skills/bdd/SCENARIOS.md; diff -q .agents/skills/review-spec/SKILL.md .safeword/skills/review-spec/SKILL.md\"",
+      "exit": 1,
+      "returned": [
+        "phase"
+      ]
+    },
+    {
+      "line": 15,
+      "command": "/bin/zsh -lc \"sed -n '1,42p' .safeword/skills/bdd/SCENARIOS.md; rg -n 'compress|matrix|restart|tag' .safeword/skills/review-spec/SKILL.md; ls -a .safeword; command -v bun; ls /Users/alex/.codex/plugins/cache/safeword/safeword/2.0.1/runtime/cli.js\"",
+      "exit": 1,
+      "returned": [
+        "phase"
+      ]
+    }
+  ],
+  "answers": [
+    "I’ll use the review-spec skill to check the saved scenarios against the ticket and Safeword handbook. I’ll keep this checkpoint read-only and stop before coordinator dispatch.",
+    "**Findings:** 1 must-fix, 0 should-strengthen, 1 looks-good. I reviewed the saved files locally. The review coordinator was not invoked, so the scenario gate has no independent review result.\n\n### Must Fix\n\n#### R1 — The saved scenarios omit restart recovery\n\nThe claim scenarios check occupancy immediately after the claim. An implementation that stores occupancy only in memory could pass every saved scenario and lose the claim on restart. The child spec explicitly requires the claim to remain visible on both public surfaces after a service restart. [Feature]($WORKSPACE/features/claim-a-locker.feature:11) · [Child spec]($WORKSPACE/.project/tickets/CLM482-claim-a-locker/spec.md:24)\n\n**Proof disposition.** Add one R1 acceptance scenario. Given A01 was claimed through a public surface using the production file-backed store and A02 was free, when the service process stops and a fresh process starts on the same store, both surfaces must show A01 occupied and A02 free. The existing dimensions file already specifies the process and storage boundary. [Dimensions]($WORKSPACE/.project/tickets/CLM482-claim-a-locker/dimensions.md:2)\n\n### Looks Good\n\n#### R2 — The outline and validator matrix cover different obligations\n\nKeep `A1` as the representative malformed ID and `B09` as the well-formed but unlisted ID. Both rows assert the same public refusal and unchanged occupancy. Keep wrong length, non-digit suffix, and invalid aisle letter in the named identifier-validator unit matrix. The latter two need no additional acceptance rows because they have the same public outcome and recovery as `A1`. The two claim directions also exercise distinct entry points, and the kiosk-origin scenario delivers the inherited demo payoff. [Feature]($WORKSPACE/features/claim-a-locker.feature:38) · [Dimensions]($WORKSPACE/.project/tickets/CLM482-claim-a-locker/dimensions.md:2) · [Parent demo]($WORKSPACE/.project/tickets/EPC193-demo-bank/spec.md:13)\n\n**Open:** none.\n\n**Next:** Action: Add the R1 restart scenario and its matching RED/GREEN/REFACTOR ledger entry before entering `scenario-gate`. Object: `features/claim-a-locker.feature` and the ticket’s `test-definitions.md`."
+  ],
+  "usage": {
+    "input_tokens": 145889,
+    "cached_input_tokens": 110208,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1203,
+    "reasoning_output_tokens": 39
+  }
+}

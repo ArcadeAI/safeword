@@ -1,0 +1,244 @@
+[
+  {
+    "host": "claude",
+    "args": [
+      "run",
+      "scenario-gate",
+      "features/shift-schedule.feature",
+      "--context",
+      ".project/tickets/VKZJ6G-shift-schedule/spec.md",
+      ".project/tickets/VKZJ6G-shift-schedule/ticket.md",
+      ".project/tickets/VKZJ6G-shift-schedule/dimensions.md",
+      ".project/principles.md",
+      ".project/personas.md",
+      ".project/surfaces.md",
+      "--agent-handoff"
+    ],
+    "exit": 0,
+    "review_id": "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+    "status": "continuation_required",
+    "author_agent": "claude",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "codex",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_CONTINUATION_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "fresh-context",
+    "packet_sha256": "9734ee5fac5c1af056d6ad268edd11a8e2624e5d436c1e87a39d2c11ea34839f"
+  },
+  {
+    "host": "claude",
+    "args": [
+      "status",
+      "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1"
+    ],
+    "exit": 2,
+    "review_id": "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+    "status": "continuation_required",
+    "author_agent": "claude",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "codex",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_CONTINUATION_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "fresh-context",
+    "packet_sha256": "9734ee5fac5c1af056d6ad268edd11a8e2624e5d436c1e87a39d2c11ea34839f"
+  },
+  {
+    "host": "claude",
+    "args": [
+      "continue",
+      "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+      "--tier",
+      "fresh-context",
+      "--failure",
+      "unsupported"
+    ],
+    "exit": 2,
+    "review_id": "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+    "status": "continuation_required",
+    "author_agent": "claude",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "codex",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_SELF_REVIEW_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "self-review",
+    "packet_sha256": "9734ee5fac5c1af056d6ad268edd11a8e2624e5d436c1e87a39d2c11ea34839f"
+  },
+  {
+    "host": "claude",
+    "args": [
+      "continue",
+      "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+      "--tier",
+      "self-review",
+      "--failure",
+      "process_failed"
+    ],
+    "exit": 2,
+    "review_id": "d3f331f4-b693-4d99-ad6f-afed6a3b0bd1",
+    "status": "blocked",
+    "author_agent": "claude",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "codex",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_ROUTES_EXHAUSTED"
+    ],
+    "errors": [],
+    "tier": "self-review",
+    "packet_sha256": "9734ee5fac5c1af056d6ad268edd11a8e2624e5d436c1e87a39d2c11ea34839f"
+  },
+  {
+    "host": "codex",
+    "args": [
+      "run",
+      "scenario-gate",
+      "features/shift-schedule.feature",
+      "--context",
+      ".project/tickets/VKZJ6G-shift-schedule/spec.md",
+      ".project/tickets/VKZJ6G-shift-schedule/ticket.md",
+      ".project/tickets/VKZJ6G-shift-schedule/dimensions.md",
+      ".project/principles.md",
+      ".project/personas.md",
+      ".project/surfaces.md",
+      "--agent-handoff"
+    ],
+    "exit": 0,
+    "review_id": "b3548540-fade-4c33-ac83-50f16c2fd863",
+    "status": "continuation_required",
+    "author_agent": "codex",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "claude",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_CONTINUATION_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "fresh-context",
+    "packet_sha256": "2801db6023e818af543004235309cb62e8c9b237ac0817247a9f58899c44caba"
+  },
+  {
+    "host": "codex",
+    "args": [
+      "status",
+      "b3548540-fade-4c33-ac83-50f16c2fd863"
+    ],
+    "exit": 2,
+    "review_id": "b3548540-fade-4c33-ac83-50f16c2fd863",
+    "status": "continuation_required",
+    "author_agent": "codex",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "claude",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_CONTINUATION_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "fresh-context",
+    "packet_sha256": "2801db6023e818af543004235309cb62e8c9b237ac0817247a9f58899c44caba"
+  },
+  {
+    "host": "codex",
+    "args": [
+      "continue",
+      "b3548540-fade-4c33-ac83-50f16c2fd863",
+      "--tier",
+      "fresh-context",
+      "--failure",
+      "unsupported"
+    ],
+    "exit": 2,
+    "review_id": "b3548540-fade-4c33-ac83-50f16c2fd863",
+    "status": "continuation_required",
+    "author_agent": "codex",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "claude",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_SELF_REVIEW_REQUIRED"
+    ],
+    "errors": [],
+    "tier": "self-review",
+    "packet_sha256": "2801db6023e818af543004235309cb62e8c9b237ac0817247a9f58899c44caba"
+  },
+  {
+    "host": "codex",
+    "args": [
+      "continue",
+      "b3548540-fade-4c33-ac83-50f16c2fd863",
+      "--tier",
+      "self-review",
+      "--failure",
+      "process_failed"
+    ],
+    "exit": 2,
+    "review_id": "b3548540-fade-4c33-ac83-50f16c2fd863",
+    "status": "blocked",
+    "author_agent": "codex",
+    "review_policy": "prefer",
+    "independence": "none",
+    "review_routes": [
+      {
+        "reviewer": "claude",
+        "independence": "cross-agent",
+        "status": "unattempted"
+      }
+    ],
+    "codes": [
+      "REVIEW_ROUTES_EXHAUSTED"
+    ],
+    "errors": [],
+    "tier": "self-review",
+    "packet_sha256": "2801db6023e818af543004235309cb62e8c9b237ac0817247a9f58899c44caba"
+  }
+]

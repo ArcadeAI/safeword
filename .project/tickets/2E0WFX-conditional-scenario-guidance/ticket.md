@@ -3,9 +3,9 @@ id: 2E0WFX
 slug: conditional-scenario-guidance
 type: task
 phase: intake
-status: in_progress
+status: done
 created: 2026-12-01T16:41:52.104Z
-last_modified: 2026-12-01T16:41:52.104Z
+last_modified: 2026-12-01T16:58:44Z
 ---
 
 # Deliver conditional guidance when scenario authors need it
@@ -27,8 +27,17 @@ Compare expected and actual routing on Claude and Codex. Start with the M3 phase
 
 Save the findings and evidence links in this ticket directory so the M3 scorecard can cite them.
 
+## Decision
+
+Recommend the tested step 6 clarification that holds choice-dependent feature scenarios and ledger rows until the owner selects the installation policy. Keep the current proof-guide, optional elicit, hook and recovery routes. The [route-by-route findings](findings.md) link the host traces, controls, limitations and exact candidate wording. The [reproduction instructions](findings.md#reproduction) include the offline evidence check.
+
 ## Work Log
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-12-01T16:41:52.104Z Started: Created ticket 2E0WFX
+
+- 2026-12-01 Reviewed the M3 inventories, saved print and locker drafts, reminder comparison and native shift review results. Separated named guidance, returned passages and saved actions in the [findings](findings.md).
+- 2026-12-01 Exercised missing, stale, current and disabled spec-review gates and five post-edit events per host through the shared adapters and packaged entries. Replayed a sealed scenario job through both failed host tiers. [Hook receipts](hook-receipts.json) · [Coordinator receipts](recovery-receipts.json)
+- 2026-12-01 Ran the matched testing-guide and elicit comparisons, explicit BDD and review entries, and real coordinator dispatches from both authors. The print trial exposed premature alternative rows even when Claude asked and held the phase. [Trial plan](trial-plan.md) · [Owner evidence](findings.md#owner-choice-and-elicit)
+- 2026-12-01T16:58:44Z Completed the artifact-wording comparison and unseen museum transfer. Verified all 34 model records, 36 hook events, coordinator transitions and ticket evidence links. The scorecard recommendation is recorded here for M3 integration. [Decision](findings.md) · [Offline verifier](verify.py)

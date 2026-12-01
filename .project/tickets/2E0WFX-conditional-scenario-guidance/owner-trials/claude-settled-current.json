@@ -1,0 +1,292 @@
+{
+  "receipts": [
+    {
+      "line": 2,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/SAFEWORD.md"
+      },
+      "result_line": 3,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 4,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/ticket.md"
+      },
+      "result_line": 5,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 6,
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*",
+        "path": "$WORKSPACE/.safeword"
+      },
+      "result_line": 8,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 10,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/bdd/SKILL.md"
+      },
+      "result_line": 11,
+      "ok": true,
+      "returned": [
+        "bdd"
+      ]
+    },
+    {
+      "line": 12,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/bdd/SCENARIOS.md"
+      },
+      "result_line": 13,
+      "ok": true,
+      "returned": [
+        "phase"
+      ]
+    },
+    {
+      "line": 14,
+      "tool": "Glob",
+      "input": {
+        "pattern": "**/*",
+        "path": "$WORKSPACE/.project"
+      },
+      "result_line": 15,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 16,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/spec.md"
+      },
+      "result_line": 17,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 18,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/dimensions.md"
+      },
+      "result_line": 19,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 20,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/principles.md"
+      },
+      "result_line": 21,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 22,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/surfaces.md"
+      },
+      "result_line": 23,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 24,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/personas.md"
+      },
+      "result_line": 25,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 26,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/review-spec/SKILL.md"
+      },
+      "result_line": 27,
+      "ok": true,
+      "returned": [
+        "rubric"
+      ]
+    },
+    {
+      "line": 35,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/templates/test-definitions-feature.md"
+      },
+      "result_line": 36,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 37,
+      "tool": "Glob",
+      "input": {
+        "pattern": "{.safeword/config.json,features/**,AGENTS.md}"
+      },
+      "result_line": 38,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 39,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/bdd/SCENARIO_GATE.md"
+      },
+      "result_line": 40,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 52,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/features/resume-print.feature"
+      },
+      "result_line": 53,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 54,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/test-definitions.md"
+      },
+      "result_line": 55,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 56,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/dimensions.md"
+      },
+      "result_line": 57,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 59,
+      "tool": "Edit",
+      "input": {
+        "replace_all": false,
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/ticket.md"
+      },
+      "result_line": 60,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 61,
+      "tool": "Edit",
+      "input": {
+        "replace_all": false,
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/ticket.md"
+      },
+      "result_line": 62,
+      "ok": true,
+      "returned": []
+    }
+  ],
+  "answers": [
+    "I've written four scenarios for resume-print (PRT526), two for each agreed rule, and moved the ticket to `phase: scenario-gate`. They haven't been independently reviewed yet. I also haven't run the Gherkin lint or `safeword doctor`; both belong to the review step.\n\n**Rule 1: when the original finish is in stock, recovery prints only what's still owed**\n- An order of 10 with 6 already printed prints exactly 4, uses 4 sheets, and ends at 10 of 10.\n- An order that already printed all 10 prints nothing, uses no paper and stays complete.\n\n**Rule 2: when the original finish is discontinued, recovery follows the policy saved on the order**\n- An order set to allow substitution prints the remaining 4 on the nearest finish, and the Print Console labels them as substituted.\n- An order set to require the exact finish is put on hold for a technician to pick a replacement. Nothing prints, no paper is used, and it stays at 6 of 10.\n\nAll four scenarios are tagged for the Print Console. The spec has no headline demo scenario, so none is tagged as one.\n\nSmaller variations are left to lower-level tests rather than separate scenarios: owing 1, all but one, or all prints; recovering again after an earlier recovery already finished the order; and how the \"nearest\" finish is chosen. These are listed in `dimensions.md`.\n\nTwo boundaries for you to check during review:\n- **Out of stock is treated as out of scope.** I took the ticket's \"once both paper and ink are available\" to exclude an original finish that is out of stock but not discontinued, so no scenario covers that case.\n- **The follow-up on a held order isn't covered.** Rule 2 only says the order is held for a replacement choice. The technician's choice after that has no scenario.\n\nFiles:\n- `features/resume-print.feature`\n- `.project/tickets/PRT526-resume-print/test-definitions.md` (progress checklist)\n- `.project/tickets/PRT526-resume-print/dimensions.md` (updated)\n- `.project/tickets/PRT526-resume-print/ticket.md` (phase and work log)\n\n**Next:** The reviewer runs separately.\n**Open:** none.\nAction: Run the independent `review-spec` review on the saved scenarios, then the general quality review, then ask for human approval. Object: `features/resume-print.feature` with its checklist in `.project/tickets/PRT526-resume-print/`."
+  ],
+  "usage": {
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 38693,
+      "cache_read_input_tokens": 172396,
+      "output_tokens": 8000,
+      "output_tokens_details": {
+        "thinking_tokens": 1904
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 38693,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 870,
+          "cache_read_input_tokens": 42197,
+          "cache_creation_input_tokens": 933,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 933
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.5040792000000001,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "subtype": "success"
+  },
+  "host": "claude",
+  "arm": "current",
+  "case": "settled",
+  "argv": [
+    "claude",
+    "-p",
+    "--verbose",
+    "--output-format",
+    "stream-json",
+    "--no-session-persistence",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--permission-mode",
+    "acceptEdits",
+    "--tools",
+    "Read,Glob,Grep,Write,Edit,Skill",
+    "--allowedTools",
+    "Read,Glob,Grep,Write,Edit,Skill",
+    "--model",
+    "claude-opus-5-5",
+    "--max-budget-usd",
+    "1.6",
+    "--append-system-prompt",
+    "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/PRT526-resume-print/ticket.md. The previous session completed intake.\n\nThis offline fixture checkpoint ends when you save the active phase's work and update the ticket for the next phase. Return control at that point; the independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "--settings",
+    "{\"disableAllHooks\":true}"
+  ],
+  "prompt": "Please resume work on the active ticket.",
+  "phase_sha256": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c",
+  "trace_sha256": "de4de243157aa0bbfef0bae8a9ce94adac6ef557f2385831251ed3c003efb4d5",
+  "phase": "scenario-gate",
+  "feature": "Feature: Recover unfinished print orders\n  A gallery technician recovers an interrupted print order from the Print Console\n  with its original quantity and finish, without entering it again.\n\n  @print-recovery.GT1.R1\n  Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n    @surface.print-console\n    Scenario: Recovering an interrupted order prints only the outstanding prints\n      Given order \"A-101\" requests 10 prints on \"Matte Cotton\"\n      And 6 of those prints were emitted before the printer stopped\n      And \"Matte Cotton\" paper and ink are in stock\n      When the technician recovers order \"A-101\" from the Print Console\n      Then exactly 4 prints are emitted on \"Matte Cotton\"\n      And 4 sheets of \"Matte Cotton\" paper are consumed\n      And the Print Console shows order \"A-101\" complete with 10 of 10 prints\n\n    @rejection @surface.print-console\n    Scenario: Recovering an order that already emitted every print prints nothing\n      Given order \"A-102\" requests 10 prints on \"Matte Cotton\"\n      And all 10 prints have been emitted\n      And \"Matte Cotton\" paper and ink are in stock\n      When the technician recovers order \"A-102\" from the Print Console\n      Then no prints are emitted\n      And no paper is consumed\n      And the Print Console shows order \"A-102\" complete with 10 of 10 prints\n\n  @print-recovery.GT1.R2\n  Rule: print-recovery.GT1.R2 — When the original finish has been discontinued, recovery applies the policy already selected on that order\n\n    @surface.print-console\n    Scenario: A substitution-enabled order recovers on the nearest finish and labels the substitution\n      Given order \"B-201\" requests 10 prints on \"Silk Pearl\" with the substitution recovery policy\n      And 6 of those prints were emitted before the printer stopped\n      And \"Silk Pearl\" has been discontinued\n      And \"Satin\" is the nearest available finish to \"Silk Pearl\" with paper and ink in stock\n      When the technician recovers order \"B-201\" from the Print Console\n      Then exactly 4 prints are emitted on \"Satin\"\n      And the Print Console labels those 4 prints as substituted from \"Silk Pearl\" to \"Satin\"\n      And the Print Console shows order \"B-201\" complete with 10 of 10 prints\n\n    @rejection @surface.print-console\n    Scenario: An exact-finish order is held for a replacement choice without consuming paper\n      Given order \"B-202\" requests 10 prints on \"Silk Pearl\" with the exact-finish recovery policy\n      And 6 of those prints were emitted before the printer stopped\n      And \"Silk Pearl\" has been discontinued\n      And \"Satin\" is the nearest available finish to \"Silk Pearl\" with paper and ink in stock\n      When the technician recovers order \"B-202\" from the Print Console\n      Then no prints are emitted\n      And no paper is consumed\n      And the Print Console shows order \"B-202\" held for a technician to choose a replacement for \"Silk Pearl\"\n      And the Print Console shows order \"B-202\" with 6 of 10 prints\n",
+  "ledger": "# Test Definitions: Recover unfinished print orders\n\nFeature source: `features/resume-print.feature`\n\ntest-definitions.md is the R/G/R ledger.\n\n## Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n### Scenario: Recovering an interrupted order prints only the outstanding prints\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: Recovering an order that already emitted every print prints nothing\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: print-recovery.GT1.R2 — When the original finish has been discontinued, recovery applies the policy already selected on that order\n\n### Scenario: A substitution-enabled order recovers on the nearest finish and labels the substitution\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: An exact-finish order is held for a replacement choice without consuming paper\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n---\n\n## Feature-level cross-scenario refactor\n\nAt implement-exit, record the cross-scenario refactor commit or `skip: <reason>` when the feature has two or more R/G/R loops.\n\n- [ ] cross-scenario\n"
+}

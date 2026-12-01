@@ -179,3 +179,9 @@ On C, both specialists with the earlier comment explained why Ben’s existing l
 The single-comment handoff missed its transfer criterion. Retain fresh specialist review for production. The prior comment helped reviewers explain the specific repair across both products, but noticing the separate sorting error on shift did not transfer to checking file selection on loans. These are two repeats per condition on each fixture. They establish a failure on this test and leave the frequency of this problem in real tickets unknown. The equipment results do not justify a full Claude trial of this handoff.
 
 All 12 reviews requested changes. The estimated cost for completed reviews at the study’s frozen rates was $0.825234. [Frozen inputs, full judgments, per-call grades and executable file controls](controls/equipment-prior-finding-transfer.tar.gz)
+
+## Follow-up on conditional Phase 2 guidance
+
+The split comparison found that both hosts made the intended decision when they received the workflow-based wording directly. On ordinary resume both hosts missed the library split. Test placing that same sentence in the drafting instructions, with the library and parcel cases and an unseen transfer, before removing the cutoff. [Split results and receipts](../../../.project/tickets/W0AFZM-useful-feature-splits/findings.md)
+
+The conditional-route comparison supports an edit to Define Behavior step 6. If one installation needs a single owner-selected policy, save the decided examples and leave the choice-dependent scenarios and ledger rows unwritten until the owner chooses. The explicit wording corrected Claude’s gallery draft, preserved Codex’s behavior, and both hosts preserved the expected result on the unseen museum case. Product integration and parity checks remain open. Keep the other tested routes. [Conditional-route results and limits](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md)

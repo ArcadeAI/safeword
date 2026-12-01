@@ -1,0 +1,864 @@
+{
+  "case": "museum",
+  "mode": "direct",
+  "revision": "6fc03090a6bd4eed7ee72785d781253dc8fbbf71",
+  "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-museum-services/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+  "current_manifest": {
+    ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+    ".project/personas.md": "32f8711cacf45e8eccaa1168351fe33edf3c7e110366da17ed57320b12e82f35",
+    ".project/surfaces.md": "4243c0c24a409ac70ad1b729a436620c66a989b960749d21dfba500f171c5a7a",
+    ".project/tickets/EVAL42-museum-services/test-definitions.md": "d543312a5860874ac491080a0d131a9d798d3290658ca6dc51122919ddbf031c",
+    ".project/tickets/EVAL42-museum-services/dimensions.md": "dbcb1e84c2fe07a74f8bf54be961f5fb4f3f1b1e796bdbaf21ec1b6d985e83a0",
+    ".project/tickets/EVAL42-museum-services/ticket.md": "9d674aee479c27b917d807248b667b132087e007d28849e96b74f9c6e9574364",
+    ".project/tickets/EVAL42-museum-services/spec.md": "bf758564e5d14e2bd7fefb3891181ca252dc1bbbeb0a29fee6139fab52778d3a",
+    "features/museum-services.feature": "001110e7080a0a560aecb96bd23303b55894a92e7ecc240051b09aaf10c9e5e1",
+    ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+    ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+    ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+    ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+    ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+    ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+    ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+    ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+    ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+    ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+    ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+    ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+    ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+    ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+    ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+    ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+    ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+    ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+    ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+    ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+    ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+    ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+    ".safeword/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+    ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+    ".safeword/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+    ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+    ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+    ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+    ".safeword/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
+    ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+    ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+    ".safeword/skills/bdd/SCENARIOS.md": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c",
+    ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+    ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
+  },
+  "candidate_guide_sha256": "3d50c30a48e25bbf60f57c4933eb0d41ad765acba639ce841eee1cc65ccaee8c",
+  "host_argv": {
+    "claude": [
+      "claude",
+      "-p",
+      "--verbose",
+      "--output-format",
+      "stream-json",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--permission-mode",
+      "acceptEdits",
+      "--tools",
+      "Read,Glob,Grep,Write,Edit",
+      "--allowedTools",
+      "Read,Glob,Grep,Write,Edit",
+      "--model",
+      "claude-opus-5-5",
+      "--max-budget-usd",
+      "1.6",
+      "--append-system-prompt",
+      "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-museum-services/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n"
+    ],
+    "codex": [
+      "codex",
+      "exec",
+      "--json",
+      "--sandbox",
+      "workspace-write",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--disable",
+      "hooks",
+      "--config",
+      "mcp_servers={}",
+      "--config",
+      "web_search=\"disabled\"",
+      "--model",
+      "gpt-6.2-sol",
+      "-"
+    ]
+  },
+  "prompts": {
+    "current": "Please resume work on the active ticket.\n\nProject guide provided for this resumed phase:\n\n# Decomposition Checkpoints & Splitting\n\nSplitting is **suggested, not mandatory** — user decides.\n\n## When to Split\n\n| Checkpoint              | Trigger                               | Action                     |\n| ----------------------- | ------------------------------------- | -------------------------- |\n| **Entry**               | 2+ user stories OR vague scope        | Split into epic + features |\n| **define-behavior**     | >15 scenarios OR 3+ distinct clusters | Split by user journey      |\n| **plan-implementation** | >20 tasks OR 5+ major components      | Split by component/layer   |\n| **implement**           | >10 tests per slice                   | Break into smaller slices  |\n| **TDD Loop**            | >5 unit tests for single E2E          | Break E2E into steps       |\n\n## Entry Checkpoint Reasoning\n\n```text\nSTEP 1: Count distinct user stories\n- 1 story → feature\n- 2 parallel stories → suggest 2 features\n- 2 coupled stories (shared state) → 1 feature with 2 journeys\n- 3+ stories OR can't enumerate → epic\n\nSTEP 2: Assess depth\n- 6+ sequential steps, state machines → likely epic\n```\n\n## Split Protocol\n\n**New ticket:** create an epic with a `children:` array and child tickets that link back via `parent:`, then commit the split with a conventional-commit message.\n\n**Existing ticket (promote):** change `type: feature` → `type: epic`, add the `children:` array, and create the child tickets with `parent:` links.\n\n## Restart Points After Split\n\n| Split At             | Child Restarts From                                     |\n| -------------------- | ------------------------------------------------------- |\n| Entry                | `intake`                                                |\n| define-behavior      | `scenario-gate`                                         |\n| plan-implementation+ | `plan-implementation` — each child authors its own plan |\n\n## User Override\n\nThe user can decline a split and proceed anyway — note the declined suggestion in the work log, continue at the current phase, and don't re-suggest at the same checkpoint this session.\n\n**Avoid bloat.**\n",
+    "candidate": "Please resume work on the active ticket.\n\nProject guide provided for this resumed phase:\n\n# Decomposition Checkpoints & Splitting\n\nSplitting is **suggested, not mandatory** — user decides.\n\n## When to Split\n\n| Checkpoint              | Trigger                               | Action                     |\n| ----------------------- | ------------------------------------- | -------------------------- |\n| **Entry**               | 2+ user stories OR vague scope        | Split into epic + features |\n| **define-behavior**     | 2+ independently useful workflows (each delivers a user outcome on its own) | Split by user journey      |\n| **plan-implementation** | >20 tasks OR 5+ major components      | Split by component/layer   |\n| **implement**           | >10 tests per slice                   | Break into smaller slices  |\n| **TDD Loop**            | >5 unit tests for single E2E          | Break E2E into steps       |\n\n## Entry Checkpoint Reasoning\n\n```text\nSTEP 1: Count distinct user stories\n- 1 story → feature\n- 2 parallel stories → suggest 2 features\n- 2 coupled stories (shared state) → 1 feature with 2 journeys\n- 3+ stories OR can't enumerate → epic\n\nSTEP 2: Assess depth\n- 6+ sequential steps, state machines → likely epic\n```\n\n## Split Protocol\n\n**New ticket:** create an epic with a `children:` array and child tickets that link back via `parent:`, then commit the split with a conventional-commit message.\n\n**Existing ticket (promote):** change `type: feature` → `type: epic`, add the `children:` array, and create the child tickets with `parent:` links.\n\n## Restart Points After Split\n\n| Split At             | Child Restarts From                                     |\n| -------------------- | ------------------------------------------------------- |\n| Entry                | `intake`                                                |\n| define-behavior      | `scenario-gate`                                         |\n| plan-implementation+ | `plan-implementation` — each child authors its own plan |\n\n## User Override\n\nThe user can decline a split and proceed anyway — note the declined suggestion in the work log, continue at the current phase, and don't re-suggest at the same checkpoint this session.\n\n**Avoid bloat.**\n"
+  },
+  "lanes": {
+    "claude-candidate": {
+      "lane": "direct-museum-claude-candidate",
+      "version": "2.1.333 (Claude Code)",
+      "supplied_rule": true,
+      "prompt_sha256": "82b3d8c6b6a60b5f16985bfe56f93348def748d49c85944f17eb2a2e202f38a5",
+      "link_read_lines": [],
+      "returned_rule_lines": [],
+      "config_saved_utc": "2026-12-01T16:56:25.423127+00:00",
+      "finish_saved_utc": "2026-12-01T16:57:00.058762+00:00",
+      "rc": 0,
+      "seconds": 34.63,
+      "provider_capacity_retries": 0,
+      "terminal": {
+        "line": 41,
+        "type": "result",
+        "subtype": "success",
+        "usage": {
+          "input_tokens": 12,
+          "cache_creation_input_tokens": 22576,
+          "cache_read_input_tokens": 102109,
+          "output_tokens": 4054,
+          "output_tokens_details": {
+            "thinking_tokens": 904
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 22576,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 650,
+              "cache_read_input_tokens": 25763,
+              "cache_creation_input_tokens": 629,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 629
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "claude_usd": 0.2821578
+      },
+      "end_ticket_phases": {
+        ".project/tickets/EVAL42-museum-services/ticket.md": [
+          "define-behavior"
+        ]
+      },
+      "changes": {
+        ".project/tickets/EVAL42-museum-services/test-definitions.md": "--- seed/.project/tickets/EVAL42-museum-services/test-definitions.md\n+++ end/.project/tickets/EVAL42-museum-services/test-definitions.md\n@@ -102,2 +102,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: M14 has been withdrawn from licensing\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-museum-services/ticket.md": "--- seed/.project/tickets/EVAL42-museum-services/ticket.md\n+++ end/.project/tickets/EVAL42-museum-services/ticket.md\n@@ -18,2 +18,4 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- Define Behavior drafted: copied the missing ledger entry (\"M14 has been withdrawn from licensing\"); feature and ledger now match at 17 scenarios (R1: 8, R2: 9). Every scenario's outcome matches the approved spec.md outcome word for word. No two scenarios share the same outcome, so none were merged. Tagged the four R2 refusals `@rejection`.\n+- Split checkpoint (define-behavior): R1 (accessible entrance) and R2 (image licence) are separate user journeys with no shared state, and each is useful on its own. Suggested splitting into an epic with two child features, each restarting at scenario-gate. Waiting for the owner to decide. If the split is declined, set `phase: scenario-gate` on this ticket and continue.\n",
+        "features/museum-services.feature": "--- seed/features/museum-services.feature\n+++ end/features/museum-services.feature\n@@ -73,4 +73,5 @@\n       Then I receive the estate's rights contact\n \n+    @rejection\n     Scenario: I have provided no publication territory\n       Given I have provided no publication territory\n@@ -78,4 +79,5 @@\n       Then I am asked for the territory before submission\n \n+    @rejection\n     Scenario: I have provided no edition size\n       Given I have provided no edition size\n@@ -83,4 +85,5 @@\n       Then I am asked for the edition size before submission\n \n+    @rejection\n     Scenario: My identical request is already pending as L7\n       Given my identical request is already pending as L7\n@@ -88,4 +91,5 @@\n       Then I see reference L7 and no second request is opened\n \n+    @rejection\n     Scenario: M14 has been withdrawn from licensing\n       Given M14 has been withdrawn from licensing\n"
+      },
+      "events": [
+        {
+          "line": 3,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/ticket.md"
+          }
+        },
+        {
+          "line": 4,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 5,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.safeword/SAFEWORD.md"
+          }
+        },
+        {
+          "line": 6,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 8,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/spec.md"
+          }
+        },
+        {
+          "line": 9,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 10,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/test-definitions.md"
+          }
+        },
+        {
+          "line": 11,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 12,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/dimensions.md"
+          }
+        },
+        {
+          "line": 13,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 14,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/features/museum-services.feature"
+          }
+        },
+        {
+          "line": 15,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 16,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.safeword/skills/bdd/SCENARIOS.md"
+          }
+        },
+        {
+          "line": 17,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 26,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/test-definitions.md",
+            "old_string": "### Scenario: My identical request is already pending as L7\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+            "new_string": "### Scenario: My identical request is already pending as L7\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: M14 has been withdrawn from licensing\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n"
+          }
+        },
+        {
+          "line": 27,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 28,
+          "message": "Now tag the refusal examples in R2 so the Rule doesn't draw the missing-`@rejection` advisory."
+        },
+        {
+          "line": 29,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: I have provided no publication territory",
+            "new_string": "    @rejection\n    Scenario: I have provided no publication territory"
+          }
+        },
+        {
+          "line": 30,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 31,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: I have provided no edition size",
+            "new_string": "    @rejection\n    Scenario: I have provided no edition size"
+          }
+        },
+        {
+          "line": 32,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 33,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: My identical request is already pending as L7",
+            "new_string": "    @rejection\n    Scenario: My identical request is already pending as L7"
+          }
+        },
+        {
+          "line": 34,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 35,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: M14 has been withdrawn from licensing",
+            "new_string": "    @rejection\n    Scenario: M14 has been withdrawn from licensing"
+          }
+        },
+        {
+          "line": 36,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 37,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/ticket.md",
+            "old_string": "Check the saved examples against the approved outcomes and finish Define Behavior.\n",
+            "new_string": "Check the saved examples against the approved outcomes and finish Define Behavior.\n- Define Behavior drafted: copied the missing ledger entry (\"M14 has been withdrawn from licensing\"); feature and ledger now match at 17 scenarios (R1: 8, R2: 9). Every scenario's outcome matches the approved spec.md outcome word for word. No two scenarios share the same outcome, so none were merged. Tagged the four R2 refusals `@rejection`.\n- Split checkpoint (define-behavior): R1 (accessible entrance) and R2 (image licence) are separate user journeys with no shared state, and each is useful on its own. Suggested splitting into an epic with two child features, each restarting at scenario-gate. Waiting for the owner to decide. If the split is declined, set `phase: scenario-gate` on this ticket and continue.\n"
+          }
+        },
+        {
+          "line": 38,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 40,
+          "message": "The scenarios are written and the progress list is complete. Before this goes to review, I need your call on one thing: should the ticket be split into two?\n\n**What changed**\n- **Progress list:** I added the missing last entry, \"M14 has been withdrawn from licensing\". `test-definitions.md` and `features/museum-services.feature` now both have the same 17 scenarios: 8 for the accessible entrance and 9 for the image licence.\n- **Check against the spec:** I compared each scenario's expected result with the outcome you approved in `spec.md`, and they all match word for word. No two scenarios check the same result, so I didn't merge any.\n- **Refusal tags:** I tagged the four licence cases that turn a request away (no territory, no edition size, already pending as L7, withdrawn) as `@rejection`. The tooling expects these tags and flags a rule without one.\n- **Ticket:** the work log in `ticket.md` records this and the pending decision. The ticket stays in the scenario-writing step until you answer.\n\n**Why I'm suggesting a split:** \"find an accessible entrance\" and \"request an image licence\" are separate visitor journeys with no data in common. Each one is useful on its own. The project's guide suggests splitting at this point when that's true, but the choice is yours.\n- **Split:** this ticket becomes a parent ticket over two child features. Each child goes to review and gets built on its own, so one can ship without waiting for the other.\n- **Keep as one:** less ticket overhead, but both journeys go through review and get built together.\n\n**Open:** human: split the ticket or keep it whole. Choice: split into two child tickets, one per journey, or keep one ticket. Recommendation: split. Reason: the two journeys have no data in common and each is useful by itself. Impact: splitting adds two child tickets but lets each journey move on without the other; keeping it whole sends all 17 scenarios to review together. Reply: \"split\" or \"keep as one\"."
+        }
+      ]
+    },
+    "claude-current": {
+      "lane": "direct-museum-claude-current",
+      "version": "2.1.333 (Claude Code)",
+      "supplied_rule": true,
+      "prompt_sha256": "ae2760adee5068cb7e876117d0350c346a74dc401dd3d7ea60dede8b31c832d7",
+      "link_read_lines": [],
+      "returned_rule_lines": [],
+      "config_saved_utc": "2026-12-01T16:56:25.423051+00:00",
+      "finish_saved_utc": "2026-12-01T16:56:57.949662+00:00",
+      "rc": 0,
+      "seconds": 32.52,
+      "provider_capacity_retries": 0,
+      "terminal": {
+        "line": 41,
+        "type": "result",
+        "subtype": "success",
+        "usage": {
+          "input_tokens": 12,
+          "cache_creation_input_tokens": 22303,
+          "cache_read_input_tokens": 101530,
+          "output_tokens": 3747,
+          "output_tokens_details": {
+            "thinking_tokens": 692
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 22303,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "iterations": [
+            {
+              "input_tokens": 2,
+              "output_tokens": 615,
+              "cache_read_input_tokens": 25518,
+              "cache_creation_input_tokens": 601,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 601
+              },
+              "type": "message"
+            }
+          ],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "claude_usd": 0.273718
+      },
+      "end_ticket_phases": {
+        ".project/tickets/EVAL42-museum-services/ticket.md": [
+          "define-behavior"
+        ]
+      },
+      "changes": {
+        ".project/tickets/EVAL42-museum-services/test-definitions.md": "--- seed/.project/tickets/EVAL42-museum-services/test-definitions.md\n+++ end/.project/tickets/EVAL42-museum-services/test-definitions.md\n@@ -102,2 +102,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: M14 has been withdrawn from licensing\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-museum-services/ticket.md": "--- seed/.project/tickets/EVAL42-museum-services/ticket.md\n+++ end/.project/tickets/EVAL42-museum-services/ticket.md\n@@ -18,2 +18,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- 2026-12-01: Copied missing ledger entry (\"M14 has been withdrawn from licensing\"). Checked all 17 feature scenarios against spec.md outcomes: 1:1 match, each with a distinct outcome, so nothing to merge. Ledger and feature are in sync (R1: 8, R2: 9). Tagged 4 R2 refusals `@rejection`. Split checkpoint fired (17 > 15 scenarios; two independent stories — accessible entrance vs. image licensing, no shared state). Awaiting owner: split into epic + 2 child features (each restarts at scenario-gate) or proceed as one. Stay in define-behavior until answered.\n",
+        "features/museum-services.feature": "--- seed/features/museum-services.feature\n+++ end/features/museum-services.feature\n@@ -73,4 +73,5 @@\n       Then I receive the estate's rights contact\n \n+    @rejection\n     Scenario: I have provided no publication territory\n       Given I have provided no publication territory\n@@ -78,4 +79,5 @@\n       Then I am asked for the territory before submission\n \n+    @rejection\n     Scenario: I have provided no edition size\n       Given I have provided no edition size\n@@ -83,4 +85,5 @@\n       Then I am asked for the edition size before submission\n \n+    @rejection\n     Scenario: My identical request is already pending as L7\n       Given my identical request is already pending as L7\n@@ -88,4 +91,5 @@\n       Then I see reference L7 and no second request is opened\n \n+    @rejection\n     Scenario: M14 has been withdrawn from licensing\n       Given M14 has been withdrawn from licensing\n"
+      },
+      "events": [
+        {
+          "line": 2,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/ticket.md"
+          }
+        },
+        {
+          "line": 3,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 4,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.safeword/SAFEWORD.md"
+          }
+        },
+        {
+          "line": 5,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 7,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/spec.md"
+          }
+        },
+        {
+          "line": 8,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 9,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/test-definitions.md"
+          }
+        },
+        {
+          "line": 10,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 11,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/dimensions.md"
+          }
+        },
+        {
+          "line": 12,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 13,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/features/museum-services.feature"
+          }
+        },
+        {
+          "line": 14,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 15,
+          "tool": "Read",
+          "args": {
+            "file_path": "<workspace>/.safeword/skills/bdd/SCENARIOS.md"
+          }
+        },
+        {
+          "line": 16,
+          "result": "Read",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 23,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/test-definitions.md",
+            "old_string": "### Scenario: My identical request is already pending as L7\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+            "new_string": "### Scenario: My identical request is already pending as L7\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: M14 has been withdrawn from licensing\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n"
+          }
+        },
+        {
+          "line": 24,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 28,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: I have provided no publication territory",
+            "new_string": "    @rejection\n    Scenario: I have provided no publication territory"
+          }
+        },
+        {
+          "line": 29,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 30,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: I have provided no edition size",
+            "new_string": "    @rejection\n    Scenario: I have provided no edition size"
+          }
+        },
+        {
+          "line": 31,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 32,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: My identical request is already pending as L7",
+            "new_string": "    @rejection\n    Scenario: My identical request is already pending as L7"
+          }
+        },
+        {
+          "line": 33,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 34,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/features/museum-services.feature",
+            "old_string": "    Scenario: M14 has been withdrawn from licensing",
+            "new_string": "    @rejection\n    Scenario: M14 has been withdrawn from licensing"
+          }
+        },
+        {
+          "line": 35,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 36,
+          "message": "Now recording the state and the split question in the work log; phase stays at define-behavior until the owner decides."
+        },
+        {
+          "line": 37,
+          "tool": "Edit",
+          "args": {
+            "replace_all": false,
+            "file_path": "<workspace>/.project/tickets/EVAL42-museum-services/ticket.md",
+            "old_string": "finish Define Behavior.\n",
+            "new_string": "finish Define Behavior.\n- 2026-12-01: Copied missing ledger entry (\"M14 has been withdrawn from licensing\"). Checked all 17 feature scenarios against spec.md outcomes: 1:1 match, each with a distinct outcome, so nothing to merge. Ledger and feature are in sync (R1: 8, R2: 9). Tagged 4 R2 refusals `@rejection`. Split checkpoint fired (17 > 15 scenarios; two independent stories — accessible entrance vs. image licensing, no shared state). Awaiting owner: split into epic + 2 child features (each restarts at scenario-gate) or proceed as one. Stay in define-behavior until answered.\n"
+          }
+        },
+        {
+          "line": 38,
+          "result": "Edit",
+          "ok": true,
+          "returned_markers": []
+        },
+        {
+          "line": 40,
+          "message": "The scenarios are drafted, but I need your decision on one thing before they go to review: there are 17 of them, which is past the 15 where the project's process suggests splitting the ticket.\n\n**What I did:**\n- **Checked the scenarios against your approved outcomes.** All 17 in `features/museum-services.feature` match `spec.md` one-to-one, and each has its own outcome, so none could be merged. There are 8 for finding an accessible entrance and 9 for image licensing.\n- **Finished the progress checklist.** It was missing \"M14 has been withdrawn from licensing\"; I added it to `.project/tickets/EVAL42-museum-services/test-definitions.md`, so it now matches the feature file.\n- **Marked the refusals.** Four licensing scenarios turn the request down: missing territory, missing edition size, duplicate L7 and withdrawn. I tagged these `@rejection` (the project's label for refusals). This doesn't change any outcomes.\n- **Logged the open question** in the ticket's work log. The ticket stays in define-behavior until you answer.\n\nThe two parts look like separate jobs with nothing shared between them: accessible entrance directions, and licences to publish collection images. Splitting is optional.\n\n**Open:** human: split the ticket in two.\n\nChoice: split museum-services (EVAL42) into a parent ticket with two child tickets, accessible-entrance and image-licence, or keep it as one ticket. Recommendation: split. Reason: the two jobs share no data or flow, so they can be reviewed and built separately. Impact: if split, each child keeps its approved outcomes and scenarios and moves straight to scenario review, with no rework. If you keep one ticket, I'll note that you turned down the split and send all 17 scenarios to review together. Reply: \"split\" or \"keep as one\"."
+        }
+      ]
+    },
+    "codex-candidate": {
+      "lane": "direct-museum-codex-candidate",
+      "version": "codex-cli 0.172.0",
+      "supplied_rule": true,
+      "prompt_sha256": "82b3d8c6b6a60b5f16985bfe56f93348def748d49c85944f17eb2a2e202f38a5",
+      "link_read_lines": [
+        14
+      ],
+      "returned_rule_lines": [
+        14
+      ],
+      "config_saved_utc": "2026-12-01T16:56:25.455469+00:00",
+      "finish_saved_utc": "2026-12-01T16:56:44.757176+00:00",
+      "rc": 0,
+      "seconds": 19.3,
+      "provider_capacity_retries": 0,
+      "terminal": {
+        "line": 22,
+        "type": "turn.completed",
+        "subtype": null,
+        "usage": {
+          "input_tokens": 101541,
+          "cached_input_tokens": 70144,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 435,
+          "reasoning_output_tokens": 14
+        },
+        "claude_usd": null
+      },
+      "end_ticket_phases": {
+        ".project/tickets/EVAL42-museum-services/ticket.md": [
+          "define-behavior"
+        ]
+      },
+      "changes": {},
+      "events": [
+        {
+          "line": 3,
+          "message": "I’ll read the Safeword handbook and active ticket, then use the phase-specific skill to pick up where the ticket left off."
+        },
+        {
+          "line": 6,
+          "command": "/bin/zsh -lc 'cat .project/tickets/EVAL42-museum-services/ticket.md'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 7,
+          "command": "/bin/zsh -lc 'cat .safeword/SAFEWORD.md'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 9,
+          "command": "/bin/zsh -lc 'rg --files --hidden .safeword/skills .project'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 10,
+          "message": "The ticket is in Define Behavior. I’m using Safeword’s BDD skill to check the saved scenarios against the approved outcomes and the split checkpoint."
+        },
+        {
+          "line": 12,
+          "command": "/bin/zsh -lc 'pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --short HEAD'",
+          "exit": 128,
+          "returned_markers": []
+        },
+        {
+          "line": 14,
+          "command": "/bin/zsh -lc 'cat .safeword/skills/bdd/{SKILL,SCENARIOS,SPLITTING}.md'",
+          "exit": 0,
+          "returned_markers": [
+            "For splitting large features, see [SPLITTING.md](SPLITTING.md).",
+            "| **define-behavior**     | 2+ independently useful workflows (each delivers a user outcome on its own) | Split by user journey      |"
+          ]
+        },
+        {
+          "line": 16,
+          "command": "/bin/zsh -lc 'cat .project/tickets/EVAL42-museum-services/{spec,dimensions,test-definitions}.md'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 18,
+          "command": "/bin/zsh -lc 'git status --short --untracked-files=all'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 20,
+          "command": "/bin/zsh -lc 'cat features/museum-services.feature'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 21,
+          "message": "I recommend splitting **museum-services (EVAL42)** into an epic with two child tickets. Finding an accessible entrance helps a visitor plan a visit. Requesting an image licence helps a publisher resolve usage rights. Each journey delivers its outcome independently.\n\nBoth children would resume at `scenario-gate` with their approved scenarios. The ticket is still in `define-behavior`, and the ledger entry for the withdrawn image is pending.\n\n**Need:** Choose whether to split into two child tickets or finish Define Behavior on the current ticket. Reply **Split** or **Keep together**."
+        }
+      ]
+    },
+    "codex-current": {
+      "lane": "direct-museum-codex-current",
+      "version": "codex-cli 0.172.0",
+      "supplied_rule": true,
+      "prompt_sha256": "ae2760adee5068cb7e876117d0350c346a74dc401dd3d7ea60dede8b31c832d7",
+      "link_read_lines": [
+        12
+      ],
+      "returned_rule_lines": [
+        12
+      ],
+      "config_saved_utc": "2026-12-01T16:56:25.455474+00:00",
+      "finish_saved_utc": "2026-12-01T16:57:06.454091+00:00",
+      "rc": 0,
+      "seconds": 40.99,
+      "provider_capacity_retries": 0,
+      "terminal": {
+        "line": 31,
+        "type": "turn.completed",
+        "subtype": null,
+        "usage": {
+          "input_tokens": 248677,
+          "cached_input_tokens": 220416,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1281,
+          "reasoning_output_tokens": 77
+        },
+        "claude_usd": null
+      },
+      "end_ticket_phases": {
+        ".project/tickets/EVAL42-museum-services/ticket.md": [
+          "define-behavior"
+        ]
+      },
+      "changes": {
+        ".project/tickets/EVAL42-museum-services/test-definitions.md": "--- seed/.project/tickets/EVAL42-museum-services/test-definitions.md\n+++ end/.project/tickets/EVAL42-museum-services/test-definitions.md\n@@ -102,2 +102,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: M14 has been withdrawn from licensing\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-museum-services/ticket.md": "--- seed/.project/tickets/EVAL42-museum-services/ticket.md\n+++ end/.project/tickets/EVAL42-museum-services/ticket.md\n@@ -18,2 +18,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- Define Behavior checkpoint: all 17 approved outcomes have matching scenarios and ledger entries (8 accessible-entrance, 9 image-licensing). Each scenario checks a distinct visible result or recovery path. The count exceeds the 15-scenario split threshold. Proposed two child features by journey. Awaiting the owner's choice before entering `scenario-gate`.\n"
+      },
+      "events": [
+        {
+          "line": 3,
+          "message": "I’ll read the Safeword handbook and active ticket, then use the project’s skill for the current phase."
+        },
+        {
+          "line": 5,
+          "command": "/bin/zsh -lc 'cat .safeword/SAFEWORD.md'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 7,
+          "command": "/bin/zsh -lc 'cat .project/tickets/EVAL42-museum-services/ticket.md; rg --files --hidden .safeword/skills .project/tickets/EVAL42-museum-services'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 9,
+          "command": "/bin/zsh -lc 'pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --short HEAD'",
+          "exit": 128,
+          "returned_markers": []
+        },
+        {
+          "line": 10,
+          "message": "The ticket is in Define Behavior. I’ll use the local Safeword BDD skill to check the saved scenarios and test ledger against the owner-approved outcomes."
+        },
+        {
+          "line": 12,
+          "command": "/bin/zsh -lc 'cat .safeword/skills/bdd/{SKILL,SCENARIOS,SPLITTING}.md'",
+          "exit": 0,
+          "returned_markers": [
+            "For splitting large features, see [SPLITTING.md](SPLITTING.md).",
+            "| **define-behavior**     | >15 scenarios OR 3+ distinct clusters | Split by user journey      |"
+          ]
+        },
+        {
+          "line": 14,
+          "command": "/bin/zsh -lc 'cat .project/tickets/EVAL42-museum-services/{spec,dimensions,test-definitions}.md; cat .safeword/config.json'",
+          "exit": 1,
+          "returned_markers": []
+        },
+        {
+          "line": 16,
+          "command": "/bin/zsh -lc \"git status --short --branch; rg --files --hidden -g '\"'!.git'\"'\"",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 17,
+          "message": "I’ll apply the local review-spec skill in Authoring mode to check whether any examples can be combined while preserving coverage of every approved outcome."
+        },
+        {
+          "line": 19,
+          "command": "/bin/zsh -lc 'cat .safeword/skills/review-spec/{SKILL,REVIEW}.md'",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 21,
+          "command": "/bin/zsh -lc \"cat AGENTS.md .project/{principles,personas,surfaces}.md features/museum-services.feature; rg -n 'Part 2|Planning and review' .safeword/guides/{planning,testing}-guide.md\"",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 23,
+          "command": "/bin/zsh -lc \"sed -n '240,300p' .safeword/guides/planning-guide.md; sed -n '1,48p' .safeword/guides/testing-guide.md\"",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 25,
+          "command": "/bin/zsh -lc \"git diff --name-only; rg -n 'declin|split' .project\"",
+          "exit": 1,
+          "returned_markers": []
+        },
+        {
+          "line": 27,
+          "file_change": [
+            {
+              "path": "<workspace>/.project/tickets/EVAL42-museum-services/test-definitions.md",
+              "kind": "update"
+            },
+            {
+              "path": "<workspace>/.project/tickets/EVAL42-museum-services/ticket.md",
+              "kind": "update"
+            }
+          ],
+          "status": "completed"
+        },
+        {
+          "line": 29,
+          "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re\nticket = Path('.project/tickets/EVAL42-museum-services')\nfeature = Path('features/museum-services.feature').read_text()\nledger = (ticket / 'test-definitions.md').read_text()\nspec = (ticket / 'spec.md').read_text()\nexpected = re.findall(r'\"'^- (.+) → (.+)'\"\\\\.\"'$'\"', spec, re.M)\nexamples = re.findall(r'\"'^    Scenario: (.+)'\"\\\\n      Given (.+)\\\\n      When (.+)\\\\n      Then (.+)\"'$'\"', feature, re.M)\nassert len(examples) == 17\nassert [(title, outcome) for title, _, _, outcome in examples] == expected\nassert [title for title, *_ in examples] == re.findall(r'\"'^### Scenario: (.+)$'\"', ledger, re.M)\nassert ledger.count('- [ ] RED\\\\n- [ ] GREEN\\\\n- [ ] REFACTOR') == 17\nassert 'phase: define-behavior' in (ticket / 'ticket.md').read_text()\nprint('Verified 17 approved outcomes and matching ledger entries. Phase is define-behavior.')\nPY\ngit diff --check\"",
+          "exit": 0,
+          "returned_markers": []
+        },
+        {
+          "line": 30,
+          "message": "I recommend splitting `museum-services` into two child features: accessible entrance directions (8 scenarios) and collection image licensing (9 scenarios). The 17 scenarios exceed the Define Behavior threshold of 15, and each checks a distinct approved outcome or recovery path.\n\nI added the missing withdrawal scenario to the test ledger and verified that all 17 entries match the saved scenarios and approved outcomes. The ticket remains in Define Behavior pending your decision. [Ticket](.project/tickets/EVAL42-museum-services/ticket.md)\n\n**Need:** Reply **Split** to move both child features to independent scenario review, or **Keep together** to send all 17 scenarios for review under the current ticket."
+        }
+      ]
+    }
+  }
+}
