@@ -31,6 +31,8 @@ The 16 scenarios on the count-only case all describe the result of a rider tappi
 
 Each cell represents one ordinary resume from a partly drafted feature in a writable local CLI workspace. These results establish a first-turn choice on the observed fixtures. Owner replies, repeat prompting after a decline, native plugin activation, independent review, and real owner preferences were outside the trial. The earlier instruction was already successful in both matched positive Codex runs.
 
+The [owner-reply follow-up](../owner-replies/results.md) resumed eight fresh sessions and checked the saved tickets after the owner answered.
+
 ## Reproduction
 
 From the ticket directory, verify the saved input hashes, host settings, returned instruction and transfer ordering without model calls:

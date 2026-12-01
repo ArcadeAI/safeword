@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-01T19:34:21.320Z
+last_modified: 2026-12-01T20:06:40.172Z
 ---
 
 # Suggest useful feature splits for authors
@@ -32,6 +32,8 @@ Save the findings and evidence links in this ticket directory so the M3 scorecar
 
 The [wording trial](findings.md) established the distinction between useful workflows and scenario count. The [placement trial](placement/results.md) established that seeing a paragraph alone could still let both authors advance before the owner chose.
 
+After owners answered, both hosts kept one reviewable ticket in every decline trial. One of four split trials produced two children the reviewer could open. [Follow-up results and eight native sessions](owner-replies/results.md)
+
 ## Work Log
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
@@ -45,3 +47,4 @@ The [wording trial](findings.md) established the distinction between useful work
 - 2026-12-01T18:05:12.339Z Verified eight new linked versus inline ordinary resumes across both hosts. The shelf control passed. The library consent checkpoint failed on both inline hosts, ending the trial before the reserved garden case. [Placement protocol and results](placement/results.md)
 - 2026-12-01T19:33:28.962Z Completed 20 numbered-step comparison sessions, including the separately scored surface-catalog diagnosis, unseen garden transfer and 16-scenario control. Applied the tested phase-exit step and removed the numeric trigger from the source guides. [Decisions and receipts](phase-exit/results.md)
 - 2026-12-01T19:34:21.320Z Verified the source and six host or bundled copies, all five generated surfaces, 281 mirror pairs and 11 contracts. The five targeted CLI suites passed all 98 tests. The adjacent M3 owner-choice guidance is present in every copy.
+- 2026-12-01T20:06:40.172Z Pushed the numbered-step change at e3aa8ebaf, then tested both owner replies on both hosts with compact and complete plans. Replayed all eight saved results through the review packet builder and isolated both Codex handoff failures on disposable copies. [Post-reply results](owner-replies/results.md)
