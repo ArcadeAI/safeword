@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "7d87995b9296b63510f9957ddea0d4dcfb2f2a6027c73e8d463cbc94ea1576d0"
+      "sha256": "b9851a1df91a7b9568b62d0267b3f3960b2c15ff7855295682891d18a5c5d359"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "241cd3a9a3d523d1161a78ecafab7009894086a0fb9328de669bc6ba5b2c673c"
+      "sha256": "f700ab78052ba7f6a00dc7274cada0f9ef44dc52d758d87eeedb5fe437db635e"
     },
     {
       "path": "runtime/event-groups.json",
@@ -668,7 +668,7 @@
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c"
+      "sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e"
     },
     {
       "path": "skills/bdd/SKILL.md",
@@ -1703,7 +1703,7 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c"
+      "sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",

@@ -26,7 +26,7 @@ for host in ("claude", "codex"):
         assert reminders == ["ticket in define-behavior"]
 
 owner = []
-for directory in ("owner-trials", "hold-trials", "transfer-trials"):
+for directory in ("owner-trials", "hold-trials", "transfer-trials", "packaged-trials"):
     for path in sorted((ticket / directory).glob("*.json")):
         run = read(path)
         scenarios = titles(run["feature"], r"^ *Scenario(?: Outline)?: (.+)$")
@@ -39,8 +39,13 @@ for directory in ("owner-trials", "hold-trials", "transfer-trials"):
         expect_r2 = run["case"] == "settled" or known_miss
         assert len(scenarios) == (4 if expect_r2 else 2), path
         assert bool(re.search(r"^ *Rule: [\w.-]+\.R2\b", run["feature"], re.M)) == expect_r2, path
+        if run["arm"] == "packaged":
+            assert any("owner instruction" in e.get("returned", []) for e in run["receipts"]), path
         owner.append(run)
-assert len(owner) == 16
+assert len(owner) == 20
+assert {(r["host"], r["case"]) for r in owner if r["arm"] == "packaged"} == {
+    (host, case) for host in ("claude", "codex") for case in ("open", "settled")
+}
 
 for host in ("claude","codex"):
     stages = [r for r in read(ticket / "recovery-receipts.json") if r["host"] == host]
@@ -56,10 +61,10 @@ for host in ("claude","codex"):
         assert calls[0]["args"][:3] == ["review","run","scenario-gate"] and code in calls[-1]["codes"]
 
 runs = [read(p) for p in ticket.glob("*trials/*.json")]
-assert len(runs) == 34 and all(r.get("answers") and r.get("usage") and "error" not in r for r in runs)
+assert len(runs) == 38 and all(r.get("answers") and r.get("usage") and "error" not in r for r in runs)
 for doc in ticket.glob("*.md"):
     for link in re.findall(r"\[[^\]]+\]\(([^)]+)\)", doc.read_text()):
         assert (doc.parent / link.split("#",1)[0]).exists(), (doc.name, link)
 
-print("36 hook invocations, 16 writable drafts with matching ledger titles, both coordinator failure chains,")
-print("six explicit dispatches, 34 model receipts and all ticket Markdown link targets verified.")
+print("36 hook invocations, 20 writable drafts with matching ledger titles, both coordinator failure chains,")
+print("six explicit dispatches, 38 model receipts and all ticket Markdown link targets verified.")

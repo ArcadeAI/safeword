@@ -3567,7 +3567,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
         ".claude/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
         ".claude/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
-        ".claude/skills/bdd/SCENARIOS.md": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c",
+        ".claude/skills/bdd/SCENARIOS.md": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e",
         ".claude/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
         ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",

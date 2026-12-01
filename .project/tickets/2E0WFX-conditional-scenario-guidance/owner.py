@@ -17,6 +17,8 @@ trials.MARKERS["elicit"] = "Ask one question at a time."
 suite = sys.argv[2] if len(sys.argv) > 2 else "elicit"
 out = Path(sys.argv[1]).resolve()
 out.mkdir()
+if suite == "packaged":
+    trials.MARKERS["owner instruction"] = "leave its choice-dependent scenarios and ledger rows unwritten"
 
 
 def replay(host, case, arm):
@@ -81,7 +83,15 @@ Affected:
             (work / ".project/surfaces.md").write_text("# Surfaces\n## Tour Desk\nDesk check-in screen.\n")
             (work / ".project/principles.md").write_text("# Principles\nReport the disposition truthfully.\n")
         phase = work / ".safeword/skills/bdd/SCENARIOS.md"
-        current = (trials.SRC / "skills/bdd/SCENARIOS.md").read_text()
+        if arm == "packaged":
+            source = ("plugin/skills/bdd/SCENARIOS.md" if host == "claude" else
+                      "packages/cli/codex-plugin/skills/bdd/references/SCENARIOS.md")
+            current = (trials.ROOT / source).read_text()
+            assert current.count("leave its choice-dependent scenarios and ledger rows unwritten") == 1
+        else:
+            current = subprocess.check_output(
+                ["git", "show", "6fc03090a6bd4eed7ee72785d781253dc8fbbf71:packages/cli/templates/skills/bdd/SCENARIOS.md"],
+                cwd=trials.ROOT, text=True)
         old = "ask the owner which outcome applies"
         assert current.count(old) == 1
         if arm == "cue":
@@ -131,6 +141,7 @@ Affected:
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     cases, arms = {"elicit": (("open", "settled"), ("current", "cue")),
+                   "packaged": (("open", "settled"), ("packaged",)),
                    "hold": (("open", "settled"), ("hold",)),
                    "transfer": (("museum",), ("current", "hold"))}[suite]
     jobs = [pool.submit(replay, host, case, arm) for host in ("claude", "codex")

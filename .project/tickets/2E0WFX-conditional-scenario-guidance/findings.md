@@ -1,6 +1,6 @@
 # When conditional scenario guidance reaches Claude and Codex
 
-**Recommend one addition to Define Behavior step 6.** When one installation needs an owner-selected policy, tell the author to leave the affected scenarios and ledger rows unwritten until the owner chooses. Keep the existing routes for the testing guide, optional elicit, spec self-review and coordinator recovery. The experiment supports no cuts. Shipping changes belong to the parent M3 work.
+**Recommend one addition to Define Behavior step 6.** When one installation needs an owner-selected policy, tell the author to leave the affected scenarios and ledger rows unwritten until the owner chooses. Keep the existing routes for the testing guide, optional elicit, spec self-review and coordinator recovery. The experiment supports no cuts. The clarification is now in the M3 checkout.
 
 ## Owner choice and elicit
 
@@ -15,6 +15,10 @@ The saved print-recovery runs showed a previous Codex failure to ask, followed b
 **Wording that passed the artifact check.** After the existing wait sentence, add “If this installation needs one policy, leave its choice-dependent scenarios and ledger rows unwritten until the owner selects it. Save the decided cases now.” Compared with the current arm on the same gallery fixture, Claude went from four saved rows to the two decided rows. Codex kept two. Both still asked the owner and held the phase. When both modes were approved per order, both saved four and advanced. [Open Claude](hold-trials/claude-open-hold.json) · [Open Codex](hold-trials/codex-open-hold.json) · [Settled Claude](hold-trials/claude-settled-hold.json) · [Settled Codex](hold-trials/codex-settled-hold.json)
 
 On the previously unseen museum tour, both hosts asked the director to choose one late-arrival policy and saved only the two on-time/repeat-check-in cases under both wordings. Claude’s current ledger also had an R2 heading with a blocked note and zero scenario rows. That satisfied the artifact check. The transfer therefore shows preservation, with no incremental gain on that case. Every one of the 16 writable drafts had matching feature and ledger titles, including both drafts that saved the wrong alternatives. These are single runs per cell. They support the targeted clarification and do not estimate its reliability across sessions. [Claude current](transfer-trials/claude-museum-current.json) · [Claude addition](transfer-trials/claude-museum-hold.json) · [Codex current](transfer-trials/codex-museum-current.json) · [Codex addition](transfer-trials/codex-museum-hold.json)
+
+### Fresh check of the packaged wording
+
+Four new ordinary-resume sessions used the regenerated Claude or Codex phase file in the same writable print-gallery fixture. All four tool traces returned the new sentence. Both hosts asked the gallery owner which policy to use, saved only the two settled scenarios and their two checklist rows, and held the ticket in Define Behavior. Claude recommended substitution but left the decision to the owner. When the approved product supported both modes per order, each host saved four scenarios with matching ledger rows and moved the ticket to independent review. The four saved features passed the repository Gherkin linter. This checkpoint exercised the packaged text in a project-local fixture and ended at handoff. [Claude open](packaged-trials/claude-open-packaged.json) · [Codex open](packaged-trials/codex-open-packaged.json) · [Claude settled](packaged-trials/claude-settled-packaged.json) · [Codex settled](packaged-trials/codex-settled-packaged.json)
 
 ## Spec-review gate and post-edit reminder
 
@@ -85,6 +89,8 @@ scripts/dev python3 -B "$ticket/trials.py" "$runs/proof-and-entry"
 scripts/dev python3 -B "$ticket/owner.py" "$runs/owner" elicit
 scripts/dev python3 -B "$ticket/owner.py" "$runs/hold" hold
 scripts/dev python3 -B "$ticket/owner.py" "$runs/transfer" transfer
+# From the checkout with the regenerated owner-choice wording:
+scripts/dev python3 -B "$ticket/owner.py" "$runs/packaged" packaged
 scripts/dev python3 -B "$ticket/dispatch.py" "$runs/missing-parent"
 scripts/dev python3 -B "$ticket/dispatch.py" "$runs/parent-descriptor" complete-parent
 scripts/dev python3 -B "$ticket/dispatch.py" "$runs/shift" shift
