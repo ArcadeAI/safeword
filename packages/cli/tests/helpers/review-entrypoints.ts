@@ -19,7 +19,7 @@ export const CODEX_REVIEW_KNOWLEDGE_RESOLVER = 'project review-knowledge';
 
 const REVIEW_STAGE_TEMPLATES = {
   spec: 'skills/self-review/SKILL.md',
-  scenario: 'skills/review-spec/SKILL.md',
+  scenario: 'skills/review-spec/REVIEW.md',
   plan: 'skills/bdd/PLAN_IMPLEMENTATION.md',
   execution: 'skills/bdd/PLAN_EXECUTION.md',
   quality: 'skills/quality-review/SKILL.md',

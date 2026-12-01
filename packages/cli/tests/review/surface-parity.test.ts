@@ -523,7 +523,7 @@ exit ${status}`,
 
   it.each([
     ['skills/quality-review/SKILL.md', 'quality-review'],
-    ['skills/review-spec/SKILL.md', 'scenario-gate'],
+    ['skills/review-spec/REVIEW.md', 'scenario-gate'],
     ['skills/bdd/PLAN_IMPLEMENTATION.md', 'plan-implementation'],
     ['skills/bdd/TDD.md', 'plan-implementation'],
   ])('%s enters the shared %s coordinator', (relativePath, kind) => {
@@ -554,7 +554,7 @@ exit ${status}`,
   // ran; write-review-stamp.ts now requires the coordinator's review id as the
   // witness, so a skill that stamps without citing one cannot advance its gate.
   it.each([
-    'skills/review-spec/SKILL.md',
+    'skills/review-spec/REVIEW.md',
     'skills/bdd/PLAN_IMPLEMENTATION.md',
     'skills/bdd/TDD.md',
   ])('%s cites complete provenance when it stamps a coordinator verdict', relativePath => {
@@ -594,7 +594,7 @@ exit ${status}`,
         'bdd/PLAN_IMPLEMENTATION.md',
         'bdd/TDD.md',
         'quality-review/SKILL.md',
-        'review-spec/SKILL.md',
+        'review-spec/REVIEW.md',
       ].toSorted(lexical),
     );
     for (const relativePath of callers) {
@@ -726,7 +726,7 @@ exit ${status}`,
         reviewEntrypoint: 'run-review.ts ',
         requiredReviewFiles: [
           'quality-review/SKILL.md',
-          'review-spec/SKILL.md',
+          'review-spec/REVIEW.md',
           'bdd/PLAN_EXECUTION.md',
           'bdd/PLAN_IMPLEMENTATION.md',
           'bdd/TDD.md',
@@ -741,7 +741,7 @@ exit ${status}`,
         reviewEntrypoint: `SAFEWORD_REVIEW_PROGRESS=1 bun "\${CODEX_HOME:-$HOME/.codex}/plugins/cache/safeword/safeword/${VERSION}/runtime/cli.js" `,
         requiredReviewFiles: [
           'quality-review/SKILL.md',
-          'review-spec/SKILL.md',
+          'review-spec/references/REVIEW.md',
           'bdd/references/PLAN_EXECUTION.md',
           'bdd/references/PLAN_IMPLEMENTATION.md',
           'bdd/references/TDD.md',

@@ -8,8 +8,8 @@ const repoRoot = nodePath.resolve(import.meta.dirname, '../../../..');
 const files = [
   nodePath.join(repoRoot, 'packages/cli/templates/skills/bdd/SCENARIOS.md'),
   nodePath.join(repoRoot, '.claude/skills/bdd/SCENARIOS.md'),
-  nodePath.join(repoRoot, 'packages/cli/templates/skills/review-spec/SKILL.md'),
-  nodePath.join(repoRoot, '.claude/skills/review-spec/SKILL.md'),
+  nodePath.join(repoRoot, 'packages/cli/templates/skills/review-spec/REVIEW.md'),
+  nodePath.join(repoRoot, '.claude/skills/review-spec/REVIEW.md'),
   nodePath.join(repoRoot, 'packages/cli/templates/guides/planning-guide.md'),
   nodePath.join(repoRoot, '.safeword/guides/planning-guide.md'),
   nodePath.join(repoRoot, 'packages/cli/templates/doc-templates/test-definitions-feature.md'),

@@ -37,6 +37,10 @@ const authoringSurfaces = [
   'plugin/skills/bdd/SCENARIOS.md',
 ];
 
+const gateSurfaces = authoringSurfaces.map(path =>
+  path.replace('SCENARIOS.md', 'SCENARIO_GATE.md'),
+);
+
 describe('scenario scope boundary', () => {
   it.each(reviewSurfaces)('%s carries the scope-boundary lens', relative => {
     const content = read(relative);
@@ -54,7 +58,10 @@ describe('scenario scope boundary', () => {
   });
 
   it.each(reviewSurfaces)('%s hands the reviewer the file out_of_scope lives in', relative => {
-    const content = read(relative);
+    const protocol = relative.includes('/codex-plugin/')
+      ? relative.replace('SKILL.md', 'references/REVIEW.md')
+      : relative.replace('SKILL.md', 'REVIEW.md');
+    const content = read(protocol);
 
     // `out_of_scope` is ticket.md frontmatter; the packet only requires spec.md
     // (packet.ts requireScenarioTicketSpec), which carries project and
@@ -65,11 +72,12 @@ describe('scenario scope boundary', () => {
     expect(content).toContain('--context ticket-spec ticket-file');
     expect(content).toContain('[parent-spec]');
     expect(content).toContain('cannot see `out_of_scope`');
+    const rubric = read(relative);
     // A missing ticket.md must degrade loudly; a silent fallback to spec.md
     // reproduces the same false-clean verdict.
-    expect(content).toContain('when `ticket.md` was not supplied');
-    expect(content).toContain('report the inherited project and milestone boundaries as unchecked');
-    expect(content).toContain(
+    expect(rubric).toContain('when `ticket.md` was not supplied');
+    expect(rubric).toContain('report the inherited project and milestone boundaries as unchecked');
+    expect(rubric).toContain(
       'report `out_of_scope` as unchecked and require re-dispatch with the missing context',
     );
   });
@@ -85,12 +93,9 @@ describe('scenario scope boundary', () => {
     expect(content).toContain('inherited project and milestone non-goals remain part of the edge');
     expect(content).not.toContain('`out_of_scope` is the whole edge');
     expect(content).toContain('before partitioning');
-    // The user-facing completeness question asked only about gaps, so an
-    // overshoot had no turn at which it could surface.
-    expect(content).toContain('go past what we agreed not to build');
   });
 
-  it.each(authoringSurfaces)('%s does not turn review advice into new scope', relative => {
+  it.each(gateSurfaces)('%s does not turn review advice into new scope', relative => {
     const content = read(relative);
 
     expect(content).toContain(
@@ -117,7 +122,7 @@ describe('scenario scope boundary', () => {
     expect(content).toContain('Let severity end the loop, not patience');
   });
 
-  it.each(authoringSurfaces)('%s gives the scenario gate a termination condition', relative => {
+  it.each(gateSurfaces)('%s gives the scenario gate a termination condition', relative => {
     const content = read(relative);
 
     // #4701: the gate re-reviewed prose with nothing that could end it. No pass
@@ -149,7 +154,7 @@ describe('scenario scope boundary', () => {
     expect(content).toContain('safeword doctor');
   });
 
-  it.each(authoringSurfaces)('%s demonstrates both halves of the scope check', relative => {
+  it.each(gateSurfaces)('%s demonstrates both halves of the scope check', relative => {
     const content = read(relative);
 
     expect(content).toContain(
@@ -159,7 +164,7 @@ describe('scenario scope boundary', () => {
     expect(content).toContain('present the saved scenarios once and wait');
   });
 
-  it.each(authoringSurfaces)('%s does not reconfirm unchanged reviewed scenarios', relative => {
+  it.each(gateSurfaces)('%s does not reconfirm unchanged reviewed scenarios', relative => {
     const content = read(relative);
 
     expect(content).toContain('On resume, reuse acceptance of that same reviewed set');
@@ -193,6 +198,7 @@ describe('scenario scope boundary', () => {
       expect(line).toContain('the scope edge excludes');
       expect(line).toContain('out_of_scope');
       expect(line).toContain('project and milestone non-goals');
+      expect(line).toContain('inherited from the parent');
     }
   });
 });

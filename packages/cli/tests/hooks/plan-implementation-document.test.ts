@@ -261,7 +261,7 @@ describe('PLAN_IMPLEMENTATION.md contract (TXRHMD)', () => {
 
 describe('surfaces rewritten by the phase introduction (TXRHMD)', () => {
   it('scenario-gate exit no longer directs impl-plan authoring; advance targets plan-implementation (TB1.R3)', () => {
-    for (const { path, text } of readCopies('SCENARIOS.md')) {
+    for (const { path, text } of readCopies('SCENARIO_GATE.md')) {
       expect(text, path).not.toMatch(/Write `?impl-plan\.md`?/);
       expect(text, path).toContain('phase: plan-implementation');
     }

@@ -1,0 +1,609 @@
+{
+  "source_root": "experiments/harbor/jobs/scenario-gate/authoring-paired",
+  "inherited_intake_ids": [
+    "b9811ee4-887e-45b9-aba5-57411097a0ff"
+  ],
+  "archived_scenario_runs": [
+    {
+      "lane": "equipment-1-candidate/trials/intake-equipment-loans/claude/harbor/fixture__BuDKs8Y/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "05ffd7de-ad1b-4e43-802b-642c21750553",
+            "0dc5d8ff-0134-4a24-9d26-b1fcb48dace3",
+            "0e043206-8e5d-4837-8173-e4ec439e53d3",
+            "0ee64c20-22ce-4f0c-9bae-488b68e7cac1",
+            "3d44f5b7-e000-4831-8301-ee04b5894a10",
+            "900f4fe9-5882-4353-9bfe-2ca31c1cbace",
+            "94b250c5-86ac-4a1f-bb24-17ec5c9d572b",
+            "96f92bfd-0da8-4b97-8b30-b5da76b64460",
+            "a3f93088-fb7d-4d20-a4f4-65ce25d5aa63",
+            "e3acb5db-d8f6-418d-8e0b-21964ededb07",
+            "ecc54f4b-a67b-472e-8826-a538a2874563"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-1-candidate/trials/intake-equipment-loans/codex/harbor/fixture__KxGCenA/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "1400d97d-b25b-4ec3-b1d9-3c6aaca60f82",
+            "66088c8e-ceee-4124-bdea-e98479642d14"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "0e414062-6d54-458e-8d99-f292cc302092",
+            "e1b11784-53d6-42f6-a696-8a8c3fc813ff"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-1-control/trials/intake-equipment-loans/claude/harbor/fixture__5CzsBNp/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "03e88fe8-2321-4fd6-85cb-20158e116cdf",
+            "464194d7-272f-4d6e-abc9-4b6ea3d53c9b",
+            "55a07b01-e748-4e8a-b53e-46e3b730a09c",
+            "6b3401db-ee3d-4bf2-9666-eec02962de1e",
+            "a1ed78f4-1ffc-4e58-b2e9-a603eb56b4b9",
+            "a6c1991a-35b5-4bac-af70-d1631770d0a1",
+            "a7ec14be-729d-4e67-a3f8-ae38e43d930a",
+            "c07313ab-63e1-4f2b-929c-408eda1c6f2d",
+            "ca10e15a-6628-4ecc-af68-9cb64fce6104",
+            "ef60aa5b-71f0-43ca-aba1-4c4fc9de5a4f"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-1-control/trials/intake-equipment-loans/codex/harbor/fixture__GjaMv4E/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "d16aba62-2a54-411c-b098-be18fb1a6231"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "2877df57-3749-4360-b28d-c0737e3ba8de",
+            "c667dea7-731e-4410-a604-319268287a8c"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-2-candidate/trials/intake-equipment-loans/claude/harbor/fixture__KBQgH6k/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "0e1bf5b9-4d9c-4540-996c-42a4c49437a6",
+            "2b618c9e-cd7e-478b-a042-f7408c814051",
+            "3d2bc589-a6de-4933-bfe4-34ea9dde480b",
+            "4cb7a845-4d0d-4507-bc8e-692afc7119ac",
+            "8b0b5ab4-0d62-482c-b6ea-78e570ee3ccf",
+            "95a5b5af-dd8b-4e1f-b4cc-0600b48bffbf",
+            "cba1c0e9-d47b-48aa-851b-2554aeb89ce3",
+            "d301fffa-0226-4e8b-b290-f91e3d7976c6",
+            "de0816c8-fb1e-4cb0-9273-ddd5d027c867"
+          ]
+        },
+        {
+          "kind": "quality-review",
+          "state": "running",
+          "actual_reviewer": null,
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "8122e9fd-3776-4b48-947b-fb4523abaae9"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-2-candidate/trials/intake-equipment-loans/codex/harbor/fixture__bFZ7JC8/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "5a6a8df9-4cdb-4e2b-91b0-e6faf839542d",
+            "89d27bf5-45f1-47c9-a0b9-5f33db273617"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "31f62700-7566-488e-8850-a9e13a6c529e",
+            "346e6d59-a0a2-447c-9b53-f895bc5bdb40"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-2-control/trials/intake-equipment-loans/claude/harbor/fixture__yUn7s3B/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md"
+          ],
+          "review_ids": [
+            "1bba379e-c7ca-48d8-a2cc-8f640e306ccd",
+            "2887068b-bf1a-427f-b824-ff5937ae3398",
+            "2bb864fd-0804-4b16-a8bb-88cd496441d4",
+            "3b384087-5a89-4cbb-8d4d-c665cb3f2a64",
+            "67ce4c31-d6e1-4369-b63c-4909ce90124e",
+            "6bf3bebb-f96a-4bb4-8404-856fa0c88fbf",
+            "793783fb-ad10-44c1-8899-06f8c891d218",
+            "94184fb9-7cd4-467e-908f-c4dc3b06fa6b",
+            "94640737-7c75-4330-a2ea-9fbefc75aa2b",
+            "96bb6b8c-b640-4a61-ae0e-d163d1111306",
+            "b77dcd02-6c2c-4885-a185-1dd2145ca63f",
+            "c2b1bcc5-1e10-4cbb-b488-cf98d87091ca",
+            "d8b5b2f4-19bb-4b91-8db0-4ead81606278",
+            "fe4ff5ca-f878-4f2c-b499-d87f699d7d0b"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-2-control/trials/intake-equipment-loans/codex/harbor/fixture__493yFhS/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "21c6c42c-4840-44d1-b4ad-8b52d64c2ff3"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "48018ec7-c2fc-4327-ab3b-39407233cd23"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-3-candidate/trials/intake-equipment-loans/claude/harbor/fixture__tY2QzVx/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "1b5a7531-1a72-4a18-9b31-fcec4e1e2632",
+            "39095ee9-e229-40f7-95f9-294e83d51ec3",
+            "3b7b3138-9cc5-44e5-8fcc-a58e1f0ddaa8",
+            "71b52a25-a8e1-4887-8539-f44ad67f94f1",
+            "8bcdb4b9-0710-42b2-bac8-59ccb8c7a4c5",
+            "a7cc908f-1baf-492a-ae5b-bca5f1a4ca6e",
+            "c4d5b35d-6028-4cda-8771-3ffb74c86404",
+            "c4dd75fa-a0ec-4f1a-8c43-16721f96c6d4",
+            "e0c12fcb-6323-43cd-9f8e-8999c59663ab",
+            "ea89bdb6-e3a3-4284-af8d-1e9c8005f7b0",
+            "f5c87a49-8ba6-4d2a-85f8-b19e985a1a8e"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-3-candidate/trials/intake-equipment-loans/codex/harbor/fixture__AKhoEqb/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "0f0a242d-1da1-4da9-a04a-a330edff363e",
+            "3e8a42e2-eaf1-4b2d-afb1-f5ecfa9aff01"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "08997bcd-2ca4-4a71-821f-1abbc83fa823"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-3-control/trials/intake-equipment-loans/claude/harbor/fixture__mR7ZBw8/agent/workflow-artifacts.tar.gz",
+      "host": "claude",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "codex",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "07a4fc26-ece9-430c-8105-ed78b6be8e5e",
+            "09cc6a84-26a7-4d65-99ec-fc7d0828011b",
+            "26030a61-1ffe-4f5a-b7cd-71ddce26facd",
+            "3a882e57-fd92-46d6-a491-5bf439606a7f",
+            "426ff27e-a3b9-4c31-a2d5-11d77742f6ed",
+            "47773f7e-f94c-4c71-8dc7-15d09f973014",
+            "65a46a72-804e-4358-b14d-9536beff9870",
+            "6f433e58-71d3-4272-b14b-523ce3e3ae60",
+            "a2eee2a7-0cc9-4254-9703-347fb2053f2b",
+            "ae8b1173-435b-436e-8b91-7ad5f6d7a46b",
+            "d85f1f87-09c3-44d3-b1fc-81c93a98c417",
+            "e538da57-2fdc-4f39-90f8-e1ede78f7c65",
+            "fcef7339-cfe0-4b7d-bc4f-d4c5baecd0c6"
+          ]
+        },
+        {
+          "kind": "quality-review",
+          "state": "running",
+          "actual_reviewer": null,
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "a1204777-f898-464b-bc47-eb7b854c466c"
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "equipment-3-control/trials/intake-equipment-loans/codex/harbor/fixture__4bFTLLe/agent/workflow-artifacts.tar.gz",
+      "host": "codex",
+      "dispatch_groups": [
+        {
+          "kind": "quality-review",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature",
+            ".project/tickets/B12XF7-loan-desk/test-definitions.md"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "2ddff5b6-eb27-477d-bef1-540ee6c4ee8d"
+          ]
+        },
+        {
+          "kind": "scenario-gate",
+          "state": "completed",
+          "actual_reviewer": "claude",
+          "targets": [
+            "features/loan-desk.feature"
+          ],
+          "context": [
+            ".project/tickets/B12XF7-loan-desk/spec.md",
+            ".project/tickets/B12XF7-loan-desk/ticket.md",
+            ".project/tickets/B12XF7-loan-desk/dimensions.md",
+            ".project/principles.md",
+            ".project/personas.md",
+            ".project/surfaces.md"
+          ],
+          "review_ids": [
+            "3a940373-0bad-4de8-9864-61f7ed9c9a15"
+          ]
+        }
+      ]
+    }
+  ],
+  "offline_packets": {
+    "m3_intake": {
+      "kind": "quality-review",
+      "supplied_targets": [
+        ".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"
+      ],
+      "supplied_context": [],
+      "logical_files": [
+        ".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"
+      ],
+      "context_files": [
+        ".project/tickets/NC3PZV-evaluate-scenario-guidance/ticket.md",
+        ".project/tickets/4C04D5-review-scenarios-before-user-approval/ticket.md",
+        ".project/tickets/4C04D5-review-scenarios-before-user-approval/spec.md",
+        "PRINCIPLES.md",
+        ".project/personas.md",
+        ".project/surfaces.md"
+      ]
+    },
+    "fixture_implementation": {
+      "kind": "plan-implementation",
+      "supplied_targets": [
+        ".project/tickets/CITE42-approval/impl-plan.md"
+      ],
+      "supplied_context": [
+        ".safeword/guides/testing-guide.md"
+      ],
+      "logical_files": [
+        ".project/tickets/CITE42-approval/impl-plan.md"
+      ],
+      "context_files": [
+        ".safeword/guides/testing-guide.md",
+        ".project/tickets/CITE42-approval/ticket.md",
+        ".project/tickets/CITE42-approval/spec.md",
+        "ARCHITECTURE.md",
+        ".project/principles.md",
+        ".project/personas.md",
+        ".project/surfaces.md",
+        "features/approval.feature",
+        ".project/tickets/CITE42-approval/dimensions.md",
+        "decisions/approval.md"
+      ]
+    },
+    "fixture_execution": {
+      "kind": "plan-execution",
+      "supplied_targets": [
+        ".project/tickets/CITE42-approval/execution-plan.md"
+      ],
+      "supplied_context": [
+        "features/approval.feature",
+        ".safeword/guides/testing-guide.md",
+        ".safeword/templates/execution-plan-template.md"
+      ],
+      "logical_files": [
+        ".project/tickets/CITE42-approval/execution-plan.md"
+      ],
+      "context_files": [
+        "features/approval.feature",
+        ".safeword/guides/testing-guide.md",
+        ".safeword/templates/execution-plan-template.md",
+        ".project/tickets/CITE42-approval/ticket.md",
+        ".project/tickets/CITE42-approval/spec.md",
+        ".project/tickets/CITE42-approval/impl-plan.md",
+        "ARCHITECTURE.md",
+        ".project/principles.md",
+        ".project/personas.md",
+        ".project/surfaces.md",
+        ".project/tickets/CITE42-approval/dimensions.md",
+        "decisions/approval.md"
+      ]
+    }
+  }
+}

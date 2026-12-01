@@ -3566,8 +3566,9 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
         ".claude/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
         ".claude/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
-        ".claude/skills/bdd/SCENARIOS.md": "761e34c446e2b01e165973843cca0ede1a7deffd81960620ab7f7affd364589b",
-        ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
+        ".claude/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+        ".claude/skills/bdd/SCENARIOS.md": "44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c",
+        ".claude/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
         ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
@@ -3587,7 +3588,8 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/refactor/SKILL.md": "a51a858fb13b50cbc86789edbde8a39e364b5cdd7d5d3b025d555d90b221760e",
         ".claude/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
         ".claude/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
-        ".claude/skills/review-spec/SKILL.md": "a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006",
+        ".claude/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+        ".claude/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
         ".claude/skills/self-review/SKILL.md": "7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc",
         ".claude/skills/spike/SKILL.md": "905aab56037ad5a258bafa91cb2ebf05cff1acffbc9e1fd6f7a1f27230672f37",
         ".claude/skills/tdd-review/SKILL.md": "ae59212a4d368359c3144bde65bb18caaa02fb15590ca72398f15ad507679c70",
@@ -15842,7 +15844,7 @@ var init_cursor_wrappers = __esm(() => {
       alwaysApply: false,
       frontmatterOrder: "description-first",
       description: "USE WHEN in BDD define-behavior or scenario-gate phase. Guides Given/When/Then scenario creation and validation.",
-      referencePath: ".safeword/skills/bdd/SCENARIOS.md",
+      referencePath: ".safeword/skills/bdd/SKILL.md",
       skill: "bdd"
     },
     {
@@ -16227,6 +16229,7 @@ var init_schema = __esm(() => {
     "bdd/PLAN_IMPLEMENTATION.md",
     "bdd/PLAN_EXECUTION.md",
     "bdd/SCENARIOS.md",
+    "bdd/SCENARIO_GATE.md",
     "bdd/TDD.md",
     "bdd/DONE.md",
     "bdd/SPLITTING.md",
@@ -16248,6 +16251,7 @@ var init_schema = __esm(() => {
     "retro/SKILL.md",
     "retro-filer/SKILL.md",
     "review-spec/SKILL.md",
+    "review-spec/REVIEW.md",
     "self-review/SKILL.md",
     "spike/SKILL.md",
     "tdd-review/SKILL.md",
@@ -16862,6 +16866,9 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".claude/skills/bdd/SCENARIOS.md": {
         template: "skills/bdd/SCENARIOS.md"
       },
+      ".claude/skills/bdd/SCENARIO_GATE.md": {
+        template: "skills/bdd/SCENARIO_GATE.md"
+      },
       ".claude/skills/bdd/TDD.md": {
         template: "skills/bdd/TDD.md"
       },
@@ -16885,6 +16892,9 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".claude/skills/self-review/SKILL.md": { template: "skills/self-review/SKILL.md" },
       ".claude/skills/review-spec/SKILL.md": {
         template: "skills/review-spec/SKILL.md"
+      },
+      ".claude/skills/review-spec/REVIEW.md": {
+        template: "skills/review-spec/REVIEW.md"
       },
       ".claude/skills/cleanup-zombies/SKILL.md": {
         template: "skills/cleanup-zombies/SKILL.md"

@@ -248,7 +248,7 @@ export const CURSOR_RULE_WRAPPERS: readonly CursorRuleWrapper[] = [
     frontmatterOrder: 'description-first',
     description:
       'USE WHEN in BDD define-behavior or scenario-gate phase. Guides Given/When/Then scenario creation and validation.',
-    referencePath: '.safeword/skills/bdd/SCENARIOS.md',
+    referencePath: '.safeword/skills/bdd/SKILL.md',
     skill: 'bdd',
   },
   {

@@ -89,7 +89,7 @@ Out of Scope:
 
 ### Given-When-Then Format (Behavior-Focused)
 
-For feature-level work, run `/bdd`. The BDD skill walks define-behavior: derive dimensions → partition into scenarios → save executable scenarios in the feature lane, `features/<slug>.feature` by default or under `paths.features` when configured (Rule grouping + nested Scenario + Given/When/Then + lineage `@<jtbd>.R#` tags — numbered Rule; legacy specs use `@<jtbd>.AC#`). `test-definitions.md` is the R/G/R ledger: it references the feature source and carries per-scenario `- [ ] RED / GREEN / REFACTOR` checkboxes for hooks. Keep scenarios **declarative** — describe _what_ the system does, not _how_ it does it — and aim for 3-5 G/W/T steps per scenario (Cucumber best practice).
+For feature work, run `/bdd`. See [Part 2](#part-2-test-definitions) for the executable feature and matching progress ledger.
 
 ### Job Story Format (Outcome-Focused)
 
@@ -297,31 +297,9 @@ test-definitions.md is the R/G/R ledger.
 - [ ] REFACTOR
 ```
 
-### Writing scenarios
+### Placing proof
 
-- **Declarative, not imperative** — describe _what_ the system does, not _how_ (Cucumber best practice). Avoid UI-step recipes; describe behavior.
-- **3-5 G/W/T steps per scenario** — if you need more, the scenario is doing too much.
-- **One When/Then pair per scenario** — atomicity (BDD AODI: Atomic, Observable, Deterministic, Independent).
-- **Scenario names carry meaning** — good names make G/W/T almost redundant.
-
-| ✅ Good                                 | ❌ Bad                                 |
-| --------------------------------------- | -------------------------------------- |
-| "Empty directory lists would-be files"  | "Test 1.1" (no description)            |
-| "Cmd+J toggles AI pane visibility"      | "Check state" (vague)                  |
-| "Invalid credentials surface 401 error" | "Verify useUIStore hook" (impl detail) |
-
-### Testing Technical Constraints
-
-User stories include Technical Constraints; each one needs a corresponding scenario.
-
-| Constraint Category | Test Type                  | What to Verify                                |
-| ------------------- | -------------------------- | --------------------------------------------- |
-| Performance         | Load/timing tests          | Response times, throughput, capacity          |
-| Security            | Security tests             | Input sanitization, auth, rate limiting       |
-| Compatibility       | Cross-browser/device tests | Browser versions, mobile, accessibility       |
-| Data                | Compliance tests           | Retention, deletion, privacy rules            |
-| Dependencies        | Integration tests          | Required services work, no forbidden packages |
-| Infrastructure      | Resource tests             | Memory limits, offline behavior               |
+Cover a technical constraint in Gherkin when it changes an observable outcome or recovery path. Record equivalent internal variations and their named lower-level tests in `dimensions.md`.
 
 ### Status tracking is the checkbox state
 

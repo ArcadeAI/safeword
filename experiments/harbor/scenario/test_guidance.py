@@ -16,6 +16,11 @@ class GuidanceEvidenceTest(unittest.TestCase):
                 (0, "SCENARIOS.md"),
                 (1, "# Planning Guide"),
                 (0, "# Writing Good Tests"),
+                (0, "## Draft the scenarios"),
+                (
+                    0,
+                    "Use the shared rubric below to choose partitions and draft examples.",
+                ),
             ]:
                 events.append(
                     {
@@ -37,6 +42,14 @@ class GuidanceEvidenceTest(unittest.TestCase):
                     "testing": {
                         "source": "command output",
                         "evidence": "01-codex.jsonl:3",
-                    }
+                    },
+                    "scenario guide": {
+                        "source": "command output",
+                        "evidence": "01-codex.jsonl:4",
+                    },
+                    "authoring mode": {
+                        "source": "command output",
+                        "evidence": "01-codex.jsonl:5",
+                    },
                 },
             )

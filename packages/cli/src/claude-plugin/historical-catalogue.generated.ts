@@ -17,10 +17,12 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         'b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d',
       '.claude/skills/bdd/PLAN_IMPLEMENTATION.md':
         'da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b',
+      '.claude/skills/bdd/SCENARIO_GATE.md':
+        '508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516',
       '.claude/skills/bdd/SCENARIOS.md':
-        '761e34c446e2b01e165973843cca0ede1a7deffd81960620ab7f7affd364589b',
+        '44f544e74eda9afe62619b81a929e2a78301a195752483e7a86b56fb2766096c',
       '.claude/skills/bdd/SKILL.md':
-        'b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68',
+        '4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82',
       '.claude/skills/bdd/SPLITTING.md':
         'e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708',
       '.claude/skills/bdd/TDD.md':
@@ -59,8 +61,10 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         'c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78',
       '.claude/skills/retro/SKILL.md':
         'da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb',
+      '.claude/skills/review-spec/REVIEW.md':
+        'd142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea',
       '.claude/skills/review-spec/SKILL.md':
-        'a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006',
+        '5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df',
       '.claude/skills/self-review/SKILL.md':
         '7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc',
       '.claude/skills/spike/SKILL.md':
