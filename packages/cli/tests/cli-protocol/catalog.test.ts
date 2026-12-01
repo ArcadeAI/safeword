@@ -151,6 +151,7 @@ describe('CLI command catalog', () => {
       'codex recover',
       'ticket list',
       'ticket new',
+      'ticket split',
       'ticket reconcile-parent',
       'ticket approve-plan',
       'ticket record-review-disposition',

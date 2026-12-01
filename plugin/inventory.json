@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "eea5f881237b7fd33fe4f2014da71ccec5aa723225fea088031ecbb03dca78c1"
+      "sha256": "972bcd0a4e8aace223196f02cd164a0dcae89efd45726b0c3650cc4300bd5100"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "773dbcd8fe7ffff474d62c27b38926ff586ab658ffec5ac844fb51b549ef47da"
+      "sha256": "a9120eff8f746461f15dd1ca98b954206db7087c448bba5da8e1b59549266f00"
     },
     {
       "path": "runtime/event-groups.json",
@@ -677,7 +677,7 @@
     },
     {
       "path": "skills/bdd/SPLITTING.md",
-      "sha256": "13f6b4bc953cfbc28cbffa526a702fdf0b01653ec271ae70f08276b0e43c6974"
+      "sha256": "1323bc870612d1e46a3f3cbcd62a6b9f1a68dc4e40631da564b96dc0454f3f04"
     },
     {
       "path": "skills/bdd/TDD.md",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "templates/skills/bdd/SPLITTING.md",
-      "sha256": "13f6b4bc953cfbc28cbffa526a702fdf0b01653ec271ae70f08276b0e43c6974"
+      "sha256": "5e20996c0fe296542018a95515bc3a5699f505ab9761ac8df2db3aef627f1c4f"
     },
     {
       "path": "templates/skills/bdd/TDD.md",

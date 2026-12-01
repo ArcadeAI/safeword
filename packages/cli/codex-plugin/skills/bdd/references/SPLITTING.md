@@ -28,7 +28,28 @@ STEP 2: Assess depth
 
 **New ticket:** create an epic with a `children:` array and child tickets that link back via `parent:`, then commit the split with a conventional-commit message.
 
-**Existing ticket (promote):** change `type: feature` → `type: epic`, add the `children:` array, and create the child tickets with `parent:` links.
+**Owner-approved Define Behavior split:** Keep the feature in Define Behavior while preparing the plan. Save a JSON array with one entry per agreed child, assigning each saved numbered Rule exactly once. Use the existing parent job and milestone from the approved Product Plan. For example:
+
+```json
+[
+  {
+    "slug": "plot-waitlist",
+    "parentJob": "garden-service.USR1",
+    "milestone": "M1",
+    "rules": ["garden-service.USR1.R1"]
+  },
+  {
+    "slug": "frost-alerts",
+    "parentJob": "garden-service.USR1",
+    "milestone": "M1",
+    "rules": ["garden-service.USR1.R2"]
+  }
+]
+```
+
+Run `bun "${CODEX_HOME:-$HOME/.codex}/plugins/cache/safeword/safeword/2.0.1/runtime/cli.js" ticket split <ticket-id> <plan-file>` for local tickets. The command checks the proposed children with the scenario review tool before promoting the original feature. Report the returned child IDs on success. If the plan needs an owner decision, explain the missing information. After interruption, retry with the same plan. A tracker-backed project needs a tracker-aware split before these local steps apply.
+
+**Existing ticket at other checkpoints (promote):** change `type: feature` → `type: epic`, add the `children:` array, and create the child tickets with `parent:` links.
 
 ## Restart Points After Split
 

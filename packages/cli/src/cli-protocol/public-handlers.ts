@@ -605,6 +605,14 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'codex recover': invocation => codexMutationHandler('codex recover', invocation),
   'ticket list': ticketListHandler,
   'ticket new': ticketNewHandler,
+  'ticket split': async invocation => {
+    const { splitTicketResult } = await import('../commands/ticket-split.js');
+    return splitTicketResult(
+      invocation.cwd,
+      String(invocation.operands[0]),
+      String(invocation.operands[1]),
+    );
+  },
   'ticket reconcile-parent': ticketReconcileParentHandler,
   'ticket approve-plan': ticketApprovePlanHandler,
   'ticket record-review-disposition': recordReviewDispositionHandler,

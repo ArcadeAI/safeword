@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-01T20:06:40.172Z
+last_modified: 2026-12-01T20:49:55.449Z
 ---
 
 # Suggest useful feature splits for authors
@@ -48,3 +48,5 @@ After owners answered, both hosts kept one reviewable ticket in every decline tr
 - 2026-12-01T19:33:28.962Z Completed 20 numbered-step comparison sessions, including the separately scored surface-catalog diagnosis, unseen garden transfer and 16-scenario control. Applied the tested phase-exit step and removed the numeric trigger from the source guides. [Decisions and receipts](phase-exit/results.md)
 - 2026-12-01T19:34:21.320Z Verified the source and six host or bundled copies, all five generated surfaces, 281 mirror pairs and 11 contracts. The five targeted CLI suites passed all 98 tests. The adjacent M3 owner-choice guidance is present in every copy.
 - 2026-12-01T20:06:40.172Z Pushed the numbered-step change at e3aa8ebaf, then tested both owner replies on both hosts with compact and complete plans. Replayed all eight saved results through the review packet builder and isolated both Codex handoff failures on disposable copies. [Post-reply results](owner-replies/results.md)
+- 2026-12-01T20:30:47.229Z Added the local `ticket split` command. Replayed the saved compact and complete garden inputs through both packaged CLIs. Each rejected the incomplete plan before changing ticket files and returned two reviewable children for the complete plan, with the same IDs on retry. The [acceptance tests](../../../packages/cli/tests/commands/ticket-split.test.ts) cover write failure, process interruption and a second writer’s edit. Run `scripts/dev bun run test tests/commands/ticket-split.test.ts` from the checkout. This check exercised packaged commands directly. Agent choice and tracker-backed creation remain separate from these results.
+- 2026-12-01T20:49:55.449Z Reproduced a missing child test ledger during final publication and added a regression that requires rollback. TypeScript, lint, generated surfaces, parity and the packaged garden checks passed. The full CLI suite recorded 12,347 passes and four failures. The two reviewer fallback checks and the plan-repair scenario passed in the focused rerun. The OpenCode host-contract test still timed out at `opencode-ai@1.18.23 debug config`, including in an isolated copy of the pre-change revision d9629090b.

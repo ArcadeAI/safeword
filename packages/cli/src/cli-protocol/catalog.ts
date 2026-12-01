@@ -565,6 +565,14 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
       },
     },
   }),
+  command(
+    'ticket split',
+    'Apply an approved feature split and verify each child can enter review',
+    'mutate',
+    {
+      syntax: 'split <ticketId> <planFile>',
+    },
+  ),
   command('ticket reconcile-parent', 'Record the current parent Product Plan contract', 'mutate', {
     syntax: 'reconcile-parent <ticketId>',
     commandOptions: [
