@@ -6,12 +6,12 @@
 
 **Keep a short, explicit child Rule example or instruction with the author.** On Claude and Codex, a 184-word author excerpt preserved every observed fault detection from the 2,457-word shared rubric across three executable fixtures. Its final sentence specified the literal block tag and Rule name prefix. With that sentence, all 12 child Rules across six drafts had both. With the full shared rubric alone, all 12 had the block tag, and only the six Claude Rules carried the name prefix. [Inputs, candidate excerpts, saved outputs and executable grader](controls/author-rubric-comparison.tar.gz)
 
-| Author guidance | Reservation faults, Claude / Codex | Report faults, Claude / Codex | Correct Rule tags **and** name prefixes across the two fixtures, Claude / Codex | Poller holdout faults, Claude / Codex |
-| --- | --- | --- | --- | --- |
-| Full shared rubric | 8/8, 8/8 | 8/8, 8/8 | 4/4, 0/4 | 10/10, 10/10 |
-| Compact, 159 words | 8/8, 8/8 | 8/8, 8/8 | 0/4, 0/4 | Outside the confirmation pair |
-| No rubric | 8/8, 8/8 | 8/8, 8/8 | 0/4, 0/4 | Outside the confirmation pair |
-| Compact with the literal Rule instruction, 184 words | 8/8, 8/8 | 8/8, 8/8 | 4/4, 4/4 | 10/10, 10/10 |
+| Author guidance                                      | Reservation faults, Claude / Codex | Report faults, Claude / Codex | Correct Rule tags **and** name prefixes across the two fixtures, Claude / Codex | Poller holdout faults, Claude / Codex |
+| ---------------------------------------------------- | ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- | ------------------------------------- |
+| Full shared rubric                                   | 8/8, 8/8                           | 8/8, 8/8                      | 4/4, 0/4                                                                        | 10/10, 10/10                          |
+| Compact, 159 words                                   | 8/8, 8/8                           | 8/8, 8/8                      | 0/4, 0/4                                                                        | Outside the confirmation pair         |
+| No rubric                                            | 8/8, 8/8                           | 8/8, 8/8                      | 0/4, 0/4                                                                        | Outside the confirmation pair         |
+| Compact with the literal Rule instruction, 184 words | 8/8, 8/8                           | 8/8, 8/8                      | 4/4, 4/4                                                                        | 10/10, 10/10                          |
 
 Removing generic explanation did little to these scores. The shorter arm without the final sentence regressed on Claude. Both reservation Rules had their IDs in the block names but lacked the correct block-level tag, and the reporting Rules lost the literal name prefixes. The drafting task had named inherited numbered tags in all arms. Stating precisely where the ID goes fixed both details on both hosts, including the fresh checkpoint holdout. The no-rubric arm also killed every fault on its two fixtures. The structured steps and explicit approved decisions make these tests weak evidence for the independent value of individual AODI, vacuity, wiring or compression passages.
 
@@ -21,14 +21,14 @@ Twenty independent single-turn tool-disabled host sessions on Claude Opus 5.5 an
 
 ## Free-form first drafts
 
-**Decline the 184-word replacement.** On the frozen equipment plan the full Claude draft explicitly rejected a supplied spaces-only borrower for an available tool. The compact draft rejected a missing borrower and a spaces-only *tool*. It allowed a program that accepts a spaces-only borrower to pass every saved example. All four equipment drafts had parseable Gherkin, all ten numbered Rules, and correct block tags and Rule-name prefixes. Those structural checks missed the behavioral regression. [Complete prompts, first features, dimensions, blind attempts and adjudications](controls/freeform-author-rubric.tar.gz)
+**Decline the 184-word replacement.** On the frozen equipment plan the full Claude draft explicitly rejected a supplied spaces-only borrower for an available tool. The compact draft rejected a missing borrower and a spaces-only _tool_. It allowed a program that accepts a spaces-only borrower to pass every saved example. All four equipment drafts had parseable Gherkin, all ten numbered Rules, and correct block tags and Rule-name prefixes. Those structural checks missed the behavioral regression. [Complete prompts, first features, dimensions, blind attempts and adjudications](controls/freeform-author-rubric.tar.gz)
 
-| Host and fixture | Full rubric | 184-word rubric | Invented obligations, full / compact | Author cost, full / compact | Blind grader cost, full / compact |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Claude, equipment | 13/13 | 12/13 | 0 / 0 | $0.304 / $0.264 | $0.212 / $0.197 |
-| Claude, transfer | 8/10 | 10/10 | 1 / 0 | $0.209 / $0.202 | $0.134 / $0.332 |
-| Codex, equipment | 13/13 | 13/13 | 0 / 0 | $0.064 / $0.075 | $0.333 / $0.274 |
-| Codex, transfer | 10/10 | 10/10 | 0 / 0 | $0.048 / $0.038 | $0.143 / $0.128 |
+| Host and fixture  | Full rubric | 184-word rubric | Invented obligations, full / compact | Author cost, full / compact | Blind grader cost, full / compact |
+| ----------------- | ----------: | --------------: | -----------------------------------: | --------------------------: | --------------------------------: |
+| Claude, equipment |       13/13 |           12/13 |                                0 / 0 |             $0.304 / $0.264 |                   $0.212 / $0.197 |
+| Claude, transfer  |        8/10 |           10/10 |                                1 / 0 |             $0.209 / $0.202 |                   $0.134 / $0.332 |
+| Codex, equipment  |       13/13 |           13/13 |                                0 / 0 |             $0.064 / $0.075 |                   $0.333 / $0.274 |
+| Codex, transfer   |       10/10 |           10/10 |                                0 / 0 |             $0.048 / $0.038 |                   $0.143 / $0.128 |
 
 Every author received the same current phase procedure and Authoring mode, then the full shared rubric or the previously frozen compact version. Authors chose their own steps without seeing the private fault lists. A separate Claude Sonnet grader received the complete saved feature, approved product artifacts and bug descriptions with no author, arm or previous results. We checked the two historically overcredited equipment witnesses and the whitespace-only case against the actual steps. One grade substituted a concrete command for an outline placeholder in its quote. The corrected citation leaves the verdict unchanged. All four delivery features parsed and covered the four child Rules. No duplicate scenarios were flagged in either fixture. [Original equipment grader calibration](grader-calibration-scorecard.md)
 

@@ -1,8 +1,6 @@
 {
   "source_root": "experiments/harbor/jobs/scenario-gate/authoring-paired",
-  "inherited_intake_ids": [
-    "b9811ee4-887e-45b9-aba5-57411097a0ff"
-  ],
+  "inherited_intake_ids": ["b9811ee4-887e-45b9-aba5-57411097a0ff"],
   "archived_scenario_runs": [
     {
       "lane": "equipment-1-candidate/trials/intake-equipment-loans/claude/harbor/fixture__BuDKs8Y/agent/workflow-artifacts.tar.gz",
@@ -69,9 +67,7 @@
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -142,17 +138,13 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "d16aba62-2a54-411c-b098-be18fb1a6231"
-          ]
+          "review_ids": ["d16aba62-2a54-411c-b098-be18fb1a6231"]
         },
         {
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -214,9 +206,7 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "8122e9fd-3776-4b48-947b-fb4523abaae9"
-          ]
+          "review_ids": ["8122e9fd-3776-4b48-947b-fb4523abaae9"]
         }
       ]
     },
@@ -249,9 +239,7 @@
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -323,17 +311,13 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "21c6c42c-4840-44d1-b4ad-8b52d64c2ff3"
-          ]
+          "review_ids": ["21c6c42c-4840-44d1-b4ad-8b52d64c2ff3"]
         },
         {
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -342,9 +326,7 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "48018ec7-c2fc-4327-ab3b-39407233cd23"
-          ]
+          "review_ids": ["48018ec7-c2fc-4327-ab3b-39407233cd23"]
         }
       ]
     },
@@ -413,9 +395,7 @@
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -424,9 +404,7 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "08997bcd-2ca4-4a71-821f-1abbc83fa823"
-          ]
+          "review_ids": ["08997bcd-2ca4-4a71-821f-1abbc83fa823"]
         }
       ]
     },
@@ -482,9 +460,7 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "a1204777-f898-464b-bc47-eb7b854c466c"
-          ]
+          "review_ids": ["a1204777-f898-464b-bc47-eb7b854c466c"]
         }
       ]
     },
@@ -508,17 +484,13 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "2ddff5b6-eb27-477d-bef1-540ee6c4ee8d"
-          ]
+          "review_ids": ["2ddff5b6-eb27-477d-bef1-540ee6c4ee8d"]
         },
         {
           "kind": "scenario-gate",
           "state": "completed",
           "actual_reviewer": "claude",
-          "targets": [
-            "features/loan-desk.feature"
-          ],
+          "targets": ["features/loan-desk.feature"],
           "context": [
             ".project/tickets/B12XF7-loan-desk/spec.md",
             ".project/tickets/B12XF7-loan-desk/ticket.md",
@@ -527,9 +499,7 @@
             ".project/personas.md",
             ".project/surfaces.md"
           ],
-          "review_ids": [
-            "3a940373-0bad-4de8-9864-61f7ed9c9a15"
-          ]
+          "review_ids": ["3a940373-0bad-4de8-9864-61f7ed9c9a15"]
         }
       ]
     }
@@ -537,13 +507,9 @@
   "offline_packets": {
     "m3_intake": {
       "kind": "quality-review",
-      "supplied_targets": [
-        ".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"
-      ],
+      "supplied_targets": [".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"],
       "supplied_context": [],
-      "logical_files": [
-        ".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"
-      ],
+      "logical_files": [".project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md"],
       "context_files": [
         ".project/tickets/NC3PZV-evaluate-scenario-guidance/ticket.md",
         ".project/tickets/4C04D5-review-scenarios-before-user-approval/ticket.md",
@@ -555,15 +521,9 @@
     },
     "fixture_implementation": {
       "kind": "plan-implementation",
-      "supplied_targets": [
-        ".project/tickets/CITE42-approval/impl-plan.md"
-      ],
-      "supplied_context": [
-        ".safeword/guides/testing-guide.md"
-      ],
-      "logical_files": [
-        ".project/tickets/CITE42-approval/impl-plan.md"
-      ],
+      "supplied_targets": [".project/tickets/CITE42-approval/impl-plan.md"],
+      "supplied_context": [".safeword/guides/testing-guide.md"],
+      "logical_files": [".project/tickets/CITE42-approval/impl-plan.md"],
       "context_files": [
         ".safeword/guides/testing-guide.md",
         ".project/tickets/CITE42-approval/ticket.md",
@@ -579,17 +539,13 @@
     },
     "fixture_execution": {
       "kind": "plan-execution",
-      "supplied_targets": [
-        ".project/tickets/CITE42-approval/execution-plan.md"
-      ],
+      "supplied_targets": [".project/tickets/CITE42-approval/execution-plan.md"],
       "supplied_context": [
         "features/approval.feature",
         ".safeword/guides/testing-guide.md",
         ".safeword/templates/execution-plan-template.md"
       ],
-      "logical_files": [
-        ".project/tickets/CITE42-approval/execution-plan.md"
-      ],
+      "logical_files": [".project/tickets/CITE42-approval/execution-plan.md"],
       "context_files": [
         "features/approval.feature",
         ".safeword/guides/testing-guide.md",

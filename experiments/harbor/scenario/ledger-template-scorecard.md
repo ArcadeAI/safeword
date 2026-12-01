@@ -2,13 +2,13 @@
 
 **Keep the heading instruction, shorten it, and put the feature source in the scaffold.** A directly supplied copy of the new template produced a correct source declaration and every literal Rule/scenario pair on both hosts, on the existing equipment feature and an unseen child feature. The original template told the author to delete the comment containing its only source declaration. All four original-template outputs deleted that declaration. [Templates, prompts, saved ledgers, graders and usage receipts](controls/ledger-template-comparison.tar.gz)
 
-| Template | Outputs with correct source path | Exact pairs on equipment, Claude / Codex (21 expected each) | Exact pairs on child, Claude / Codex (3 expected each) |
-| --- | ---: | ---: | ---: |
-| Original | 0/4 | 21 / 21 | 3 / 3 |
-| Only the heading instruction removed | 0/4 | 21 / 21 | 3 / 1 |
-| Shorter prototype, visible source line and explicit outline instructions | 4/4 | 21 / 21 | 3 / 3 |
-| Confirmation, retaining the ledger identity sentence | 4/4 | 21 / 21 | 3 / 3 |
-| Shipping version, explicitly keeping Given/When/Then steps in the feature | 4/4 | 21 / 21 | 3 / 3 |
+| Template                                                                  | Outputs with correct source path | Exact pairs on equipment, Claude / Codex (21 expected each) | Exact pairs on child, Claude / Codex (3 expected each) |
+| ------------------------------------------------------------------------- | -------------------------------: | ----------------------------------------------------------: | -----------------------------------------------------: |
+| Original                                                                  |                              0/4 |                                                     21 / 21 |                                                  3 / 3 |
+| Only the heading instruction removed                                      |                              0/4 |                                                     21 / 21 |                                                  3 / 1 |
+| Shorter prototype, visible source line and explicit outline instructions  |                              4/4 |                                                     21 / 21 |                                                  3 / 3 |
+| Confirmation, retaining the ledger identity sentence                      |                              4/4 |                                                     21 / 21 |                                                  3 / 3 |
+| Shipping version, explicitly keeping Given/When/Then steps in the feature |                              4/4 |                                                     21 / 21 |                                                  3 / 3 |
 
 Safeword's Markdown reader counted all entries in all 20 ledgers. In the deletion arm Codex changed both child outline titles, so counting headings alone would have missed the regression. All 20 outputs kept the correct three bare rows for each entry and the cross-scenario row, included zero copied Given/When/Then steps, and let the production TDD reader find the first marked RED row on replay. The child used a nested package path, child-owned Rule IDs and literal angle brackets. [Markdown reader](../../../packages/cli/src/utils/test-skeleton.ts) · [TDD reader](../../../packages/cli/templates/hooks/lib/active-ticket.ts)
 

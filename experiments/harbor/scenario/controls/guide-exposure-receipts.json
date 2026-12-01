@@ -393,29 +393,19 @@
     {
       "kind": "plan-implementation",
       "data_applicability": "skipped",
-      "caller_supplied_guides": [
-        ".safeword/guides/testing-guide.md"
-      ],
-      "captured_guides": [
-        ".safeword/guides/testing-guide.md"
-      ]
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [".safeword/guides/testing-guide.md"]
     },
     {
       "kind": "plan-execution",
       "data_applicability": "skipped",
-      "caller_supplied_guides": [
-        ".safeword/guides/testing-guide.md"
-      ],
-      "captured_guides": [
-        ".safeword/guides/testing-guide.md"
-      ]
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [".safeword/guides/testing-guide.md"]
     },
     {
       "kind": "plan-implementation",
       "data_applicability": "applicable",
-      "caller_supplied_guides": [
-        ".safeword/guides/testing-guide.md"
-      ],
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
       "captured_guides": [
         ".safeword/guides/testing-guide.md",
         ".safeword/guides/data-architecture-guide.md"
@@ -424,9 +414,7 @@
     {
       "kind": "plan-execution",
       "data_applicability": "applicable",
-      "caller_supplied_guides": [
-        ".safeword/guides/testing-guide.md"
-      ],
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
       "captured_guides": [
         ".safeword/guides/testing-guide.md",
         ".safeword/guides/data-architecture-guide.md"

@@ -33,6 +33,8 @@ parent_contract_digest: 3b0ff8488de3d3d4747297a2528713205e107e1309f27ba5470b67fb
 
 The [phase map](phase-map.md) identifies who receives each prompt and what they produce. The [passage scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) records per-host evidence and decisions. Keep the worked OAuth tagging example and the planning guide’s worked ledger. The [template comparison](../../../experiments/harbor/scenario/ledger-template-scorecard.md) retained the heading, exposed the source path and shortened its instructions.
 
+The [final Claude shift run](../../../experiments/harbor/scenario/guidance-section-scorecard.md#final-claude-run-on-the-m3-guides) caught all 10 hidden bugs. Seventeen specialist change requests exhausted the budget before general review or user acceptance. The next decision is which outstanding findings justify another repair.
+
 ## Work Log
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
@@ -49,3 +51,4 @@ The [phase map](phase-map.md) identifies who receives each prompt and what they 
 - 2026-11-30 Replayed the fingerprint-matched shift draft at specialist round 12. All six fresh Claude first repairs caught the overwrite, three with original feedback alone and three with observed results added. The historical next repair missed it. Kept the original feedback and closed this wording trial. [Matched replay](../../../experiments/harbor/scenario/gate-procedure-split-scorecard.md#does-showing-claude-the-observed-failure-improve-its-first-repair)
 - 2026-11-30 Replayed CSV round five with and without the previous public review exchanges. Both groups caught the missing output file in all three first repairs. Closed the history comparison at its preselected tie condition. [CSV history result](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#does-earlier-review-history-explain-the-missing-csv-output-assertion)
 - 2026-11-30 Retained the drafting guide’s 359-byte worked checklist for M3. It reached 12/12 equipment authors and the planning example reached 1/12. The locker removal trial passed with the template available. Further deletion testing is deferred unless the examples diverge or their upkeep becomes costly. [Decision and evidence](../../../experiments/harbor/scenario/guidance-section-scorecard.md#remaining-evidence-gaps)
+- 2026-11-30 Finished the planning-style comparison on eight new drafts and recorded the final native Claude shift trial. The passage decisions are up for review in [draft PR 8719](https://github.com/ArcadeAI/safeword/pull/8719). Claude approval remains open.

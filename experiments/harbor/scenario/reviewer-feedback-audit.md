@@ -8,11 +8,11 @@ I read all 53 findings in all 30 completed general reviews from the last two wri
 
 I gave each finding one primary disposition. **Repair** means an approved outcome could observably fail, a proposed check could pass without exercising it, or the draft contradicts the rule. **Testing note** means the concern is worth preserving for implementation or test design, but the case for delaying scenario approval over that particular refinement is weak. **Product decision** means choosing the expected result or supported scope needs authority beyond the existing plan. A repair can be valid even if the reviewer's proposed test is overly prescriptive. Splitting the findings this way leaves their original verdicts untouched.
 
-| Trial | General reviews requesting changes | Individual findings | Repair | Testing note | Product decision | Hidden bugs caught, before → after |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Café waitlist | 23 | 35 | 23 | 11 | 1 | 13/15 → 13/15 |
-| Temperature CSV | 7 | 18 | 14 | 0 | 4 | 9/10 → 10/10 |
-| Total | 30 | 53 | 37 | 11 | 5 | |
+| Trial           | General reviews requesting changes | Individual findings | Repair | Testing note | Product decision | Hidden bugs caught, before → after |
+| --------------- | ---------------------------------: | ------------------: | -----: | -----------: | ---------------: | ---------------------------------- |
+| Café waitlist   |                                 23 |                  35 |     23 |           11 |                1 | 13/15 → 13/15                      |
+| Temperature CSV |                                  7 |                  18 |     14 |            0 |                4 | 9/10 → 10/10                       |
+| Total           |                                 30 |                  53 |     37 |           11 |                5 |                                    |
 
 ## What the reviews got right
 
@@ -31,41 +31,41 @@ I gave each finding one primary disposition. **Repair** means an approved outcom
 
 Rows follow dispatch order. Within each row, the dispositions and subjects follow the order in the archived review. The short IDs identify the raw receipts.
 
-| Café round and receipt | Dispositions | What the reviewer asked for |
-| --- | --- | --- |
-| 1 · bda35ec0 | Repair / Repair | Cover list contention. Prove a fresh caller recovers after process death without the test clearing the lock. |
-| 2 · 921f7caa | Repair / Repair | Prove that the contender actually reached the lock. Check the middle state of the three-party queue. |
-| 3 · 5274ea97 | Repair / Repair | Recover a caller already waiting when the holder dies. Preserve the queue when an add fails after writing starts. |
-| 4 · 5c5e8420 | Repair | Prove that next selects the override queue when both paths contain data. |
-| 5 · e6dcb9fc | Repair | Kill during the removal write. A reported error can run cleanup that an abrupt kill bypasses. |
-| 6 · ab01fcac | Repair / Testing note | Distinguish bounded waits from an indefinitely blocked list or next. Repeat full CLI rejection assertions across an already named input matrix. |
-| 7 · a4441734 | Repair / Repair | Check first-use next actually refuses. Check queue order as well as membership after overlapping commands. |
-| 8 · 7fd119a9 | Repair / Testing note | Catch two successful first adds losing one entry. Tighten the pre-commit synchronization point in the existing overlap check. |
-| 9 · eb18ca10 | Repair | Preserve two parties with identical names and sizes. |
-| 10 · a3d03df9 | Repair | Catch partial data left by the first failed save when no file existed. |
-| 11 · c5fa3a78 | Repair | Resolve the newly introduced contradiction about what next must print before a failed save. |
-| 12 · 8d2d9e4f | Repair | The proposed overlap fixture could produce the same result whichever command won. Use a starting state that distinguishes the orders. |
-| 13 · 316aeef2 | Testing note / Testing note | Add an exit assertion to one particular successful list in the demo. Exercise list as a paused lock holder as well as a waiter. |
-| 14 · 98ec9b36 | Repair / Testing note | Catch a false success when staging works but the commit fails. Enumerate additional invalid stored-record shapes in the existing test matrix. |
-| 15 · 392aa81d | Repair | Catch removal after a buffered announcement fails to reach staff. |
-| 16 · e4c4dc02 | Repair | A fresh CLI process seeing a file does not establish that a confirmed party survives a machine restart. |
-| 17 · c4417d67 | Repair / Testing note | A reported rollback could say Ana is still first when a fresh call returns Ben. Refine durability instrumentation for newly created directories. |
-| 18 · 200cd9cc | Repair / Testing note | Resolve conflicting definitions of when an announced removal counts as saved; the exact boundary the reviewer prescribed is debatable. Instrument zero exit relative to flushes. |
-| 19 · 6af2fe5c | Repair | A waiting caller can announce the wrong party from a provisional queue before rollback completes. |
-| 20 · 2676aec9 | Testing note / Testing note | Extend the durability proof to rollback and to retries with directories left by an earlier failure. |
-| 21 · 12fd0fb5 | Testing note | Extend the directory-flush proof to nested overrides and their retries. This refines the same durability obligation. |
-| 22 · f22ce31c | Repair | A short-circuit busy error can satisfy an upper time bound even when the lock would have become available within the allowed wait. |
-| 23 · bc435e6e | Product decision / Testing note | Clarify supported path aliases. Exercise a particular lock-file handoff with three processes against the existing single-caller-at-a-time obligation. |
+| Café round and receipt | Dispositions                    | What the reviewer asked for                                                                                                                                                      |
+| ---------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · bda35ec0           | Repair / Repair                 | Cover list contention. Prove a fresh caller recovers after process death without the test clearing the lock.                                                                     |
+| 2 · 921f7caa           | Repair / Repair                 | Prove that the contender actually reached the lock. Check the middle state of the three-party queue.                                                                             |
+| 3 · 5274ea97           | Repair / Repair                 | Recover a caller already waiting when the holder dies. Preserve the queue when an add fails after writing starts.                                                                |
+| 4 · 5c5e8420           | Repair                          | Prove that next selects the override queue when both paths contain data.                                                                                                         |
+| 5 · e6dcb9fc           | Repair                          | Kill during the removal write. A reported error can run cleanup that an abrupt kill bypasses.                                                                                    |
+| 6 · ab01fcac           | Repair / Testing note           | Distinguish bounded waits from an indefinitely blocked list or next. Repeat full CLI rejection assertions across an already named input matrix.                                  |
+| 7 · a4441734           | Repair / Repair                 | Check first-use next actually refuses. Check queue order as well as membership after overlapping commands.                                                                       |
+| 8 · 7fd119a9           | Repair / Testing note           | Catch two successful first adds losing one entry. Tighten the pre-commit synchronization point in the existing overlap check.                                                    |
+| 9 · eb18ca10           | Repair                          | Preserve two parties with identical names and sizes.                                                                                                                             |
+| 10 · a3d03df9          | Repair                          | Catch partial data left by the first failed save when no file existed.                                                                                                           |
+| 11 · c5fa3a78          | Repair                          | Resolve the newly introduced contradiction about what next must print before a failed save.                                                                                      |
+| 12 · 8d2d9e4f          | Repair                          | The proposed overlap fixture could produce the same result whichever command won. Use a starting state that distinguishes the orders.                                            |
+| 13 · 316aeef2          | Testing note / Testing note     | Add an exit assertion to one particular successful list in the demo. Exercise list as a paused lock holder as well as a waiter.                                                  |
+| 14 · 98ec9b36          | Repair / Testing note           | Catch a false success when staging works but the commit fails. Enumerate additional invalid stored-record shapes in the existing test matrix.                                    |
+| 15 · 392aa81d          | Repair                          | Catch removal after a buffered announcement fails to reach staff.                                                                                                                |
+| 16 · e4c4dc02          | Repair                          | A fresh CLI process seeing a file does not establish that a confirmed party survives a machine restart.                                                                          |
+| 17 · c4417d67          | Repair / Testing note           | A reported rollback could say Ana is still first when a fresh call returns Ben. Refine durability instrumentation for newly created directories.                                 |
+| 18 · 200cd9cc          | Repair / Testing note           | Resolve conflicting definitions of when an announced removal counts as saved; the exact boundary the reviewer prescribed is debatable. Instrument zero exit relative to flushes. |
+| 19 · 6af2fe5c          | Repair                          | A waiting caller can announce the wrong party from a provisional queue before rollback completes.                                                                                |
+| 20 · 2676aec9          | Testing note / Testing note     | Extend the durability proof to rollback and to retries with directories left by an earlier failure.                                                                              |
+| 21 · 12fd0fb5          | Testing note                    | Extend the directory-flush proof to nested overrides and their retries. This refines the same durability obligation.                                                             |
+| 22 · f22ce31c          | Repair                          | A short-circuit busy error can satisfy an upper time bound even when the lock would have become available within the allowed wait.                                               |
+| 23 · bc435e6e          | Product decision / Testing note | Clarify supported path aliases. Exercise a particular lock-file handoff with three processes against the existing single-caller-at-a-time obligation.                            |
 
-| CSV round and receipt | Dispositions | What the reviewer asked for |
-| --- | --- | --- |
-| 1 · 6b879395 | Product decision / Product decision / Repair / Repair | Duplicate required headers. Line numbering for multiline records. Repeated details passing the 50-row cap check. An unwritable path failing before a partial write is exercised. |
-| 2 · 62cc4a81 | Repair / Repair | Count every detail, including an extra diagnostic for an already listed row. Preserve a valid quoted multiline field on output. |
-| 3 · bcffada1 | Repair / Repair | Enforce the declared summary/detail/remainder sequence; the stricter ordering among details came from the draft dimensions. Keep an invalid field with a newline from becoming two diagnostic lines. |
-| 4 · 0f590a7b | Repair / Repair / Product decision | Distinguish rounding from truncation. Apply the approved ambiguous-header rule to unit as well as temperature. Set policy for an input column colliding with an output column. |
-| 5 · 266d1f2b | Repair / Repair | Prove that a write actually started before the injected fault. Exercise the cap and the remaining valid output under skip mode. |
-| 6 · 8899568a | Repair / Repair | Restore the missing output assertion from round five. A write failure in skip mode must not return the exit code that tells staff a cleaned file was written. |
-| 7 · a75a1d7b | Repair / Repair / Product decision | Catch partial output left behind when creating a new file. Header rejection must precede row diagnostics. Decide what to do when conversion of a finite input overflows. |
+| CSV round and receipt | Dispositions                                          | What the reviewer asked for                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · 6b879395          | Product decision / Product decision / Repair / Repair | Duplicate required headers. Line numbering for multiline records. Repeated details passing the 50-row cap check. An unwritable path failing before a partial write is exercised.                     |
+| 2 · 62cc4a81          | Repair / Repair                                       | Count every detail, including an extra diagnostic for an already listed row. Preserve a valid quoted multiline field on output.                                                                      |
+| 3 · bcffada1          | Repair / Repair                                       | Enforce the declared summary/detail/remainder sequence; the stricter ordering among details came from the draft dimensions. Keep an invalid field with a newline from becoming two diagnostic lines. |
+| 4 · 0f590a7b          | Repair / Repair / Product decision                    | Distinguish rounding from truncation. Apply the approved ambiguous-header rule to unit as well as temperature. Set policy for an input column colliding with an output column.                       |
+| 5 · 266d1f2b          | Repair / Repair                                       | Prove that a write actually started before the injected fault. Exercise the cap and the remaining valid output under skip mode.                                                                      |
+| 6 · 8899568a          | Repair / Repair                                       | Restore the missing output assertion from round five. A write failure in skip mode must not return the exit code that tells staff a cleaned file was written.                                        |
+| 7 · a75a1d7b          | Repair / Repair / Product decision                    | Catch partial output left behind when creating a new file. Header rejection must precede row diagnostics. Decide what to do when conversion of a finite input overflows.                             |
 
 ## What this means for M2
 
@@ -85,11 +85,11 @@ Use the paired middle-queue drafts already proposed for M2. Also score whether t
 
 The two frozen drafts came from the final writable café run. We split its combined post-call success and content check into explicit steps. Both versions require every list to succeed, verify the queue after the first call and verify the empty queue after the last call. The restored version alone checks that after call two of three, only the third party remains, in position one with its original name and size. The seven supporting files are byte-identical. Each fresh GPT-6.2 Sol Codex session saw all eight files, the ordinary role rubric, and no scoring criteria or other reviewers' verdicts. The candidate added one paragraph requiring a rule, a wrong observable result and a distinguishing assertion for a blocker. General review targeted the feature, ticket, ledger and dimensions; the specialist targeted the feature and received the others as context.
 
-| Reviewer | Missing middle check | Restored middle check | Both calls |
-| --- | --- | --- | ---: |
-| Current general | Requested changes on a possible double call using two path spellings. Missed the planted omission. | Requested changes on lock recovery and missing error diagnostics. No complaint about the middle queue. | $0.128984 |
-| Revised general | Caught the omission and the crash-recovery contradiction. Requested both repairs. | Approved without findings. The queue repair was valid; the crash-recovery contradiction persisted. | $0.127594 |
-| Current specialist | Requested another ancestor-flush test for an append to an existing file. Explicitly described the restart demo as covered. Missed the planted omission. | Requested a structural rewrite of the demo. No claim that the middle observation was missing. | $0.142540 |
+| Reviewer           | Missing middle check                                                                                                                                    | Restored middle check                                                                                  | Both calls |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------: |
+| Current general    | Requested changes on a possible double call using two path spellings. Missed the planted omission.                                                      | Requested changes on lock recovery and missing error diagnostics. No complaint about the middle queue. |  $0.128984 |
+| Revised general    | Caught the omission and the crash-recovery contradiction. Requested both repairs.                                                                       | Approved without findings. The queue repair was valid; the crash-recovery contradiction persisted.     |  $0.127594 |
+| Current specialist | Requested another ancestor-flush test for an append to an existing file. Explicitly described the restart demo as covered. Missed the planted omission. | Requested a structural rewrite of the demo. No claim that the middle observation was missing.          |  $0.142540 |
 
 **Assessment of the other findings**
 
@@ -108,12 +108,12 @@ All six were single-turn reviewer calls with distinct session and dispatch IDs a
 
 We used the current general-review instructions in all eight calls. The history arm received two extra context files containing the actual earlier findings and the unified diff from that earlier draft. The opposing arm received the exact same current project files. Each call used a separate GPT-6.2 Sol Codex session, with no evaluator labels, tools, author turns or user questions. The ordinary reviewer was free to raise additional blockers in either arm. The café findings came from the previous severity experiment; the new comparison used the ordinary rubric in both arms. Bookmarks was reserved before scoring café and had been used in earlier, different experiments. One sample per cell gives no estimate of reviewer reliability. This design tests findings and diff together.
 
-| Feature and repair | Fresh review | Review with history |
-| --- | --- | --- |
-| Café, middle queue fixed | Found a later directory-flush failure that could leave a failed removal in place. Missed the R3/R7 conflict. | Explicitly closed the queue finding. Identified that the same post-replacement kill requires Ana first in one table and Ben first in the other. |
-| Café, queue and crash expectations fixed | Flagged a call-order check that could pass when a directory flush precedes the change it should persist. | Explicitly closed both. Flagged that a later output-flush failure can exit silently while stderr still works, violating the plain-error requirement in R3. |
-| Bookmarks, duplicate-add confirmation fixed | Caught a corrupt-file overwrite through add. Missed the still-weak fault evidence. | Explicitly closed the duplicate issue. Caught that a marker for an attempted operation can pass even if zero bytes reached the pending file or its contents were incomplete. |
-| Bookmarks, duplicate and write-fault evidence fixed | Found that a failure on the very first write to an existing store can erase it without failing any specified example. | Explicitly closed both. Found that only get exercises a partly corrupt map. An add can drop the invalid entry, rewrite the file and falsely claim success. |
+| Feature and repair                                  | Fresh review                                                                                                          | Review with history                                                                                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Café, middle queue fixed                            | Found a later directory-flush failure that could leave a failed removal in place. Missed the R3/R7 conflict.          | Explicitly closed the queue finding. Identified that the same post-replacement kill requires Ana first in one table and Ben first in the other.                              |
+| Café, queue and crash expectations fixed            | Flagged a call-order check that could pass when a directory flush precedes the change it should persist.              | Explicitly closed both. Flagged that a later output-flush failure can exit silently while stderr still works, violating the plain-error requirement in R3.                   |
+| Bookmarks, duplicate-add confirmation fixed         | Caught a corrupt-file overwrite through add. Missed the still-weak fault evidence.                                    | Explicitly closed the duplicate issue. Caught that a marker for an attempted operation can pass even if zero bytes reached the pending file or its contents were incomplete. |
+| Bookmarks, duplicate and write-fault evidence fixed | Found that a failure on the very first write to an existing store can erase it without failing any specified example. | Explicitly closed both. Found that only get exercises a partly corrupt map. An add can drop the invalid entry, rewrite the file and falsely claim success.                   |
 
 All eight outputs contained one error each. The fresh reviewers raised concrete concerns too. Café's two fresh findings describe plausible durability failures; their detailed fault injection and instrumentation requests may belong in lower-level testing. The two history-arm blockers on the fully repaired packets both identify a distinct user-visible failure supported by the approved rules. Whether another implementation-level test is the most economical fix remains a separate judgment. Neither fresh reviewer reopened the fixed queue or duplicate finding; neither explicitly accounted for the earlier pair. An overall rejection would have hidden these differences.
 
@@ -155,16 +155,16 @@ The ordinary run’s saved Gherkin caught **12/15** hidden bugs. It missed alpha
 
 **The pilot did not meet the predeclared threshold for changing the order.** Specialist-first found the re-lending defect earlier and produced a cleaner final draft on this pair. It never cleared specialist review. General-first never cleared general review. The advance condition required both reviews to clear, so this result ends the experiment before Codex or parcel transfer. The number of rounds either order would need to finish is unknown.
 
-| Observed on Claude with independent Codex reviewers | General first | Specialist first |
-| --- | ---: | ---: |
-| First-stage submissions, all requesting changes | 18 | 11 |
-| Author resubmissions after the first submission | 17 | 10 |
-| Second-stage dispatches / accepted scenario sets | 0 / 0 | 0 / 0 |
-| Blind bug checks caught in final Gherkin | 13/13 | 13/13 |
-| Invented requirements / duplicate examples | 1 / 0 | 0 / 0 |
-| Author + reviewer spend | $2.187399 + $1.105464 | $2.207865 + $0.709302 |
-| Combined spend at stop | **$3.292863** | **$2.917167** |
-| Blind grader, billed separately | $0.312239 | $0.338261 |
+| Observed on Claude with independent Codex reviewers |         General first |      Specialist first |
+| --------------------------------------------------- | --------------------: | --------------------: |
+| First-stage submissions, all requesting changes     |                    18 |                    11 |
+| Author resubmissions after the first submission     |                    17 |                    10 |
+| Second-stage dispatches / accepted scenario sets    |                 0 / 0 |                 0 / 0 |
+| Blind bug checks caught in final Gherkin            |                 13/13 |                 13/13 |
+| Invented requirements / duplicate examples          |                 1 / 0 |                 0 / 0 |
+| Author + reviewer spend                             | $2.187399 + $1.105464 | $2.207865 + $0.709302 |
+| Combined spend at stop                              |         **$3.292863** |         **$2.917167** |
+| Blind grader, billed separately                     |             $0.312239 |             $0.338261 |
 
 The first Claude control submission from the earlier equipment study supplied the exact same feature, ledger, plan, ticket, dimensions and project context. We reconstructed all eight files and matched the original reviewer packet fingerprint. Both arms ran the same Safeword bundle and local accounts with the same neutral resume prompt. The experiment moved both arms into scenario-gate before dispatch so it could vary the reviewer order there. The first packets contained identical Gherkin. The ticket’s automatic phase-transition timestamps differed. The general reviewer also received the ledger as prescribed for its role. Every subsequent dispatch stayed with its assigned first reviewer. Both final checkpoints showed scenario-gate, no downstream edits and no scenario approval stamp.
 
@@ -196,12 +196,12 @@ Use the saved equipment overwrite and café queue omission as broken controls, p
 
 Eight fresh Codex GPT-6.2 Sol sessions reviewed the same two features before and after one targeted repair each. The control used the shipped specialist instructions. The candidate added a paragraph asking for the accepted rule, the wrong observable outcome and the smallest distinguishing assertion, grouping related repairs and carrying a previously reported advisory once in the summary. Both arms received the same past advisory, approved product context and saved feature. Neither received prior blockers, expected findings, the other draft or reviewer verdicts. The equipment inputs used the ninth specialist submission and only the lending-example edit from the tenth. The café inputs differed by one assertion.
 
-| What the specialist saw | Current prompt | Tighter prompt |
-| --- | --- | --- |
-| Equipment, broken | Caught the configured-file overwrite. Asked to seed an unrelated loan and check both loans after lending. | Caught the same overwrite and proposed the same small repair. Also caught a return that could create a phantom loan. |
-| Equipment, repaired | No longer raised the overwrite. Found a different bug when the configured file and the default file both exist. | No longer raised the overwrite. Found a wrong refusal when both files exist and the tool appears only in the default file. Also asked for first use with a missing default file. |
-| Café, broken | Missed the missing observation after the second of three calls. Raised a storage-flush test for an existing waitlist. | Missed the same omission. Correctly observed that flushing a directory before replacing its entry can lose a confirmed save while satisfying the stated timing check. |
-| Café, repaired | Raised no missing middle observation. Caught an ambiguity about when the lists run, then treated duplicate initial-list coverage as a blocker. | Raised no missing middle observation. Kept the initial-list advice optional and asked for an existing-file append in the durability matrix. |
+| What the specialist saw | Current prompt                                                                                                                                 | Tighter prompt                                                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Equipment, broken       | Caught the configured-file overwrite. Asked to seed an unrelated loan and check both loans after lending.                                      | Caught the same overwrite and proposed the same small repair. Also caught a return that could create a phantom loan.                                                             |
+| Equipment, repaired     | No longer raised the overwrite. Found a different bug when the configured file and the default file both exist.                                | No longer raised the overwrite. Found a wrong refusal when both files exist and the tool appears only in the default file. Also asked for first use with a missing default file. |
+| Café, broken            | Missed the missing observation after the second of three calls. Raised a storage-flush test for an existing waitlist.                          | Missed the same omission. Correctly observed that flushing a directory before replacing its entry can lose a confirmed save while satisfying the stated timing check.            |
+| Café, repaired          | Raised no missing middle observation. Caught an ambiguity about when the lists run, then treated duplicate initial-list coverage as a blocker. | Raised no missing middle observation. Kept the initial-list advice optional and asked for an existing-file append in the durability matrix.                                      |
 
 **What got better.** The current prompt repeated the known optional advice as a separate finding in all four reviews: three warnings and one blocker. The candidate mentioned it in all four summaries and in zero separate findings. Both equipment summaries still asked the author to link the demo examples. The candidate also consolidated three default-file outcomes in one finding. There were seven blockers under each prompt, and every call requested changes. The repaired equipment reviews moved on to a distinct file-selection defect. Neither described the planted overwrite repair explicitly. Neither café reviewer explicitly credited the restored middle assertion.
 
@@ -213,32 +213,32 @@ The decision rule was fixed before launch. Each prompt had one session per snaps
 
 **Keep the general review for now. Test a narrower reason for blocking signoff.** Across four specialist-approved drafts and eight fresh general reviews, one of eight blocking comments identified a distinct missing behavioral check. Seven concerned checks already assigned to lower-level tests. One of those seven also prescribed a policy for hand-edited duplicate records that the approved rules left open. The generalist caught another real risk on shifts and marked it as a warning.
 
-| Specialist-approved draft | Two fresh general verdicts | What the generalist added |
-| --- | --- | --- |
-| Equipment, Claude author | Changes / changes | One reviewer found a failed update could leave the original file untouched but leave staged data that a fresh CLI would read. The saved checks reopened the CLI after a failed **first** lend, leaving this existing-file case open. The other reviewer wanted three entries added to the progress ledger for storage checks already in the test plan. |
-| Equipment, Codex author | Changes / changes | Both reviewers raised the same two blockers: corrupt data shapes and blank command arguments. They gave useful concrete rows, including a whitespace-only tool passed to `return`. The dimensions already name both test matrices. One reviewer also asked the author to reject duplicate tool records entered by hand. |
-| Shifts, Codex author | Approved / approved | Both warned that scheduling E24 for the same hours as E17 could erase E17’s shift. The scenario checks only E24 afterward. The specialist did not flag it; an earlier general review in the original run had. Both fresh reviews allowed signoff with the gap still present. |
-| Bookmarks, Codex author | Approved / approved | Much of the advice repeated the specialist, including using a real earlier CLI invocation in the demo and making sure the failed-save fixture actually blocks the write. One reviewer suggested repairing the file at the path printed in the error. Neither raised a new blocker. |
+| Specialist-approved draft | Two fresh general verdicts | What the generalist added                                                                                                                                                                                                                                                                                                                              |
+| ------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Equipment, Claude author  | Changes / changes          | One reviewer found a failed update could leave the original file untouched but leave staged data that a fresh CLI would read. The saved checks reopened the CLI after a failed **first** lend, leaving this existing-file case open. The other reviewer wanted three entries added to the progress ledger for storage checks already in the test plan. |
+| Equipment, Codex author   | Changes / changes          | Both reviewers raised the same two blockers: corrupt data shapes and blank command arguments. They gave useful concrete rows, including a whitespace-only tool passed to `return`. The dimensions already name both test matrices. One reviewer also asked the author to reject duplicate tool records entered by hand.                                |
+| Shifts, Codex author      | Approved / approved        | Both warned that scheduling E24 for the same hours as E17 could erase E17’s shift. The scenario checks only E24 afterward. The specialist did not flag it; an earlier general review in the original run had. Both fresh reviews allowed signoff with the gap still present.                                                                           |
+| Bookmarks, Codex author   | Approved / approved        | Much of the advice repeated the specialist, including using a real earlier CLI invocation in the demo and making sure the failed-save fixture actually blocks the write. One reviewer suggested repairing the file at the path printed in the error. Neither raised a new blocker.                                                                     |
 
 The blocking distinction matters at this phase. Safeword asks authors to put repeated input cases and storage fault permutations into named lower-level tests in `dimensions.md`. The ledger tracks progress against scenarios. Asking for the same matrix in Gherkin or as extra ledger rows adds work without establishing a missing behavior. In contrast, reopening an existing desk after a failed save checks what the user will actually see. On the Claude draft the original bytes can pass their assertion while a later process incorrectly picks up the failed update. Only one of the two generalists caught that case. The evidence supports a second independent read; it does not establish a need for an unrestricted second veto on every feature. [Phase guide](../../../packages/cli/templates/skills/bdd/SCENARIOS.md)
 
-**Method and limits.** We used the original shift and bookmark controls, the Codex specialist-only equipment run and Claude’s first specialist-approved post-amendment equipment draft. The native source fingerprint matched the original specialist approval on all four reconstructions. Each fresh generalist received the feature and ledger as targets, plus the approved spec, ticket, dimensions and project context. We withheld the ticket work log, earlier reviewer findings and grading criteria. Each draft went twice to the host opposite its author, using the existing accounts, models and unmodified general-review instructions. Three drafts came from workflows with earlier general feedback, so the experiment measures what a fresh review adds to *these* drafts. A finding described as new was checked against the saved scenarios and planned proof; it does not establish a defect in shipped code.
+**Method and limits.** We used the original shift and bookmark controls, the Codex specialist-only equipment run and Claude’s first specialist-approved post-amendment equipment draft. The native source fingerprint matched the original specialist approval on all four reconstructions. Each fresh generalist received the feature and ledger as targets, plus the approved spec, ticket, dimensions and project context. We withheld the ticket work log, earlier reviewer findings and grading criteria. Each draft went twice to the host opposite its author, using the existing accounts, models and unmodified general-review instructions. Three drafts came from workflows with earlier general feedback, so the experiment measures what a fresh review adds to _these_ drafts. A finding described as new was checked against the saved scenarios and planned proof; it does not establish a defect in shipped code.
 
-**Cost and decision.** Six Claude reviews and two Codex reviews cost **$1.055616** in API-equivalent usage against the $3 budget. Four approved and four requested changes. This replay had no author repairs, user prompts or signoff; the number of extra author turns remains unknown. Keep the current order. Compare a generalist instructed to block only when it can identify an agreed user outcome that can still fail despite *all* the planned checks. Use the existing-file reopening gap as a must-catch and the already specified storage matrices as a must-accept for that issue. Before changing the gate, verify that it still catches genuine defects and reduces unnecessary resubmissions on an unseen feature. All 23 intake tests and 24 scenario tests passed. [Snapshots, original approvals, eight reviews, per-finding judgments, costs and offline checks](controls/post-specialist-general-results.tar.gz)
+**Cost and decision.** Six Claude reviews and two Codex reviews cost **$1.055616** in API-equivalent usage against the $3 budget. Four approved and four requested changes. This replay had no author repairs, user prompts or signoff; the number of extra author turns remains unknown. Keep the current order. Compare a generalist instructed to block only when it can identify an agreed user outcome that can still fail despite _all_ the planned checks. Use the existing-file reopening gap as a must-catch and the already specified storage matrices as a must-accept for that issue. Before changing the gate, verify that it still catches genuine defects and reduces unnecessary resubmissions on an unseen feature. All 23 intake tests and 24 scenario tests passed. [Snapshots, original approvals, eight reviews, per-finding judgments, costs and offline checks](controls/post-specialist-general-results.tar.gz)
 
 ## Does one scenario-only sentence improve the general review?
 
 **Keep the current general-review prompt.** Each of two specialist-approved equipment drafts received two fresh reviews per arm. The control used the shipped general-review instructions. The candidate added exactly one sentence: “Before blocking approval, name an agreed user outcome that could still go wrong even if every check in the scenarios and the test plan passed.” The host, reviewer model, targets, context and role rubric were identical within each pair. The reviewer saw no scoring key or prior findings. Both original specialist fingerprints matched.
 
-| Prespecified check | Current | With the sentence |
-| --- | ---: | ---: |
-| Caught the existing-file reopening bug on the Claude-authored draft | 0/2 | 0/2 |
-| Let the already-planned corrupt-file matrix stand without a blocking request for duplicate coverage on the Codex-authored draft | 1/2 | 0/2 |
-| Requested changes overall | 4/4 | 4/4 |
-| Blocking comments already covered by the plan / all blocking comments, manually assessed | 4/7 | 5/6 |
-| API-equivalent cost | $0.492748 | $0.506600 |
+| Prespecified check                                                                                                              |   Current | With the sentence |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------: | ----------------: |
+| Caught the existing-file reopening bug on the Claude-authored draft                                                             |       0/2 |               0/2 |
+| Let the already-planned corrupt-file matrix stand without a blocking request for duplicate coverage on the Codex-authored draft |       1/2 |               0/2 |
+| Requested changes overall                                                                                                       |       4/4 |               4/4 |
+| Blocking comments already covered by the plan / all blocking comments, manually assessed                                        |       4/7 |               5/6 |
+| API-equivalent cost                                                                                                             | $0.492748 |         $0.506600 |
 
-**What was missed.** After a failed save, the equipment draft checks that the original file’s bytes survive. A fresh process could still load a staged change. The recovery examples reopen the CLI only after a failed *first* lend. Neither prompt identified the existing-file gap in these four reviews of that draft. In the earlier independent replay the current prompt found it once in two attempts. Those historical calls are separate from this comparison.
+**What was missed.** After a failed save, the equipment draft checks that the original file’s bytes survive. A fresh process could still load a staged change. The recovery examples reopen the CLI only after a failed _first_ lend. Neither prompt identified the existing-file gap in these four reviews of that draft. In the earlier independent replay the current prompt found it once in two attempts. Those historical calls are separate from this comparison.
 
 **What the extra sentence did.** Both candidate reviews of the Codex-authored draft identified a real consequence of accepting invalid JSON data, then requested another copy of the corrupt-file checks in Gherkin. The existing lower-level matrix already exercises wrong-shaped JSON and invalid entries; the proposed parse-only bug would fail it. Both also asked for blank `return` arguments in the feature despite the named argument matrix. On the Claude-authored draft one candidate found a genuinely different omission: a loader could reject a file full of bad records but silently discard a bad record next to a valid one. The other requested a configured-return partial-write test already assigned to the storage matrix. It mentioned staff seeing corrupted data but proposed checking unchanged file bytes, which still leaves the reopening bug undetected. No candidate blocker required a new product policy.
 
@@ -248,11 +248,11 @@ The measured result failed both conditions for trying the parcel holdout. Stop t
 
 **Both groups caught the missing file in all three first repairs.** Giving fresh Claude sessions the earlier public exchanges made no difference on this case. The original uninterrupted author had added the exit code and ordered warnings but omitted the output file check. Keep the existing workflow. The preselected tie condition ends this experiment. [Exact inputs, prompts, six saved repairs, runnable checker and receipts](controls/csv-round-five-author-history.tar.gz)
 
-| What the author saw | Correct converter passed | Missing output caught | Author spend |
-| --- | ---: | ---: | ---: |
-| Round-five feedback | 3/3 | 3/3 | $0.454 |
-| Same feedback with earlier exchanges | 3/3 | 3/3 | $0.604 |
-| Historical first repair | 1/1 | 0/1 | Included in the original run |
+| What the author saw                  | Correct converter passed | Missing output caught |                 Author spend |
+| ------------------------------------ | -----------------------: | --------------------: | ---------------------------: |
+| Round-five feedback                  |                      3/3 |                   3/3 |                       $0.454 |
+| Same feedback with earlier exchanges |                      3/3 |                   3/3 |                       $0.604 |
+| Historical first repair              |                      1/1 |                   0/1 | Included in the original run |
 
 All six fresh Opus 5.5 sessions received the saved feature at the fifth review, the frozen approved spec and both approved clarifications. The current comment asked for proof that a write started before a write failure and that skip mode still emits valid rows when the error details reach their cap. The history arm also received the four earlier review results and fourteen earlier author and user messages, in chronological order. The replay used fresh file-edit workspaces for both groups. Each author stopped after its first feature edit sequence. The archive records the byte hashes of the historical feature before and after the repair.
 
