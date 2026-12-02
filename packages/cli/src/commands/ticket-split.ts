@@ -171,6 +171,10 @@ function restoreSplit(cwd: string, split: Split, scratch: string): void {
 
 function applySplit(cwd: string, split: Split, journal: string, resuming: boolean): CliResult {
   const scratch = safePath(cwd, `${path.relative(cwd, journal)}.work`);
+  const discardJournal = () => {
+    rmSync(scratch, { recursive: true });
+    unlinkSync(journal);
+  };
   mkdirSync(scratch, { recursive: true });
   try {
     if (resuming) {
@@ -182,12 +186,10 @@ function applySplit(cwd: string, split: Split, journal: string, resuming: boolea
     reviewChildren(cwd, split);
   } catch (error) {
     restoreSplit(cwd, split, scratch);
-    rmSync(scratch, { recursive: true });
-    unlinkSync(journal);
+    discardJournal();
     throw error;
   }
-  rmSync(scratch, { recursive: true });
-  unlinkSync(journal);
+  discardJournal();
   return createResult({
     state: 'changed',
     findings: split.children.map(child => ({

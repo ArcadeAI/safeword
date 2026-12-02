@@ -42,3 +42,11 @@ From this ticket directory, replay the saved sessions without launching new auth
 ../../../scripts/dev python3 -B owner_reply_evidence.py --command-adoption --product-plan
 ../../../scripts/dev python3 -B owner_reply_evidence.py --command-adoption --product-plan --transfer
 ```
+
+## Refactor follow-up
+
+- [x] Consolidated the two copies of journal cleanup in `applySplit`. Success and completed rollback both remove the scratch directory before deleting the journal. A rollback conflict leaves both available for recovery. All 12 split-command tests passed before and after this extraction. [Regression tests](../../../packages/cli/tests/commands/ticket-split.test.ts)
+- [x] Kept journal validation independent of the list of files supplied by the journal. Combining those lists would weaken the check on which files a retry can change.
+- [x] Deferred reorganizing child preparation. Moving its entire loop would require passing the staging directory, approved rules, contract and ticket metadata through a new interface. The cleanup above needs none of that machinery.
+
+The diff audit found no dependency violations across 78 modules. CLI type checking, lint, both rebuilt plugin bundles, and all five generated-surface checks passed. Claude independently approved the extraction. Two existing messages could be clearer. A changed plan can still receive a retry hint, and a rollback conflict can obscure the original error. These are separate behavior changes.

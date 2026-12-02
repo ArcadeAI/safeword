@@ -95340,6 +95340,10 @@ function restoreSplit(cwd, split, scratch) {
 }
 function applySplit(cwd, split, journal, resuming) {
   const scratch = safePath2(cwd, `${path18.relative(cwd, journal)}.work`);
+  const discardJournal = () => {
+    rmSync25(scratch, { recursive: true });
+    unlinkSync11(journal);
+  };
   mkdirSync34(scratch, { recursive: true });
   try {
     if (resuming) {
@@ -95353,12 +95357,10 @@ function applySplit(cwd, split, journal, resuming) {
     reviewChildren(cwd, split);
   } catch (error) {
     restoreSplit(cwd, split, scratch);
-    rmSync25(scratch, { recursive: true });
-    unlinkSync11(journal);
+    discardJournal();
     throw error;
   }
-  rmSync25(scratch, { recursive: true });
-  unlinkSync11(journal);
+  discardJournal();
   return createResult({
     state: "changed",
     findings: split.children.map((child) => ({
