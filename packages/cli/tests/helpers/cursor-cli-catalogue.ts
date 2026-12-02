@@ -53,6 +53,27 @@ const cliRoot = nodePath.resolve(import.meta.dirname, '../..');
 const resourceDigest = (file: string): string =>
   createHash('sha256').update(readFileSync(file)).digest('hex');
 
+interface CursorReadSuccess {
+  content?: string;
+  contentBlobId?: string;
+  path?: string;
+  exceededLimit?: boolean;
+  readRange?: { startLine: number; endLine: number };
+}
+
+/** Large successful Cursor reads carry the content digest instead of inline text. */
+export function cursorReadContent(read: CursorReadSuccess | undefined, file: string): string {
+  if (!read) return '';
+  if (typeof read.content === 'string') return read.content;
+  if (read.path !== file || read.exceededLimit !== false) return '';
+  const bytes = readFileSync(file);
+  if (createHash('sha256').update(bytes).digest('base64') !== read.contentBlobId) return '';
+  const content = bytes.toString('utf8');
+  if (read.readRange?.startLine !== 1 || read.readRange.endLine !== content.split('\n').length)
+    return '';
+  return content;
+}
+
 /** Correlate the real hook decision with the native tool result and owned effect. */
 function assertReadinessEffect(
   decision: { permission: string; user_message?: string },
@@ -603,7 +624,7 @@ export class CursorCliCatalogueActor {
               tool_call?: {
                 readToolCall?: {
                   args?: { path?: string };
-                  result?: { success?: { content?: string } };
+                  result?: { success?: CursorReadSuccess };
                 };
               };
             };
@@ -611,7 +632,7 @@ export class CursorCliCatalogueActor {
             return (
               event.subtype === 'completed' &&
               read?.args?.path === file &&
-              matches(read.result?.success?.content ?? '')
+              matches(cursorReadContent(read.result?.success, file))
             );
           });
       assert.ok(
