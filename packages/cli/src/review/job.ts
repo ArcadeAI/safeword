@@ -161,6 +161,14 @@ function withRecordIntegrity(cwd: string, record: ReviewJobRecord): ReviewJobRec
   return { ...unsigned, integrity: recordIntegrity(cwd, unsigned) };
 }
 
+export function scenarioDecisionTag(cwd: string, content: string): string {
+  return createHmac('sha256', readOrCreateIntegrityKey())
+    .update(realpathSync.native(cwd))
+    .update('\0scenario-handoff\0')
+    .update(content)
+    .digest('hex');
+}
+
 /** Bind a completed CKWE2D replay to the same profile-owned review key. */
 export function retrospectiveCloseTag(cwd: string, content: string): string {
   return createHmac('sha256', readOrCreateIntegrityKey())
@@ -1597,6 +1605,23 @@ export function reviewJobWorkerInput(
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint,
   };
+}
+
+/** Authenticated scenario review attempts, including newer objections and unfinished jobs. */
+export function scenarioReviews(cwd: string, sources: readonly string[]) {
+  const directory = jobsDirectory(cwd);
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory)
+    .filter(name => isJobId(name.slice(0, -5)) && name.endsWith('.json'))
+    .map(name => readJob(cwd, name.slice(0, -5)))
+    .filter(
+      record =>
+        (record.kind === 'scenario-gate' || record.kind === 'quality-review') &&
+        record.targets.some(target =>
+          sources.includes(nodePath.relative(cwd, nodePath.resolve(cwd, target))),
+        ),
+    )
+    .toSorted((left, right) => left.started_at.localeCompare(right.started_at));
 }
 
 function latestJobId(cwd: string): string | undefined {

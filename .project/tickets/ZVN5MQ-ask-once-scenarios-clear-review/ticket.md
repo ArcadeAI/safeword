@@ -3,7 +3,7 @@ id: ZVN5MQ
 slug: ask-once-scenarios-clear-review
 type: feature
 phase: intake
-status: blocked
+status: in_progress
 scope:
   - Order authoring, independent review, repairs and human approval on the active scenario set.
   - Record the order of review clearance, product questions and approval prompts in Harbor.
@@ -19,7 +19,7 @@ parent: 4C04D5
 parent_job: scenario-approval.TBU1
 milestone: M1
 created: 2026-11-27T22:46:16.917Z
-last_modified: 2026-11-27T22:46:16.917Z
+last_modified: 2026-12-02T06:06:32.842Z
 ---
 
 # Ask users to approve scenarios after review clears
@@ -67,3 +67,8 @@ last_modified: 2026-11-27T22:46:16.917Z
 - 2026-11-29 The 14-scenario café checkpoint previously cleared on Codex. Claude obtained 23 general change requests, showed zero signoffs and stopped at $2.928682 before specialist review. Same 13/15 blind score and survivors. Hold rollout. [Writable Claude café trial](../../../experiments/harbor/scenario/repaired-cafe-scorecard.md#writable-claude-trial-on-the-repaired-café-draft).
 - 2026-11-29 Stopped full M1 trials. Codex demonstrated the approval and reopen flow. Resume M1 only for the targeted Claude handoff once the repaired version has two current independent approvals. Reviewer effectiveness is tracked under M2 in the parent epic.
 - 2026-12-01 Verified a writable Claude handoff after two fingerprint-matched archived approvals. One request appeared, reopening added zero, Harbor recorded one version-bound reply, and Claude acknowledged it. Native phase progression and fresh review convergence remain open. [Screens, receipt and limits](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#writable-replay-after-two-archived-approvals)
+- 2026-12-01 Fresh writable Claude trial on the verified M3 bundle. Codex rejected the first queue-status draft at depth 10. Claude repaired it and earned current specialist and general approvals. The final question appeared once, reopening added zero, and one simulated reply produced one native work-log acceptance with both full review IDs. The trial stopped in scenario-gate at $2.7728794. M1 stays blocked: two earlier visible requests followed a ticket edit that made general review stale, and the retrospective Stop hook prompted a repeat. Restoring only the ticket reproduced the freshness boundary before signoff and after logging acceptance. Later reuse of acceptance remains untested. [Trial, offline controls and evidence](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#fresh-claude-repair-and-native-acceptance).
+- 2026-12-01 Cleared the Claude evidence blocker in one writable trial. The specialist rejected a fresh draft, Claude repaired it, refreshed stale review and displayed one current request. Both reopens added zero requests, one reply recorded one native-format decision, and an active resume recovered it before planning. The seeded self-report surfaced after acceptance. Cost $1.5904684. Keep the experimental candidate for native integration. [Scorecard and captures](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#writable-candidate-with-one-visible-request).
+- 2026-12-01 Implemented the shared native handoff and both plugin adapters. Claude and Codex each showed one current request, added zero requests on two reopens, and recorded one work-log decision with both review IDs. Product replies passed through. Both installed runtimes recovered from interruption after the ticket rename. The late objection and two-ticket ownership controls passed. The terminal replay used signed fixture verdicts and scripted model responses at $0 additional spend. The earlier $1.5904684 writable Claude trial supplies the independent rejection and repair. [Native scorecard and captures](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#native-plugin-handoff-on-claude-and-codex).
+- 2026-12-01 Verified the final generated plugin bytes in clean Claude and Codex installs. All three M1 criteria have recorded evidence. The repository acceptance run passed all 602 scenarios. The ticket remains in progress because the broader verification found an OpenCode fixture timeout, a repository-wide Python type-check failure and two dependency advisories. [Verification and evidence limits](./verify.md).
+- 2026-12-01 Fixed the Claude reminder interrupting an approval after the session enters a linked worktree. The generated-plugin regression reproduced the interruption before the fix. Two terminal replays each showed one question, zero filing attempts before consent and one recorded decision. The independent implementation review approved the revised hooks. [Worktree evidence](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#claude-reminders-after-switching-worktrees).

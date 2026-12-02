@@ -45,6 +45,15 @@ function registerInternalCommands(program: Command): void {
   const hook = program
     .command(hookFamily.route, { hidden: hookFamily.visibility === 'hidden' })
     .description(hookFamily.description);
+  const scenarioHandoffDefinition = findCommandDefinition('hook scenario-handoff');
+  hook.command(scenarioHandoffDefinition.registration.syntax, { hidden: true }).action(async () => {
+    const { readFileSync } = await import('node:fs');
+    const { nativeScenarioEvent } = await import('../review/scenario-handoff.js');
+    const raw = readFileSync(0, 'utf8').trim();
+    if (!raw) return;
+    const event = JSON.parse(raw);
+    console.log(JSON.stringify(nativeScenarioEvent(event.cwd, event, 'claude')));
+  });
   const goLintDefinition = findCommandDefinition('hook go-lint');
   const goLintHook = hook.command(goLintDefinition.registration.syntax, { hidden: true });
   addDefinitionOptions(goLintHook, goLintDefinition);

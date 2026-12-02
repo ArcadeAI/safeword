@@ -81,6 +81,14 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/scenario-handoff.ts"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/prompt-timestamp.ts"
           }
         ]

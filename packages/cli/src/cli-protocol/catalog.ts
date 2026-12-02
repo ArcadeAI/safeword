@@ -1190,6 +1190,7 @@ const HIDDEN_COMMANDS: readonly CommandDefinition[] = [
     ...hidden('codex-hook', { syntax: 'codex-hook <event>' }),
     fixture: { argv: ['codex-hook', 'SessionStart'], environment: MACHINE_ENVIRONMENT },
   },
+  hidden('hook scenario-handoff', {}),
   hidden('hook go-lint', {
     commandOptions: [
       {
