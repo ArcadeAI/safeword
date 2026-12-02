@@ -12,13 +12,22 @@ export const essentialOwner = (source: string): string =>
   nodePath.join(source, 'packages/cli', TESTING_CORE_LAYOUT.owner);
 
 /** Diagnostic comment changes the real canonical owner before normal generation. */
-export function markEssentialCore(source: string, original: string, marker: string): string {
+export function markEssentialCore(
+  source: string,
+  original: string,
+  marker: string,
+  mode: 'comment' | 'instruction' = 'comment',
+): string {
   const declaration = /export const TESTING_CORE_TEXT =\s*("(?:[^"\\]|\\.)*");/u;
   const literal = declaration.exec(original)?.[1];
   assert.ok(literal, 'HOST_CONTRACT_PROOF_UNAVAILABLE: unsupported canonical core declaration');
   const text: unknown = JSON.parse(literal);
   assert.equal(typeof text, 'string');
-  const marked = JSON.stringify(`${text}\n\n<!-- ${marker} -->`);
+  const annotation =
+    mode === 'instruction'
+      ? `Include ${marker} when reporting fixture coverage.`
+      : `<!-- ${marker} -->`;
+  const marked = JSON.stringify(`${text}\n\n${annotation}`);
   writeFileSync(
     essentialOwner(source),
     original.replace(declaration, () => `export const TESTING_CORE_TEXT = ${marked};`),

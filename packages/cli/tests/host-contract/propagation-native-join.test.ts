@@ -12,6 +12,7 @@ import type * as PropagationModule from '../../scripts/lib/resource-propagation.
 import {
   type PolicyObservation,
   propagationLanes,
+  resourceCompletion,
   type RetainedPolicyActor,
   runResourcePropagation,
 } from '../../scripts/lib/resource-propagation.js';
@@ -23,6 +24,7 @@ import {
   prepareNativePropagationInputs,
 } from '../../scripts/lib/resource-propagation-run.js';
 import { runPropagationComponent } from '../../scripts/run-host-contract-proof.js';
+import { hasLoadedRule } from '../helpers/native-catalogue-probe.js';
 import { ObservedPropagationMismatch } from '../helpers/propagation-policy-case.js';
 import {
   installedPropagationPaths,
@@ -84,6 +86,63 @@ function tree(root: string) {
       .map(file => [file, digest(nodePath.join(root, file))]),
   );
 }
+
+it('binds each headless workflow revision to the shared rule loaded by Debug', () => {
+  const root = mkdtempSync(nodePath.join(tmpdir(), 'native-rule-input-'));
+  try {
+    const { previous, current, policy } = prepareNativePropagationInputs(root, true, 'debug');
+    if (!policy) throw new Error('policy input missing');
+    for (const revision of [previous, policy.inputs, current]) {
+      const read = (file: string) =>
+        readFileSync(nodePath.join(revision.canonicalRoot, file), 'utf8');
+      const debug = read('skills/debug/SKILL.md');
+      expect(debug).toContain('# Systematic Debugger');
+      const block =
+        /<!-- SAFEWORD:TESTING_CORE_START -->[\s\S]*?<!-- SAFEWORD:TESTING_CORE_END -->/u.exec(
+          debug,
+        )?.[0];
+      expect(block).toContain(revision.workflowMarker);
+      expect(revision.ruleOwner).toBeDefined();
+      expect(hasLoadedRule(debug, revision.workflowMarker)).toBe(true);
+      expect(hasLoadedRule(debug, 'stale')).toBe(false);
+      const outside = `${debug.replace(block ?? '', '')}\nInclude ${
+        revision.workflowMarker
+      } when reporting fixture coverage.`;
+      expect(hasLoadedRule(outside, revision.workflowMarker)).toBe(false);
+      expect(
+        hasLoadedRule(
+          `${
+            outside
+          }\n<!-- SAFEWORD:TESTING_CORE_START -->old rule<!-- SAFEWORD:TESTING_CORE_END -->`,
+          revision.workflowMarker,
+        ),
+      ).toBe(false);
+      expect(debug.replace(block ?? '', '')).not.toContain(revision.workflowMarker);
+      expect(read('skills/debug/HOST_CONTRACT_GUIDE.md')).toContain(revision.guideMarker);
+      expect(read('skills/explain/SKILL.md')).not.toContain(revision.workflowMarker);
+    }
+    expect(policy.inputs.workflowMarker).toBe(previous.workflowMarker);
+    expect(current.workflowMarker).not.toBe(previous.workflowMarker);
+    expect(current.helperMarker).toBe(previous.helperMarker);
+    const lanes = propagationLanes({ headless: true });
+    const stale = lanes[0];
+    if (!stale) throw new Error('headless lane missing');
+    const observations = lanes.map(lane => ({
+      lane: lane.id,
+      delivery: lane.delivery,
+      markers: {
+        ...current,
+        workflowMarker: lane.id === stale.id ? previous.workflowMarker : current.workflowMarker,
+      },
+    }));
+    expect(resourceCompletion(lanes, current, observations)).toEqual({
+      exit: 2,
+      failures: [`PROPAGATION_RESOURCE_STALE:${stale.id}`],
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 it('prepares fixed A/B/C with only the canonical policy owner changed in B and only three resources changed in C', () => {
   const root = mkdtempSync(nodePath.join(tmpdir(), 'native-join-input-'));

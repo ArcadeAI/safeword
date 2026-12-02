@@ -18,7 +18,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the normal derivation and conformance entry point runs without a host list
       Then Claude Code, Codex, Cursor, and OpenCode V2 each reject that ticket through the shared verification decision
 
-    @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode
+    @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @headless-native-evidence
     Scenario: One shared skill change reaches every applicable agent
       Given each supported exact-version installed runtime lane loads the previous revision of a canonical Safeword skill
       And both CLI and TUI runtime lanes are included for OpenCode V2

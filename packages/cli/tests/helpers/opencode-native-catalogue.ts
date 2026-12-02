@@ -11,8 +11,10 @@ import { OPENCODE_V2_PLUGIN_LAYOUT } from '../../src/schema.js';
 import { assertMatchingTree } from './codex-plugin-package.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
+  hasLoadedRule,
   type NativeCatalogueProbe,
   observedCatalogueMarkers,
   reconcileNativeCatalogueProbe,
@@ -191,7 +193,7 @@ export class OpenCodeNativeCatalogueActor {
     private readonly inputs?: CanonicalCatalogueInputs,
   ) {
     this.source = mkdtempSync(nodePath.join(fixture.runsDirectory, 'opencode-catalogue-'));
-    this.workflow = entrypoint === 'command' ? 'bdd' : 'explain';
+    this.workflow = entrypoint === 'command' ? 'bdd' : catalogueSkill(inputs);
     this.argument = `ARGUMENT_${nodePath.basename(this.source)}`;
   }
 
@@ -216,15 +218,23 @@ export class OpenCodeNativeCatalogueActor {
     return modelConfig;
   }
 
+  private hasExpectedWorkflow(content: unknown, marker: string): content is string {
+    if (typeof content !== 'string' || !content.includes(marker)) return false;
+    if (this.inputs?.ruleOwner)
+      assert.ok(hasLoadedRule(content, marker), 'NATIVE_OPENCODE_SHARED_RULE_MISSING');
+    return true;
+  }
+
   private skillReply(
     request: NativeModelRequest,
     candidate: string,
     probe: NativeCatalogueProbe,
   ): NativeModelReply {
     const results = request.messages?.filter(message => message.role === 'tool') ?? [];
-    if (results.length === 0) return { tool: { name: 'skill', input: { id: 'safeword-explain' } } };
+    if (results.length === 0)
+      return { tool: { name: 'skill', input: { id: `safeword-${this.workflow}` } } };
     const loaded = results[0]?.content;
-    if (typeof loaded !== 'string' || !loaded.includes(probe.workflowMarker)) return {};
+    if (!this.hasExpectedWorkflow(loaded, probe.workflowMarker)) return {};
     try {
       const commands = commandsFromNativeSkill(loaded, candidate, this.workflow);
       if (results.length === 1) return { tool: { name: 'read', input: { path: commands.guide } } };
@@ -453,7 +463,7 @@ export class OpenCodeNativeCatalogueActor {
         prompt:
           this.entrypoint === 'command'
             ? this.argument
-            : 'Invoke only the installed safeword-explain workflow, its declared guide, and its exact packaged helper.',
+            : `Invoke only the installed safeword-${this.workflow} workflow, its declared guide, and its exact packaged helper.`,
       };
     });
   }
@@ -654,7 +664,7 @@ export class OpenCodeNativeCatalogueActor {
       nodePath.isAbsolute(this.candidate),
       'HOST_CONTRACT_PROOF_UNAVAILABLE: installed OpenCode candidate missing',
     );
-    return installedPropagationPaths(this.candidate, 'portable');
+    return installedPropagationPaths(this.candidate, 'portable', undefined, this.workflow);
   }
 
   assertPackagedResult(): void {
@@ -676,7 +686,7 @@ export class OpenCodeNativeCatalogueActor {
           },
       );
     const invocations = observations.filter(
-      row => row.tool === 'skill' && row.input?.id === 'safeword-explain',
+      row => row.tool === 'skill' && row.input?.id === `safeword-${this.workflow}`,
     );
     if (this.entrypoint === 'skill')
       assert.equal(

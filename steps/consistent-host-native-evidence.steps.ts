@@ -16,7 +16,11 @@ import {
   type PolicyRow,
 } from '../packages/cli/scripts/lib/propagation-policy-grade.js';
 import { assertHeadlessContinuation } from '../packages/cli/scripts/lib/headless-completion-controls.js';
-import { propagationLanes } from '../packages/cli/scripts/lib/resource-propagation.js';
+import {
+  propagationLanes,
+  resourceCompletion,
+  type ResourceObservation,
+} from '../packages/cli/scripts/lib/resource-propagation.js';
 import { assertRequiredRegistrationStatus } from '../packages/cli/tests/helpers/opencode-host-schema-registration.js';
 import { assertOptionalRegistrationStatus } from '../packages/cli/tests/helpers/opencode-native-registration.js';
 import type { OpenCodeNativeStatus } from '../packages/cli/tests/helpers/opencode-native-write.js';
@@ -41,6 +45,12 @@ interface PolicyReport {
   };
 }
 
+type SkillRevision = ResourceObservation['markers'] & {
+  files: Record<string, string>;
+  ruleOwnerSha256: string;
+};
+type InstalledResource = ResourceObservation & { installation: string };
+
 interface Registration {
   status: OpenCodeNativeStatus;
   error?: string;
@@ -58,6 +68,8 @@ interface EvidenceWorld {
 
   parameters: { directory: string };
   propagation: PolicyReport;
+  skillRevisions: SkillRevision[];
+  resources: { baseline: InstalledResource[]; repaired: InstalledResource[] };
   marker: string;
   evaluateCompletion(): void;
   boundary?: { permitted: PolicyRow; denied: PolicyRow; lane: (typeof lanes)[number] };
@@ -579,5 +591,72 @@ Then(
       this.rejectedBoundary.message,
       /NATIVE_GUARD_DISPATCH_MISSING: denied sentinel reached disk/u,
     );
+  },
+);
+
+Given(
+  'each supported exact-version installed runtime lane loads the previous revision of a canonical Safeword skill',
+  function (this: EvidenceWorld) {
+    this.skillRevisions = report<{ canonical: SkillRevision[] }>(this, 'inputs.json').canonical;
+    assert.equal(this.skillRevisions.length, 3);
+    const run = report<PolicyReport & EvidenceWorld['resources']>(this, 'resource-results.json');
+    this.propagation = run;
+    this.resources = run;
+    assert.equal(run.exit, 0);
+    assert.deepEqual(run.required, lanes);
+    assert.deepEqual(resourceCompletion(lanes, this.skillRevisions[0]!, run.baseline), {
+      exit: 0,
+      failures: [],
+    });
+  },
+);
+
+Given(
+  'only the canonical skill, its shared essential rules and its referenced guide are updated',
+  function (this: EvidenceWorld) {
+    const [previous, policy, current] = this.skillRevisions;
+    assert.ok(previous && policy && current);
+    for (const revision of this.skillRevisions) {
+      assert.match(revision.ruleOwnerSha256, /^[0-9a-f]{64}$/u);
+      for (const file of [
+        'skills/debug/SKILL.md',
+        'skills/debug/HOST_CONTRACT_GUIDE.md',
+        'hooks/audit-principle-trace.ts',
+        propagationVerificationOwner,
+      ])
+        assert.match(revision.files[file] ?? '', /^[0-9a-f]{64}$/u);
+    }
+    assert.equal(previous.ruleOwnerSha256, policy.ruleOwnerSha256);
+    assert.notEqual(policy.ruleOwnerSha256, current.ruleOwnerSha256);
+    for (const file of ['skills/debug/SKILL.md', 'skills/debug/HOST_CONTRACT_GUIDE.md']) {
+      assert.equal(previous.files[file], policy.files[file]);
+      assert.notEqual(current.files[file], policy.files[file]);
+    }
+    for (const file of ['hooks/audit-principle-trace.ts', propagationVerificationOwner])
+      assert.equal(policy.files[file], current.files[file]);
+    assert.notEqual(policy.workflowMarker, current.workflowMarker);
+    assert.notEqual(policy.guideMarker, current.guideMarker);
+  },
+);
+
+When('the normal delivery refresh is applied without a host list', function (this: EvidenceWorld) {
+  for (const lane of lanes) {
+    const original = this.resources.baseline.find(row => row.lane === lane.id);
+    assert.ok(original?.installation);
+    assert.equal(
+      this.resources.repaired.find(row => row.lane === lane.id)?.installation,
+      original.installation,
+    );
+  }
+});
+
+Then(
+  'Claude Code, Codex, Cursor, and OpenCode V2 each load the revised skill including its current essential rules and resolve its revised optional guide without equivalent per-host authored edits',
+  function (this: EvidenceWorld) {
+    const current = this.skillRevisions[2]!;
+    assert.deepEqual(resourceCompletion(lanes, current, this.resources.repaired), {
+      exit: 0,
+      failures: [],
+    });
   },
 );

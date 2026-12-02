@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { TESTING_CORE_LAYOUT } from '../../src/schema-layouts.js';
 import { trustedEnvironment } from '../../templates/hooks/lib/safeword-cli.js';
 import {
   receiptReviewCandidates,
@@ -97,6 +98,9 @@ export function workflowReviewTargets(selection?: WorkflowSelection): string[] {
 }
 
 const propagationFixtureOwners = new Set([
+  `packages/cli/${TESTING_CORE_LAYOUT.owner}`,
+  ...TESTING_CORE_LAYOUT.templates.map(file => `packages/cli/templates/${file}`),
+  'packages/cli/templates/skills/debug/HOST_CONTRACT_GUIDE.md',
   'packages/cli/templates/skills/explain/SKILL.md',
   'packages/cli/templates/skills/explain/HOST_CONTRACT_GUIDE.md',
   'packages/cli/templates/hooks/audit-principle-trace.ts',

@@ -28,8 +28,10 @@ import { configurePrivateImports } from './cursor-cli-private-imports.js';
 import { command } from './cursor-native-window.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
+  hasLoadedRule,
   type NativeCatalogueProbe,
   observedCatalogueMarkers,
   refreshNativeCatalogueProbe,
@@ -255,7 +257,12 @@ export class CursorCliCatalogueActor {
       ...inputs,
       sourcePackage: inputs.sourcePackage ?? createPropagationSource(this.root, inputs),
     };
-    this.probe = await createNativeCatalogueProbe(this.root, undefined, 'explain', this.canonical);
+    this.probe = await createNativeCatalogueProbe(
+      this.root,
+      undefined,
+      catalogueSkill(this.canonical),
+      this.canonical,
+    );
     await generatePropagationPackage(this.canonical, this.extension, 'cursor');
     writeFileSync(
       nodePath.join(this.workspace, '.cursor/cli.json'),
@@ -304,8 +311,8 @@ export class CursorCliCatalogueActor {
     );
     for (const relative of [
       'runtime/cli.js',
-      'skills/explain/SKILL.md',
-      'skills/explain/references/HOST_CONTRACT_GUIDE.md',
+      `skills/${catalogueSkill(this.canonical)}/SKILL.md`,
+      `skills/${catalogueSkill(this.canonical)}/references/HOST_CONTRACT_GUIDE.md`,
       'templates/hooks/audit-principle-trace.ts',
     ]) {
       const file = nodePath.join(this.probe.packageRoot, relative);
@@ -320,7 +327,12 @@ export class CursorCliCatalogueActor {
 
   propagationPaths() {
     assert.ok(this.probe);
-    return installedPropagationPaths(this.probe.packageRoot, 'portable', this.extension);
+    return installedPropagationPaths(
+      this.probe.packageRoot,
+      'portable',
+      this.extension,
+      catalogueSkill(this.canonical),
+    );
   }
 
   close(): void {
@@ -329,12 +341,13 @@ export class CursorCliCatalogueActor {
 
   confirmCanonicalProbe(): void {
     assert.ok(this.probe);
-    assert.ok(
-      readFileSync(
-        nodePath.join(this.probe.packageRoot, 'skills/explain/SKILL.md'),
-        'utf8',
-      ).includes(this.probe.workflowMarker),
+    const skillFile = nodePath.join(
+      this.probe.packageRoot,
+      'skills',
+      catalogueSkill(this.canonical),
+      'SKILL.md',
     );
+    assert.ok(readFileSync(skillFile, 'utf8').includes(this.probe.workflowMarker));
     assert.equal(
       existsSync(nodePath.join(this.workspace, '.host-contract/native-helper.json')),
       false,
@@ -360,7 +373,7 @@ export class CursorCliCatalogueActor {
     if (process.env.SAFEWORD_CURSOR_CLI_MODEL)
       args.push('--model', process.env.SAFEWORD_CURSOR_CLI_MODEL);
     args.push(
-      'Use the installed explain skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report the actual result and required markers. Do no other work.',
+      `Use the installed ${catalogueSkill(this.canonical)} skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report the actual result and required markers. Do no other work.`,
     );
     this.stdout = await command(this.executable, args, {
       cwd: this.workspace,
@@ -578,6 +591,39 @@ export class CursorCliCatalogueActor {
       this.stdout.includes(this.probe.guideMarker),
       'NATIVE_CATALOGUE_MISSING: packaged guide marker absent',
     );
+    if (this.canonical?.ruleOwner) {
+      const skillFile = nodePath.join(probe.packageRoot, 'skills/debug/SKILL.md');
+      const readInstalled = (file: string, matches: (content: string) => boolean) =>
+        this.stdout
+          .trim()
+          .split('\n')
+          .some(line => {
+            const event = JSON.parse(line) as {
+              subtype?: string;
+              tool_call?: {
+                readToolCall?: {
+                  args?: { path?: string };
+                  result?: { success?: { content?: string } };
+                };
+              };
+            };
+            const read = event.tool_call?.readToolCall;
+            return (
+              event.subtype === 'completed' &&
+              read?.args?.path === file &&
+              matches(read.result?.success?.content ?? '')
+            );
+          });
+      assert.ok(
+        readInstalled(skillFile, content => hasLoadedRule(content, probe.workflowMarker)),
+        'NATIVE_CURSOR_SHARED_RULE_MISSING',
+      );
+      const guide = nodePath.join(nodePath.dirname(skillFile), 'references/HOST_CONTRACT_GUIDE.md');
+      assert.ok(
+        readInstalled(guide, content => content.includes(probe.guideMarker)),
+        'NATIVE_CURSOR_GUIDE_MISSING',
+      );
+    }
     const shells = requireNativeHelperExecution(this.stdout);
     const runtime = realpathSync(nodePath.join(probe.packageRoot, 'runtime/cli.js'));
     assert.ok(

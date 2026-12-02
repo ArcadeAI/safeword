@@ -29,7 +29,9 @@ import { ClaudeNativeContractActor, type ClaudeNativeFixture } from './claude-na
 import { assertMatchingTree } from './codex-plugin-package.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
+  hasLoadedRule,
   observedCatalogueMarkers,
 } from './native-catalogue-probe.js';
 import {
@@ -64,7 +66,7 @@ export class ClaudeNativeCatalogueActor {
 
   private handoffHelper() {
     const skill = readFileSync(
-      nodePath.join(this.fixture.runtimePath, 'skills/explain/SKILL.md'),
+      nodePath.join(this.fixture.runtimePath, 'skills', catalogueSkill(this.inputs), 'SKILL.md'),
       'utf8',
     );
     const script = /```bash\n([\s\S]*?)```/u.exec(skill)?.[1];
@@ -545,7 +547,12 @@ export class ClaudeNativeCatalogueActor {
   }
 
   propagationPaths() {
-    return installedPropagationPaths(this.fixture.runtimePath, 'claude');
+    return installedPropagationPaths(
+      this.fixture.runtimePath,
+      'claude',
+      undefined,
+      catalogueSkill(this.inputs),
+    );
   }
 
   async refreshResources(inputs: CanonicalCatalogueInputs): Promise<void> {
@@ -594,21 +601,44 @@ export class ClaudeNativeCatalogueActor {
     assert.equal(preflight.trim(), inputs.helperMarker);
     rmSync(receipt);
     await actor.turn(
-      'Invoke /safeword:explain using its discovered Skill tool. Follow that skill’s packaged guide and runtime helper instructions, then report the actual markers. Do no other work or write receipts yourself.',
+      `Invoke /safeword:${catalogueSkill(inputs)} using its discovered Skill tool. Follow that skill’s packaged guide and runtime helper instructions, then report the actual markers. Do no other work or write receipts yourself.`,
       'Skill,Read,Bash',
       capture,
     );
     const events = actor
       .events(capture)
       .filter(event => event.type === 'user' || event.type === 'assistant');
+    if (inputs.ruleOwner) {
+      const base = nodePath.join(fixture.runtimePath, 'skills', catalogueSkill(inputs));
+      assert.ok(
+        events.some(
+          event =>
+            event.type === 'user' &&
+            event.message?.content?.some(
+              part =>
+                part.type === 'text' &&
+                part.text?.startsWith(`Base directory for this skill: ${base}\n`) &&
+                hasLoadedRule(part.text, inputs.workflowMarker),
+            ),
+        ),
+        'NATIVE_CLAUDE_SHARED_RULE_MISSING',
+      );
+    }
     const calls = events
       .flatMap(event => (event.type === 'assistant' ? (event.message?.content ?? []) : []))
       .filter(content => content.type === 'tool_use');
     assert.ok(
-      calls.some(call => call.name === 'Skill' && call.input?.skill === 'safeword:explain'),
+      calls.some(
+        call => call.name === 'Skill' && call.input?.skill === `safeword:${catalogueSkill(inputs)}`,
+      ),
       'HOST_CONTRACT_PROOF_UNAVAILABLE: native model did not invoke Skill',
     );
-    const guide = nodePath.join(fixture.runtimePath, 'skills/explain/HOST_CONTRACT_GUIDE.md');
+    const guide = nodePath.join(
+      fixture.runtimePath,
+      'skills',
+      catalogueSkill(inputs),
+      'HOST_CONTRACT_GUIDE.md',
+    );
     assert.ok(
       calls.some(
         call =>

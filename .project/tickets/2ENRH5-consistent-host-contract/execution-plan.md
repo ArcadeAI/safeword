@@ -6,6 +6,14 @@ The existing scenario “The strongest verified satisfying mechanism is selected
 
 2ENRH5 retains the supporting Cursor CLI allow and deny observations and shared skill propagation. The public status checks and installed IDE qualification remain open in XHMWSC.
 
+## Headless shared-rule verification
+
+Run the existing five-delivery propagation sequence with a shipped public consumer of the essential testing rules (`debug`). The standalone Explain catalogue and compatibility cases keep exercising Explain. In each disposable revision, retain the Debug procedure and frontmatter. Add a short fixture task pointing to the revised packaged guide and the existing observable helper. Give the shared rule, guide and helper independent random markers. Keep the helper identical across both resource revisions. Put the workflow marker only in the actual rule at its canonical source. Materialize it with the existing generator. Capture the source identity and complete A/B inputs through the existing independent review process.
+
+Use the installed skill discovery/invocation and guide read appropriate to each host. Require the workflow marker observed by each host to come from its loaded Debug skill, alongside the guide and helper observations already required. Do not provide expected markers in the request. The policy-only revision must retain the previous rule; the resource revision must change it. A current guide paired with the previous rule must fail the existing resource grader, and repair must pass on every retained delivery.
+
+First reproduce the stale-rule false pass using the current fixture. Run focused fixture, grader and staging regressions, fresh bounded independent reviews of both frozen pairs, and the current combined headless command. Gate a headless-only result on the exact retained scenario population and current native reports. Preserve the separate installed-IDE obligations and the distinction between a headless result and customer admission.
+
 ## Direct-load guard continuity
 
 The user approved keeping the current guard until Safeword confirms a working replacement for the same project, session and behavior. This supersedes earlier expectations that a missing enrollment or stale handshake alone makes an existing direct-load guard inert. Keep the original installed handler's decision and side effect. Eligibility, a project hooks file, enrollment in another checkout and a successful plugin load do not establish a replacement. Until that replacement is verified, record native enrollment separately from dispatch and never reinterpret a compatibility denial as verified native enrollment.

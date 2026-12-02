@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
+import { TESTING_CORE_LAYOUT } from '../../src/schema-layouts.js';
 import { VERSION } from '../../src/version.js';
 import { command } from './cursor-native-window.js';
 import { createCursorProjectSource } from './cursor-project-catalogue.js';
@@ -16,9 +17,10 @@ export function installedPropagationPaths(
   root: string,
   layout: 'portable' | 'claude' | 'project',
   policyRoot = root,
+  skillName = 'explain',
 ) {
   const hooks = { portable: 'templates/hooks', claude: 'runtime/hooks', project: 'hooks' }[layout];
-  const skill = nodePath.join(root, 'skills/explain');
+  const skill = nodePath.join(root, 'skills', skillName);
   return {
     resources: [
       nodePath.join(skill, 'SKILL.md'),
@@ -62,7 +64,7 @@ export function requirePropagationVerificationMarker(
 export function createPropagationSource(
   directory: string,
   inputs: CanonicalCatalogueInputs,
-  skill = 'explain',
+  skill = inputs.ruleOwner ? 'debug' : 'explain',
 ) {
   const repo = nodePath.join(directory, 'source');
   const packages = nodePath.join(repo, 'packages');
@@ -92,6 +94,7 @@ export function synchronizePropagationSource(inputs: CanonicalCatalogueInputs): 
   // One shared preparation before every normal bundler: resources and runtime
   // must consume the same canonical revision, including subsequent mutations.
   cpSync(inputs.canonicalRoot, nodePath.join(source, 'templates'), { recursive: true });
+  if (inputs.ruleOwner) cpSync(inputs.ruleOwner, nodePath.join(source, TESTING_CORE_LAYOUT.owner));
   return source;
 }
 
