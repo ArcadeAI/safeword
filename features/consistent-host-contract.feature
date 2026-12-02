@@ -139,24 +139,24 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When release evidence is evaluated for its claimed enforcement
       Then the claim is rejected as missing runtime proof
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Evidence from a different host version cannot satisfy the required target
       Given the required target is Cursor 3.29.9 but the stored native plugin conformance receipt names a different host version
       When required completion evidence is evaluated
       Then the plugin claim is rejected with missing Cursor 3.29.9 evidence identified
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Manual host observation cannot count as an automated check
       Given Cursor 3.29.9 IDE native plugin behavior has a successful manual observation with its tested boundary recorded
       When that observation is submitted as automated conformance evidence
       Then the automated claim is rejected and the observation remains labeled manual with its exact version and boundary
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Failed required target execution cannot be replaced silently
       Given required Cursor 3.29.9 native plugin conformance failed with its failed run recorded
       When Safeword evaluates required plugin completion evidence
       Then the Cursor 3.29.9 plugin claim remains unmet with its failed run identified and no substitute version selected
-
+    @cursor-ide-qualification
     Scenario: Applicable automated target evidence satisfies the plugin claim
       Given required Cursor 3.29.9 IDE native plugin conformance passed automatically through the installed package
       And its current package identity, trust configuration, registration, and claimed guard boundaries match that evidence
@@ -165,7 +165,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.TBU1.R1
   Rule: consistent-host-contract.TBU1.R1 — Host adaptation preserves the promised outcome
-
+    @headless-cursor-cli-support
     Scenario: The strongest verified satisfying mechanism is selected
       Given two available mechanisms satisfy a behavior and shared policy ranks the second-discovered mechanism above the first
       When Safeword adapts the behavior to the selected host

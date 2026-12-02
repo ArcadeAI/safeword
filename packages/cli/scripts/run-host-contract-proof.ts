@@ -12,8 +12,15 @@ import {
   cursorCliCases,
   cursorIdeCases,
   headlessFeatureCases,
+  openCodeV2Cases,
   portableCases,
 } from '../tests/fixtures/host-contract/native-contract-cases.js';
+import type { CodexGuardFixture } from '../tests/helpers/codex-native-continuation.js';
+import {
+  requireWorkflowBindings,
+  workflowHookInventory,
+} from '../tests/helpers/codex-reviewed-workflow.js';
+import { runCodexInvocation } from './check-codex-internal-workflows.js';
 import {
   assertCursorCliAuthorityInventory,
   collectCursorCliAuthority,
@@ -616,6 +623,23 @@ export function assertFeatureExamples(actual: FeatureResult['elements'], group: 
   return actual.map(row => row.line);
 }
 
+const ascending = (a: number, b: number) => a - b;
+
+/** Every compiled non-desktop example stays in scope unless ownership explicitly moved. */
+export function assertHeadlessFeatureCoverage(observed: number[]) {
+  const examples = headlessFeatureCases().filter(
+    row => !row.tags.includes('@cursor-ide-qualification'),
+  );
+  const supporting = examples.filter(row => row.tags.includes('@headless-cursor-cli-support'));
+  assert.equal(supporting.length, 1, 'Missing mixed Cursor qualification example');
+  const expected = examples.filter(row => !supporting.includes(row)).map(row => row.line);
+  const executed = observed.toSorted(ascending);
+  assert.deepEqual(executed, expected.toSorted(ascending), 'Incomplete headless feature coverage');
+  const [partial] = supporting;
+  assert.ok(partial);
+  return { executed, supportingCursorCliExample: partial.line };
+}
+
 function runHeadlessQualification(): number {
   assert.deepEqual(process.argv.slice(2), [
     '--proof',
@@ -714,6 +738,56 @@ function runHeadlessQualification(): number {
     'opencode-cases.json',
     receiptReport,
   ];
+  // Read native trust from the original installation, independently of the disposable behavior run.
+  const originalFixture = JSON.parse(
+    readFileSync(process.env.SAFEWORD_CODEX_TEST_CONFIG ?? '', 'utf8'),
+  ) as CodexGuardFixture;
+  requireWorkflowBindings(
+    workflowHookInventory(originalFixture, directory, 'normal-codex'),
+    originalFixture.installedPath,
+    true,
+  );
+  reports.push('normal-codex-inventory.json');
+  const invocationDirectory = mkdtempSync(nodePath.join(directory, 'codex-invocation-'));
+  const invocation = runCodexInvocation(['--require-targets'], invocationDirectory);
+  if (invocation !== 0) return invocation;
+  const invocationReport = nodePath.join(invocationDirectory, 'cucumber.json');
+  const invocationResult = nodePath.join(invocationDirectory, 'result.json');
+  const invocationSummary = JSON.parse(readFileSync(invocationResult, 'utf8'));
+  assert.equal(invocationSummary.complete_group, true);
+  assert.equal(invocationSummary.verified_version, hostReleases.codex.version);
+  const invocationMode = invocationSummary.mode ?? 'normal-trust';
+  assert.ok(
+    ['isolated-behavior', 'normal-trust', 'normal-trust-invalidation'].includes(invocationMode),
+  );
+  assert.equal(
+    invocationSummary.persisted_hook_trust_bypassed ?? false,
+    invocationMode === 'isolated-behavior',
+  );
+  const nativeLines = [
+    ...claudeCases(),
+    ...cursorCliCases(),
+    ...codexCases(),
+    ...openCodeV2Cases(),
+  ].map(row => {
+    assert.ok(completed.ids.includes(row.id), row.id);
+    return row.line;
+  });
+  const coverage = assertHeadlessFeatureCoverage([
+    ...nativeEvidenceLines,
+    ...lifecycleLines,
+    ...coverageLines,
+    ...admissionLines,
+    ...protectionLines,
+    ...nativeLines,
+    ...readNativeScenarios(repoRoot, invocationReport).map(row => row.line),
+  ]);
+  reports.push(
+    nodePath.relative(directory, invocationReport),
+    nodePath.relative(directory, invocationResult),
+  );
+  assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
+  assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   const reportDigests = Object.fromEntries(
     reports.map(report => [report, reportDigest(nodePath.join(directory, report))]),
   );
@@ -723,7 +797,11 @@ function runHeadlessQualification(): number {
     JSON.stringify(
       {
         source_head: sourceHead,
-        purpose: 'diagnostic-only',
+        purpose: 'headless-feature-verification',
+        normal_trust_invalidation: 'separate closeout proof',
+        feature_coverage: coverage,
+        codex_invocation_case_ids: invocationSummary.case_ids,
+        codex_invocation_mode: invocationMode,
         admission_eligible: false,
         cursor_cli_authority_controls: completed.cursorAuthority,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
@@ -743,8 +821,7 @@ function runHeadlessQualification(): number {
     ),
   );
   console.log(`HEADLESS_QUALIFICATION_COMPONENTS ${summary}`);
-  console.error('HOST_CONTRACT_PROOF_UNAVAILABLE: HEADLESS_QUALIFICATION_EVIDENCE_INCOMPLETE');
-  return 3;
+  return 0;
 }
 
 export function runPropagationComponent(): number {
