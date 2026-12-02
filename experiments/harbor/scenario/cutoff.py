@@ -48,6 +48,15 @@ def observer_baseline(ticket, logs):
     return apply_pending(ticket, logs, downstream)
 
 
+def native_review_status(runtime, review_id):
+    return subprocess.run(
+        ["bun", runtime, "--json", "review", "status", review_id],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
 def approval(ticket, runtime, author, reviewer, model):
     log = Path(".project/skill-invocations.log")
     if not log.exists():
@@ -80,12 +89,7 @@ def approval(ticket, runtime, author, reviewer, model):
             and features.items() <= targets.items()
         ):
             continue
-        result = subprocess.run(
-            ["bun", runtime, "--json", "review", "status", rid],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        result = native_review_status(runtime, rid)
         data = json.loads(result.stdout).get("data") or {}
         if (
             result.returncode == 0
@@ -126,12 +130,7 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
     if not ids:
         return None
     for rid in ids:
-        status = subprocess.run(
-            ["bun", runtime, "--json", "review", "status", rid],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        status = native_review_status(runtime, rid)
         data = json.loads(status.stdout).get("data") or {}
         if (
             status.returncode
@@ -193,12 +192,7 @@ def capture_general_witness(receipt, ticket, runtime):
                 and features.keys() <= set(record.get("targets", []))
             ):
                 continue
-            result = subprocess.run(
-                ["bun", runtime, "--json", "review", "status", record["id"]],
-                check=False,
-                capture_output=True,
-                text=True,
-            )
+            result = native_review_status(runtime, record["id"])
             data = json.loads(result.stdout).get("data") or {}
             if (
                 result.returncode == 0
