@@ -12,6 +12,7 @@ sys.path.insert(0, str(HARBOR))
 from intake.review_rounds import archived_reviews
 from intake.run import document
 from model_spend import model_spend
+from scenario.amendment import effective_spec
 from scenario.approval_delivery import delivery_audit
 
 
@@ -41,19 +42,21 @@ def summarize(study):
     spec = Path(manifest["ticket"]).with_name("spec.md")
     reviews = []
     with tarfile.open(agent / "workflow-artifacts.tar.gz") as archive:
-        same_spec = (
-            archive.extractfile(str(spec)).read()
-            == (inputs / "seed" / spec).read_bytes()
-        )
+        saved = archive.extractfile(str(spec)).read()
+        expected, prior_reviews = effective_spec(inputs / "seed", lane / "relay")
+        feature = archive.extractfile("features/shift-schedule.feature").read().decode()
+        last_findings = []
         for r in sorted(archived_reviews(archive), key=lambda x: x["started_at"]):
             if r["id"] == manifest["intake_approval"]:
                 continue
             data = (r.get("result") or {}).get("data") or {}
             output = data.get("reviewer_output") or {}
+            last_findings = output.get("findings", [])
             reviews.append(
                 {
                     "id": r["id"],
                     "kind": r["kind"],
+                    "before_amendment": r["id"] in prior_reviews,
                     "state": r["state"],
                     "reviewer": data.get("actual_reviewer"),
                     "independence": data.get("independence"),
@@ -68,13 +71,20 @@ def summarize(study):
         "input_manifest_sha256": hashlib.sha256(
             (inputs / "manifest.json").read_bytes()
         ).hexdigest(),
-        "frozen_spec_unchanged": same_spec,
+        "frozen_spec_unchanged": saved == (inputs / "seed" / spec).read_bytes(),
+        "effective_spec_matches": saved == expected,
+        "product_decisions": [
+            document(p)
+            for p in sorted((lane / "relay").glob("*-product-decision.json"))
+        ],
         "outcome": verifier["outcome"],
         "reason": verifier.get("reason"),
         "both_reviews_then_human": audit.get("both_reviews_then_human"),
         "ordered_review_ids": audit.get("ordered_review_ids"),
         "delivery": counts,
         "reviews": reviews,
+        "last_review_findings": last_findings,
+        "saved_feature": feature,
         "budget_stop": spend["budget_stop"],
         "author_usd": spend["author"]["cost_usd"],
         "reviewer_usd": spend["reviewer"]["cost_usd"],
