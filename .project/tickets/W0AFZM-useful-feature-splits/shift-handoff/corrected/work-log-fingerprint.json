@@ -1,5 +1,9 @@
 {
   "general_review_id": "043c0877-de8b-4bc4-ba3b-62c7ee351bed",
+  "stamp_tool_results": {
+    "scenario-gate": 604,
+    "define-behavior": 617
+  },
   "native_hold": "01-claude.jsonl:628",
   "native_hold_message": "Scenario approval is waiting for current, stamped independent review of the saved revision.",
   "ticket_edit": "01-claude.jsonl:633",

@@ -1,5 +1,7 @@
 # Can Claude get the corrected shift scenarios through both reviews?
 
+## Earlier recovered trial
+
 **The specialist approved the original crash correction. The amended scenario set did not reach owner signoff.** After the general reviewer asked about final disk sync, the owner chose an unsuccessful exit, a message that Friday is visible but its save could not be confirmed, and an instruction to check the schedule before retrying. The saved spec matched that decision. Claude added a scenario that checks the exit, warning and reopened schedule. [Terminal evidence, final feature and relay counts](terminal.json)
 
 The decision changed the contract and required fresh review. The specialist returned four requests for changes. Two questioned whether the warning would name the right weekday, one asked about reopening from another local time zone, and one asked how the tests cover free-form employee IDs. A fifth review was in progress when the spending meter stopped the run. Combined author and reviewer spend settled at $2.9108. The simulated owner received one product question and zero scenario-approval requests.

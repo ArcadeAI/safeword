@@ -23,12 +23,23 @@ def check(study):
     ]
     edit_line, edit = edits[-1]
     hold = "Scenario approval is waiting for current, stamped independent review of the saved revision."
+    assert edit["replace_all"] is False
+    stamp_lines = {}
+    for line, event in enumerate(events[:edit_line], 1):
+        if event.get("type") != "user":
+            continue
+        for part in event["message"]["content"]:
+            if not isinstance(part, dict) or part.get("type") != "tool_result":
+                continue
+            for phase in ("scenario-gate", "define-behavior"):
+                if f"review stamped for phase {phase} ✓" in str(part["content"]):
+                    stamp_lines[phase] = line
     holds = [
         line
         for line, event in enumerate(events[:edit_line], 1)
         if event.get("subtype") == "hook_response" and hold in event.get("output", "")
     ]
-    assert holds, "Expected the native hook to withhold the decision brief before the edit"
+    assert holds and stamp_lines["scenario-gate"] < stamp_lines["define-behavior"] < holds[-1] < edit_line
 
     with tarfile.open(archive) as bundle:
         names = set(bundle.getnames())
@@ -53,7 +64,8 @@ def check(study):
         assert final.count(edit["new_string"]) == 1
         before = final.replace(edit["new_string"], edit["old_string"])
 
-        # The ordinary general review hashes the raw target and context bytes in order.
+        # This fixture uses raw bytes for every input. The recorded digest below
+        # prevents applying this replay to a packet with projected context.
         def fingerprint(ticket_text):
             digest = hashlib.sha256(b"kind\x00quality-review\x00")
             for section in ("targets", "context"):
@@ -68,6 +80,7 @@ def check(study):
         assert prior == general["source_fingerprint"] and current != prior
         return {
             "general_review_id": general["id"],
+            "stamp_tool_results": stamp_lines,
             "native_hold": f"{trace.name}:{holds[-1]}",
             "native_hold_message": hold,
             "ticket_edit": f"{trace.name}:{edit_line}",
