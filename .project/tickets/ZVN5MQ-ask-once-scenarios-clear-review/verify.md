@@ -21,7 +21,7 @@ A verifier ran from a fresh extraction of each of the three archives. The instal
 
 ## Verify Checklist
 
-**Test Suite:** ❌ One independent OpenCode host-contract test timed out during its fixture’s `debug config` command. The same command timed out when run separately, before dispatcher exercise. The second full CLI pass reported 12,203 passed, six failed and 178 skipped. Regenerating the historical catalogue during the run made the CLI build older than its source. A fresh build cleared all 248 tests in the seven suites affected by that guard, including the five other failed cases. The targeted handoff and related suites passed 251 tests. The final smoke run passed 2,367 tests with 18 skipped. All 94 Harbor Python unittest cases and seven Node checks passed, including 56 scenario and intake cases. The generated pytest command could not find pytest in the locked environment. With pytest supplied temporarily and the Harbor project on its module path, 92 cases passed and two were skipped.
+**Test Suite:** ✅ Both Node test jobs passed on `a2673e8fc`, including the OpenCode host-contract test that timed out in the first run. The separate real-host conformance job passed. Harbor's locked harness ran 94 Python cases (two skipped), seven Node checks and the Docker controls with rewards 0 and 1. [Green CI run](https://github.com/ArcadeAI/safeword/actions/runs/46835485765)
 
 **Gherkin:** ✅ All 602 scenarios and 12,451 steps passed. The first pass exposed three exact-key expectations that predated the coordinator’s review timestamps. The corrected examples still check every field. All 53 tagged proof checks passed.
 
@@ -29,7 +29,7 @@ A verifier ran from a fresh extraction of each of the three archives. The instal
 
 **Lint:** ✅ Full repository ESLint and Gherkin lint passed.
 
-**Typecheck:** All TypeScript and Astro checks passed. Repository-wide mypy stopped because two existing experiment modules are named `run`. Strict mypy and Ruff both passed for the writable M1 adapter and its regression controls.
+**Typecheck:** TypeScript and Astro passed. Strict mypy and Ruff passed for the M1 adapter and its tests. The repository-wide mypy command stops at the same duplicate module on the shared base and M1. [Reproduction and follow-up GX9MXZ](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
 
 **Scenarios:** All three ticket criteria have observed evidence above. This evaluation ticket has no Gherkin feature or scenario-ledger checkboxes.
 
@@ -37,7 +37,7 @@ A verifier ran from a fresh extraction of each of the three archives. The instal
 
 **PR Scope:** ✅ Diff matches ticket scope. The working changes on the M1 branch cover the handoff, packaging, regression tests and evidence. The branch includes earlier experiment commits.
 
-**Dep Drift:** The working diff adds no dependency or lockfile changes. The repository audit reported existing advisories in JavaScript `cross-spawn` and Harbor’s Python `semver` 3.1.2. Go reported zero reachable vulnerabilities.
+**Dep Drift:** ESLint's transitive `cross-spawn` is locked to 7.1.0 and the CI dependency audit passed. Harbor 0.25.0's transitive Python `semver` is now locked to 3.2.0. Only the semver record changed in Harbor's lockfile. After a locked sync, pip-audit reported zero known vulnerabilities in Harbor's installed environment. [Python advisory](https://github.com/advisories/GHSA-3qgw-g8j9-rcg4)
 
 **Parent Epic:** 4C04D5. M2 tracks review cost and effectiveness. M3 tracks authoring guidance.
 
@@ -64,3 +64,9 @@ Independent Claude implementation review `7fc166a4-08e4-4447-b55b-1683d9bcfe76` 
 Both Node jobs timed out in the pinned OpenCode host's configuration discovery. The real-host fixtures fetched the host with `bunx` from temporary homes, and OpenCode also attempted package installation during local plugin discovery. A diagnostic run stalled even at `--version` before the fixture loaded. The tests now start the lockfile-installed OpenCode 1.18.23, and the isolated fixtures use local plugins and a loopback model provider with registry and model-list fetches offline. The conformance control calls its harmless process stub by absolute path. The runner shutdown log did not identify its cause.
 
 The real-host contract and conformance command passed all 10 tests locally in 28 seconds, including the disarmed control and missing catalogue entries. The CI dependency audit passed after updating ESLint's transitive `cross-spawn` to 7.1.0. Prettier reformatted the 45 scenario files listed in the original lint job.
+
+## December 2 readiness check
+
+Fresh installs of the generated bundles passed the offline terminal replay. Claude Code 2.1.330 installed SHA-256 `ae184f6e57b91d2fdaab54e2225ee779e172201db3981673a7b74ae52f6b322a`. Codex CLI 0.172.0 installed `8619897b0e7b760a5d7bbf19629f0e1a4a656a86eaa0fe45164e49e4743754a6`. Each hash matched the local bundle. Each host displayed one question, added zero requests on two reopens, and recorded one decision. The replay used scripted responses and cost $0.
+
+Independent Claude review `5dc025e1-6cc8-43e3-952a-7ad7a3218b67` requested changes to the OpenCode conformance evidence. The argument check can observe the token in raw prompt text, and the modified-plugin control throws during loading. Neither control establishes that OpenCode substituted the command arguments or independently recognized changing plugin bytes. Both controls predate the CI repair. The dedicated CI job does set `SAFEWORD_RUN_OPENCODE_CONFORMANCE=1`, and the consumer checks both argument and skill-body observations. Keep the outstanding review visible when deciding readiness.

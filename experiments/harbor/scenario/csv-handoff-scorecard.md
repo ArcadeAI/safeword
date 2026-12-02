@@ -172,7 +172,7 @@ The verified Claude runtime SHA-256 is `bfb5f27f6737c56347c14437b4641f73f4c2ddd6
 
 **Scope of the result.** The native hook handles an explicit version-specific reply after the author runs the final status check. The terminal replay exercises both released client interfaces with scripted model output. The frequency with which an unconstrained author follows the guide on either host remains unmeasured.
 
-All three M1 behavior criteria have recorded evidence. Repository-wide verification still has an OpenCode fixture timeout, a Python module-name collision and two dependency advisories. [M1 verification](../../../.project/tickets/ZVN5MQ-ask-once-scenarios-clear-review/verify.md)
+All three M1 behavior criteria have recorded evidence. The December 2 verification cleared the OpenCode timeout and both dependency advisories. A fresh offline replay on the updated bundles confirmed one question and one decision per host at $0. The repository-wide mypy collision is tracked in GX9MXZ. [M1 verification](../../../.project/tickets/ZVN5MQ-ask-once-scenarios-clear-review/verify.md)
 
 ## Claude reminders after switching worktrees
 
