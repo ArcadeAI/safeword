@@ -81676,6 +81676,7 @@ var init_plugin = __esm(() => {
 // src/opencode/profile.ts
 var exports_profile = {};
 __export(exports_profile, {
+  generateOpenCodeProfilePlugin: () => generateOpenCodeProfilePlugin,
   installOpenCodeProfile: () => installOpenCodeProfile,
   observeOpenCodeProfile: () => observeOpenCodeProfile,
   openCodeProfilePaths: () => openCodeProfilePaths,
@@ -82481,24 +82482,30 @@ function loopbackServer(command) {
   });
 }
 function skillLoopbackServer(exactArguments, canonicalBody, observation) {
-  let requested = false;
-  const encodedBody = JSON.stringify(canonicalBody).slice(1, -1);
+  const instruction = `Load and follow the \`safeword-bdd\` skill completely. Pass \`${exactArguments}\` as the user's arguments.`;
   return createServer2((request, response) => {
     let raw = "";
     request.setEncoding("utf8");
     request.on("data", (chunk) => raw += chunk);
     request.on("end", () => {
-      const title = raw.includes("Generate a title for this conversation");
       response.writeHead(200, { "content-type": "text/event-stream" });
-      if (title) {
+      let messages;
+      try {
+        messages = JSON.parse(raw)?.messages;
+      } catch {}
+      if (!Array.isArray(messages)) {
         response.end(stopResponse());
-      } else if (requested) {
-        observation.canonicalBodyObserved = raw.includes(encodedBody);
+        return;
+      }
+      const contains = (role, text) => messages.some((message) => message?.role === role && typeof message.content === "string" && message.content.includes(text));
+      if (raw.includes("Generate a title for this conversation")) {
         response.end(stopResponse());
+      } else if (!observation.argumentsObserved && contains("user", instruction)) {
+        observation.argumentsObserved = true;
+        response.end(toolResponse("skill", { name: "safeword-bdd" }, "call_safeword_skill"));
       } else {
-        requested = true;
-        observation.argumentsObserved = raw.includes(exactArguments);
-        response.end(toolResponse("skill", { name: "bdd" }, "call_safeword_skill"));
+        observation.canonicalBodyObserved ||= contains("tool", canonicalBody);
+        response.end(stopResponse());
       }
     });
   });
@@ -82616,13 +82623,22 @@ async function proveOpenCodeControl(executable, environment, profile) {
   return execution.sentinelExists;
 }
 async function proveOpenCodeSkillInvocation(executable, environment, profile) {
-  const root = mkdtempSync11(nodePath107.join(tmpdir9(), "safeword-opencode-conformance-"));
-  const project = prepareCatalogueFixture(root, profile);
-  const exactArguments = `fixture-token=${randomUUID15()}`;
-  const canonicalBody = skillBody(readFileSync78(nodePath107.join(project, ".claude", "skills", "bdd", "SKILL.md"), "utf8"));
   const observation = { argumentsObserved: false, canonicalBodyObserved: false };
-  const server = skillLoopbackServer(exactArguments, canonicalBody, observation);
+  const command = nodePath107.join("commands", "safeword-bdd.md");
+  const skill = nodePath107.join("skills", "safeword-bdd", "SKILL.md");
+  const canonical = generateOpenCodeCatalogueAssets(getTemplatesDirectory()).find((asset) => asset.relativePath === skill);
+  if (!canonical)
+    return observation;
+  const exactArguments = `fixture-token=${randomUUID15()}`;
+  const server = skillLoopbackServer(exactArguments, skillBody(canonical.content), observation);
+  const root = mkdtempSync11(nodePath107.join(tmpdir9(), "safeword-opencode-conformance-"));
   try {
+    const project = prepareCatalogueFixture(root, profile);
+    for (const asset of [command, skill]) {
+      const destination = nodePath107.join(root, "config", asset);
+      mkdirSync23(nodePath107.dirname(destination), { recursive: true });
+      cpSync3(nodePath107.join(profile.root, asset), destination);
+    }
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string")
@@ -82630,7 +82646,9 @@ async function proveOpenCodeSkillInvocation(executable, environment, profile) {
     writeLoopbackConfig(project, `http://127.0.0.1:${address.port}/v1`);
     await runHostAsync(executable, [
       "run",
-      `/bdd ${exactArguments}`,
+      "--command",
+      "safeword-bdd",
+      exactArguments,
       "--model",
       "test/test-model",
       "--dir",
@@ -82725,6 +82743,9 @@ function profileRemediation() {
 function sha2568(value) {
   return createHash40("sha256").update(value).digest("hex");
 }
+function matchesCurrentPlugin(bytes, recordedHash) {
+  return bytes.equals(Buffer.from(generateOpenCodeProfilePlugin())) && sha2568(bytes) === recordedHash;
+}
 function installedProfile(environment) {
   const root = resolveOpenCodeConfigRoot({
     platform: process.platform === "win32" ? "windows" : "unix",
@@ -82740,10 +82761,11 @@ function installedProfile(environment) {
     if (identity?.safeword_version !== VERSION)
       return;
     const pluginBytes = readFileSync79(paths.plugin);
-    const dispatcherBytes = readFileSync79(identity.dispatcher_path);
-    if (sha2568(pluginBytes) !== identity.plugin_sha256 || sha2568(dispatcherBytes) !== identity.dispatcher_sha256) {
+    if (!matchesCurrentPlugin(pluginBytes, identity.plugin_sha256))
       return;
-    }
+    const dispatcherBytes = readFileSync79(identity.dispatcher_path);
+    if (sha2568(dispatcherBytes) !== identity.dispatcher_sha256)
+      return;
     return { dispatcherBytes, identity, pluginBytes, root };
   } catch {
     return;

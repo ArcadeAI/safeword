@@ -69,4 +69,21 @@ The real-host contract and conformance command passed all 10 tests locally in 28
 
 Fresh installs of the generated bundles passed the offline terminal replay. Claude Code 2.1.330 installed SHA-256 `ae184f6e57b91d2fdaab54e2225ee779e172201db3981673a7b74ae52f6b322a`. Codex CLI 0.172.0 installed `8619897b0e7b760a5d7bbf19629f0e1a4a656a86eaa0fe45164e49e4743754a6`. Each hash matched the local bundle. Each host displayed one question, added zero requests on two reopens, and recorded one decision. The replay used scripted responses and cost $0.
 
-Independent Claude review `5dc025e1-6cc8-43e3-952a-7ad7a3218b67` requested changes to the OpenCode conformance evidence. The argument check can observe the token in raw prompt text, and the modified-plugin control throws during loading. Neither control establishes that OpenCode substituted the command arguments or independently recognized changing plugin bytes. Both controls predate the CI repair. The dedicated CI job does set `SAFEWORD_RUN_OPENCODE_CONFORMANCE=1`, and the consumer checks both argument and skill-body observations. Keep the outstanding review visible when deciding readiness.
+Independent Claude review `5dc025e1-6cc8-43e3-952a-7ad7a3218b67` requested changes to the OpenCode conformance evidence. The argument check can observe the token in raw prompt text, and the modified-plugin control throws during loading. Neither control establishes that OpenCode substituted the command arguments or independently recognized changing plugin bytes. Both controls predate the CI repair. The dedicated CI job does set `SAFEWORD_RUN_OPENCODE_CONFORMANCE=1`, and the consumer checks both argument and skill-body observations. The follow-up below records the disposition of both findings.
+
+## OpenCode review repairs
+
+OpenCode 1.18.23 invoked the installed `safeword-bdd` command with a random argument using its native `--command` route. The loopback provider required the substituted instruction in a user message and the canonical skill body in a tool result.
+
+| Control | Observed result |
+| --- | --- |
+| Original implementation with forwarding removed from the installed wrapper | The new negative test failed. The old conformance command still returned success. |
+| Repaired implementation with the sole `$ARGUMENTS` removed from the shipped renderer | The positive real-host test failed at `OPENCODE_SKILL_CONFORMANCE_FAILED`. |
+| Restored renderer | All 11 focused host and conformance tests passed. The permanent negative checks the precise skill failure and the absence of a passing record. |
+| Comment-only change to the installed plugin | The module imported and initialized its pre-tool hook. Conformance returned `OPENCODE_PROFILE_REQUIRED` and wrote no passing record. |
+
+To repeat the two-file check, run `SAFEWORD_RUN_OPENCODE_CONFORMANCE=1 scripts/dev bun run --cwd packages/cli test tests/opencode/conformance-command.test.ts tests/opencode/host-contract.test.ts`. For the positive-test mutation, remove only the placeholder from `renderOpenCodeCommand`, run the test named “persists passing evidence after every pinned real-host proof succeeds”, then restore the renderer and rerun. The committed negative replaces the placeholder with a fixed value to distinguish argument substitution from the host appending unused arguments.
+
+Claude independently approved both repairs in receipt `dce16214-3ed9-4a07-878f-87516af6e5fa`. Its nonblocking notes cover cleanup in other fixtures, identity binding of the dispatcher, and provenance detail in the existing evidence schema. Those checks have separate contracts from the plugin and argument claims reviewed here.
+
+Both native scenario replays also passed on the regenerated bundles. The installed and built SHA-256 values matched for Claude (`7c8dae3d91a1e65da84689a2b260271c4a19c955aaf74286cf418ebaa2c83272`) and Codex (`d074b456b9603a99dfbc2c71f71cb212c73039051fe018b268493e7d34deb719`). Each displayed one question, added zero requests across the two reopens, and recorded one decision. The isolated replays cost $0.

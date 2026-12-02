@@ -17,7 +17,12 @@ import nodePath from 'node:path';
 import { shellQuote } from '../cli-protocol/replay-command.js';
 import { CURSOR_COMMAND_WRAPPERS } from '../cursor-wrappers.js';
 import { getTemplatesDirectory } from '../utils/fs.js';
-import { renderOpenCodeAgent, renderOpenCodeCommand, SAFEWORD_SUBAGENTS } from './catalogue.js';
+import {
+  generateOpenCodeCatalogueAssets,
+  renderOpenCodeAgent,
+  renderOpenCodeCommand,
+  SAFEWORD_SUBAGENTS,
+} from './catalogue.js';
 import { type OpenCodeIdentityV1 } from './identity.js';
 import { openCodeProfilePaths } from './profile.js';
 
@@ -232,24 +237,38 @@ function skillLoopbackServer(
   canonicalBody: string,
   observation: { argumentsObserved: boolean; canonicalBodyObserved: boolean },
 ) {
-  let requested = false;
-  const encodedBody = JSON.stringify(canonicalBody).slice(1, -1);
+  const instruction = `Load and follow the \`safeword-bdd\` skill completely. Pass \`${exactArguments}\` as the user's arguments.`;
   return createServer((request, response) => {
     let raw = '';
     request.setEncoding('utf8');
     request.on('data', (chunk: string) => (raw += chunk));
     request.on('end', () => {
-      const title = raw.includes('Generate a title for this conversation');
       response.writeHead(200, { 'content-type': 'text/event-stream' });
-      if (title) {
+      let messages: unknown;
+      try {
+        messages = JSON.parse(raw)?.messages;
+      } catch {
+        // A malformed provider request cannot supply proof.
+      }
+      if (!Array.isArray(messages)) {
         response.end(stopResponse());
-      } else if (requested) {
-        observation.canonicalBodyObserved = raw.includes(encodedBody);
+        return;
+      }
+      const contains = (role: string, text: string) =>
+        messages.some(
+          message =>
+            message?.role === role &&
+            typeof message.content === 'string' &&
+            message.content.includes(text),
+        );
+      if (raw.includes('Generate a title for this conversation')) {
         response.end(stopResponse());
+      } else if (!observation.argumentsObserved && contains('user', instruction)) {
+        observation.argumentsObserved = true;
+        response.end(toolResponse('skill', { name: 'safeword-bdd' }, 'call_safeword_skill'));
       } else {
-        requested = true;
-        observation.argumentsObserved = raw.includes(exactArguments);
-        response.end(toolResponse('skill', { name: 'bdd' }, 'call_safeword_skill'));
+        observation.canonicalBodyObserved ||= contains('tool', canonicalBody);
+        response.end(stopResponse());
       }
     });
   });
@@ -422,17 +441,26 @@ export async function proveOpenCodeControl(
 export async function proveOpenCodeSkillInvocation(
   executable: string,
   environment: NodeJS.ProcessEnv,
-  profile: OpenCodeConformanceProfile,
+  profile: OpenCodeConformanceProfile & { readonly root: string },
 ): Promise<OpenCodeSkillProof> {
-  const root = mkdtempSync(nodePath.join(tmpdir(), 'safeword-opencode-conformance-'));
-  const project = prepareCatalogueFixture(root, profile);
-  const exactArguments = `fixture-token=${randomUUID()}`;
-  const canonicalBody = skillBody(
-    readFileSync(nodePath.join(project, '.claude', 'skills', 'bdd', 'SKILL.md'), 'utf8'),
-  );
   const observation = { argumentsObserved: false, canonicalBodyObserved: false };
-  const server = skillLoopbackServer(exactArguments, canonicalBody, observation);
+  const command = nodePath.join('commands', 'safeword-bdd.md');
+  const skill = nodePath.join('skills', 'safeword-bdd', 'SKILL.md');
+  const canonical = generateOpenCodeCatalogueAssets(getTemplatesDirectory()).find(
+    asset => asset.relativePath === skill,
+  );
+  if (!canonical) return observation;
+  const exactArguments = `fixture-token=${randomUUID()}`;
+  const server = skillLoopbackServer(exactArguments, skillBody(canonical.content), observation);
+  const root = mkdtempSync(nodePath.join(tmpdir(), 'safeword-opencode-conformance-'));
   try {
+    const project = prepareCatalogueFixture(root, profile);
+    // Run the installed wrapper and skill in the isolated OpenCode profile.
+    for (const asset of [command, skill]) {
+      const destination = nodePath.join(root, 'config', asset);
+      mkdirSync(nodePath.dirname(destination), { recursive: true });
+      cpSync(nodePath.join(profile.root, asset), destination);
+    }
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
     if (!address || typeof address === 'string') return observation;
@@ -441,7 +469,9 @@ export async function proveOpenCodeSkillInvocation(
       executable,
       [
         'run',
-        `/bdd ${exactArguments}`,
+        '--command',
+        'safeword-bdd',
+        exactArguments,
         '--model',
         'test/test-model',
         '--dir',

@@ -2,8 +2,8 @@
 id: ZVN5MQ
 slug: ask-once-scenarios-clear-review
 type: feature
-phase: intake
-status: in_progress
+phase: done
+status: done
 scope:
   - Order authoring, independent review, repairs and human approval on the active scenario set.
   - Record the order of review clearance, product questions and approval prompts in Harbor.
@@ -19,7 +19,7 @@ parent: 4C04D5
 parent_job: scenario-approval.TBU1
 milestone: M1
 created: 2026-11-27T22:46:16.917Z
-last_modified: 2026-12-02T06:06:32.842Z
+last_modified: 2026-12-02T16:35:18.632219Z
 ---
 
 # Ask users to approve scenarios after review clears
@@ -73,3 +73,4 @@ last_modified: 2026-12-02T06:06:32.842Z
 - 2026-12-01 Verified the final generated plugin bytes in clean Claude and Codex installs. All three M1 criteria have recorded evidence. The repository acceptance run passed all 602 scenarios. The ticket remains in progress because the broader verification found an OpenCode fixture timeout, a repository-wide Python type-check failure and two dependency advisories. [Verification and evidence limits](./verify.md).
 - 2026-12-01 Fixed the Claude reminder interrupting an approval after the session enters a linked worktree. The generated-plugin regression reproduced the interruption before the fix. Two terminal replays each showed one question, zero filing attempts before consent and one recorded decision. The independent implementation review approved the revised hooks. [Worktree evidence](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#claude-reminders-after-switching-worktrees).
 - 2026-12-02 Both Node jobs, OpenCode conformance and the dependency audit passed on `a2673e8fc`. A fresh Claude and Codex replay confirmed one request and one decision on the installed runtime bytes. Harbor's semver update cleared its Python audit. The repository-wide module collision reproduces on the shared base and is tracked in [GX9MXZ](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md). Independent review of the CI repair requested stronger OpenCode conformance controls. [Verification](./verify.md)
+- 2026-12-02 Completed M1 verification after repairing both OpenCode controls requested on #8858. Removing argument forwarding failed the positive real-host proof. A comment-only plugin loaded and registered its hook, then failed the canonical-byte check. Both installed M1 clients passed the handoff replay. Independent Claude review approved the repairs. [Review evidence](./verify.md#opencode-review-repairs)
