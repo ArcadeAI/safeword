@@ -12,6 +12,10 @@ import {
   resourceCompletion,
   type ResourceObservation,
 } from '../packages/cli/scripts/lib/resource-propagation.js';
+import {
+  catalogueSkill,
+  type CanonicalCatalogueInputs,
+} from '../packages/cli/tests/helpers/native-catalogue-probe.js';
 import { openCodeV2PayloadDigest } from '../packages/cli/src/opencode/v2-enrollment.js';
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../packages/cli/src/schema.js';
 
@@ -151,10 +155,19 @@ Given(
   },
 );
 When('Safeword installs the native plugin', function (this: WorkflowWorld) {
+  const { canonical } = read<{ canonical: CanonicalCatalogueInputs[] }>(
+    this.parameters.directory,
+    'inputs.json',
+  );
+  const revision = canonical.find(
+    input => input.workflowMarker === this.codexRevision.markers.workflowMarker,
+  );
+  assert.ok(revision);
   assert.ok(
-    readFileSync(path.join(this.candidate, 'skills/explain/SKILL.md'), 'utf8').includes(
-      this.codexRevision.markers.workflowMarker,
-    ),
+    readFileSync(
+      path.join(this.candidate, 'skills', catalogueSkill(revision), 'SKILL.md'),
+      'utf8',
+    ).includes(this.codexRevision.markers.workflowMarker),
   );
 });
 Then(
