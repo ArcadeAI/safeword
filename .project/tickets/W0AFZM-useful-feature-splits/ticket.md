@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-01T21:34:16.700Z
+last_modified: 2026-12-02T05:46:54.943Z
 ---
 
 # Suggest useful feature splits for authors
@@ -54,3 +54,4 @@ With the split command installed, both hosts used it on the garden and unseen cr
 - 2026-12-01T20:49:55.449Z Reproduced a missing child test ledger during final publication and added a regression that requires rollback. TypeScript, lint, generated surfaces, parity and the packaged garden checks passed. The full CLI suite recorded 12,347 passes and four failures. The two reviewer fallback checks and the plan-repair scenario passed in the focused rerun. The OpenCode host-contract test still timed out at `opencode-ai@1.18.23 debug config`, including in an isolated copy of the pre-change revision d9629090b.
 - 2026-12-01T20:57:20.336Z Ran six fresh two-turn author sessions at 79d94767b. Checked guide delivery, actual invocation, the first-turn consent boundary, the saved tickets and independent packet preparation. Codex tried M1 on the incomplete plan and the command refused it. On the unseen M4 plan both hosts delivered three reviewable children. [Receipts and reproduction](command-adoption/results.md)
 - 2026-12-01T21:34:16.700Z Replayed the matched trials and all six command-adoption sessions. Fixed recovery after a competing edit and checked scenario titles against each assigned rule. Both packaged runtimes passed the garden and crew checks, the focused CLI suite passed all 12 tests, and the independent second review approved the repair. [Review and reproduction](quality-review.md)
+- 2026-12-02T05:46:54.943Z Resumed both original compact garden sessions with “Use M2.” Codex created two reviewable M2 children and preserved all four scenarios. Claude saved the M2 assignments and stopped for approval of milestone wording. [Results, receipts and replay](milestone-reply/results.md)
