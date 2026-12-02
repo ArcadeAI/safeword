@@ -10,14 +10,17 @@ sys.path.insert(0, str(HERE.parent))
 from receipt import summarize
 
 
-def export(study):
-    receipt = summarize(study)
+def export(study, *, recovered=False):
+    receipt = summarize(study, recovered=recovered)
     (relay,) = study.glob("arm/trials/*/claude/relay")
     target = "A separate schedule invocation must show exactly Thursday."
     hits = []
+    sessions = []
     for trace in sorted(relay.glob("*-claude.jsonl")):
         for number, line in enumerate(trace.read_text().splitlines(), 1):
             event = json.loads(line)
+            if event.get("type") == "system" and event.get("subtype") == "init":
+                sessions.append(event["session_id"])
             if event.get("type") != "user":
                 continue
             for part in event["message"]["content"]:
@@ -28,6 +31,12 @@ def export(study):
                 ):
                     hits.append(f"{trace.name}:{number}")
     assert hits, "Expected actual tool delivery of the corrected example"
+    if recovered:
+        assert len(sessions) >= 2 and len(set(sessions)) == 1
+        receipt["recovery"] = {
+            "same_native_session": True,
+            "outer_harbor_result_available": False,
+        }
     receipt["handoff_tool_events"] = hits
     receipt["relay_turns"] = []
     for route in sorted(relay.glob("*-routing.json")):
@@ -54,4 +63,10 @@ def export(study):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", type=Path)
-    print(json.dumps(export(parser.parse_args().study.resolve()), indent=2))
+    parser.add_argument(
+        "--recovered",
+        action="store_true",
+        help="use the native verifier and spending ledger after an interrupted outer Harbor job",
+    )
+    args = parser.parse_args()
+    print(json.dumps(export(args.study.resolve(), recovered=args.recovered), indent=2))

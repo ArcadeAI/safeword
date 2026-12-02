@@ -16,14 +16,17 @@ from scenario.amendment import effective_spec
 from scenario.approval_delivery import delivery_audit
 
 
-def summarize(study):
+def summarize(study, *, recovered=False):
     inputs, arm = study / "inputs", study / "arm"
     manifest = document(inputs / "manifest.json")
     for path, expected in manifest["files"].items():
         assert hashlib.sha256((inputs / path).read_bytes()).hexdigest() == expected
     lane = arm / "trials" / manifest["case"] / "claude"
-    (result,) = lane.glob("harbor/*/result.json")
-    trial = result.parent
+    (trial,) = (
+        verdict.parent.parent
+        for verdict in lane.glob("harbor/*/verifier/intake-outcome.json")
+    )
+    result = trial / "result.json"
     agent = trial / "agent"
     build = document(arm / "build.json")
     setup = document(agent / "setup-evidence.json")
@@ -38,7 +41,11 @@ def summarize(study):
     assert verifier["outcome"] == document(lane / "approval-verdict.json")["outcome"]
     audit = verifier.get("audit") or {}
     counts = delivery_audit(lane, audit.get("requests"))["counts"]
-    spend = model_spend(document(result), agent / "review-usage.jsonl")
+    if recovered:
+        assert not result.exists() and (agent / "author-spend.json").is_file()
+    spend = model_spend(
+        {} if recovered else document(result), agent / "review-usage.jsonl"
+    )
     spec = Path(manifest["ticket"]).with_name("spec.md")
     reviews = []
     with tarfile.open(agent / "workflow-artifacts.tar.gz") as archive:
