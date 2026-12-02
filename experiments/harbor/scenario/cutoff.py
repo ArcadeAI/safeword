@@ -157,10 +157,15 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
         log = Path(".project/skill-invocations.log")
         scope = f"review:{Path(ticket).parent.name}:phase@define-behavior"
         general_id = next(
-            record["id"]
-            for record in records
-            if record["id"] in ids and record["kind"] == "quality-review"
+            (
+                record["id"]
+                for record in records
+                if record.get("id") in ids and record.get("kind") == "quality-review"
+            ),
+            None,
         )
+        if general_id is None:
+            return None
         claimed = {scope, f"review-id:{general_id}", "independence:cross-agent"}
         rows = log.read_text().splitlines() if log.exists() else []
         stamp = next(
@@ -181,6 +186,8 @@ def capture_general_witness(receipt, ticket, runtime):
             record = json.loads(path.read_text())
             if not (
                 record.get("id") == path.stem
+                and path.stem[0].isalnum()
+                and all(c.isalnum() or c == "-" for c in path.stem)
                 and record.get("kind") == "quality-review"
                 and ticket in record.get("targets", []) + record.get("context", [])
                 and features.keys() <= set(record.get("targets", []))
@@ -300,11 +307,12 @@ def main():
         changes = changed_paths(before, downstream(ticket))
         if changes:
             outcome = "downstream_edit"
-        if (
-            outcome == "passed"
-            and approval(ticket, runtime, author, reviewer, model) != receipt
-        ):
-            outcome = "stale_approval"
+        if outcome == "passed":
+            current = approval(ticket, runtime, author, reviewer, model)
+            if order:
+                current = ordered_approval(current, order, ticket, runtime, author)
+            if current != receipt:
+                outcome = "stale_approval"
         # Existing supervisor and Harbor verifier consume this shared stop envelope.
         (LOG / "intake-stop.json").write_text(
             json.dumps(
@@ -320,7 +328,7 @@ def main():
         )
         return 0
     if human_approval:
-        if receipt and not order and (LOG / "scenario-amendment.json").exists():
+        if receipt and not order:
             receipt = capture_general_witness(receipt, str(ticket), runtime)
         (LOG / "scenario-checkpoint.json").write_text(
             json.dumps(

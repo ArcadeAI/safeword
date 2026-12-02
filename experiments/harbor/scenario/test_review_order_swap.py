@@ -328,6 +328,11 @@ class ReviewRevisionBindingTest(unittest.TestCase):
             digest = hashlib.sha256(Path("f.feature").read_bytes()).hexdigest()
             directory = Path(".safeword/state/reviews")
             directory.mkdir(parents=True)
+            (directory / "0-unrelated.json").write_text("{}")
+            Path(".project").mkdir()
+            Path(".project/skill-invocations.log").write_text(
+                "review::phase@define-behavior review-id:quality-review independence:cross-agent\n"
+            )
             for i, kind in enumerate(ORDERS["general-first"]):
                 record = {
                     "id": kind,
@@ -363,7 +368,21 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                     ),
                 )
 
-            with patch("scenario.cutoff.subprocess.run", side_effect=status):
+            review_files = sorted(directory.glob("*.json"))
+            original_glob = Path.glob
+
+            def ordered_review_glob(path, pattern):
+                if path == directory and pattern == "*.json":
+                    return iter(review_files)
+                return original_glob(path, pattern)
+
+            with (
+                patch.dict(os.environ, {"SCENARIO_REQUIRE_GENERAL_STAMP": "1"}),
+                patch("scenario.cutoff.subprocess.run", side_effect=status),
+                patch(
+                    "pathlib.Path.glob", autospec=True, side_effect=ordered_review_glob
+                ),
+            ):
                 witness = ordered_approval(
                     receipt, "general-first", "ticket", "runtime", "codex"
                 )
@@ -413,6 +432,8 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                 },
             }
             (directory / "general.json").write_text(json.dumps(general))
+            bad_id = {**general, "id": "-option"}
+            (directory / "-option.json").write_text(json.dumps(bad_id))
             specialist = {
                 "review_identity": {"ticket_path": "ticket"},
                 "started_at": "2026-01-01T00:02:00Z",
@@ -437,8 +458,9 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                 ),
                 [],
             )
-            with patch("scenario.cutoff.subprocess.run", side_effect=status):
+            with patch("scenario.cutoff.subprocess.run", side_effect=status) as run:
                 witnessed = capture_general_witness(receipt, "ticket", "runtime")
+            self.assertEqual(run.call_count, 1)
             self.assertEqual(
                 prior_general_reviews(
                     witnessed, specialist, {"general": general}, "codex"
