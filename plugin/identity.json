@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
   "plugin_version": "2.0.1",
-  "hook_manifest_sha256": "3014d14e2d22ef44a4774efc572bb02c92b0df34e06f91d1d8ef587083aefd34",
-  "inventory_sha256": "2071023e63ef862449419d51fea6cb1ca3ddeda99c96cae2348ff872ac0450e3"
+  "hook_manifest_sha256": "de30c0343f07a667729ff4c681a00f8c7b4d827957785330240ec0085a980310",
+  "inventory_sha256": "11ac04d046bbe52a21b135d0587b766122976f6def6c356f97a1183df3a9c420"
 }
