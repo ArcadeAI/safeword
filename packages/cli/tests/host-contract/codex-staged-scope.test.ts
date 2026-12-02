@@ -384,7 +384,7 @@ it.each(['omitted-capture', 'extra-capture'] as const)(
     const targets =
       fault === 'omitted-capture'
         ? code.targets.filter(file => file !== relevant)
-        : [...code.targets, path.join(a.source, 'packages/cli/src/schema.ts')];
+        : [...code.targets, path.join(a.source, 'packages/cli/src/schema-layouts.ts')];
     const ids = [await approve({ ...code, targets }), await approve(raw)] as const;
     expect(() => check(...ids)).toThrow(
       fault === 'omitted-capture'
