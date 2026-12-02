@@ -782,6 +782,8 @@ function runPropagation(
   prepare = false,
   reportDirectory?: string,
 ): number {
+  const timeout =
+    component === 'headless-qualification' ? 45 * 60_000 : nativeProofTimeout('native-cursor');
   const result = spawnSync(
     process.execPath,
     [
@@ -793,10 +795,10 @@ function runPropagation(
     {
       cwd: nodePath.resolve(import.meta.dirname, '..'),
       stdio: 'inherit',
-      timeout: nativeProofTimeout('native-cursor'),
+      timeout,
       env: {
         ...process.env,
-        SAFEWORD_PROPAGATION_DEADLINE: String(Date.now() + nativeProofTimeout('native-cursor')),
+        SAFEWORD_PROPAGATION_DEADLINE: String(Date.now() + timeout),
       },
     },
   );
