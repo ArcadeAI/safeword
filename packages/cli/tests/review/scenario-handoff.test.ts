@@ -33,6 +33,38 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+function runScenarioPhaseGate(root: string, ticket: string) {
+  const plugin = mkdtempSync(join(tmpdir(), 'safeword-test-plugin-'));
+  roots.push(plugin);
+  mkdirSync(join(plugin, 'runtime'), { recursive: true });
+  writeFileSync(
+    join(plugin, 'runtime/cli.js'),
+    `import ${JSON.stringify(nodePath.resolve(__dirname, '../../dist/cli.js'))};`,
+  );
+  return spawnSync(
+    'bun',
+    [nodePath.resolve(__dirname, '../../templates/hooks/pre-tool-quality.ts')],
+    {
+      cwd: root,
+      input: JSON.stringify({
+        tool_name: 'Edit',
+        tool_input: {
+          file_path: join(root, ticket),
+          old_string: 'phase: scenario-gate',
+          new_string: 'phase: plan-implementation',
+        },
+      }),
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        CLAUDE_PROJECT_DIR: root,
+        CLAUDE_PLUGIN_ROOT: plugin,
+        CLAUDE_SESSION_ID: 'first',
+      },
+    },
+  );
+}
+
 function setupReviewProject(root: string, contextStyle = 'relative') {
   vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', join(root, 'worker.mjs'));
   vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
@@ -214,33 +246,7 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     expect(readFileSync(join(root, ticket), 'utf8').match(/Human decision:/g)).toHaveLength(1);
     expect(reviewJobStatus(root, general).data).toMatchObject({ status: 'approved' });
     expect(reviewJobStatus(root, specialist).data).toMatchObject({ status: 'approved' });
-    const plugin = mkdtempSync(join(tmpdir(), 'safeword-test-plugin-'));
-    roots.push(plugin);
-    mkdirSync(join(plugin, 'runtime'), { recursive: true });
-    writeFileSync(
-      join(plugin, 'runtime/cli.js'),
-      `import ${JSON.stringify(nodePath.resolve(__dirname, '../../dist/cli.js'))};`,
-    );
-    const runGate = () =>
-      spawnSync('bun', [nodePath.resolve(__dirname, '../../templates/hooks/pre-tool-quality.ts')], {
-        cwd: root,
-        input: JSON.stringify({
-          tool_name: 'Edit',
-          tool_input: {
-            file_path: join(root, ticket),
-            old_string: 'phase: scenario-gate',
-            new_string: 'phase: plan-implementation',
-          },
-        }),
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          CLAUDE_PROJECT_DIR: root,
-          CLAUDE_PLUGIN_ROOT: plugin,
-          CLAUDE_SESSION_ID: 'first',
-        },
-      });
-    const gate = runGate();
+    const gate = runScenarioPhaseGate(root, ticket);
     expectHookAllow(gate);
     const key = createHash('sha256').update(ticket).digest('hex');
     const decision = join(root, '.safeword/state/scenario-handoff', key, 'decision.json');
@@ -333,8 +339,7 @@ it('blocks planning when the accepted ticket changes', async () => {
   const created = mkdtempSync(join(tmpdir(), 'safeword-later-edit-'));
   const root = realpathSync(created);
   const keyRoot = mkdtempSync(join(tmpdir(), 'safeword-review-keys-'));
-  const plugin = mkdtempSync(join(tmpdir(), 'safeword-test-plugin-'));
-  roots.push(root, keyRoot, plugin);
+  roots.push(root, keyRoot);
   vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', keyRoot);
   vi.stubEnv('XDG_STATE_HOME', keyRoot);
   const { review, ticket, session } = setupReviewProject(root);
@@ -348,32 +353,6 @@ it('blocks planning when the accepted ticket changes', async () => {
   expect(act('stop', prepared.question).status).toBe('presented');
   expect(act('reply', `Approve scenarios ${general}`).status).toBe('accepted');
   appendFileSync(join(root, ticket), 'A later product decision changed.\n');
-  mkdirSync(join(plugin, 'runtime'), { recursive: true });
-  writeFileSync(
-    join(plugin, 'runtime/cli.js'),
-    `import ${JSON.stringify(nodePath.resolve(__dirname, '../../dist/cli.js'))};`,
-  );
-  const gate = spawnSync(
-    'bun',
-    [nodePath.resolve(__dirname, '../../templates/hooks/pre-tool-quality.ts')],
-    {
-      cwd: root,
-      input: JSON.stringify({
-        tool_name: 'Edit',
-        tool_input: {
-          file_path: join(root, ticket),
-          old_string: 'phase: scenario-gate',
-          new_string: 'phase: plan-implementation',
-        },
-      }),
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        CLAUDE_PROJECT_DIR: root,
-        CLAUDE_PLUGIN_ROOT: plugin,
-        CLAUDE_SESSION_ID: 'first',
-      },
-    },
-  );
+  const gate = runScenarioPhaseGate(root, ticket);
   expectHookDeny(gate, 'no independent review stamp');
 });
