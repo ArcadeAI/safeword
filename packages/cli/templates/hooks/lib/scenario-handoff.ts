@@ -12,11 +12,14 @@ export interface ScenarioEvent {
   tool_input?: { command?: string; cmd?: string };
   last_assistant_message?: string;
   prompt?: string;
+  ticket_path?: string;
 }
 export const approvalReply = /^Approve scenarios [a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 export function scenarioAction(cwd: string, event: ScenarioEvent) {
   const command = event.tool_input?.command ?? event.tool_input?.cmd;
   switch (event.hook_event_name) {
+    case 'ScenarioAcceptanceCheck':
+      return 'check';
     case 'PostToolUse':
       if (
         typeof command === 'string' &&

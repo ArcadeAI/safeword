@@ -251,12 +251,23 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     const key = createHash('sha256').update(ticket).digest('hex');
     const decision = join(root, '.safeword/state/scenario-handoff', key, 'decision.json');
     const signed = readFileSync(decision, 'utf8');
+    const { nativeScenarioEvent } = await import('../../src/review/scenario-handoff.js');
+    const checkAcceptance = () =>
+      nativeScenarioEvent(
+        root,
+        { hook_event_name: 'ScenarioAcceptanceCheck', ticket_path: ticket },
+        'claude',
+      );
+    expect(checkAcceptance().status).toBe('accepted');
     writeFileSync(decision, signed.replace('accepted', 'recording'));
+    expect(checkAcceptance().status).toBe('unbound');
     expect(reviewJobStatus(root, general).data).toMatchObject({ status: 'stale' });
+    expectHookDeny(runScenarioPhaseGate(root, ticket), 'no independent review stamp');
     writeFileSync(decision, signed);
     const feature = join(root, 'features/first.feature');
     const reviewedFeature = readFileSync(feature, 'utf8');
     appendFileSync(feature, '# Changed after acceptance\n');
+    expect(checkAcceptance().status).toBe('unbound');
     expect(reviewJobStatus(root, general).data).toMatchObject({ status: 'stale' });
     writeFileSync(feature, reviewedFeature);
     appendFileSync(join(root, ticket), 'A later product decision changed.\n');
@@ -333,6 +344,73 @@ it('defers a launch-checkout reminder while Claude presents approval in a linked
   expect(reminder.decision).toBe('block');
   expect(reminder.reason).toContain(join(launch, '.safeword/retro-drafts'));
   expect(JSON.parse(readFileSync(attempts, 'utf8')).attempts).toBe(1);
+});
+
+it('blocks planning until the reviewed scenarios are accepted', async () => {
+  const created = mkdtempSync(join(tmpdir(), 'safeword-no-acceptance-'));
+  const root = realpathSync(created);
+  const keyRoot = mkdtempSync(join(tmpdir(), 'safeword-review-keys-'));
+  roots.push(root, keyRoot);
+  vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', keyRoot);
+  vi.stubEnv('XDG_STATE_HOME', keyRoot);
+  const { review, ticket } = setupReviewProject(root);
+  await review('scenario-gate');
+  await review('quality-review');
+  expectHookDeny(runScenarioPhaseGate(root, ticket), 'acceptance');
+});
+
+it('blocks Codex planning without a recorded acceptance', async () => {
+  const created = mkdtempSync(join(tmpdir(), 'safeword-codex-no-acceptance-'));
+  const root = realpathSync(created);
+  const keyRoot = mkdtempSync(join(tmpdir(), 'safeword-review-keys-'));
+  roots.push(root, keyRoot);
+  vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', keyRoot);
+  vi.stubEnv('XDG_STATE_HOME', keyRoot);
+  vi.stubEnv('SAFEWORD_AGENT_RUNTIME', 'codex');
+  const { review, ticket } = setupReviewProject(root);
+  await review('scenario-gate');
+  await review('quality-review');
+  expectHookDeny(runScenarioPhaseGate(root, ticket), 'acceptance');
+});
+
+it.each(['cursor', 'opencode'])(
+  'preserves the existing %s phase exit until native handoff is available',
+  async runtime => {
+    const created = mkdtempSync(join(tmpdir(), 'safeword-host-compat-'));
+    const root = realpathSync(created);
+    const keyRoot = mkdtempSync(join(tmpdir(), 'safeword-review-keys-'));
+    roots.push(root, keyRoot);
+    vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', keyRoot);
+    vi.stubEnv('XDG_STATE_HOME', keyRoot);
+    vi.stubEnv('SAFEWORD_AGENT_RUNTIME', runtime);
+    const { review, ticket } = setupReviewProject(root);
+    await review('scenario-gate');
+    await review('quality-review');
+    expectHookAllow(runScenarioPhaseGate(root, ticket));
+  },
+);
+
+it('preserves the scenario review gate opt-out', () => {
+  const created = mkdtempSync(join(tmpdir(), 'safeword-acceptance-optout-'));
+  const root = realpathSync(created);
+  roots.push(root);
+  const { ticket } = setupReviewProject(root);
+  mkdirSync(join(root, '.safeword'), { recursive: true });
+  writeFileSync(join(root, '.safeword/config.json'), JSON.stringify({ reviewGate: false }));
+  expectHookAllow(runScenarioPhaseGate(root, ticket));
+});
+
+it('preserves an explicit skip of the scenario and general reviews', () => {
+  const created = mkdtempSync(join(tmpdir(), 'safeword-acceptance-skip-'));
+  const root = realpathSync(created);
+  roots.push(root);
+  const { ticket } = setupReviewProject(root);
+  writeFileSync(
+    join(root, '.project/skill-invocations.log'),
+    'now review:AAA111-first:phase@scenario-gate skip: approved exception for this fixture\n' +
+      'now review:AAA111-first:phase@define-behavior skip: approved exception for this fixture\n',
+  );
+  expectHookAllow(runScenarioPhaseGate(root, ticket));
 });
 
 it('blocks planning when the accepted ticket changes', async () => {

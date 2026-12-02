@@ -82,6 +82,7 @@ import { reviewKindForPhase } from './lib/review-receipt.ts';
 import { createReviewReceiptReader } from './lib/read-receipt.ts';
 import { specialistClearedBeforeGeneral, verifiedStamps } from './lib/verify-stamp-claims.ts';
 import { evaluateTicketWrite } from './lib/phase-provenance.ts';
+import { claudeScenarioEvent } from './lib/scenario-handoff.ts';
 import {
   evaluateCodingAuthorization,
   evaluateExecutionPlanningEntry,
@@ -1203,6 +1204,7 @@ if (isCanonicalTicketEdit) {
     const phases = leavingReview ? ['scenario-gate', 'define-behavior'] : [exitedPhase];
     const readReceipt = createReviewReceiptReader(projectDirectory);
     const ledger = recordedReviewStamps();
+    let skippedReview = false;
     for (const phase of phases.filter(reviewGateAppliesTo)) {
       const scope = reviewScope(ticketFolder, 'phase', phase);
       const stamps = verifiedStamps(ledger, projectDirectory, scope, readReceipt);
@@ -1212,6 +1214,11 @@ if (isCanonicalTicketEdit) {
           `Run safeword review run ${reviewKindForPhase(phase)} on the phase output and record its receipt with write-review-stamp.ts --phase ${phase}.`,
         );
       }
+      const satisfying = stamps.findLast(
+        item =>
+          isSatisfyingCoordinatorReviewStamp(scope, item) || isSatisfyingSkipStamp(scope, item),
+      );
+      if (satisfying?.skipReason) skippedReview = true;
       if (leavingReview && phase === 'define-behavior' && reviewGateAppliesTo('scenario-gate')) {
         const general = stamps.findLast(
           item =>
@@ -1234,6 +1241,22 @@ if (isCanonicalTicketEdit) {
           );
         }
       }
+    }
+    if (
+      leavingReview &&
+      reviewGateAppliesTo('scenario-gate') &&
+      !['cursor', 'opencode'].includes(process.env.SAFEWORD_AGENT_RUNTIME ?? '') &&
+      !skippedReview &&
+      claudeScenarioEvent({
+        cwd: projectDirectory,
+        hook_event_name: 'ScenarioAcceptanceCheck',
+        ticket_path: editedFile,
+      }).status !== 'accepted'
+    ) {
+      deny(
+        'Scenario acceptance is required before planning.',
+        'Present the current independently reviewed scenarios and record the operator’s acceptance before advancing.',
+      );
     }
   }
 }

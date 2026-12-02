@@ -334,12 +334,34 @@ function question(revision: Revision) {
   ].join('\n\n');
 }
 
+/** Check an accepted decision for the edited ticket without creating a request. */
+function acceptedScenarioDecision(cwd: string, target: string | undefined): boolean {
+  if (!target) return false;
+  try {
+    const root = realpathSync.native(cwd);
+    const ticket = path.relative(root, realpathSync.native(path.resolve(root, target)));
+    const namespace = resolveNamespaceRoot(root);
+    const canonicalTickets = realpathSync.native(path.join(namespace, 'tickets'));
+    const ticketsRoot = path.relative(root, canonicalTickets);
+    if (path.basename(ticket) !== 'ticket.md' || path.dirname(path.dirname(ticket)) !== ticketsRoot)
+      return false;
+    const file = path.join(root, '.safeword/state/scenario-handoff', hash(ticket), 'decision.json');
+    const decision = load(root, file, ticket);
+    if (!decision?.logged || !['recording', 'accepted'].includes(decision.stage)) return false;
+    return matches(root, ticket, decision, reviewEvidence(root, ticket).evidence);
+  } catch {
+    return false;
+  }
+}
+
 export function nativeScenarioEvent(
   cwd: string,
   event: ScenarioEvent,
   host: 'codex' | 'claude',
 ): { status?: string; context?: string } {
   const action = scenarioAction(cwd, event);
+  if (action === 'check')
+    return { status: acceptedScenarioDecision(cwd, event.ticket_path) ? 'accepted' : 'unbound' };
   if (!action) return {};
   const identity = resolveRunIdentity(event, { runtime: host, env: {} });
   if (action === 'prepare' && activeTicket(cwd, identity)?.phase !== 'scenario-gate') return {};

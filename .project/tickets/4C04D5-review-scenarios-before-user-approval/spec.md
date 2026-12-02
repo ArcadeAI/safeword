@@ -11,7 +11,7 @@
 - **Assumptions:** The specialist review may catch the material defects the general review catches. This is the hypothesis to test.
 - **Unresolved product decisions:** Retaining the preliminary general review depends on the comparison.
 - **Success threshold:** Zero scenario approval requests before a current independent approval. One request for an unchanged reviewed set. For the single-review candidate, both hosts reach approval within the existing budget and preserve defect detection on an unseen feature without additional invented requirements or duplication.
-- **Project non-goals:** Implementation planning, build work, or review changes outside the scenario phases.
+- **Project non-goals:** Authoring implementation plans, build work, or review changes outside the scenario phases.
 - **Reversibility:** Two-way. The review-routing candidate can be reverted on its own.
 
 ## Jobs To Be Done
@@ -29,6 +29,10 @@ Drafting, reviewer feedback and repairs proceed before the first approval reques
 #### scenario-approval.TBU1.R2 — Human acceptance applies to the reviewed version
 
 Show the reviewed scenarios once. A pending, rejected or stale review cannot trigger the approval request. End the measured workflow after the user accepts the reviewed scenarios.
+
+#### scenario-approval.TBU1.R3 — Require acceptance before entering planning
+
+On Claude Code and Codex, when the scenario review gate applies, planning waits for the host to report the acceptance reply in the existing chat. Safeword trusts the local host event and checks that the recorded decision still matches the ticket and reviewed files. A project that opts out of that review gate, or explicitly skips the required review, retains its existing bypass. Existing tickets without a current signed decision must obtain one before advancing. Cursor and OpenCode retain their existing phase-exit behavior until they support the native handoff.
 
 ### scenario-approval.SWM1 — Determine whether the preliminary review earns its cost
 

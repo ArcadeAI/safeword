@@ -3607,7 +3607,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".safeword/hooks/pre-tool-config-guard.ts": "6cf974642f71ee8091f19a8d8c68246f4a2dcdba86c7f5966ea22f992c43636a",
         ".safeword/hooks/pre-tool-dependency-readiness.ts": "83d1369a1db26474ce498565e1f67711834137276234ca697de3be0f1abbafff",
         ".safeword/hooks/pre-tool-git-bare-fix.sh": "0c75b7be01af1312cbbe86cf5964fb23520c8b9ef90f49075dd74e27ba58d414",
-        ".safeword/hooks/pre-tool-quality.ts": "3c370e095f3ea9f864555584ec8aea5c30aa9f063993b3d2f06d2bd3a3cec87c",
+        ".safeword/hooks/pre-tool-quality.ts": "ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62",
         ".safeword/hooks/pre-tool-stale-main.ts": "6a7c2d75a9955f661f620ee20f4210bec09fa206625d84363cd0376fc56fdf5d",
         ".safeword/hooks/prompt-questions.ts": "377515c63dda0c4992fb0a51007c4db03c3233d4d47356e9bfa19798dc632f63",
         ".safeword/hooks/prompt-retro-nudge.ts": "78353d6f47adb0ed9969e83b40429d5792a98789dff67ec0bc4d5a024b1da457",
@@ -95630,6 +95630,8 @@ import path17 from "path";
 function scenarioAction(cwd, event) {
   const command = event.tool_input?.command ?? event.tool_input?.cmd;
   switch (event.hook_event_name) {
+    case "ScenarioAcceptanceCheck":
+      return "check";
     case "PostToolUse":
       if (typeof command === "string" && /(?:^|\s)(?:review|\S*run-review\.ts["']?)\s+status\s+[a-f\d-]{36}\b/u.test(command))
         return "prepare";
@@ -95882,8 +95884,30 @@ function question(revision) {
 
 `);
 }
+function acceptedScenarioDecision(cwd, target) {
+  if (!target)
+    return false;
+  try {
+    const root = realpathSync27.native(cwd);
+    const ticket = path18.relative(root, realpathSync27.native(path18.resolve(root, target)));
+    const namespace = resolveNamespaceRoot(root);
+    const canonicalTickets = realpathSync27.native(path18.join(namespace, "tickets"));
+    const ticketsRoot = path18.relative(root, canonicalTickets);
+    if (path18.basename(ticket) !== "ticket.md" || path18.dirname(path18.dirname(ticket)) !== ticketsRoot)
+      return false;
+    const file = path18.join(root, ".safeword/state/scenario-handoff", hash(ticket), "decision.json");
+    const decision = load(root, file, ticket);
+    if (!decision?.logged || !["recording", "accepted"].includes(decision.stage))
+      return false;
+    return matches(root, ticket, decision, reviewEvidence(root, ticket).evidence);
+  } catch {
+    return false;
+  }
+}
 function nativeScenarioEvent(cwd, event, host) {
   const action = scenarioAction(cwd, event);
+  if (action === "check")
+    return { status: acceptedScenarioDecision(cwd, event.ticket_path) ? "accepted" : "unbound" };
   if (!action)
     return {};
   const identity = resolveRunIdentity(event, { runtime: host, env: {} });

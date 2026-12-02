@@ -5,13 +5,14 @@ type: epic
 phase: intake
 status: in_progress
 scope:
-  - Resume from approved intake and finish at human acceptance of independently reviewed scenarios.
+  - Resume from approved intake and require human acceptance of independently reviewed scenarios before the phase transition into planning.
   - Evaluate the contribution of the preliminary general review on local Claude Code and Codex.
   - Trace when each scenario skill, guide and downstream reference reaches the author or reviewer, then test which passages improve the work.
 out_of_scope:
-  - Implementation planning, code generation, and changes to reviews for other phases.
+  - Authoring implementation plans, code generation, and changes to reviews for other phases.
 done_when:
   - The first human scenario approval request follows independent approval of the exact saved scenarios.
+  - With the scenario review gate enabled, entering planning requires the current signed human acceptance; existing review-gate opt-outs remain usable.
   - Harbor records human questions, approval order, quality, independent verdict, cost, tools, and skills.
   - A paired comparison and unseen feature support a keep-or-revert recommendation for the preliminary review.
   - A scorecard by host, document and section shows expected use, observed use, outcome evidence and a keep, shorten, cut or test-again recommendation.

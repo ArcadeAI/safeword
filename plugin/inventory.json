@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "3a5093a19004b1d71586696fa30cfcb125c8ba0793e495328ff659f13b716f0b"
+      "sha256": "12ecd19057f2d18aff1577b45c9b1dd8803a13683deaf6957d4eae480c2283b6"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "360abb40fdea57d820ae412a6b090c7dea78378e16266db59d3b67f01523149b"
+      "sha256": "08ba7bffa6d44dd372b6f9089588fcecb87157feb540dccf9ac944e26e954100"
     },
     {
       "path": "runtime/event-groups.json",
@@ -443,7 +443,7 @@
     },
     {
       "path": "runtime/hooks/lib/scenario-handoff.ts",
-      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+      "sha256": "641d8660f267c92971d0193df66e432b588b830982ec30a4b7bf9d2dd2b2723f"
     },
     {
       "path": "runtime/hooks/lib/self-report.ts",
@@ -535,7 +535,7 @@
     },
     {
       "path": "runtime/hooks/pre-tool-quality.ts",
-      "sha256": "1ede4b21c7bb7b53b0f3c7401e28a5e385f22568ff9000821e3bdd69a4bae2d0"
+      "sha256": "7da6e06bcb2a00d4e5778121c8eb722b868d45fcbede039dc8eea9ee9f510e2c"
     },
     {
       "path": "runtime/hooks/pre-tool-stale-main.ts",
@@ -1451,7 +1451,7 @@
     },
     {
       "path": "templates/hooks/lib/scenario-handoff.ts",
-      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+      "sha256": "641d8660f267c92971d0193df66e432b588b830982ec30a4b7bf9d2dd2b2723f"
     },
     {
       "path": "templates/hooks/lib/self-report.ts",
@@ -1543,7 +1543,7 @@
     },
     {
       "path": "templates/hooks/pre-tool-quality.ts",
-      "sha256": "3c370e095f3ea9f864555584ec8aea5c30aa9f063993b3d2f06d2bd3a3cec87c"
+      "sha256": "ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62"
     },
     {
       "path": "templates/hooks/pre-tool-stale-main.ts",
