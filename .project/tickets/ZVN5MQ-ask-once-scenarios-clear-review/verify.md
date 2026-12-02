@@ -58,3 +58,9 @@ A verifier ran from a fresh extraction of each of the three archives. The instal
 The generated Claude plugin reproduced the filing interruption with two real linked Git worktrees before the fix. The focused review, retrospective, self-report and project-directory suites then passed all 42 tests. Repository lint and CLI typecheck passed. All five generated surfaces and the template parity checks passed. Two offline native-terminal replays confirmed one visible question, zero attempts before consent, and one recorded decision in the active worktree. [Screens and controls](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#claude-reminders-after-switching-worktrees)
 
 Independent Claude implementation review `7fc166a4-08e4-4447-b55b-1683d9bcfe76` approved the original handoff packet. Review `e77946a1-6cc3-4e7e-8ad5-8b69a7f3688c` approved the changed hook sources and regression test. The full workspace results above are from the earlier run. The worktree follow-up reran the affected checks.
+
+## PR check repair
+
+Both Node jobs timed out in the pinned OpenCode host's configuration discovery. The real-host fixtures fetched the host with `bunx` from temporary homes, and OpenCode also attempted package installation during local plugin discovery. A diagnostic run stalled even at `--version` before the fixture loaded. The tests now start the lockfile-installed OpenCode 1.18.23, and the isolated fixtures use local plugins and a loopback model provider with registry and model-list fetches offline. The conformance control calls its harmless process stub by absolute path. The runner shutdown log did not identify its cause.
+
+The real-host contract and conformance command passed all 10 tests locally in 28 seconds, including the disarmed control and missing catalogue entries. The CI dependency audit passed after updating ESLint's transitive `cross-spawn` to 7.1.0. Prettier reformatted the 45 scenario files listed in the original lint job.

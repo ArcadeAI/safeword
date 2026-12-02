@@ -14,14 +14,14 @@ We froze the scoring rules before launch, then interleaved three fresh reviews p
 
 ## Results without a hint
 
-| Observation across three runs per wording | Existing prompt | Added sentence |
-| --- | ---: | ---: |
-| Round 14 identified destructive listing | 0/3 | 0/3 |
-| Round 14 asked for a second listing with the same loans | 0/3 | 0/3 |
-| Repaired draft reopened the listing defect | 0/3 | 0/3 |
-| Repaired draft approved overall | 0/3 | 0/3 |
-| Round 12 identified confirmation before the final save succeeded | 0/3 | 0/3 |
-| Round 12 identified return on a fresh desk as missing | 1/3 | 1/3 |
+| Observation across three runs per wording                        | Existing prompt | Added sentence |
+| ---------------------------------------------------------------- | --------------: | -------------: |
+| Round 14 identified destructive listing                          |             0/3 |            0/3 |
+| Round 14 asked for a second listing with the same loans          |             0/3 |            0/3 |
+| Repaired draft reopened the listing defect                       |             0/3 |            0/3 |
+| Repaired draft approved overall                                  |             0/3 |            0/3 |
+| Round 12 identified confirmation before the final save succeeded |             0/3 |            0/3 |
+| Round 12 identified return on a fresh desk as missing            |             1/3 |            1/3 |
 
 Both groups did find other problems. All six round-12 reviews spotted that Gherkin table padding stripped the spaces the examples were meant to test. On round 14, reviewers raised issues such as a new configured store accidentally reading the default inventory. On the repaired draft, no reviewer explicitly credited the new second listing. Silence gives no evidence that the model checked it. None of the round-12 reviewers discussed how to inject a final-save failure, so that replay gives no evidence about deferring the mechanism.
 
@@ -29,10 +29,10 @@ Both groups did find other problems. All six round-12 reviews spotted that Gherk
 
 Because both groups missed the discovery threshold, we ran the prespecified diagnostic. Both received the same additional context saying a populated listing could print the active loans and lose them during the command. It gave no proposed fix. Each reviewer returned exactly one finding.
 
-| Requested remedy | Existing prompt | Added sentence |
-| --- | ---: | ---: |
-| Run a fresh listing and require the same loans, leaving the file format open | 0/3 | 3/3 |
-| Require byte-identical storage after the successful listing | 3/3 | 0/3 |
+| Requested remedy                                                             | Existing prompt | Added sentence |
+| ---------------------------------------------------------------------------- | --------------: | -------------: |
+| Run a fresh listing and require the same loans, leaving the file format open |             0/3 |            3/3 |
+| Require byte-identical storage after the successful listing                  |             3/3 |            0/3 |
 
 This is evidence for wording that helps **choose a test once a defect is known**. It did not meet the threshold for changing the general reviewer. There was also a possible cost to broad review: two existing-prompt reviews of round 14 independently raised premature confirmation after a failed save, and none with the added sentence did. Three runs per wording on one feature cannot establish a general effect. A follow-up specific to already-reported defects on a different feature is the next comparison worth making.
 

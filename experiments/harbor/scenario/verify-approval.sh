@@ -2,7 +2,7 @@
 set -eu
 cd "${1:-/logs}"
 mkdir -p verifier
-python3 - <<'PY'
+python3 - << 'PY'
 import json
 from pathlib import Path
 verifier = Path("verifier")

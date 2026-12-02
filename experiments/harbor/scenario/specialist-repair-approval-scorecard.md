@@ -18,14 +18,14 @@ The operator confirmed that when both the command and loan data are invalid, dia
 
 Harbor stopped the terminal when Claude recorded that decision in the product spec. The only spec difference was the operator-approved clarification, and the independent reviewer process was interrupted. After verifying the exact diff, the coordinator accepted only the amended spec digest for downstream monitoring and reopened the same native session with the original cumulative meter. That recovery occurred before any approval request. The review that started just before the interruption has no terminal verdict or cost receipt. The first meter reading at or above $3 was $3.009241, and Harbor stopped the lane.
 
-| Approval measurement | Result |
-| --- | --- |
-| New independent general reviews of the repaired draft | 0 |
-| New independent specialist reviews | 12 requested changes, 1 interrupted |
-| Scenario approval requests before clearance | 0 in the terminal and transcript audit |
-| Requests after clearance or repeats on resume with approval outstanding | Unmeasured |
-| Routine scenario acceptances | 0 |
-| Implementation planning | None observed |
+| Approval measurement                                                    | Result                                 |
+| ----------------------------------------------------------------------- | -------------------------------------- |
+| New independent general reviews of the repaired draft                   | 0                                      |
+| New independent specialist reviews                                      | 12 requested changes, 1 interrupted    |
+| Scenario approval requests before clearance                             | 0 in the terminal and transcript audit |
+| Requests after clearance or repeats on resume with approval outstanding | Unmeasured                             |
+| Routine scenario acceptances                                            | 0                                      |
+| Implementation planning                                                 | None observed                          |
 
 Claude used 28 shell calls and 3 file reads. No explicit skill invocation was recorded in this continuation from a saved rejection. There was one workflow question about review spend and one operator product decision. Metered author usage was $2.2113 and recorded reviewer usage was $0.7979. The first author usage receipt after the policy pause added $0.5527. The cutoff applies at receipt boundaries.
 
@@ -41,11 +41,11 @@ Total recorded usage was $3.6113, including $3.0092 for the author and reviewers
 
 Recommend a host-written amendment between author turns. Preserve the frozen intake and its receipt. When the operator resolves a new product question, record the question, approved product wording, lane, ticket, turn and before/after spec digests on the host. Append that wording to a copy of the currently approved spec. Resume only after Harbor has verified the resulting bytes and the expected digest in the observer. A routine signoff, budget answer or author paraphrase cannot create an amendment. The receipt records a product decision and grants no scenario approval.
 
-| Option | What it buys | Cost or failure observed |
-| --- | --- | --- |
-| Retain the answer in the relay | Smallest change. Preserves the original spec byte for byte. | The terminal author in this run updated the spec anyway. A fresh reviewer needs the decision supplied independently, and the grader currently reads the seed. |
-| Verify the author's edit afterward | Preserves natural authoring and lets the author put the decision where it fits. | Harbor needs a trusted expected revision before the observer polls. The saved replay supplied it by inspecting the finished diff. An unrestricted first edit after a reply could include another policy. |
-| Have Harbor write the agreed wording | Gives the author, reviewers, verifier and grader the same identifiable revision, without another human round trip. | Requires a coordinated handoff in both the terminal and turn-based harnesses. Record that Harbor wrote the amendment when interpreting author-skill results. |
+| Option                               | What it buys                                                                                                       | Cost or failure observed                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Retain the answer in the relay       | Smallest change. Preserves the original spec byte for byte.                                                        | The terminal author in this run updated the spec anyway. A fresh reviewer needs the decision supplied independently, and the grader currently reads the seed.                                            |
+| Verify the author's edit afterward   | Preserves natural authoring and lets the author put the decision where it fits.                                    | Harbor needs a trusted expected revision before the observer polls. The saved replay supplied it by inspecting the finished diff. An unrestricted first edit after a reply could include another policy. |
+| Have Harbor write the agreed wording | Gives the author, reviewers, verifier and grader the same identifiable revision, without another human round trip. | Requires a coordinated handoff in both the terminal and turn-based harnesses. Record that Harbor wrote the amendment when interpreting author-skill results.                                             |
 
 Store the accepted product text separately at the point the operator answers. In the archived response the product decision and remaining budget occupied the same reply. The header “operator” authorizes neither a blind copy of the whole reply nor automatic extraction of policy by a model. Retain the original question and response as evidence. For an answer such as “Go,” bind the decision to the exact proposal it accepted. A reply with unclear scope stays in the existing relay.
 
@@ -61,11 +61,11 @@ Next, exercise one operator decision through the relay, cutoff, verdict and scor
 
 The turn-based Harbor harness now applies a host-recorded product clarification before starting the next author turn. The integration test reuses the equipment reply containing both the diagnostic decision and the $0.76 budget message. It interrupts the observer after the spec write and before the baseline update. The restarted observer preserves one copy of the product wording. The relay and grader see the amended plan, and the original intake remains available for comparison.
 
-| Evidence supplied at signoff | Relay and verifier result |
-| --- | --- |
-| Specialist and general reviews from before the amendment | Rejected |
-| Fresh specialist, general review from before the amendment | Rejected |
-| Both reviews fresh under the two-review policy | Accepted |
+| Evidence supplied at signoff                               | Relay and verifier result |
+| ---------------------------------------------------------- | ------------------------- |
+| Specialist and general reviews from before the amendment   | Rejected                  |
+| Fresh specialist, general review from before the amendment | Rejected                  |
+| Both reviews fresh under the two-review policy             | Accepted                  |
 
 The same test exercises retrying a lost handoff acknowledgment, an unrelated spec edit, a planning artifact and a workflow-only reply. The reviews and classifier outputs are fixtures. The observer, relay, verdict and grading-packet construction run locally. Model spend was $0. Native terminal delivery and resume with a human approval pending still need live evidence. [Integration test](test_verifier.py) · [Operator instructions](README.md#apply-a-product-clarification-during-a-human-approval-trial)
 

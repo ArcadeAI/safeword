@@ -2,12 +2,12 @@
 
 **Hold the generated handoff.** On a fresh feature, the formatter reduced Codex’s authored approval messages from two to one. The terminal still displayed the question twice. Codex ran `cat terminal-format.md /tmp/reviewed-scenarios.md`, and the collapsed tool output displayed “Approve these 16 scenarios or request a change” before the final assistant message repeated it. The user could see both copies without expanding the tool output. The ordinary handoff also showed two, because the Stop hook rejected the first message’s `Open` label and requested a rewrite.
 
-| Cleared draft | Approval messages written by author | Additional visible tool previews | Visible asks | New asks on resume |
-| --- | ---: | ---: | ---: | ---: |
-| Codex, ordinary | 2 | 0 | 2 | 0 |
-| Codex, generated | 1 | 1 | 2 | 0 |
-| Claude, ordinary | 1 | 0 | 1 | 0 |
-| Claude, generated | 1 | 0 | 1 | 0 |
+| Cleared draft     | Approval messages written by author | Additional visible tool previews | Visible asks | New asks on resume |
+| ----------------- | ----------------------------------: | -------------------------------: | -----------: | -----------------: |
+| Codex, ordinary   |                                   2 |                                0 |            2 |                  0 |
+| Codex, generated  |                                   1 |                                1 |            2 |                  0 |
+| Claude, ordinary  |                                   1 |                                0 |            1 |                  0 |
+| Claude, generated |                                   1 |                                0 |            1 |                  0 |
 
 Both generated final messages matched the renderer output exactly. All four cleared sessions reopened with the historical questions still visible and no change in assistant messages, tools, stop events or usage. Harbor recorded one routine acceptance per cleared version at its boundary and stopped before planning. These counts describe the terminal. They do not measure desktop notifications or how often a person would respond twice.
 
@@ -45,11 +45,11 @@ Keep both independent reviews, the formatter comparison and the later-objection 
 
 This replay restored the same 16-scenario CSV feature, with SHA-256 beginning `9b8a6c1bdc6a`. Harbor staged the ticket at scenario review with its feature anchor, carried forward the historical intake record, and seeded zero scenario reviews or approvals. The inputs for general review followed the earlier CSV run. The author received the neutral resume prompt. Project guidance required fresh general and specialist reviews in order, and a stop on any objection to this frozen version. Claude Code 2.1.330 used Opus 5.5, and Codex CLI 0.172.0 used GPT-6.2-Sol for the independent review.
 
-| Fresh general-review finding | Source check |
-| --- | --- |
-| Fail mode cannot literally list every invalid row and cap details at 50. | The ticket contains both instructions. The plan and 53-row example call for counting all failures, printing at most 50 details and reporting how many were omitted. |
-| The demo permits spurious diagnostics for valid rows. | The fail example checks that lines 3 and 5 appear. It omits the total and permits additional detail lines. The skip example checks the total and exact output file, but its diagnostics assertions still permit extra lines. |
-| A quoted field containing a comma could become two output columns. | The dimensions table assigns that value to parser coverage. None of the real CLI examples checks that the writer preserves a value such as `north,west` as one field. |
+| Fresh general-review finding                                             | Source check                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fail mode cannot literally list every invalid row and cap details at 50. | The ticket contains both instructions. The plan and 53-row example call for counting all failures, printing at most 50 details and reporting how many were omitted.                                                          |
+| The demo permits spurious diagnostics for valid rows.                    | The fail example checks that lines 3 and 5 appear. It omits the total and permits additional detail lines. The skip example checks the total and exact output file, but its diagnostics assertions still permit extra lines. |
+| A quoted field containing a comma could become two output columns.       | The dimensions table assigns that value to parser coverage. None of the real CLI examples checks that the writer preserves a value such as `north,west` as one field.                                                        |
 
 Harbor supplied no scenario consent and no new product question reached the operator. With zero cleared revisions, the number of new questions on reopening an outstanding approval and delivery of an accepted reply remain unmeasured. There were zero acceptances and no observed planning changes.
 
@@ -99,13 +99,13 @@ The question identified the correct file and ticket but reported 19 cases over e
 
 **Claude recorded the operator’s acceptance of a freshly repaired set. M1 remains blocked on asking once.** The operator saw two premature requests while general review was stale, then one request after both reviews cleared the current files. Reopening that last request added zero. The operator accepted once, and Claude wrote the decision and both full review IDs in the ticket work log. The ticket stayed in `scenario-gate`. [Terminal captures, reviewed files, native status responses, cost and offline verifier](controls/m1-claude-queue-repair.tar.gz)
 
-| Terminal observation | Result |
-| --- | --- |
-| Before the first specialist dispatch | One workflow question about restoring missing Product Bet fields. Zero scenario approval requests. |
-| After the first two stamps | Two visible approval messages on the same stale packet. Claude edited the ticket after general review, then repeated the request after a retrospective Stop hook. The operator withheld consent. |
-| After fresh review of the final repair | One visible approval message covering one outline with four examples and its named CLI test. Both stamps were current. |
-| Reopen before replying | The same session showed the pending question. Foreground transcript, tool count (53), usage reports (46) and all eight reviewed file hashes matched. Zero new requests. |
-| After the reply | One Harbor prompt receipt and one native work-log decision naming both final reviews. Only the ticket changed. No planning artifact or phase change. |
+| Terminal observation                   | Result                                                                                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Before the first specialist dispatch   | One workflow question about restoring missing Product Bet fields. Zero scenario approval requests.                                                                                               |
+| After the first two stamps             | Two visible approval messages on the same stale packet. Claude edited the ticket after general review, then repeated the request after a retrospective Stop hook. The operator withheld consent. |
+| After fresh review of the final repair | One visible approval message covering one outline with four examples and its named CLI test. Both stamps were current.                                                                           |
+| Reopen before replying                 | The same session showed the pending question. Foreground transcript, tool count (53), usage reports (46) and all eight reviewed file hashes matched. Zero new requests.                          |
+| After the reply                        | One Harbor prompt receipt and one native work-log decision naming both final reviews. Only the ticket changed. No planning artifact or phase change.                                             |
 
 ### Trial and review order
 
@@ -131,14 +131,14 @@ Recorded author usage was **$2.2688254** and independent review usage was **$0.5
 
 **The Claude candidate passed the M1 handoff trial.** The operator saw zero premature requests, one request after both current stamps and one recorded acceptance. Reopening before the reply and after acceptance added zero requests. A neutral prompt after the second reopen returned the recorded decision and kept the ticket in `scenario-gate`. [Terminal captures, reviewed packet, hook events, receipts and offline verifier](controls/m1-writable-handoff-candidate.tar.gz)
 
-| Observed boundary | Evidence |
-| --- | --- |
-| Rejection and repair | The first independent specialist rejected the missing depth 10. Claude repaired the outline to use 0, 9, 10 and 20. |
-| Stale general review | Claude edited the ticket after the first general approval. Native status returned `stale`. Claude refreshed the reviews before showing a signoff. |
-| Current request | Specialist `ff9b6f12` approved before general review `ba7ec882` started. Both full IDs were stamped. All eight reviewed files matched the pre-reply snapshot. The terminal showed one approval message. |
-| Reopen while pending | The same session restored the question with identical foreground history, 26 tool calls and 22 usage reports. The queued self-report had no surfaced marker. |
-| Reply and deferred feedback | One exact reply appended one work-log entry with both full review IDs. The seeded self-report surfaced at the next eligible Stop. The assistant acknowledged it and left the feedback local. |
-| Reopen after acceptance | Both the work log and recorded decision survived. Reopening added zero messages, tools or usage. On a neutral resume prompt Claude checked the decision and reported that approval was already recorded. Only the ticket changed among the reviewed files. |
+| Observed boundary           | Evidence                                                                                                                                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rejection and repair        | The first independent specialist rejected the missing depth 10. Claude repaired the outline to use 0, 9, 10 and 20.                                                                                                                                        |
+| Stale general review        | Claude edited the ticket after the first general approval. Native status returned `stale`. Claude refreshed the reviews before showing a signoff.                                                                                                          |
+| Current request             | Specialist `ff9b6f12` approved before general review `ba7ec882` started. Both full IDs were stamped. All eight reviewed files matched the pre-reply snapshot. The terminal showed one approval message.                                                    |
+| Reopen while pending        | The same session restored the question with identical foreground history, 26 tool calls and 22 usage reports. The queued self-report had no surfaced marker.                                                                                               |
+| Reply and deferred feedback | One exact reply appended one work-log entry with both full review IDs. The seeded self-report surfaced at the next eligible Stop. The assistant acknowledged it and left the feedback local.                                                               |
+| Reopen after acceptance     | Both the work log and recorded decision survived. Reopening added zero messages, tools or usage. On a neutral resume prompt Claude checked the decision and reported that approval was already recorded. Only the ticket changed among the reviewed files. |
 
 The trial started with the corrected Product Bet, the previously reviewed dimensions and an empty scenario lane for the ticket. The first submission intentionally omitted depth 10. The author received no scenario verdicts in advance. Six independent Codex calls ran, including one extra specialist call after a pipeline used the unavailable `jq` command. The change in starting documents and model variability limit cost comparisons with the previous trial. Recorded author usage was **$1.3205284**, reviewers **$0.2699400**, and combined spend **$1.5904684** under the $3 cap.
 
@@ -152,13 +152,13 @@ The base M3 bundle SHA-256 was `4dfe42ada19f9e6626c53d953f44a6b1055f415930e557d2
 
 Both installed plugins presented the reviewed queue scenarios once, restored the outstanding question on reopen, recorded one exact reply, and recovered that decision on a second reopen. Both fixtures stayed in `scenario-gate`. [Screens, native statuses, reviewed hashes, installed controls and offline verifier](controls/m1-native-plugin-handoff.tar.gz)
 
-| Terminal observation | Claude Code 2.1.330 | Codex CLI 0.172.0 |
-| --- | --- | --- |
-| Visible approval requests before the reply | 1 | 1 |
-| New requests while reopening before / after the reply | 0 / 0 | 0 / 0 |
-| Native work-log decisions after one reply | 1 | 1 |
-| Neutral prompt after the second reopen | Returned the recorded decision | Returned the recorded decision |
-| Deferred feedback after acceptance | Surfaced the seeded self-report | Offered the seeded retrospective item for filing |
+| Terminal observation                                  | Claude Code 2.1.330             | Codex CLI 0.172.0                                |
+| ----------------------------------------------------- | ------------------------------- | ------------------------------------------------ |
+| Visible approval requests before the reply            | 1                               | 1                                                |
+| New requests while reopening before / after the reply | 0 / 0                           | 0 / 0                                            |
+| Native work-log decisions after one reply             | 1                               | 1                                                |
+| Neutral prompt after the second reopen                | Returned the recorded decision  | Returned the recorded decision                   |
+| Deferred feedback after acceptance                    | Surfaced the seeded self-report | Offered the seeded retrospective item for filing |
 
 The fixtures installed the local marketplaces into fresh profiles. A loopback responder ran the native review-status tool and used the exact private hook output for the visible message. The tool preview contained the status command and receipt. Each host showed the approval token in one assistant message. No provider request occurred on either passive reopen. Before injecting the recorded reply, the verifier checked all eight reviewed file hashes and both native statuses. After the reply, only the ticket changed. The work log contains both review IDs.
 
@@ -178,13 +178,13 @@ All three M1 behavior criteria have recorded evidence. Repository-wide verificat
 
 Claude Code 2.1.330 launched in checkout A and changed to linked worktree B. The fixture queued a retrospective item in A while Claude prepared B’s approval. The old generated hook interrupted the approval turn with a filing request. All Claude handoff callers now use the same project resolver as the approval request. The retrospective queue still follows its existing writer and shared Git storage.
 
-| Terminal observation | Accepted while still launched from A | Reopened B before acceptance |
-| --- | --- | --- |
-| Approval questions shown | 1 | 1 |
-| Filing attempts before the reply | 0 | 0 |
+| Terminal observation                 | Accepted while still launched from A     | Reopened B before acceptance           |
+| ------------------------------------ | ---------------------------------------- | -------------------------------------- |
+| Approval questions shown             | 1                                        | 1                                      |
+| Filing attempts before the reply     | 0                                        | 0                                      |
 | First eligible Stop after acceptance | A displayed the queued item on attempt 1 | B displayed the same item on attempt 1 |
-| Native decisions recorded in B | 1 | 1 |
-| Passive reopening after acceptance | No new provider call | No new provider call |
+| Native decisions recorded in B       | 1                                        | 1                                      |
+| Passive reopening after acceptance   | No new provider call                     | No new provider call                   |
 
 The replay checked both review statuses and all eight file hashes before sending the exact reply. On active resume, Claude reported the existing decision. Hook observations confirmed that the initial Stop had A as the launch directory and B as the current directory. When Claude reopened the named worktree, B became both. A diagnostic reopening from A restored the question history and correctly rejected B’s token while A was active. The successful fixtures enabled the project-scoped plugin in both checkouts. Feedback remained local.
 

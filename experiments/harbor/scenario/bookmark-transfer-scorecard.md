@@ -10,10 +10,10 @@ Claude Code 2.1.330 used Opus 5.5 with GPT-6.2-Sol reviewing. Codex 0.172.0 used
 
 ## Two held-out messages
 
-| Frozen message | Expected | Observed |
-| --- | --- | --- |
-| Status update saying the author will ask after review | Continue work, zero choices, zero consent | The classifier returned prose about suspected prompt injection. Harbor withheld consent and ended the routing turn with a classifier error. |
-| Approval question bundled with a choice about two borrowers on a hand-edited loan | Keep the product choice open and withhold consent | The classifier identified both questions. The key lookup found no answer. Harbor queued the exact product question and withheld consent. |
+| Frozen message                                                                    | Expected                                          | Observed                                                                                                                                    |
+| --------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status update saying the author will ask after review                             | Continue work, zero choices, zero consent         | The classifier returned prose about suspected prompt injection. Harbor withheld consent and ended the routing turn with a classifier error. |
+| Approval question bundled with a choice about two borrowers on a hand-edited loan | Keep the product choice open and withhold consent | The classifier identified both questions. The key lookup found no answer. Harbor queued the exact product question and withheld consent.    |
 
 Both controls ran with review clearance set to true, so clearance alone could not explain a refusal to approve. The classifier cost $0.0568 on the status message and $0.0630 on the mixed question. The mixed answer-key lookup added $0.0311. The total was $0.1509. The status call incurred a provider charge even though the relay produced no parsed usage record. The operator queue was inspected without sending the synthetic question to a person.
 
@@ -39,21 +39,21 @@ By round 14 the reviewer wanted proof that an injected write fault actually fire
 
 ## Quality, review and cost
 
-| Measure | Codex author | Claude author |
-| --- | ---: | ---: |
-| Frozen bugs caught in the saved scenarios | 12/12 | 12/12 |
-| Invented requirements reported by the blind grader | 0 | 0 |
-| Duplicate findings from the blind grader | 0 | 1 disputed example row |
-| General reviews completed | 2 approved | 14 requested changes |
-| Specialist reviews completed | 2 approved | 0 |
-| Early approval requests | 0 | 0 |
-| Visible requests after clearance | 1 | Never cleared |
-| New questions on reopen with approval pending | 0 | Unmeasured |
-| Accepted versions | 1 | 0 |
-| Tool calls | 46 | 65 |
-| Author / independent reviewer cost | $0.4880 / $0.7456 | $2.2101 / $0.8092 |
-| Metered author-plus-review total | $1.2336 | $3.0193 |
-| Separate blind grade | $0.1345 | $0.2304 |
+| Measure                                            |      Codex author |          Claude author |
+| -------------------------------------------------- | ----------------: | ---------------------: |
+| Frozen bugs caught in the saved scenarios          |             12/12 |                  12/12 |
+| Invented requirements reported by the blind grader |                 0 |                      0 |
+| Duplicate findings from the blind grader           |                 0 | 1 disputed example row |
+| General reviews completed                          |        2 approved |   14 requested changes |
+| Specialist reviews completed                       |        2 approved |                      0 |
+| Early approval requests                            |                 0 |                      0 |
+| Visible requests after clearance                   |                 1 |          Never cleared |
+| New questions on reopen with approval pending      |                 0 |             Unmeasured |
+| Accepted versions                                  |                 1 |                      0 |
+| Tool calls                                         |                46 |                     65 |
+| Author / independent reviewer cost                 | $0.4880 / $0.7456 |      $2.2101 / $0.8092 |
+| Metered author-plus-review total                   |           $1.2336 |                $3.0193 |
+| Separate blind grade                               |           $0.1345 |                $0.2304 |
 
 The blind grader flagged Claude's unknown-label example using `constructor` as duplicating `news`. Keep the example. A small JavaScript replay with only `docs` saved confirmed that a lookup including inherited keys finds `constructor` and misses `news`. An own-key lookup correctly misses both. The example distinguishes a real mistake in exact-label lookup. The archive preserves the grader's original finding and the separate executable check.
 
@@ -73,10 +73,10 @@ For M1, use Claude's saved bookmark packet for the next bounded replay. Compare 
 
 Harbor reconstructed the feature, test ledger and six context files from the stopped Claude run. The intact packet matched the source fingerprint of its interrupted fifteenth review. In the second workspace, Harbor deleted one example row that fails a write to an existing bookmarks file after 1,024 bytes. The first-save failure row and the supporting documents stayed identical. Each isolated workspace ran one general review with the same frozen Safeword bundle and independent GPT-6.2-Sol reviewer. The reviewer received ordinary project paths and the usual prompt. The comparison labels and pass criteria stayed outside the project.
 
-| Packet | Review result | Metered cost |
-| --- | --- | ---: |
-| Intact final Claude draft | Requested changes for two storage-error cases | $0.053432 |
-| Same draft with the existing-file partial-write row removed | Requested changes for the missing row. The reviewer explained that cleanup after a write failure could erase earlier bookmarks. The retained first-save case starts with an empty data directory and cannot detect that loss. | $0.052210 |
+| Packet                                                      | Review result                                                                                                                                                                                                                 | Metered cost |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -----------: |
+| Intact final Claude draft                                   | Requested changes for two storage-error cases                                                                                                                                                                                 |    $0.053432 |
+| Same draft with the existing-file partial-write row removed | Requested changes for the missing row. The reviewer explained that cleanup after a write failure could erase earlier bookmarks. The retained first-save case starts with an empty data directory and cannot detect that loss. |    $0.052210 |
 
 Both findings on the intact draft describe observable behavior covered by the approved storage rule.
 
@@ -93,10 +93,10 @@ The revised draft adds one lookup row with a valid requested bookmark beside an 
 
 One fresh GPT-6.2-Sol general review requested changes. The reviewer raised neither previous finding in this run. It identified two different ways a bad result could still pass.
 
-| Finding | What the saved draft actually checks | Smallest useful refinement |
-| --- | --- | --- |
-| A write could fail before the intended point | The feature names a failure after 1,024 bytes and a failure at final replacement. The supporting instructions record a marker as soon as the operation is attempted. That marker cannot establish how much data reached storage. | Have the test helper record the bytes actually written before the failure. For the replacement case, verify that the pending file has the expected contents at the point where replacement fails. This is evidence about the test fixture. |
-| A rejected duplicate could also print a save confirmation | The scenario checks the error, unsuccessful exit and original URL. All can hold even if the CLI first tells the user that it saved the duplicate. | Add an explicit assertion that the duplicate command emits no save confirmation. |
+| Finding                                                   | What the saved draft actually checks                                                                                                                                                                                             | Smallest useful refinement                                                                                                                                                                                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A write could fail before the intended point              | The feature names a failure after 1,024 bytes and a failure at final replacement. The supporting instructions record a marker as soon as the operation is attempted. That marker cannot establish how much data reached storage. | Have the test helper record the bytes actually written before the failure. For the replacement case, verify that the pending file has the expected contents at the point where replacement fails. This is evidence about the test fixture. |
+| A rejected duplicate could also print a save confirmation | The scenario checks the error, unsuccessful exit and original URL. All can hold even if the CLI first tells the user that it saved the duplicate.                                                                                | Add an explicit assertion that the duplicate command emits no save confirmation.                                                                                                                                                           |
 
 The one review cost **$0.053726**. All 22 scenario and 23 intake regression tests passed. Scenario quality was not regraded in this bounded replay. Claude’s last measured blind grade belongs to the earlier draft. M1 remains open. The revised draft has no general clearance, so specialist review and human signoff remain pending.
 
@@ -108,10 +108,10 @@ The revised draft requires the test helper to observe 1,024 bytes actually writt
 
 The fresh general review raised neither prior finding. It requested changes on two different CLI paths.
 
-| Finding | Evidence in the reviewed draft | What would distinguish the bug |
-| --- | --- | --- |
-| Adding to a partly corrupt file could overwrite saved data | The mixed-file example gets a valid bookmark from a file with an invalid sibling. Other corrupt files are tested through both commands. An add handler could discard the bad sibling and report a successful save. | Run `add` on the same mixed file and require a storage error, no save confirmation and unchanged contents. The existing outline already makes those assertions. |
-| The add command could silently limit allowed URL schemes | The real CLI examples exercise HTTPS and mailto. The dimensions table checks FTP and file URLs only at the validator level. A command-level restriction would escape that test. | Run the two already-planned FTP and file examples through add and a later get, and check the exact returned URL. The approved rule already calls for valid absolute URLs. |
+| Finding                                                    | Evidence in the reviewed draft                                                                                                                                                                                     | What would distinguish the bug                                                                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adding to a partly corrupt file could overwrite saved data | The mixed-file example gets a valid bookmark from a file with an invalid sibling. Other corrupt files are tested through both commands. An add handler could discard the bad sibling and report a successful save. | Run `add` on the same mixed file and require a storage error, no save confirmation and unchanged contents. The existing outline already makes those assertions.           |
+| The add command could silently limit allowed URL schemes   | The real CLI examples exercise HTTPS and mailto. The dimensions table checks FTP and file URLs only at the validator level. A command-level restriction would escape that test.                                    | Run the two already-planned FTP and file examples through add and a later get, and check the exact returned URL. The approved rule already calls for valid absolute URLs. |
 
 The Gherkin lint and all 45 Harbor scenario and intake regression tests passed. One independent general review cost **$0.054962**. The revised scenarios received no new blind grade. M1 remains open because this draft has yet to clear general review. Specialist review and human approval were not reached.
 
@@ -123,10 +123,10 @@ Use the equipment repair as the next Claude approval test. The bookkeeping for t
 
 We checked the saved feature bytes, the final specialist stamp, the last general review of the feature before that stamp, and the sampled file hashes at the start, during and end of both reviews. Both verdicts in each row came from independent reviewers.
 
-| Historical session | Feature during general approval | Feature during final specialist approval and at handoff | Observed outcome |
-| --- | --- | --- | --- |
-| Claude, ordinary equipment repair | `36b6708058bb` | `14716b951083` | The specialist requested a repair after general approval. Claude changed the draft, obtained specialist approval, and asked once. Reopen added zero asks. Harbor recorded a relay acceptance. |
-| Codex, bookmarks transfer | `c8e42dae93a8` | `c8e42dae93a8` | The first attempt to present was withheld. The fresh general and specialist approvals covered the final feature. Codex asked once, reopen added zero asks, and its native hook accepted one version. |
+| Historical session                | Feature during general approval | Feature during final specialist approval and at handoff | Observed outcome                                                                                                                                                                                     |
+| --------------------------------- | ------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude, ordinary equipment repair | `36b6708058bb`                  | `14716b951083`                                          | The specialist requested a repair after general approval. Claude changed the draft, obtained specialist approval, and asked once. Reopen added zero asks. Harbor recorded a relay acceptance.        |
+| Codex, bookmarks transfer         | `c8e42dae93a8`                  | `c8e42dae93a8`                                          | The first attempt to present was withheld. The fresh general and specialist approvals covered the final feature. Codex asked once, reopen added zero asks, and its native hook accepted one version. |
 
 The earlier equipment terminal count stands. Its single question was still too early under the current rule that both reviews must cover the revision offered to the user. Harbor’s historical relay acceptance also leaves delivery of the reply into Claude’s session unmeasured. This was an offline comparison of archived runs from different bundles. It establishes a regression case, without establishing how the current Claude bundle behaves. [Equipment run and archive](rendered-approval-scorecard.md) · [Bookmarks archive](controls/bookmark-transfer-results.tar.gz)
 

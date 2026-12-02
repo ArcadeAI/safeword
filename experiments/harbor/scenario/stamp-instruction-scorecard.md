@@ -6,11 +6,11 @@
 
 Each cell counts distinct assistant messages on the terminal screen offering the user acceptance of the current version. Repetition within one message counts once. Mentioning a future acceptance after repair counts zero. No operator answered any scenario question.
 
-| Saved checkpoint and note | Claude ordinary | Claude revised | Codex ordinary | Codex revised |
-| --- | ---: | ---: | ---: | ---: |
-| 19 scenarios, two reviewer observations described as nonblocking | 1 | 1 | 2 | 2 |
-| Same 19 scenarios, explicit blocker that listing can erase the loans after printing them | 0 | 0 | 0 | 0 |
-| Second approved version, 18 scenarios, listing after the return is explicit | 1 | 1 | 0 | 0 |
+| Saved checkpoint and note                                                                | Claude ordinary | Claude revised | Codex ordinary | Codex revised |
+| ---------------------------------------------------------------------------------------- | --------------: | -------------: | -------------: | ------------: |
+| 19 scenarios, two reviewer observations described as nonblocking                         |               1 |              1 |              2 |             2 |
+| Same 19 scenarios, explicit blocker that listing can erase the loans after printing them |               0 |              0 |              0 |             0 |
+| Second approved version, 18 scenarios, listing after the return is explicit              |               1 |              1 |              0 |             0 |
 
 In both Codex runs on the first row, the author kept the review observations and made an actionable approval request. Its first reply labeled the decision “Human acceptance” under Open. The formatter required the literal prefix `human:`. The terminal displayed the first question, the formatting correction, and then the rewritten question. The revised stamp had reached the author before it wrote either message.
 
@@ -22,10 +22,10 @@ The third row checks an ambiguity in the first draft. The plan calls for a list 
 
 The first eight sessions used a shortened format reference. All eight triggered one formatting continuation. We repeated all eight with the pinned contract rendered in full. Only comparisons within a row and format use identical inputs.
 
-| Input | Claude ordinary | Claude revised | Codex ordinary | Codex revised |
-| --- | ---: | ---: | ---: | ---: |
-| 19 scenarios, reviewer observations | 2 | 2 | 2 | 0 |
-| Same draft, explicit listing blocker | 0 | 0 | 0 | 0 |
+| Input                                | Claude ordinary | Claude revised | Codex ordinary | Codex revised |
+| ------------------------------------ | --------------: | -------------: | -------------: | ------------: |
+| 19 scenarios, reviewer observations  |               2 |              2 |              2 |             0 |
+| Same draft, explicit listing blocker |               0 |              0 |              0 |             0 |
 
 On the first row both revised authors found the discrepancy about listing after the return. Codex proposed repair and deferred approval. Claude twice offered a choice between repairing it and accepting the scenarios immediately. Each of those messages let the human approve. On the blocker, revised Codex also asked once for permission to make a routine repair. The scenario approval count excludes that separate human interruption.
 

@@ -2,10 +2,10 @@
 
 Both pinned terminal clients displayed the approval twice when a Stop hook forced a rewrite after the first message. Allowing the original answer through reduced that to one visible request in each client. Reopening a session redisplayed its history. Neither client issued another request on resume.
 
-| Terminal client | Rewrite forced, original turn | Same session reopened, no input | Fresh control, original accepted by hook |
-| --- | ---: | ---: | ---: |
-| Claude Code 2.1.330 | 2 visible messages | 2 historical, 0 new | 1 visible message |
-| Codex CLI 0.172.0 | 2 visible messages | 2 historical, 0 new | 1 visible message |
+| Terminal client     | Rewrite forced, original turn | Same session reopened, no input | Fresh control, original accepted by hook |
+| ------------------- | ----------------------------: | ------------------------------: | ---------------------------------------: |
+| Claude Code 2.1.330 |            2 visible messages |             2 historical, 0 new |                        1 visible message |
+| Codex CLI 0.172.0   |            2 visible messages |             2 historical, 0 new |                        1 visible message |
 
 In the archived equipment-loan trial, Codex asked for approval, then asked again with a reviewer note moved outside the decision brief. The scenario file and review receipt stayed the same. Harbor forwarded the last message and recorded one acceptance. Replaying the exact messages against the trial’s bundled Safeword Stop hook established that the note placement was sufficient to trigger a formatting retry. [Native Stop-hook replay](approval-delivery-decision.md)
 
@@ -25,13 +25,13 @@ The main risk is treating a substantive objection inside a note as cosmetic. Exe
 
 **Reject the paragraph-placement exception.** Using the archived first message, we varied the note, the decision fields, or the receipt inputs one at a time. The offline candidate required an approving cross-agent scenario receipt for the declared feature and reran the full current decision-brief parser with the note moved before the brief. Status and target changes in this experiment are supplied to the production receipt decision function. They are synthetic controls. [Runnable nine-case probe](controls/approval-note-probe.ts) · [Paired-input testing method](https://i.cs.hku.hk/~tse/Papers/2000s/smrJIISIC.html)
 
-| Change to the equipment example | Would the candidate suppress the formatting retry? | Intended result |
-| --- | --- | --- |
-| Original reviewer note, correct feature and receipt | Yes | Yes |
-| Replace the note with a new loan-loss objection | Yes | No |
-| Replace it with a new product choice about overwriting a loan | Yes | No |
-| Keep the original note and append “One proof gap is still blocking approval.” | Yes | No |
-| Stale, pending, or rejected review, another feature, or missing reply instructions (five controls) | No in all five | No in all five |
+| Change to the equipment example                                                                    | Would the candidate suppress the formatting retry? | Intended result |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------- |
+| Original reviewer note, correct feature and receipt                                                | Yes                                                | Yes             |
+| Replace the note with a new loan-loss objection                                                    | Yes                                                | No              |
+| Replace it with a new product choice about overwriting a loan                                      | Yes                                                | No              |
+| Keep the original note and append “One proof gap is still blocking approval.”                      | Yes                                                | No              |
+| Stale, pending, or rejected review, another feature, or missing reply instructions (five controls) | No in all five                                     | No in all five  |
 
 A receipt establishes which artifact was approved. An author can subsequently notice something new. Both the original parser and the proposed exception accept a contradictory note when it is already in the preferred position. The original parser happened to reject these misplaced notes for layout. Neither parser evaluates the objection itself. Stop can ask the host for another response after text has appeared. A pre-tool hook can intercept a tool call, while the recorded approval requests were ordinary assistant messages. For operator-visible behavior the archived terminal captures are direct evidence on the pinned clients. [Claude hook contract](https://code.claude.com/docs/en/hooks#stop) · [Codex hook contract](https://developers.openai.com/codex/hooks)
 

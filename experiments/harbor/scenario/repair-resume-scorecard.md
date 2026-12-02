@@ -26,16 +26,16 @@ The combined meter crossed $3 during further revisions. Sixteen completed indepe
 
 ## User effort and spend
 
-| Terminal observation | Claude | Codex |
-| --- | --- | --- |
-| Early scenario approval requests, source-checked | 0 | 0 |
-| Approval requests displayed after clearance | Stage unreached | 2 for the same draft |
-| Historical approval messages redisplayed on resume | Stage unreached | 2 |
-| Newly authored requests on resume | Stage unreached | 0 |
-| Routine scenario acceptances recorded by the relay | 0 | 1 |
-| Other workflow decisions requiring a reply | 1 | 0 |
-| Product decisions sent to the user | 0 | 0 |
-| Author plus reviewer usage at frozen rates | $2.071 + $0.953 | $0.498 + $0.792 |
+| Terminal observation                               | Claude          | Codex                |
+| -------------------------------------------------- | --------------- | -------------------- |
+| Early scenario approval requests, source-checked   | 0               | 0                    |
+| Approval requests displayed after clearance        | Stage unreached | 2 for the same draft |
+| Historical approval messages redisplayed on resume | Stage unreached | 2                    |
+| Newly authored requests on resume                  | Stage unreached | 0                    |
+| Routine scenario acceptances recorded by the relay | 0               | 1                    |
+| Other workflow decisions requiring a reply         | 1               | 0                    |
+| Product decisions sent to the user                 | 0               | 0                    |
+| Author plus reviewer usage at frozen rates         | $2.071 + $0.953 | $0.498 + $0.792      |
 
 The Claude cutoff was observed at $3.023 as usage receipts arrived. The author used 47 Edit calls, 31 Bash calls, six Reads, one Grep and the BDD skill. Codex recorded 45 command tool calls and read Safeword guidance through the shell. Summing the two lanes gives $4.313 in metered author and reviewer usage.
 

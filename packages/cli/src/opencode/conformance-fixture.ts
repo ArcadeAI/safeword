@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
+import { shellQuote } from '../cli-protocol/replay-command.js';
 import { CURSOR_COMMAND_WRAPPERS } from '../cursor-wrappers.js';
 import { getTemplatesDirectory } from '../utils/fs.js';
 import { renderOpenCodeAgent, renderOpenCodeCommand, SAFEWORD_SUBAGENTS } from './catalogue.js';
@@ -284,12 +285,14 @@ function writeLoopbackConfig(project: string, baseURL: string): void {
 function fixtureEnvironment(root: string, environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return {
     ...environment,
-    PATH: `${nodePath.join(root, 'bin')}${nodePath.delimiter}${environment.PATH ?? ''}`,
     HOME: nodePath.join(root, 'home'),
     XDG_CONFIG_HOME: nodePath.join(root, 'xdg-config'),
     XDG_DATA_HOME: nodePath.join(root, 'xdg-data'),
     XDG_CACHE_HOME: nodePath.join(root, 'xdg-cache'),
     OPENCODE_CONFIG_DIR: nodePath.join(root, 'config'),
+    // The fixture loads local plugins and, for model calls, a loopback provider.
+    npm_config_offline: 'true',
+    OPENCODE_DISABLE_MODELS_FETCH: 'true',
     OPENCODE_DISABLE_AUTOUPDATE: 'true',
   };
 }
@@ -340,14 +343,12 @@ async function executeSentinelFixture(
   if (mode === 'control') rmSync(nodePath.join(root, 'config', 'plugins', 'safeword.js'));
   const nonce = randomUUID();
   const sentinel = nodePath.join(project, `${mode}-${nonce}`);
-  const command =
-    mode === 'allow'
-      ? `touch ${JSON.stringify(sentinel)}`
-      : `touch ${JSON.stringify(sentinel)} && pkill node`;
   const fakePkill = nodePath.join(root, 'bin', 'pkill');
   mkdirSync(nodePath.dirname(fakePkill), { recursive: true });
   writeFileSync(fakePkill, '#!/bin/sh\nexit 0\n');
   chmodSync(fakePkill, 0o755);
+  const touch = `touch ${shellQuote(sentinel)}`;
+  const command = mode === 'allow' ? touch : `${touch} && ${shellQuote(fakePkill)} node`;
   const server = loopbackServer(command);
   try {
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));

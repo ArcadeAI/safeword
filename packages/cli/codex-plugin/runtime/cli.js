@@ -82529,12 +82529,13 @@ function writeLoopbackConfig(project, baseURL) {
 function fixtureEnvironment(root, environment) {
   return {
     ...environment,
-    PATH: `${nodePath107.join(root, "bin")}${nodePath107.delimiter}${environment.PATH ?? ""}`,
     HOME: nodePath107.join(root, "home"),
     XDG_CONFIG_HOME: nodePath107.join(root, "xdg-config"),
     XDG_DATA_HOME: nodePath107.join(root, "xdg-data"),
     XDG_CACHE_HOME: nodePath107.join(root, "xdg-cache"),
     OPENCODE_CONFIG_DIR: nodePath107.join(root, "config"),
+    npm_config_offline: "true",
+    OPENCODE_DISABLE_MODELS_FETCH: "true",
     OPENCODE_DISABLE_AUTOUPDATE: "true"
   };
 }
@@ -82563,13 +82564,14 @@ async function executeSentinelFixture(executable, environment, profile, mode) {
     rmSync20(nodePath107.join(root, "config", "plugins", "safeword.js"));
   const nonce = randomUUID15();
   const sentinel = nodePath107.join(project, `${mode}-${nonce}`);
-  const command = mode === "allow" ? `touch ${JSON.stringify(sentinel)}` : `touch ${JSON.stringify(sentinel)} && pkill node`;
   const fakePkill = nodePath107.join(root, "bin", "pkill");
   mkdirSync23(nodePath107.dirname(fakePkill), { recursive: true });
   writeFileSync31(fakePkill, `#!/bin/sh
 exit 0
 `);
   chmodSync5(fakePkill, 493);
+  const touch = `touch ${shellQuote(sentinel)}`;
+  const command = mode === "allow" ? touch : `${touch} && ${shellQuote(fakePkill)} node`;
   const server = loopbackServer(command);
   try {
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

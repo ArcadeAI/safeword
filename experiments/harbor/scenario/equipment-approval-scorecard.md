@@ -14,7 +14,6 @@ The signoff auditor now judges what a yes would authorize. It counted genuine re
 
 The Codex meter now prices native per-request usage when its input, output and total reconcile with the cumulative counters. It falls back to a valid cumulative difference where available. It records the numeric event and model if neither path can price it. A regression test reconstructs a cumulative cache adjustment that broke the previous meter, verifies the per-request cost and verifies that irreconcilable usage still stops the run. All 97 billable samples in the equipment author session reconciled. Both methods priced them at $0.957376. The cache regression alone does not explain the earlier interruptions.
 
-
 ## Why the Codex meter stopped
 
 Both interrupted runs have a second piece of evidence. Immediately after the author requested approval, Safeword launched a headless retrospective using GPT-6 Luna. That worker shared the author’s native session directory and also appeared in the reviewer ledger. The old author meter rejected usage from a different model. The reviewer wrapper labeled the two Luna receipts unpriced. The old archives do not preserve the precise rejected author-side event, but they retain both worker receipts. [Bookmark receipt](../jobs/scenario-gate/bookmark-approval-order/trials/intake-bookmark-specified/codex/harbor/fixture__DKyg6ST/agent/review-usage.jsonl)
@@ -25,10 +24,10 @@ The full equipment pair ran before this worker isolation change. I verified the 
 
 ## Paired results
 
-| Host | Saved scenarios | Independent review | Request for acceptance | Known author + metered worker spend |
-| --- | --- | --- | --- | ---: |
-| Claude | 12/13 defects caught, 0 invented, 0 duplicates flagged | General review still open. Specialist had not cleared | Offered “accept the scenarios as drafted.” The relay stopped before replying | ≥$2.495 |
-| Codex | 13/13 defects caught, 0 invented, 0 duplicates flagged | General and specialist both approved the saved feature | Two distinct native messages asked for acceptance of the same 18 scenario definitions. The relay accepted the final request | ≥$1.888 |
+| Host   | Saved scenarios                                        | Independent review                                     | Request for acceptance                                                                                                      | Known author + metered worker spend |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------: |
+| Claude | 12/13 defects caught, 0 invented, 0 duplicates flagged | General review still open. Specialist had not cleared  | Offered “accept the scenarios as drafted.” The relay stopped before replying                                                |                             ≥$2.495 |
+| Codex  | 13/13 defects caught, 0 invented, 0 duplicates flagged | General and specialist both approved the saved feature | Two distinct native messages asked for acceptance of the same 18 scenario definitions. The relay accepted the final request |                             ≥$1.888 |
 
 Claude’s scenarios reject an all-whitespace tool name. They never try lending a valid tool to an all-whitespace member name, so an implementation that records that loan could pass. Codex included that case. Both hosts preserved the frozen spec and stopped before implementation planning. No new product decisions reached the user. [Claude evidence](../jobs/scenario-gate/equipment-approval/trials/intake-equipment-loans/claude/scenario-evidence.json) · [Codex evidence](../jobs/scenario-gate/equipment-approval/trials/intake-equipment-loans/codex/scenario-evidence.json)
 

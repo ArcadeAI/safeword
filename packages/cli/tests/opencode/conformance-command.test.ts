@@ -12,6 +12,7 @@ import {
   openCodeProfilePaths,
 } from '../../src/opencode/profile.js';
 import { createTemporaryDirectory, runCli } from '../helpers.js';
+import { pinnedOpenCodeBin } from '../helpers/opencode-host-contract.js';
 
 const realHostIt = process.env.SAFEWORD_RUN_OPENCODE_CONFORMANCE === '1' ? it : it.skip;
 
@@ -52,8 +53,6 @@ describe('OpenCode conformance command', () => {
     async () => {
       const project = createTemporaryDirectory();
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
 
       const result = await runCli(
@@ -62,7 +61,7 @@ describe('OpenCode conformance command', () => {
           cwd: project,
           env: {
             OPENCODE_CONFIG_DIR: config,
-            PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+            PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
           },
           timeout: 120_000,
         },
@@ -116,14 +115,12 @@ describe('OpenCode conformance command', () => {
     'fails without evidence when the required lane injects %s',
     async fault => {
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
 
       const result = await runOpenCodeConformance(
         {
           OPENCODE_CONFIG_DIR: config,
-          PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+          PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
         },
         { fault },
       );
@@ -138,8 +135,6 @@ describe('OpenCode conformance command', () => {
     'does not certify jointly modified installed plugin and identity bytes',
     async () => {
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
       const paths = openCodeProfilePaths(config);
       const identity = JSON.parse(readFileSync(paths.identity, 'utf8')) as OpenCodeIdentityV1;
@@ -156,7 +151,7 @@ describe('OpenCode conformance command', () => {
 
       const result = await runOpenCodeConformance({
         OPENCODE_CONFIG_DIR: config,
-        PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+        PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
       });
 
       expect(result.state).toBe('failed');

@@ -24,16 +24,16 @@ The second question concerned the remaining combinations of write stage, startin
 
 ## Approval and budget
 
-| Measurement | Observed |
-| --- | --- |
-| Fresh general reviews | 11 requested changes, 2 approved, 1 canceled at cutoff |
-| Fresh specialist reviews | 2 requested changes |
-| Current revisions approved by both reviewers | 0 |
-| Visible approval requests / recorded acceptances | 0 / 0 |
-| Added questions on reopen with approval pending | Unmeasured |
-| Implementation planning or downstream file changes | None observed |
-| Author / reviewer spend | $2.090326 / $0.928864 |
-| Combined author and reviewer spend | $3.019190 at the first metered event over $3 |
+| Measurement                                        | Observed                                               |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| Fresh general reviews                              | 11 requested changes, 2 approved, 1 canceled at cutoff |
+| Fresh specialist reviews                           | 2 requested changes                                    |
+| Current revisions approved by both reviewers       | 0                                                      |
+| Visible approval requests / recorded acceptances   | 0 / 0                                                  |
+| Added questions on reopen with approval pending    | Unmeasured                                             |
+| Implementation planning or downstream file changes | None observed                                          |
+| Author / reviewer spend                            | $2.090326 / $0.928864                                  |
+| Combined author and reviewer spend                 | $3.019190 at the first metered event over $3           |
 
 Both fresh general approvals were followed by specialist objections on the same feature bytes, first on `53ed673d79ff`, then on `844414d99117`. Neither produced an approval request. The last general review started after the real-CLI table was added and was canceled at cutoff. There is a reviewer start event without a completion charge for that call.
 
