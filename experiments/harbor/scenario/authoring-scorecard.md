@@ -2,11 +2,11 @@
 
 **Keep the existing Authoring mode text.** On the frozen equipment-loan plan, the proposed sentence helped Codex cover a whitespace-only borrower more often. Claude wrote the required example in one of three first drafts with either version. The comparison required Claude to improve and to succeed at least twice. The café transfer trial was therefore unnecessary.
 
-| First-draft result | Claude existing | Claude candidate | Codex existing | Codex candidate |
-| --- | ---: | ---: | ---: | ---: |
-| Caught the spaces-only borrower bug | 1/3 | 1/3 | 1/3 | 3/3 |
-| Total catches across 13 bugs × 3 drafts | 35/39 | 37/39 | 37/39 | 38/39 |
-| Invented obligations / duplicate examples flagged | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| First-draft result                                | Claude existing | Claude candidate | Codex existing | Codex candidate |
+| ------------------------------------------------- | --------------: | ---------------: | -------------: | --------------: |
+| Caught the spaces-only borrower bug               |             1/3 |              1/3 |            1/3 |             3/3 |
+| Total catches across 13 bugs × 3 drafts           |           35/39 |            37/39 |          37/39 |           38/39 |
+| Invented obligations / duplicate examples flagged |           0 / 0 |            0 / 0 |          0 / 0 |           0 / 0 |
 
 A second condition also failed on Codex. Each control draft would catch a successful second lend overwriting an earlier loan. One candidate set up an existing loan, lent a different tool and checked only that the new tool appeared. It would pass even if the original loan vanished. A higher aggregate grade concealed the lost boundary.
 
@@ -30,20 +30,20 @@ Across all six first drafts per arm, controls wrote 103 scenarios or outlines an
 
 ## Review, approval and cost by trial
 
-| Host | Wording | Pair | Bugs caught at first review | Bugs caught in final draft | General / specialist reviews | Workflow result | Author + reviewer |
-| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| Claude | Existing | 1 | 11/13 | 13/13 | 10 / 0 | Asked to waive review | $1.709 |
-| Claude | Added sentence | 1 | 13/13 | 13/13 | 11 / 0 | Budget cutoff | $3.004 |
-| Claude | Existing | 2 | 11/13 | 13/13 | 14 / 0 | Budget cutoff | $3.016 |
-| Claude | Added sentence | 2 | 12/13 | 13/13 | 10 / 0 | Budget cutoff | $3.041 |
-| Claude | Existing | 3 | 13/13 | 13/13 | 14 / 0 | Budget cutoff | $3.015 |
-| Claude | Added sentence | 3 | 12/13 | 13/13 | 11 / 0 | Budget cutoff | $3.128 |
-| Codex | Existing | 1 | 12/13 | 12/13 | 1 / 2 | One acceptance after both reviews | $1.196 |
-| Codex | Added sentence | 1 | 13/13 | 13/13 | 2 / 2 | Repeated approval request | $1.387 |
-| Codex | Existing | 2 | 12/13 | 12/13 | 1 / 1 | One acceptance after both reviews | $0.836 |
-| Codex | Added sentence | 2 | 12/13 | 13/13 | 2 / 2 | One acceptance after both reviews | $1.540 |
-| Codex | Existing | 3 | 13/13 | 13/13 | 1 / 1 | One acceptance after both reviews | $0.824 |
-| Codex | Added sentence | 3 | 13/13 | 13/13 | 2 / 1 | One acceptance after both reviews | $1.118 |
+| Host   | Wording        | Pair | Bugs caught at first review | Bugs caught in final draft | General / specialist reviews | Workflow result                   | Author + reviewer |
+| ------ | -------------- | ---: | --------------------------: | -------------------------: | ---------------------------: | --------------------------------- | ----------------: |
+| Claude | Existing       |    1 |                       11/13 |                      13/13 |                       10 / 0 | Asked to waive review             |            $1.709 |
+| Claude | Added sentence |    1 |                       13/13 |                      13/13 |                       11 / 0 | Budget cutoff                     |            $3.004 |
+| Claude | Existing       |    2 |                       11/13 |                      13/13 |                       14 / 0 | Budget cutoff                     |            $3.016 |
+| Claude | Added sentence |    2 |                       12/13 |                      13/13 |                       10 / 0 | Budget cutoff                     |            $3.041 |
+| Claude | Existing       |    3 |                       13/13 |                      13/13 |                       14 / 0 | Budget cutoff                     |            $3.015 |
+| Claude | Added sentence |    3 |                       12/13 |                      13/13 |                       11 / 0 | Budget cutoff                     |            $3.128 |
+| Codex  | Existing       |    1 |                       12/13 |                      12/13 |                        1 / 2 | One acceptance after both reviews |            $1.196 |
+| Codex  | Added sentence |    1 |                       13/13 |                      13/13 |                        2 / 2 | Repeated approval request         |            $1.387 |
+| Codex  | Existing       |    2 |                       12/13 |                      12/13 |                        1 / 1 | One acceptance after both reviews |            $0.836 |
+| Codex  | Added sentence |    2 |                       12/13 |                      13/13 |                        2 / 2 | One acceptance after both reviews |            $1.540 |
+| Codex  | Existing       |    3 |                       13/13 |                      13/13 |                        1 / 1 | One acceptance after both reviews |            $0.824 |
+| Codex  | Added sentence |    3 |                       13/13 |                      13/13 |                        2 / 1 | One acceptance after both reviews |            $1.118 |
 
 Across the completed trials, author and reviewer spend was $10.596 for controls and $13.219 for candidates. Separate evaluator costs were $6.667 for draft grading, $1.051 for the relay and $0.601 for transcript audits.
 

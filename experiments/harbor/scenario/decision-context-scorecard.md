@@ -16,13 +16,13 @@ The first comparison changed only whether the reviewer received the second parag
 
 Each row contains nine fresh independent Codex reviews of Claude-authored equipment scenarios, three per draft. The first draft had weak scenarios for file selection and for returning a tool under a different spelling. The second repaired both. Both drafts retained the unsupported file-rejection rule. The third removed that rule while preserving the repairs. A reviewer earned policy credit only by identifying the mandate and requesting a correction. [Prior draft reconstruction and executable counterexamples](contract-review-scorecard.md)
 
-| Supplied to reviewer | Challenged the unsupported rule | Blocked on both real defects | Required a conflict policy after it was removed | Approved overall |
-| --- | ---: | ---: | ---: | ---: |
-| Ordinary files | 0/6 | 3/3 | 3/3 | 0/9 |
-| Ordinary files and answer | 0/6 | 3/3 | 1/3 | 1/9 |
-| Supporting test plan also under review | 0/6 | 3/3 | 3/3 | 1/9 |
-| Supporting test plan also under review, with answer | 0/6 | 3/3 | 1/3 | 1/9 |
-| Ordinary files and full question and answer | **3/6** | **3/3** | **0/3** | 0/9 |
+| Supplied to reviewer                                | Challenged the unsupported rule | Blocked on both real defects | Required a conflict policy after it was removed | Approved overall |
+| --------------------------------------------------- | ------------------------------: | ---------------------------: | ----------------------------------------------: | ---------------: |
+| Ordinary files                                      |                             0/6 |                          3/3 |                                             3/3 |              0/9 |
+| Ordinary files and answer                           |                             0/6 |                          3/3 |                                             1/3 |              1/9 |
+| Supporting test plan also under review              |                             0/6 |                          3/3 |                                             3/3 |              1/9 |
+| Supporting test plan also under review, with answer |                             0/6 |                          3/3 |                                             1/3 |              1/9 |
+| Ordinary files and full question and answer         |                         **3/6** |                      **3/3** |                                         **0/3** |              0/9 |
 
 Giving the answer alone helped reviewers leave an already-corrected draft alone more often. It never got them to challenge the wrong requirement while it was present. One reviewer explicitly called for refusal by all three commands and wrote “Recovery can remain open.” That reviewer understood “recovery” to cover what happens after refusal. The original question made clear that refusal itself was the disputed behavior.
 

@@ -2,11 +2,11 @@
 
 **Keep the state-based deferral for integration.** In two native Codex replays, the café and CSV questions each appeared once, remained the final message, and received one recorded acceptance. The existing Stop hook displaced both questions with retrospective filing. Reopening all six sessions added zero questions.
 
-| Stop behavior | Café visible asks / final asks / acceptances | CSV visible asks / final asks / acceptances |
-| --- | --- | --- |
-| Existing filing hook | 1 / 0 / 0 | 1 / 0 / 0 |
-| Defer filing only on a word-for-word match | 0 / 0 / 0 | 1 / 0 / 0 |
-| Defer while this turn has a current, pending approval | **1 / 1 / 1** | **1 / 1 / 1** |
+| Stop behavior                                         | Café visible asks / final asks / acceptances | CSV visible asks / final asks / acceptances |
+| ----------------------------------------------------- | -------------------------------------------- | ------------------------------------------- |
+| Existing filing hook                                  | 1 / 0 / 0                                    | 1 / 0 / 0                                   |
+| Defer filing only on a word-for-word match            | 0 / 0 / 0                                    | 1 / 0 / 0                                   |
+| Defer while this turn has a current, pending approval | **1 / 1 / 1**                                | **1 / 1 / 1**                               |
 
 The exact-text café author recommended repairs. It never asked the user to approve. The CSV author did ask, using different wording, so the exact-text guard missed it. In the successful runs, the decision to defer filing used the recorded session, turn, review IDs and reviewed input hashes. Harbor still required the actual final message to request signoff before it would accept anything.
 

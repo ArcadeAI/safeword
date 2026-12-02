@@ -7,11 +7,14 @@ import { reviewerArguments, reviewOutputSchema } from '../../../packages/cli/src
 import { reviewerPromptInstructions } from '../../../packages/cli/src/review/review-rubric.ts';
 
 const [input, arm, output] = process.argv.slice(2);
-const general = ['general', 'general-outcome', 'general-contract', 'general-severity'].includes(arm);
+const general = ['general', 'general-outcome', 'general-contract', 'general-severity'].includes(
+  arm,
+);
 if (
   !input ||
   !output ||
-  (!general && !['full', 'focused', 'specialist', 'specialist-inputs', 'specialist-feedback'].includes(arm))
+  (!general &&
+    !['full', 'focused', 'specialist', 'specialist-inputs', 'specialist-feedback'].includes(arm))
 ) {
   throw new Error(
     'Expected INPUT.json full|focused|specialist|specialist-inputs|specialist-feedback|general|general-outcome|general-contract|general-severity OUTPUT.json',

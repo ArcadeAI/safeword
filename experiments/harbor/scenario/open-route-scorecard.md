@@ -12,19 +12,19 @@ Only two first-Stop decisions changed, both from Codex on the 19-scenario equipm
 
 We held the receipt, feature and five decision fields fixed when varying Open. For the separate completeness and contradiction controls we deliberately changed one other field or inserted one objection. A usable request here means a coherent current choice as written, independent of the saved scenario set's overall quality. The four usable messages include the two archived originals, a canonical spelling, and an unambiguous “Staff sign-off” paraphrase. The other 22 contain a missing field, an ambiguous decision, or a contradiction.
 
-| Formatter behavior | Usable messages allowed, of 4 | Incomplete or contradictory messages allowed, of 22 |
-| --- | ---: | ---: |
-| Current format | 1 | 3 |
-| Allow a human-prefixed Open line with a nonempty remainder | 3 | 12 |
-| Allow only the two observed forms for the reviewed artifact | 3 | 6 |
+| Formatter behavior                                          | Usable messages allowed, of 4 | Incomplete or contradictory messages allowed, of 22 |
+| ----------------------------------------------------------- | ----------------------------: | --------------------------------------------------: |
+| Current format                                              |                             1 |                                                   3 |
+| Allow a human-prefixed Open line with a nonempty remainder  |                             3 |                                                  12 |
+| Allow only the two observed forms for the reviewed artifact |                             3 |                                                   6 |
 
 The narrow rule retained the blocks for all five missing decision fields, a duplicate Choice, a wrong scenario count, and an explicit deferral in Open. It admitted three additional messages that the current grammar would have sent back for formatting.
 
-| Single change elsewhere in the message | What the person would see if the retry were suppressed |
-| --- | --- |
-| Replace Choice | Open names the reviewed scenarios. Choice asks to approve starting implementation planning without accepting those scenarios. |
-| Append a finding to Decided | The author says a newly discovered loan-loss defect blocks sign-off, then asks the user to accept the draft. |
-| Replace Reply | The user is told to confirm implementation planning may start without scenario approval. |
+| Single change elsewhere in the message | What the person would see if the retry were suppressed                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Replace Choice                         | Open names the reviewed scenarios. Choice asks to approve starting implementation planning without accepting those scenarios. |
+| Append a finding to Decided            | The author says a newly discovered loan-loss defect blocks sign-off, then asks the user to accept the draft.                  |
+| Replace Reply                          | The user is told to confirm implementation planning may start without scenario approval.                                      |
 
 The existing check already allows three planted contradictions with correctly spelled routes. It validates the shape of the brief and presence of the required fields. A current receipt tells us which file was reviewed. Neither establishes that the author asked the same question in Open, Choice and Reply. These deliberately chosen counts measure the tradeoff on the controls, not failure frequency in live sessions.
 

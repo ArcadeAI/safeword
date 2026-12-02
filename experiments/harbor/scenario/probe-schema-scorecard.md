@@ -2,11 +2,11 @@
 
 The schema-constrained grader returned six usable grades on the returned-drill pair. The prior free-form grader returned five. Both made the correct behavioral distinction in all six raw responses. The schema fixed the observed output-shape failure on this sample.
 
-| Returned-drill measure | Prior free-form grader | Schema-constrained grader |
-| --- | ---: | ---: |
-| Saved 19-scenario draft correctly lets the bug survive, valid grades | 3/3 | 3/3 |
-| Same draft with a return, a second lend and a fresh listing correctly catches the bug, valid grades | 2/3 | 3/3 |
-| Metered cost for the six equipment calls | $1.127 | $1.851 |
+| Returned-drill measure                                                                              | Prior free-form grader | Schema-constrained grader |
+| --------------------------------------------------------------------------------------------------- | ---------------------: | ------------------------: |
+| Saved 19-scenario draft correctly lets the bug survive, valid grades                                |                    3/3 |                       3/3 |
+| Same draft with a return, a second lend and a fresh listing correctly catches the bug, valid grades |                    2/3 |                       3/3 |
+| Metered cost for the six equipment calls                                                            |                 $1.127 |                    $1.851 |
 
 The candidate passed the supplied bug IDs to Claude’s structured-output option as required object properties and forbade extra keys. It required a native structured result and ran the existing Harbor validator on it. The old and new receipts match on every grading-packet digest and model. The comparator was the previous run on these same inputs. The 64% cost increase is an observation from these two batches. [Previous calibration](relend-calibration-scorecard.md)
 

@@ -62,6 +62,7 @@ import {
 installCrashCapture('codex-stop', undefined, 'codex');
 
 interface CodexStopInput extends RetroTriggerInput {
+  scenario_request_presented?: boolean;
   cwd?: string;
   stop_hook_active?: boolean;
   last_assistant_message?: string | null;
@@ -371,6 +372,7 @@ async function main(): Promise<string> {
   // lets it retry at the next stop.
   // The gate reads selfReport config itself (GH644A): capture gates the
   // tripwire, file gates the dispatch — evaluate unconditionally.
+  if (input.scenario_request_presented) return SILENT;
   const sessionId = resolveCodexSessionId(input, process.env);
   const dispatch = sessionId
     ? decideRetroFilingGate(projectDirectory, sessionId, {

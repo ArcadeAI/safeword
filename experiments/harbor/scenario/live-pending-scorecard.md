@@ -2,14 +2,14 @@
 
 **Hold the change.** Codex asked once after both independent reviewers cleared the saved draft. Reopening the same session added zero questions. The simulated user sent the exact reply on screen, “Approve the scenarios.” Safeword recorded **zero acceptances**. The queued feedback survived, and the session ended at scenario review.
 
-| Writable café trial | Observed |
-| --- | --- |
-| Approval requests before current independent clearance | 0 |
-| Approval requests visible after clearance | 1 |
-| Questions added by reopening the original session | 0 |
-| Native user replies to the scenario question | 1 |
-| Versions accepted by Safeword | 0 |
-| Implementation planning started | No |
+| Writable café trial                                    | Observed |
+| ------------------------------------------------------ | -------- |
+| Approval requests before current independent clearance | 0        |
+| Approval requests visible after clearance              | 1        |
+| Questions added by reopening the original session      | 0        |
+| Native user replies to the scenario question           | 1        |
+| Versions accepted by Safeword                          | 0        |
+| Implementation planning started                        | No       |
 
 ## Why it failed
 

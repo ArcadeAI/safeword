@@ -2,15 +2,15 @@
 
 **Hold the combined change.** Safeword recorded the exact reply Codex displayed and ignored a retry. The human still saw two invitations to approve the same 14 café scenarios. Both appeared after current independent review, in the same turn.
 
-| Writable café session | Observed |
-| --- | ---: |
-| Approval questions before current general and specialist clearance | 0 |
-| Versions handed to Codex for human approval | 1 |
-| Approval questions visible after clearance | 2 |
-| New questions when the same session reopened | 0 |
-| Accepted writes from the displayed reply / a replay of it | 1 / 0 |
-| New product decisions referred to the operator | 0 |
-| Implementation planning started | No |
+| Writable café session                                              | Observed |
+| ------------------------------------------------------------------ | -------: |
+| Approval questions before current general and specialist clearance |        0 |
+| Versions handed to Codex for human approval                        |        1 |
+| Approval questions visible after clearance                         |        2 |
+| New questions when the same session reopened                       |        0 |
+| Accepted writes from the displayed reply / a replay of it          |    1 / 0 |
+| New product decisions referred to the operator                     |        0 |
+| Implementation planning started                                    |       No |
 
 ## Why Codex asked twice
 
@@ -44,15 +44,15 @@ The earlier writable café trial caught 14 of 15. Both missed same-name replacem
 
 Codex used 48 tools, including 42 execution calls and six waits. The shell trace shows reads of BDD, SCENARIOS.md, review-spec, quality-review and self-review, plus a search in the planning guide. Gherkin lint passed. All 23 intake and 21 scenario regression tests passed.
 
-| Recorded cost | USD |
-| --- | ---: |
-| Codex author | $0.5826 |
-| Four Claude reviews | $0.8005 |
-| Retrospective extraction | $0.0045 |
+| Recorded cost                    |     USD |
+| -------------------------------- | ------: |
+| Codex author                     | $0.5826 |
+| Four Claude reviews              | $0.8005 |
+| Retrospective extraction         | $0.0045 |
 | Trial spend against the $3 limit | $1.3875 |
-| Approval routing | $0.0866 |
-| Blind grading | $0.1762 |
-| Total | $1.6503 |
+| Approval routing                 | $0.0866 |
+| Blind grading                    | $0.1762 |
+| Total                            | $1.6503 |
 
 ## Decision
 

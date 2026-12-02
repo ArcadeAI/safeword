@@ -16,17 +16,17 @@ Control cases also verified the retry boundary. Malformed JSON, a missing probes
 
 The retry quoted “Then the CLI succeeds.” Its reason named the added scenario and explained what success meant there. Staff return Ana’s drill, try to lend it to Bo, and see the command fail on the buggy CLI. This is the intended distinction.
 
-The previous calibration requires the quote to be absent as a substring from the original draft. That phrase already appears at the start of 11 longer steps. We preserved the resulting five-of-six calibration outcome. A separate check with the Gherkin parser found zero *complete* steps matching the quote in the original and exactly one in the amended draft, at line 37 of “Lend a returned tool to a new borrower.” That check was performed after grading. It supports the interpretation of this result without changing the historical pass rule.
+The previous calibration requires the quote to be absent as a substring from the original draft. That phrase already appears at the start of 11 longer steps. We preserved the resulting five-of-six calibration outcome. A separate check with the Gherkin parser found zero _complete_ steps matching the quote in the original and exactly one in the amended draft, at line 37 of “Lend a returned tool to a new borrower.” That check was performed after grading. It supports the interpretation of this result without changing the historical pass rule.
 
-| Measurement on this six-grade batch | Result |
-| --- | ---: |
-| Original grades reused without any model call | 5 |
-| New structured retries | 1 |
-| Accepted grades with the expected bug judgment on source inspection | 6/6 |
-| Grades passing the prior substring-based calibration rule | 5/6 |
-| New metered spend | $0.1734 |
-| Original six calls plus the retry | $1.3000 |
-| Previously observed six all-structured calls | $1.8506 |
+| Measurement on this six-grade batch                                 |  Result |
+| ------------------------------------------------------------------- | ------: |
+| Original grades reused without any model call                       |       5 |
+| New structured retries                                              |       1 |
+| Accepted grades with the expected bug judgment on source inspection |     6/6 |
+| Grades passing the prior substring-based calibration rule           |     5/6 |
+| New metered spend                                                   | $0.1734 |
+| Original six calls plus the retry                                   | $1.3000 |
+| Previously observed six all-structured calls                        | $1.8506 |
 
 Only the retry incurred new spend. Both comparison totals include earlier calls. All 23 intake and 20 scenario tests passed. No author or independent reviewer ran, and no operator decision was needed.
 

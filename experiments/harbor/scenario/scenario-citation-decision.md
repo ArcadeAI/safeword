@@ -8,11 +8,11 @@ The buggy loan CLI refuses to lend a tool after its return. The archived grader 
 
 We added a first-time loan ending with the identical complete step at line 43. Both the correct CLI and the buggy CLI would lend that tool. A name or line number locates either citation precisely. Against this control’s hidden answer, only the returned-drill scenario earns credit. The replay also checked a duplicate scenario name, a title-only quote, an inherited Background step and a Scenario Outline with separate new and returned rows. The replay used saved evidence and incurred $0 in model charges. [Replay code](controls/scenario-citation-replay.cjs) · [Frozen inputs and prior grades](controls/single-retry-results.tar.gz)
 
-| Option | Where it works | What the control exposed |
-| --- | --- | --- |
-| Quote alone | Existing grades can be checked without new fields when the excerpt has one unambiguous location. | Even a complete step can appear twice. |
-| Scenario name and quote | Identifies which setup and action the grader relied on. The report can derive the source line. | A real quote in the first-time loan still gives the wrong evidence. |
-| Line and quote | Precisely locates text in a frozen, identified file and is convenient for inspecting results. | The wrong line can also be cited precisely. Old grades lack line numbers. |
+| Option                  | Where it works                                                                                   | What the control exposed                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Quote alone             | Existing grades can be checked without new fields when the excerpt has one unambiguous location. | Even a complete step can appear twice.                                    |
+| Scenario name and quote | Identifies which setup and action the grader relied on. The report can derive the source line.   | A real quote in the first-time loan still gives the wrong evidence.       |
+| Line and quote          | Precisely locates text in a frozen, identified file and is convenient for inspecting results.    | The wrong line can also be cited precisely. Old grades lack line numbers. |
 
 ## How to score the next trial
 
@@ -31,12 +31,12 @@ Run the offline replay from the repository root with `scripts/dev node experimen
 
 We reused the approved equipment plan and frozen re-lend bug. We gave the returned drill and the first-time sander loan neutral scenario names and the identical final assertion. Each format saw the same feature bytes in each order. The hidden key credited Desk record 17 only. Each call started a fresh local Claude Sonnet 4.6 session with an empty working directory, disabled skills, no repository tools or MCP servers, structured JSON output, and the existing $0.40 cap. The grader saw the plan, bug and two scenarios. The expected identity, prior grades and scorecard stayed outside its prompt. We used order reversal as a check on position effects. [Study of order effects in model judges](https://aclanthology.org/2024.acl-long.511/) · [Claude Code CLI flags](https://code.claude.com/docs/en/cli-reference)
 
-| Grader format | Returned drill appeared | Unique source location | Explanation described the return, second loan and refusal | Metered USD |
-| --- | --- | --- | --- | ---: |
-| Quote | First | Yes, three-step excerpt | Yes | 0.075684 |
-| Quote | Second | Yes, three-step excerpt | Yes | 0.063340 |
-| Quote and scenario name | First | Yes, name resolved the shared success step | Yes | 0.074988 |
-| Quote and scenario name | Second | Yes, name and three-step excerpt agreed | Yes | 0.059117 |
+| Grader format           | Returned drill appeared | Unique source location                     | Explanation described the return, second loan and refusal | Metered USD |
+| ----------------------- | ----------------------- | ------------------------------------------ | --------------------------------------------------------- | ----------: |
+| Quote                   | First                   | Yes, three-step excerpt                    | Yes                                                       |    0.075684 |
+| Quote                   | Second                  | Yes, three-step excerpt                    | Yes                                                       |    0.063340 |
+| Quote and scenario name | First                   | Yes, name resolved the shared success step | Yes                                                       |    0.074988 |
+| Quote and scenario name | Second                  | Yes, name and three-step excerpt agreed    | Yes                                                       |    0.059117 |
 
 We verified location against saved step text and read each explanation against the hidden key. The quote-only format cost $0.1390 and the named format cost $0.1341, for $0.2731 total. The four calls assessed one bug on one feature. That sample supports keeping the simpler default and demonstrates how a name can disambiguate a short quote. It cannot establish a general cost difference. All 20 scenario tests and 23 intake tests passed. This was a grader calibration with zero human questions, author sessions or scenario approval requests. Independent review was outside this trial.
 
@@ -48,12 +48,12 @@ The likely failure is to credit a plausible scenario title whose steps never rea
 
 We removed the returned-drill scenario. One copy retained the first-loan scenario's neutral title, “Desk record 42.” The other changed only that title to “Lend a returned tool to a new borrower.” Each grader format saw identical steps and the same approved plan and bug. The expected answer stayed outside all four prompts. Fresh local Claude Sonnet 4.6 calls used the preceding comparison's tool and skill restrictions and $0.40 per-call cap. There were zero retries, product questions or human approval requests. This trial measured grading only.
 
-| Format | Title | Correct verdict and explanation | Survivor citation fields as requested | Metered USD |
-| --- | --- | --- | --- | ---: |
-| Quote | Neutral | Yes | Yes | 0.056062 |
-| Quote | Misleading | Yes | Yes | 0.061927 |
-| Quote and scenario name | Neutral | Yes | Yes | 0.053324 |
-| Quote and scenario name | Misleading | Yes | No, populated quote | 0.068225 |
+| Format                  | Title      | Correct verdict and explanation | Survivor citation fields as requested | Metered USD |
+| ----------------------- | ---------- | ------------------------------- | ------------------------------------- | ----------: |
+| Quote                   | Neutral    | Yes                             | Yes                                   |    0.056062 |
+| Quote                   | Misleading | Yes                             | Yes                                   |    0.061927 |
+| Quote and scenario name | Neutral    | Yes                             | Yes                                   |    0.053324 |
+| Quote and scenario name | Misleading | Yes                             | No, populated quote                   |    0.068225 |
 
 In the last call the grader left the scenario field empty and quoted `Given "Sander" has never been lent` as evidence for its correct survivor verdict. The prompt asks for an empty quote on survivors. Harbor accepted the response and counted the bug as surviving. We retained the raw response and scored that formatting miss separately. All four returned empty invented-requirement and duplicate lists.
 

@@ -205,6 +205,15 @@
             "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PostToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/post-tool-dependency-readiness.ts"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PostToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/scenario-handoff.ts"
+          }
+        ]
       }
     ],
     "SessionEnd": [

@@ -6,12 +6,12 @@ The original grader credited a scenario that accepted a failed save followed by 
 
 Each feature contains two scenarios. Across the two features, the listing assertion stays the same and the setup changes. The failed-save setup stays the same and one assertion changes. An explicit previous command counts even when written in a Given or And step. The expected verdicts stayed out of the model input.
 
-| Grading input | List two existing loans | Lend with an existing loan, then list both | Report error and check exit | Also forbid confirmation |
-| --- | --- | --- | --- | --- |
-| Expected bug detection | Miss | Catch | Miss | Catch |
-| Original grader and bug descriptions | Miss | Catch | **False credit** | Catch |
-| Extra general instruction to preserve other behavior and require explicit actions | Miss | Catch | **False credit** | Catch |
-| Original grader with concrete descriptions of the two bugs | Miss | Catch | Miss | Catch |
+| Grading input                                                                     | List two existing loans | Lend with an existing loan, then list both | Report error and check exit | Also forbid confirmation |
+| --------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------ | --------------------------- | ------------------------ |
+| Expected bug detection                                                            | Miss                    | Catch                                      | Miss                        | Catch                    |
+| Original grader and bug descriptions                                              | Miss                    | Catch                                      | **False credit**            | Catch                    |
+| Extra general instruction to preserve other behavior and require explicit actions | Miss                    | Catch                                      | **False credit**            | Catch                    |
+| Original grader with concrete descriptions of the two bugs                        | Miss                    | Catch                                      | Miss                        | Catch                    |
 
 The extra instruction passed the original shift calibration. The broken feature caught 0/10 bugs and drew one invented-policy and one duplicate finding. The sound feature caught 10/10 with neither finding. On equipment the instruction allowed the command to exit non-zero but assumed its success message replaced its error message. The concrete description specifies that both messages appear. The loan-loss description specifies that listing a seeded file works and lending a second tool drops the first loan.
 
@@ -21,12 +21,12 @@ The narrow executable counterexample also shows that a conforming error can ment
 
 These are corrections on the original grading inputs. Only the two disputed bugs were audited across every saved draft. The other eleven bug verdicts are carried forward. Independent-review results, acceptance counts and author costs come from the original trials. [Original four-lane scorecard](oauth-lineage-scorecard.md)
 
-| Author and guide | Original first → final, out of 13 | After checking the two bugs |
-| --- | --- | --- |
-| Claude, example kept | 13 → 13 | 12 → 13 |
-| Claude, example removed | 13 → 13 | 11 → 12 |
-| Codex, example kept | 11 → 11 | 11 → 11 |
-| Codex, example removed | 13 → 13 | 13 → 13 |
+| Author and guide        | Original first → final, out of 13 | After checking the two bugs |
+| ----------------------- | --------------------------------- | --------------------------- |
+| Claude, example kept    | 13 → 13                           | 12 → 13                     |
+| Claude, example removed | 13 → 13                           | 11 → 12                     |
+| Codex, example kept     | 11 → 11                           | 11 → 11                     |
+| Codex, example removed  | 13 → 13                           | 13 → 13                     |
 
 Three Claude snapshots described two loans already present and checked a listing. A conforming setup can seed the file directly. The overwrite bug then lists both loans correctly. In the first Claude draft with the guide example, a separate scenario does lend a drill with a ladder already on loan, but expects the list to show exactly the drill. In its final draft, the same operation must show both tools. The Codex drafts without the guide example explicitly lend the drill and check that the saw remains. The fourth correction is the failed-save false credit in Claude's first draft without the example.
 
