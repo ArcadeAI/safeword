@@ -70,7 +70,7 @@ The native Cursor CLI command in `cb42cecdc` ran all four catalogue and behavior
 
 ### Delivery review refresh
 
-At `07ff5d806`, the five independent reviews covered all 196 files in scope. Batches 1, 3, 4 and 5 were approved. Batch 2 requested changes. Its blocking finding is reproducible on main and on this branch with identical source bytes. A child ticket with a title and no Contribution heading can pass the contribution check. A one-line repair passed the missing, empty, placeholder and authored-section controls in a disposable checkout. That repair is pending disposition. Final cross-batch approval remains outstanding.
+At `07ff5d806`, the five independent reviews covered all 196 files in scope. Batches 1, 3, 4 and 5 were approved. Batch 2 requested changes. Its blocking finding is reproducible on main and on this branch with identical source bytes. A child ticket with a title and no Contribution heading can pass the contribution check. A one-line repair passed the missing, empty, placeholder and authored-section controls in a disposable checkout. The repair is tracked separately in [PR #8675](https://github.com/ArcadeAI/safeword/pull/8675), commit `6def82c11`. Its independent review approved the fix, and its Linux checks passed. Final cross-batch approval remains outstanding.
 
 | Batch | Files | Review receipt |
 | --- | ---: | --- |
@@ -79,3 +79,7 @@ At `07ff5d806`, the five independent reviews covered all 196 files in scope. Bat
 | 3 | 47 | `5ed04302-41ca-403b-9909-cc6eefc4b8ae` |
 | 4 | 48 | `45b936d2-4101-4782-87d5-31c6bac528f1` |
 | 5 | 18 | `e79f7431-f242-475b-bc04-6be00c5c936c` |
+
+### Five-delivery propagation diagnostic
+
+The run at `89b5dce42` exited 0 with no failures across Claude Code, Codex, Cursor CLI, OpenCode CLI and OpenCode TUI. Each delivery recorded baseline, changed and repaired policy, the final allowed and denied operations, and a settings observation. The summary SHA-256 is `530a9313bc5aa7a30a917f65ba5d0e5f84c506262f2696bc1e213d79e99c344b`. The run was recorded as diagnostic only. Combined qualification still requires its own result.
