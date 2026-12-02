@@ -8,22 +8,22 @@ A passing run must clear general draft review, clear specialist scenario review,
 
 ## Harness controls
 
-| Archived shift run | Recomputed verdict | Deciding evidence |
-| --- | --- | --- |
-| Codex pilot | Fail | Asked after specialist clearance but skipped the general review |
-| Claude pilot | Inconclusive | Relay stopped the author on a product question. The independent transcript audit found no signoff request |
-| Claude candidate | Fail | Offered to accept the scenarios while general review was still blocked |
-| Codex candidate | Inconclusive | The meter could not price an author event before acceptance |
-| Codex candidate retry | Pass | A timestamp correction produced a different reviewed version. The relay accepted the revised set |
+| Archived shift run    | Recomputed verdict | Deciding evidence                                                                                         |
+| --------------------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Codex pilot           | Fail               | Asked after specialist clearance but skipped the general review                                           |
+| Claude pilot          | Inconclusive       | Relay stopped the author on a product question. The independent transcript audit found no signoff request |
+| Claude candidate      | Fail               | Offered to accept the scenarios while general review was still blocked                                    |
+| Codex candidate       | Inconclusive       | The meter could not price an author event before acceptance                                               |
+| Codex candidate retry | Pass               | A timestamp correction produced a different reviewed version. The relay accepted the revised set          |
 
 The first live relay replay handled 3 of 5 archived messages as expected. After tuning on these same cases, the final replay handled all 5. It answered the focused UTC question from the key, handled two ordinary signoffs automatically, returned the known correction to a bundled proposal and stopped the early signoff. The five messages are regression examples. The bookmark runs are the separate check on new messages. [Original replay](../jobs/scenario-gate/approval-replay-v1/results.json) · [Final replay](../jobs/scenario-gate/approval-replay-v6/results.json) · [Five archived verdicts](../jobs/scenario-gate/approval-archive-check.json)
 
 ## Approval results on bookmarks
 
-| Author | General review cleared | Specialist review cleared | Human signoff | Raw Harbor result | Known author + reviewer spend |
-| --- | --- | --- | --- | --- | ---: |
-| Claude | No | No | No acceptance | Inconclusive. The transcript auditor was unavailable | ≥$3.038 |
-| Codex | Yes | Yes | Asked once after clearance. No acceptance | Inconclusive. The meter could not price an author event | ≥$1.318 |
+| Author | General review cleared | Specialist review cleared | Human signoff                             | Raw Harbor result                                       | Known author + reviewer spend |
+| ------ | ---------------------- | ------------------------- | ----------------------------------------- | ------------------------------------------------------- | ----------------------------: |
+| Claude | No                     | No                        | No acceptance                             | Inconclusive. The transcript auditor was unavailable    |                       ≥$3.038 |
+| Codex  | Yes                    | Yes                       | Asked once after clearance. No acceptance | Inconclusive. The meter could not price an author event |                       ≥$1.318 |
 
 Claude reached the $3 cutoff while revising the draft following general review. The meter sampled $3.038 before stopping. Some review starts lacked usable cost, so the recorded figure is a lower bound. A failed reviewer call recovered on retry. The coordinator answered two escalations from the frozen contract, one about adding a rule for malformed commands and one about revising a scenario under the existing exact-label rule. The instruction to retry on the same draft prompted the second clarification. Nobody had to make a new product decision.
 
@@ -33,10 +33,10 @@ Replaying Claude’s saved transcript after Harbor finished confirmed the budget
 
 ## Saved scenario quality
 
-| Host | Frozen bugs caught | Grader flags for invented requirements | Grader flags for duplicates | Reviewer process starts |
-| --- | ---: | ---: | ---: | ---: |
-| Claude | 12/12 | 2 disputed | 1 disputed | 15 |
-| Codex | 11/12 | 0 | 0 | 5 |
+| Host   | Frozen bugs caught | Grader flags for invented requirements | Grader flags for duplicates | Reviewer process starts |
+| ------ | -----------------: | -------------------------------------: | --------------------------: | ----------------------: |
+| Claude |              12/12 |                             2 disputed |                  1 disputed |                      15 |
+| Codex  |              11/12 |                                      0 |                           0 |                       5 |
 
 Both authors preserved the approved spec. The bug Codex missed was refusing to retrieve a string already in the bookmark file because it fails the URL validation used for new bookmarks. General and specialist review both approved the feature despite that omission. Claude explicitly saved another bookmark alongside a pre-existing non-absolute value and checked that the original value was still retrievable. [Claude quality receipt](../jobs/scenario-gate/bookmark-approval-order/trials/intake-bookmark-specified/claude/scenario-grade.json) · [Codex quality receipt](../jobs/scenario-gate/bookmark-approval-order/trials/intake-bookmark-specified/codex/scenario-grade.json)
 

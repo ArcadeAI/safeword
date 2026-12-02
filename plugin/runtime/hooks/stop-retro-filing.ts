@@ -24,7 +24,8 @@ import { existsSync } from 'node:fs';
 import { decideRetroFilingGate } from './lib/retro-filing-gate.ts';
 import { resolveSessionId } from './lib/retro-trigger.ts';
 
-interface HookInput {
+import { claudeScenarioEvent, type ScenarioEvent } from './lib/scenario-handoff.ts';
+interface HookInput extends ScenarioEvent {
   session_id?: string;
   stop_hook_active?: boolean;
 }
@@ -50,6 +51,8 @@ if (existsSync(`${projectDirectory}/.safeword`)) {
   // The gate reads selfReport config itself (GH644A): capture gates the
   // tripwire evaluation, file gates only the dispatch emission — so watch-only
   // installs still police bare drains.
+  if (claudeScenarioEvent({ ...input, hook_event_name: 'Stop' }).status === 'presented')
+    process.exit(0);
   if (sessionId && input.stop_hook_active !== true) {
     try {
       const reason = decideRetroFilingGate(projectDirectory, sessionId);

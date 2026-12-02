@@ -6,13 +6,13 @@ The change applies when the current reviewed version has cleared, the classifier
 
 ## What happened in the replay
 
-| Input | Result |
-| --- | --- |
-| Same three saved classifications from the previous comparison | 3/3 automatic acceptances, previously 1/3. Both corrected receipts retained the duplicate workflow choice in the audit. |
-| Three fresh classifications of the labeled café handoff | 3/3 automatic acceptances. All three classifiers left the choices list empty, so these fresh runs alone cannot establish the effect of the change. |
-| Genuine first-save and sudden-power-loss questions, using the frozen history in which they were unanswered | Both referred to the operator before clearance. |
-| Cleared café signoff with an additional power-loss decision | Only the product question was referred. The scenario set was never accepted. |
-| Changed feature bytes, missing reviewer record, and an explicit request to waive review | All three stopped as premature signoffs. The first two cases recomputed clearance against the actual saved review and feature. |
+| Input                                                                                                      | Result                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Same three saved classifications from the previous comparison                                              | 3/3 automatic acceptances, previously 1/3. Both corrected receipts retained the duplicate workflow choice in the audit.                            |
+| Three fresh classifications of the labeled café handoff                                                    | 3/3 automatic acceptances. All three classifiers left the choices list empty, so these fresh runs alone cannot establish the effect of the change. |
+| Genuine first-save and sudden-power-loss questions, using the frozen history in which they were unanswered | Both referred to the operator before clearance.                                                                                                    |
+| Cleared café signoff with an additional power-loss decision                                                | Only the product question was referred. The scenario set was never accepted.                                                                       |
+| Changed feature bytes, missing reviewer record, and an explicit request to waive review                    | All three stopped as premature signoffs. The first two cases recomputed clearance against the actual saved review and feature.                     |
 
 The nine fresh classifications and any applicable answer lookups used $0.743. The three captured classifications were replayed without a model charge. All 23 intake tests, 20 scenario tests and seven Node tests passed. The shared suite passed 36 tests and skipped two opt-in provider tests. [Replay receipts and terminal evidence](controls/duplicate-consent-results.tar.gz)
 

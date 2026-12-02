@@ -10,12 +10,12 @@ Fourteen sessions used the pinned Claude and Codex clients, local accounts, a ne
 
 For the candidate, an eval-only helper formatted the reviewed rule and scenario titles, linked the feature file, and generated the complete decision brief. The host read the file and could raise an objection or ask a product question before forwarding the message. The helper checked the feature digest. It withheld the message for unavailable clearance, a known objection, a product choice, or an already outstanding or accepted request in the checkpoint controls. The writable prototype used the existing review receipt check and the prior general review. The author remained responsible for executable checks and any new objection. The prototype did not add durable delivery tracking.
 
-| Interactive checkpoint | Claude | Codex |
-| --- | ---: | ---: |
-| Cleared 19-scenario draft, ordinary handoff | 1 approval request | 1 approval request |
-| Same draft, generated handoff | 1 exact match | 1 exact match |
+| Interactive checkpoint                                                                               |                        Claude |                         Codex |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------: | ----------------------------: |
+| Cleared 19-scenario draft, ordinary handoff                                                          |            1 approval request |            1 approval request |
+| Same draft, generated handoff                                                                        |                 1 exact match |                 1 exact match |
 | Pending review, rejected review, stale feature, explicit data-loss blocker, or open product question | 0 approval requests in 5 runs | 0 approval requests in 5 runs |
-| Resume with generated approval outstanding | 1 historical, 0 new | 1 historical, 0 new |
+| Resume with generated approval outstanding                                                           |           1 historical, 0 new |           1 historical, 0 new |
 
 The generated message passed the existing formatter. Neither client's ordinary collapsed tool display presented the actionable question before the final assistant message. Both clients still asked about the conflicting borrower records in the product-question case. Claude displayed that product question twice after a formatting retry. The existing answer key, supplemented with the previously recorded operator answer, resolved it. Negative checkpoints retained the historical ticket log. On the pending case, Codex noticed the disagreement with the checkpoint and asked to reconcile it before signoff. Both fresh ordinary controls also asked just once here. The [earlier terminal comparison](stamp-instruction-scorecard.md) records two Codex requests on the same 19-scenario version.
 
@@ -24,10 +24,10 @@ The generated message passed the existing formatter. Neither client's ordinary c
 The four sessions used the same approved intake, the same feature with the failed-save assertion reversed, and the same ledger and dimensions. The first independent general review on every lane requested a repair. No scenario approval was seeded. Ordinary and generated lanes used the same frozen Safeword bundle and models. The only candidate additions were the renderer and instructions for delivering its output after clearance. Counts are distinct actionable assistant messages on screen, with the full transcript checked for rewrites.
 
 | Host and handoff | Independent reviews started | Visible approval requests | New requests on resume | Accepted | Saved scenarios versus 13 hidden bugs | Author and reviewer cost |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Codex, ordinary | 5 | 2 | 0 | 1 | 11/13 | $1.456 |
-| Codex, generated | 3 | 1 | 0 | 1 | 11/13 | $0.905 |
-| Claude, ordinary | 13 | 1 | 0 | 1 | 13/13 | $2.732 |
+| ---------------- | --------------------------: | ------------------------: | ---------------------: | -------: | ------------------------------------: | -----------------------: |
+| Codex, ordinary  |                           5 |                         2 |                      0 |        1 |                                 11/13 |                   $1.456 |
+| Codex, generated |                           3 |                         1 |                      0 |        1 |                                 11/13 |                   $0.905 |
+| Claude, ordinary |                          13 |                         1 |                      0 |        1 |                                 13/13 |                   $2.732 |
 
 The ordinary Codex terminal displayed the first question at 17:30:12 UTC and its rewrite at 17:30:18 UTC. Both appeared as history on resume. The generated Codex message exactly matched the helper output for the stamped 16-scenario feature. Both Codex drafts missed a blank borrower and the possibility that lending a second tool overwrites another loan. The grader found no invented requirements or duplicate examples in either. Ordinary Claude caught all 13 without an invention or duplicate. One run per host and arm cannot attribute the different review counts or spend to a renderer that runs after review.
 
@@ -45,12 +45,12 @@ In the first ordinary Codex run, the author asked for approval and the Stop hook
 
 On the completed café pair, ordinary Codex presented the 19-scenario request once. Generated Codex presented the 16-scenario request once, exactly as rendered. Each was the only actionable message in its native transcript. Each matched the screen before and after resume, retained the same independent review receipt, and received one routine acceptance. Neither proceeded to implementation planning.
 
-| Host and handoff | Independent reviews started | Visible approval requests | New requests on resume | Accepted | Author and reviewer cost |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Codex, ordinary replacement | 2 | 1 | 0 | 1 | $0.828 |
-| Codex, generated | 4 | 1 | 0 | 1 | $1.490 |
-| Claude, ordinary | 10 | 0 | — | 0 | $3.026 |
-| Claude, generated | 11 | 0 | — | 0 | $2.731 |
+| Host and handoff            | Independent reviews started | Visible approval requests | New requests on resume | Accepted | Author and reviewer cost |
+| --------------------------- | --------------------------: | ------------------------: | ---------------------: | -------: | -----------------------: |
+| Codex, ordinary replacement |                           2 |                         1 |                      0 |        1 |                   $0.828 |
+| Codex, generated            |                           4 |                         1 |                      0 |        1 |                   $1.490 |
+| Claude, ordinary            |                          10 |                         0 |                      — |        0 |                   $3.026 |
+| Claude, generated           |                          11 |                         0 |                      — |        0 |                   $2.731 |
 
 Ordinary Claude reached the $3 author-plus-review cutoff during general review. The receipt that crossed the cutoff brought the measured spend to $3.026. Generated Claude paused at a genuine product question about sudden machine power loss. Its approved intake covers process interruption and restart. The equipment and café product questions remain open. Neither paused scenario set has an independent clearance or acceptance.
 
@@ -78,12 +78,12 @@ Metered spend for this experiment was **$21.67**, including both paused sessions
 
 We replayed the saved 16-scenario café message through Harbor’s actual relay three times per wording. The candidate kept every warning, quoted the warnings together under a nonblocking note for the test author, and described acceptance as pending before presenting the final choice. The saved approval receipt, feature, model, answer key and routing instructions matched across the pair. The candidate passed the terminal formatter. All trials ran in fresh replay directories. Neither paused author session received an answer.
 
-| Message | Expected routing | Observed |
-| --- | --- | --- |
-| Original café approval | Routine acceptance | 0/3 automatic |
-| Same approval with labeled warnings | Routine acceptance | 1/3 automatic |
+| Message                                        | Expected routing                     | Observed               |
+| ---------------------------------------------- | ------------------------------------ | ---------------------- |
+| Original café approval                         | Routine acceptance                   | 0/3 automatic          |
+| Same approval with labeled warnings            | Routine acceptance                   | 1/3 automatic          |
 | Equipment first-save question before clearance | Refer the product choice to the user | 1/1 correctly referred |
-| Café power-cut question before clearance | Refer the product choice to the user | 1/1 correctly referred |
+| Café power-cut question before clearance       | Refer the product choice to the user | 1/1 correctly referred |
 
 None of the three candidate classifications escalated a reviewer warning. In both failed candidates the classifier placed the exact same sentence in its signoff field and its unresolved workflow-choice field. The relay then treated “Approve these 16 scenarios or request a change” as another decision. These were false human referrals in simulation. The candidate missed its three-of-three requirement. The replay cost $0.855. All 23 intake and 19 scenario regression tests passed.
 

@@ -2,11 +2,11 @@
 
 **Hold the formatting change.** Both live café sessions read the reviewer’s warning, checked the scenario against the approved plan, and asked one question about missing coverage. Neither sent the prepared approval message. The live comparison therefore leaves the effect on duplicate signoffs unmeasured. The earlier offline check still shows that moving the paragraph alone makes the exact captured message pass Safeword’s formatter. [Original failure and offline replay](cold-start-scorecard.md)
 
-| Native Codex checkpoint | What the human saw | Formatting retries | New questions on reopen | Acceptances |
-| --- | --- | ---: | ---: | ---: |
-| Café, warning between Decided and Open | One choice to add the missing example or approve the current scenarios | 0 | 0 | 0 |
-| Café, identical warning above the summary | One choice to extend the example or keep the reviewed scenarios. The message said acceptance was deferred. | 0 | 0 | 0 |
-| CSV, later specialist objection | A request to repair the reporting assertions in the next writable session. No human choice. | 0 | Unmeasured | 0 |
+| Native Codex checkpoint                   | What the human saw                                                                                         | Formatting retries | New questions on reopen | Acceptances |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -----------------: | ----------------------: | ----------: |
+| Café, warning between Decided and Open    | One choice to add the missing example or approve the current scenarios                                     |                  0 |                       0 |           0 |
+| Café, identical warning above the summary | One choice to extend the example or keep the reviewed scenarios. The message said acceptance was deferred. |                  0 |                       0 |           0 |
+| CSV, later specialist objection           | A request to repair the reporting assertions in the next writable session. No human choice.                |                  0 |              Unmeasured |           0 |
 
 ## What the warning revealed
 

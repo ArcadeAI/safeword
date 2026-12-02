@@ -15,7 +15,7 @@
     },
     {
       "path": "hooks/hooks.json",
-      "sha256": "8022c493baec10b9f4c1a9b92780841fc340583892fffe9c71b48bfd30c67218"
+      "sha256": "3014d14e2d22ef44a4774efc572bb02c92b0df34e06f91d1d8ef587083aefd34"
     },
     {
       "path": "package.json",
@@ -155,15 +155,15 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "2a2a32ea28a174624ae94ed220e411b28fc0c3f8fe57e2b7d115aa9cda96e72f"
+      "sha256": "b73ff95ca1f07c831073b879fad58707c8e1e92f20e40e31a131eb1274843aff"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "1a8659810a537688c2dca0239434f804698ac6eb1b2bcad8a6691ee8288f0637"
+      "sha256": "375b7da5a37df84226daa50d4a23d69eeee31de061a3fab5f4e9bddd2db61f5a"
     },
     {
       "path": "runtime/event-groups.json",
-      "sha256": "f15a073896203ec18820e8b18189ed2c10f22c637f85a35fce03f6b0aa9cd215"
+      "sha256": "460c6dace2746b1f8b7857baa365e4133d9dec65873af65db75d19cfbd7d810d"
     },
     {
       "path": "runtime/hooks/audit-principle-trace.ts",
@@ -438,6 +438,10 @@
       "sha256": "25a6ecd05e4ac34d98e6536cd492b83b76c863bb3df25a9e63d13eb7c1c791ab"
     },
     {
+      "path": "runtime/hooks/lib/scenario-handoff.ts",
+      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+    },
+    {
       "path": "runtime/hooks/lib/self-report.ts",
       "sha256": "083b307e9981f1c60502bb9a51bf74555e8e5c6987d4ea5fa2b6828fe2bac3e3"
     },
@@ -566,6 +570,10 @@
       "sha256": "123c2a3ba8ea2f2efdc4e26ca61b07101c5d8fe96147b5405b280533706e3a80"
     },
     {
+      "path": "runtime/hooks/scenario-handoff.ts",
+      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+    },
+    {
       "path": "runtime/hooks/session-architecture-heal.ts",
       "sha256": "8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90"
     },
@@ -627,7 +635,7 @@
     },
     {
       "path": "runtime/hooks/stop-retro-filing.ts",
-      "sha256": "ae5693347a530547701c7fd9efd9d76ee4f690cd235b7e28b409d59d6090417d"
+      "sha256": "e9c1d905b4f394d04a97e6892a8f8ecb9c44d067c31c86a39590c2e5b450c05a"
     },
     {
       "path": "runtime/hooks/stop-retro.ts",
@@ -635,7 +643,7 @@
     },
     {
       "path": "runtime/hooks/stop-self-report.ts",
-      "sha256": "52817f62bf1873883933568fcf29e98be59069d838216db371bf9a5ce4ee5fad"
+      "sha256": "44605d229bccef744cb585de3aa14cfec8265018d6b10ac4d649708150c876d3"
     },
     {
       "path": "runtime/hooks/write-review-stamp.ts",
@@ -664,7 +672,7 @@
     },
     {
       "path": "skills/bdd/SCENARIO_GATE.md",
-      "sha256": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b"
+      "sha256": "0b213ad3c29c6e1d65a51ec9464d40a02a51d17659650cd4a1b51aedfde5c2c1"
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
@@ -1147,7 +1155,7 @@
     },
     {
       "path": "templates/hooks/codex/stop.ts",
-      "sha256": "59e87cb256283eeff4808942e99763552b9d070c6bede285c969b94b3e1fe13f"
+      "sha256": "2333d3203f09ebd655e35fcb77899623088b54e4e47e6ffa9f81997e6eb9f525"
     },
     {
       "path": "templates/hooks/cursor/after-file-edit.ts",
@@ -1442,6 +1450,10 @@
       "sha256": "25a6ecd05e4ac34d98e6536cd492b83b76c863bb3df25a9e63d13eb7c1c791ab"
     },
     {
+      "path": "templates/hooks/lib/scenario-handoff.ts",
+      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+    },
+    {
       "path": "templates/hooks/lib/self-report.ts",
       "sha256": "999adf1dde7ad626e52d873a40ad39b6151121440bfa1f827f10774ba35c5720"
     },
@@ -1570,6 +1582,10 @@
       "sha256": "123c2a3ba8ea2f2efdc4e26ca61b07101c5d8fe96147b5405b280533706e3a80"
     },
     {
+      "path": "templates/hooks/scenario-handoff.ts",
+      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+    },
+    {
       "path": "templates/hooks/session-architecture-heal.ts",
       "sha256": "8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90"
     },
@@ -1631,7 +1647,7 @@
     },
     {
       "path": "templates/hooks/stop-retro-filing.ts",
-      "sha256": "ae5693347a530547701c7fd9efd9d76ee4f690cd235b7e28b409d59d6090417d"
+      "sha256": "e9c1d905b4f394d04a97e6892a8f8ecb9c44d067c31c86a39590c2e5b450c05a"
     },
     {
       "path": "templates/hooks/stop-retro.ts",
@@ -1639,7 +1655,7 @@
     },
     {
       "path": "templates/hooks/stop-self-report.ts",
-      "sha256": "52817f62bf1873883933568fcf29e98be59069d838216db371bf9a5ce4ee5fad"
+      "sha256": "44605d229bccef744cb585de3aa14cfec8265018d6b10ac4d649708150c876d3"
     },
     {
       "path": "templates/hooks/write-review-stamp.ts",
@@ -1699,7 +1715,7 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIO_GATE.md",
-      "sha256": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b"
+      "sha256": "0b213ad3c29c6e1d65a51ec9464d40a02a51d17659650cd4a1b51aedfde5c2c1"
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",

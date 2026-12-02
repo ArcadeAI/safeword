@@ -151,7 +151,7 @@ Feature: Make review coverage clear without false alarms
     And JSON contains no human upgrade suggestion
 
   @clarify-review-coverage.SWM1.R2 @surface.safeword-cli
-  Scenario Outline: Real machine envelopes retain the pre-vocabulary schema
+  Scenario Outline: Real machine envelopes preserve review provenance without presentation fields
     Given isolated real CLI fixtures can exercise machine schemas
     When a real review ends as <case>
     Then its review data keys are exactly "<keys>"
@@ -159,10 +159,10 @@ Feature: Make review coverage clear without false alarms
     And the JSON has the exact public envelope keys and no presentation fields
 
     Examples:
-      | case              | state           | status            | independence | actual | assigned | verdict         | keys                                                                                                                        |
-      | approved          | healthy         | approved          | degraded     | codex  | claude   | approve         | actual_reviewer,assigned_reviewer,author_agent,command,excluded_targets,independence,independent_fallback_failure,preferred_failure,preferred_model,review_excluded_targets,review_id,review_kind,review_targets,reviewer_output,status                                                       |
-      | changes_requested | action_required | changes_requested | degraded     | codex  | claude   | request_changes | actual_reviewer,alternate_model,alternate_model_failure,assigned_reviewer,author_agent,command,excluded_targets,independence,independent_fallback_failure,preferred_failure,preferred_model,review_excluded_targets,review_id,review_kind,review_targets,reviewer_output,status               |
-      | exhausted         | action_required | blocked           | none         | absent | claude   | absent          | alternate_model,alternate_model_failure,assigned_reviewer,author_agent,command,excluded_targets,fallback_failure,independence,independent_fallback_failure,preferred_failure,preferred_model,review_excluded_targets,review_id,review_kind,review_policy,review_targets,status                |
+      | case              | state           | status            | independence | actual | assigned | verdict         | keys                                                                                                                                                                                                                                                                                                                  |
+      | approved          | healthy         | approved          | degraded     | codex  | claude   | approve         | actual_reviewer,assigned_reviewer,author_agent,command,excluded_targets,independence,independent_fallback_failure,preferred_failure,preferred_model,review_completed_at,review_excluded_targets,review_id,review_kind,review_started_at,review_targets,reviewer_output,status                                         |
+      | changes_requested | action_required | changes_requested | degraded     | codex  | claude   | request_changes | actual_reviewer,alternate_model,alternate_model_failure,assigned_reviewer,author_agent,command,excluded_targets,independence,independent_fallback_failure,preferred_failure,preferred_model,review_completed_at,review_excluded_targets,review_id,review_kind,review_started_at,review_targets,reviewer_output,status |
+      | exhausted         | action_required | blocked           | none         | absent | claude   | absent          | alternate_model,alternate_model_failure,assigned_reviewer,author_agent,command,excluded_targets,fallback_failure,independence,independent_fallback_failure,preferred_failure,preferred_model,review_completed_at,review_excluded_targets,review_id,review_kind,review_policy,review_started_at,review_targets,status  |
 
   @clarify-review-coverage.TBU1.R1 @surface.safeword-cli @rejection
   Scenario: Requested changes suppress optional coverage upgrades

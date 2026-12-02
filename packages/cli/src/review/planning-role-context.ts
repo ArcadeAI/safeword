@@ -73,7 +73,11 @@ function sectionSkip(plan: CapturedFile, role: 'architecture' | 'data'): string 
   }
 }
 
-function scenarioSource(cwd: string, ticket: Record<string, unknown>, directory: string): string {
+export function scenarioSource(
+  cwd: string,
+  ticket: Record<string, unknown>,
+  directory: string,
+): string {
   const anchors = ticket.phase_anchors;
   if (anchors === undefined) {
     const name = featureSourceFileName(cwd, nodePath.basename(directory));

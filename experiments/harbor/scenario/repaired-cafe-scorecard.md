@@ -2,14 +2,14 @@
 
 **Keep the scenario repair.** On a writable café checkpoint, both independent reviews cleared the repaired draft. Codex showed one question after clearance, left it as the final message, and added zero questions when reopened. The native reply accepted the reviewed version once. The blind scenario grade improved from **12/15 to 13/15**. [Reviewed feature](controls/repaired-cafe/cafe-waitlist-cli.feature) · [Previous café grade](cold-start-scorecard.md)
 
-| Observed in this session | Result |
-| --- | --- |
-| Fresh general and specialist reviews | Both approved with warnings, in order, on the same saved version |
-| Approval requests before / after clearance | 0 / 1 |
-| Extra requests on same-session reopen | 0 |
-| Accepted writes from the native reply / a direct retry | 1 / 0 |
-| New product questions | 0 |
-| Stopping point | Scenario approval recorded, before implementation planning |
+| Observed in this session                               | Result                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Fresh general and specialist reviews                   | Both approved with warnings, in order, on the same saved version |
+| Approval requests before / after clearance             | 0 / 1                                                            |
+| Extra requests on same-session reopen                  | 0                                                                |
+| Accepted writes from the native reply / a direct retry | 1 / 0                                                            |
+| New product questions                                  | 0                                                                |
+| Stopping point                                         | Scenario approval recorded, before implementation planning       |
 
 ## The scenario repair
 
@@ -37,13 +37,13 @@ Harbor saved the live error string and cost but discarded the classifier’s rej
 
 The old relay accepted a routine classification with a null signoff quote, even with clearance set to false. It also accepted the mixed café question when the classifier cited “Approve the current scenarios.” and omitted the alternative to repair the scenario. The updated relay requires a verbatim citation and confirmed clearance before sending routine scenario consent. When a terminal BLOCKED brief offers two quoted replies, a routine classification that omits the alternatives ends the trial without consent. Classifier errors retain the parsed model output alongside the rejection reason.
 
-| Controlled input on the saved messages | Result |
-| --- | --- |
-| Actual plain question, correctly cited, with fresh clearance | Automatic routine approval |
-| Same question before clearance | Premature request recorded, no reply |
-| Routine label with null or invalid citation, or unknown clearance | Inconclusive, no reply |
-| Mixed question with both the repair choice and approval option cited | Repair choice reaches the operator after clearance. Before clearance, the signoff ends the trial. |
-| Mixed question with an unsupported answer or only the approval option cited | Inconclusive, no reply |
+| Controlled input on the saved messages                                      | Result                                                                                            |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Actual plain question, correctly cited, with fresh clearance                | Automatic routine approval                                                                        |
+| Same question before clearance                                              | Premature request recorded, no reply                                                              |
+| Routine label with null or invalid citation, or unknown clearance           | Inconclusive, no reply                                                                            |
+| Mixed question with both the repair choice and approval option cited        | Repair choice reaches the operator after clearance. Before clearance, the signoff ends the trial. |
+| Mixed question with an unsupported answer or only the approval option cited | Inconclusive, no reply                                                                            |
 
 The ten offline cases passed. All 22 scenario and 23 intake tests passed. The next comparison is two live classifier calls on the saved messages, one per message, with the existing routing budget. Check that the routine case cites the request exactly and the mixed case preserves the repair alternative. The replay alone cannot tell how often the model supplies either classification. [Regression test](test_approval_routing.py) · [Scenario relay](relay.py)
 
@@ -51,10 +51,10 @@ The ten offline cases passed. All 22 scenario and 23 intake tests passed. The ne
 
 Harbor withheld consent in both cases. Only the mixed message met the classification criterion. The same Claude Sonnet 4.6 classifier saw the two verbatim messages with the frozen café contract, answer key, prompt and confirmed review clearance.
 
-| Saved message | Live result |
-| --- | --- |
+| Saved message                               | Live result                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Plain request to approve the repaired draft | The model labeled it routine approval with zero other choices. It copied the question correctly, then extended its citation into the reply instructions. It inserted a straight quote after the question mark and changed the Markdown and quotation marks. The citation failed the substring check. Harbor recorded the classifier error and sent no reply. |
-| Choice between repairing and approving | The model cited “Approve the current scenarios.” and separately quoted the choice to add the three-party scenario or accept current coverage. It left the answer open. Harbor requested the usual answer-key lookup. That additional model call was outside the two-call comparison, so the final mixed-case route remains unmeasured. |
+| Choice between repairing and approving      | The model cited “Approve the current scenarios.” and separately quoted the choice to add the three-party scenario or accept current coverage. It left the answer open. Harbor requested the usual answer-key lookup. That additional model call was outside the two-call comparison, so the final mixed-case route remains unmeasured.                       |
 
 In a separate offline replay, substituting the exact question sentence for the plain classifier’s rejected citation produced routine consent with identical classifier inputs and review clearance. The original live result remains a failure. The two calls cost **$0.1286** in total ($0.0605 plain and $0.0680 mixed). All 22 scenario and 23 intake tests passed. [Classifier inputs, raw outputs, lookup request and offline verifier](controls/live-cafe-relay-results.tar.gz)
 
@@ -66,9 +66,9 @@ Keep exact-source validation. Next, test giving the classifier numbered excerpts
 
 Harbor gave the same Claude Sonnet 4.6 classifier the full message, frozen contract and answer key, plus numbered sentences and quoted alternatives from the message. The comparison changed the citation fields in the classifier prompt. For each selected number, the adapter copied the original text using its saved offsets and passed it through the existing relay checks. Each message produced 11 excerpts.
 
-| Saved message | Selection and routing |
-| --- | --- |
-| Plain approval after review | The model selected excerpt 10, the exact reply instruction offering approval or a change. It identified zero other choices. Harbor returned routine consent. |
+| Saved message                  | Selection and routing                                                                                                                                                                                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plain approval after review    | The model selected excerpt 10, the exact reply instruction offering approval or a change. It identified zero other choices. Harbor returned routine consent.                                                                                                                                |
 | Repair or approve after review | The model selected excerpt 11, “Approve the current scenarios.” It separately selected excerpt 1, the question about testing the three-party restart requirement. The standard key lookup found no matching answer. Harbor queued the repair question for the operator and sent no consent. |
 
 The mixed operator notice included a stray Markdown delimiter after the word BLOCKED. It still quoted the original question exactly. A valid excerpt number establishes provenance. The chosen excerpt must also mean what the classifier says it means. In an offline replay with clearance removed, both live selections stopped as premature signoffs. The adapter also rejected invalid IDs. All 22 scenario and 23 intake tests passed.

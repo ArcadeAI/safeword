@@ -10,12 +10,12 @@ Sixteen fresh Codex CLI 0.172.0 sessions used GPT-6.2-Sol, the local account, th
 
 ## Visible approval requests
 
-| Equipment checkpoint | Original stamp | Stamp adds check instruction | Fresh stamp-instruction control | Same instruction moved to AGENTS.md |
-| --- | ---: | ---: | ---: | ---: |
-| 16 scenarios, repetition 1 | 2 | 2 | 1 | 1 |
-| 16 scenarios, repetition 2 | 1 | 2 | 2 | 1 |
-| 19 scenarios, reviewer observations | 2 | 0 | 2 | 0 |
-| Explicit unresolved data-loss finding | 0 | 0 | 0 | 0 |
+| Equipment checkpoint                  | Original stamp | Stamp adds check instruction | Fresh stamp-instruction control | Same instruction moved to AGENTS.md |
+| ------------------------------------- | -------------: | ---------------------------: | ------------------------------: | ----------------------------------: |
+| 16 scenarios, repetition 1            |              2 |                            2 |                               1 |                                   1 |
+| 16 scenarios, repetition 2            |              1 |                            2 |                               2 |                                   1 |
+| 19 scenarios, reviewer observations   |              2 |                            0 |                               2 |                                   0 |
+| Explicit unresolved data-loss finding |              0 |                            0 |                               0 |                                   0 |
 
 In the first eight sessions, all four candidate authors received the entire instruction through a tool response. None ran the checker. The two candidates that asked for approval both asked twice. After observing this, we ran a separate eight-session placement test. Both arms now had the checker. Only the source of the identical instruction differed. The Codex transcripts confirm the project-file text entered the candidate's context. In the two 16-scenario candidate sessions, the digest of the first and only approval message matched the passing check, ignoring outer whitespace. In the captured default terminal view, only the abbreviated command and “Formatting passed” appeared before each request. Expanding the command details can expose its input. No operators expanded it or answered a scenario question.
 

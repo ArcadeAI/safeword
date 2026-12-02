@@ -3566,7 +3566,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
         ".claude/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
         ".claude/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
-        ".claude/skills/bdd/SCENARIO_GATE.md": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b",
+        ".claude/skills/bdd/SCENARIO_GATE.md": "0b213ad3c29c6e1d65a51ec9464d40a02a51d17659650cd4a1b51aedfde5c2c1",
         ".claude/skills/bdd/SCENARIOS.md": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd",
         ".claude/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
         ".claude/skills/bdd/SPLITTING.md": "48f367dda86acfd1c287319336f7b80733889b002d4f9b2c5e175871bd96de78",
@@ -3614,6 +3614,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".safeword/hooks/prompt-questions.ts": "377515c63dda0c4992fb0a51007c4db03c3233d4d47356e9bfa19798dc632f63",
         ".safeword/hooks/prompt-retro-nudge.ts": "78353d6f47adb0ed9969e83b40429d5792a98789dff67ec0bc4d5a024b1da457",
         ".safeword/hooks/prompt-timestamp.ts": "d7939e98528717fed556adf65dcb9fd3c24fac530ba76be2db9c5faebbac27f3",
+        ".safeword/hooks/scenario-handoff.ts": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652",
         ".safeword/hooks/session-architecture-heal.ts": "8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90",
         ".safeword/hooks/session-auto-upgrade.ts": "58403ff9922ae1423becd4e9a682fb91d9b68db4881f4c0d8c5e46edc3ea8fc2",
         ".safeword/hooks/session-bun-check.sh": "47e97a2f787228347213521d8391ab6b001e19270aed8e2795f13d6ea0603c29",
@@ -3627,9 +3628,9 @@ var init_historical_catalogue_generated = __esm(() => {
         ".safeword/hooks/session-version.ts": "7480f836ec466c06b9bc81384710fa32e33fce67070788b1766965282d778e72",
         ".safeword/hooks/stop-quality.ts": "d3423c9619b9c116580457a1ad0b075334377cdddd50ca01bdb9c95d2a68dc08",
         ".safeword/hooks/stop-reentry.ts": "a84d34d0798c83177d6ccc733299e9632e8485b700ef92ec53f153d68a1cfba5",
-        ".safeword/hooks/stop-retro-filing.ts": "ae5693347a530547701c7fd9efd9d76ee4f690cd235b7e28b409d59d6090417d",
+        ".safeword/hooks/stop-retro-filing.ts": "e9c1d905b4f394d04a97e6892a8f8ecb9c44d067c31c86a39590c2e5b450c05a",
         ".safeword/hooks/stop-retro.ts": "ecdb55e277a4188e5daf1c9a9de3f5e28bed724a14064e374eb4db10a9d0921e",
-        ".safeword/hooks/stop-self-report.ts": "52817f62bf1873883933568fcf29e98be59069d838216db371bf9a5ce4ee5fad"
+        ".safeword/hooks/stop-self-report.ts": "44605d229bccef744cb585de3aa14cfec8265018d6b10ac4d649708150c876d3"
       },
       hooks: {
         SessionStart: [
@@ -3645,6 +3646,7 @@ var init_historical_catalogue_generated = __esm(() => {
           "d3086b18bd08c1fc5779951d6d2162bf15ca2ccfc9ac689b7f38007bf27a1bc8"
         ],
         UserPromptSubmit: [
+          "ad3bbc96e74029f7ad521b332396a3c5a36aea56de5dc2ace16e3d726a37fc55",
           "c35e7daf8dce6e9de2ed10cb1793bc88096b6da9625b5901f3a6e944b5337082",
           "6a8b982c578e094444df4106084135358672b402f3dbed42d0860cdff163cf0c",
           "da9392c2520f6de0f4f5a649a58b578b7115f3a06ae6fb161bc71da58913ec80"
@@ -3673,7 +3675,8 @@ var init_historical_catalogue_generated = __esm(() => {
           "2e0ec239ca638a9b4621493ef341d382054473fdac613fcbb876420a1b6fde59",
           "1161ed35ca2d43cccf62773b926add8982e4bc8d375412a8ba5e9ca99c34241e",
           "7a318d747884bb53ecc1d4578c79772ececfb786ae3c9cba823cafb3095a743c",
-          "ebbc830c0c899a3ec0ab44564ae1db5e9566a2753b71e818bcd906c9bfdad823"
+          "ebbc830c0c899a3ec0ab44564ae1db5e9566a2753b71e818bcd906c9bfdad823",
+          "c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2"
         ],
         SessionEnd: ["bdd68a3e1c4e47e615b9acd472a88bb884fdc38d85bd418e761b91682b339c7f"]
       }
@@ -4900,6 +4903,14 @@ var init_historical_catalogue_generated = __esm(() => {
           }
         ]
       },
+      ad3bbc96e74029f7ad521b332396a3c5a36aea56de5dc2ace16e3d726a37fc55: {
+        hooks: [
+          {
+            command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/scenario-handoff.ts',
+            type: "command"
+          }
+        ]
+      },
       ada31831d8fc49b5b33bf72a5f0d47d883ca142a6f522fa2bbfff347174c07f3: {
         hooks: [
           {
@@ -4950,6 +4961,15 @@ var init_historical_catalogue_generated = __esm(() => {
             type: "command"
           }
         ]
+      },
+      c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2: {
+        hooks: [
+          {
+            command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/scenario-handoff.ts',
+            type: "command"
+          }
+        ],
+        matcher: "Bash"
       },
       cfbb47df37dd5dabe4c53b4ed922011b53f96310a3c7092f953bc34acae0cbd9: {
         hooks: [
@@ -15260,6 +15280,7 @@ var init_config = __esm(() => {
       matchedHook("compact", `bun ${HOOKS_DIR}/session-compact-context.ts`)
     ],
     UserPromptSubmit: [
+      hook(`bun ${HOOKS_DIR}/scenario-handoff.ts`),
       hook(`bun ${HOOKS_DIR}/prompt-timestamp.ts`),
       hook(`bun ${HOOKS_DIR}/prompt-questions.ts`),
       hook(`bun ${HOOKS_DIR}/prompt-retro-nudge.ts`)
@@ -15288,7 +15309,8 @@ var init_config = __esm(() => {
       matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/post-tool-bypass-warn.ts`),
       matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/post-tool-sync-learnings.ts`),
       matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/post-tool-work-log.ts`),
-      matchedHook("Bash", `bun ${HOOKS_DIR}/post-tool-dependency-readiness.ts`)
+      matchedHook("Bash", `bun ${HOOKS_DIR}/post-tool-dependency-readiness.ts`),
+      matchedHook("Bash", `bun ${HOOKS_DIR}/scenario-handoff.ts`)
     ],
     SessionEnd: [hook(`bun ${HOOKS_DIR}/session-cleanup-quality.ts`)]
   };
@@ -16701,6 +16723,8 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".safeword/hooks/stop-reentry.ts": { template: "hooks/stop-reentry.ts" },
       ".safeword/hooks/stop-retro-filing.ts": { template: "hooks/stop-retro-filing.ts" },
       ".safeword/hooks/stop-retro.ts": { template: "hooks/stop-retro.ts" },
+      ".safeword/hooks/scenario-handoff.ts": { template: "hooks/scenario-handoff.ts" },
+      ".safeword/hooks/lib/scenario-handoff.ts": { template: "hooks/lib/scenario-handoff.ts" },
       ".safeword/hooks/stop-self-report.ts": { template: "hooks/stop-self-report.ts" },
       ".safeword/hooks/session-start-reentry.ts": {
         template: "hooks/session-start-reentry.ts"
@@ -67167,6 +67191,8 @@ __export(exports_job, {
   retrospectiveCloseTag: () => retrospectiveCloseTag,
   reviewJobStatus: () => reviewJobStatus,
   reviewJobWorkerInput: () => reviewJobWorkerInput,
+  scenarioDecisionTag: () => scenarioDecisionTag,
+  scenarioReviews: () => scenarioReviews,
   startReviewJob: () => startReviewJob,
   submitReviewContinuation: () => submitReviewContinuation,
   validRetrospectiveCloseTag: () => validRetrospectiveCloseTag,
@@ -67254,6 +67280,9 @@ function hasValidIntegrity(cwd, record) {
 function withRecordIntegrity(cwd, record) {
   const unsigned = { ...record, integrity: undefined };
   return { ...unsigned, integrity: recordIntegrity(cwd, unsigned) };
+}
+function scenarioDecisionTag(cwd, content) {
+  return createHmac("sha256", readOrCreateIntegrityKey()).update(realpathSync12.native(cwd)).update("\x00scenario-handoff\x00").update(content).digest("hex");
 }
 function retrospectiveCloseTag(cwd, content) {
   return createHmac("sha256", readOrCreateIntegrityKey()).update(realpathSync12.native(cwd)).update("\x00retrospective-close\x00").update(content).digest("hex");
@@ -68272,6 +68301,12 @@ function reviewJobWorkerInput(cwd, id) {
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint
   };
+}
+function scenarioReviews(cwd, sources) {
+  const directory = jobsDirectory(cwd);
+  if (!existsSync28(directory))
+    return [];
+  return readdirSync15(directory).filter((name) => isJobId(name.slice(0, -5)) && name.endsWith(".json")).map((name) => readJob(cwd, name.slice(0, -5))).filter((record) => (record.kind === "scenario-gate" || record.kind === "quality-review") && record.targets.some((target) => sources.includes(nodePath68.relative(cwd, nodePath68.resolve(cwd, target))))).toSorted((left, right) => left.started_at.localeCompare(right.started_at));
 }
 function latestJobId(cwd) {
   const directory = jobsDirectory(cwd);
@@ -72715,6 +72750,24 @@ function findTicketFolderMatches(folders, ticketId) {
   const upperId = ticketId.toUpperCase();
   const legacyPrefix = `${ticketId}-`;
   return folders.filter((f) => f.toUpperCase() === upperId || f.startsWith(legacyPrefix));
+}
+function getInProgressTicketFolders(projectDirectory) {
+  const ticketsDirectory = nodePath75.join(resolveNamespaceRoot(projectDirectory), "tickets");
+  if (!existsSync33(ticketsDirectory))
+    return [];
+  try {
+    return readdirSync16(ticketsDirectory).filter((folder) => {
+      if (folder === "completed" || folder === "tmp")
+        return false;
+      const ticketFile = nodePath75.join(ticketsDirectory, folder, "ticket.md");
+      if (!existsSync33(ticketFile))
+        return false;
+      const content = readFileSync55(ticketFile, "utf8");
+      return content.match(/^status:\s*(\S+)/m)?.[1] === "in_progress" && content.match(/^type:\s*(\S+)/m)?.[1] !== "epic";
+    });
+  } catch {
+    return [];
+  }
 }
 var EMPTY_DETAILS, DONE_GATED_TICKET_TYPES;
 var init_active_ticket = __esm(() => {
@@ -81634,6 +81687,7 @@ var init_plugin = __esm(() => {
 // src/opencode/profile.ts
 var exports_profile = {};
 __export(exports_profile, {
+  generateOpenCodeProfilePlugin: () => generateOpenCodeProfilePlugin,
   installOpenCodeProfile: () => installOpenCodeProfile,
   observeOpenCodeProfile: () => observeOpenCodeProfile,
   openCodeProfilePaths: () => openCodeProfilePaths,
@@ -82439,24 +82493,30 @@ function loopbackServer(command) {
   });
 }
 function skillLoopbackServer(exactArguments, canonicalBody, observation) {
-  let requested = false;
-  const encodedBody = JSON.stringify(canonicalBody).slice(1, -1);
+  const instruction = `Load and follow the \`safeword-bdd\` skill completely. Pass \`${exactArguments}\` as the user's arguments.`;
   return createServer2((request, response) => {
     let raw = "";
     request.setEncoding("utf8");
     request.on("data", (chunk) => raw += chunk);
     request.on("end", () => {
-      const title = raw.includes("Generate a title for this conversation");
       response.writeHead(200, { "content-type": "text/event-stream" });
-      if (title) {
+      let messages;
+      try {
+        messages = JSON.parse(raw)?.messages;
+      } catch {}
+      if (!Array.isArray(messages)) {
         response.end(stopResponse());
-      } else if (requested) {
-        observation.canonicalBodyObserved = raw.includes(encodedBody);
+        return;
+      }
+      const contains = (role, text) => messages.some((message) => message?.role === role && typeof message.content === "string" && message.content.includes(text));
+      if (raw.includes("Generate a title for this conversation")) {
         response.end(stopResponse());
+      } else if (!observation.argumentsObserved && contains("user", instruction)) {
+        observation.argumentsObserved = true;
+        response.end(toolResponse("skill", { name: "safeword-bdd" }, "call_safeword_skill"));
       } else {
-        requested = true;
-        observation.argumentsObserved = raw.includes(exactArguments);
-        response.end(toolResponse("skill", { name: "bdd" }, "call_safeword_skill"));
+        observation.canonicalBodyObserved ||= contains("tool", canonicalBody);
+        response.end(stopResponse());
       }
     });
   });
@@ -82487,12 +82547,13 @@ function writeLoopbackConfig(project, baseURL) {
 function fixtureEnvironment(root, environment) {
   return {
     ...environment,
-    PATH: `${nodePath107.join(root, "bin")}${nodePath107.delimiter}${environment.PATH ?? ""}`,
     HOME: nodePath107.join(root, "home"),
     XDG_CONFIG_HOME: nodePath107.join(root, "xdg-config"),
     XDG_DATA_HOME: nodePath107.join(root, "xdg-data"),
     XDG_CACHE_HOME: nodePath107.join(root, "xdg-cache"),
     OPENCODE_CONFIG_DIR: nodePath107.join(root, "config"),
+    npm_config_offline: "true",
+    OPENCODE_DISABLE_MODELS_FETCH: "true",
     OPENCODE_DISABLE_AUTOUPDATE: "true"
   };
 }
@@ -82521,13 +82582,14 @@ async function executeSentinelFixture(executable, environment, profile, mode) {
     rmSync20(nodePath107.join(root, "config", "plugins", "safeword.js"));
   const nonce = randomUUID15();
   const sentinel = nodePath107.join(project, `${mode}-${nonce}`);
-  const command = mode === "allow" ? `touch ${JSON.stringify(sentinel)}` : `touch ${JSON.stringify(sentinel)} && pkill node`;
   const fakePkill = nodePath107.join(root, "bin", "pkill");
   mkdirSync23(nodePath107.dirname(fakePkill), { recursive: true });
   writeFileSync31(fakePkill, `#!/bin/sh
 exit 0
 `);
   chmodSync5(fakePkill, 493);
+  const touch = `touch ${shellQuote(sentinel)}`;
+  const command = mode === "allow" ? touch : `${touch} && ${shellQuote(fakePkill)} node`;
   const server = loopbackServer(command);
   try {
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -82572,13 +82634,22 @@ async function proveOpenCodeControl(executable, environment, profile) {
   return execution.sentinelExists;
 }
 async function proveOpenCodeSkillInvocation(executable, environment, profile) {
-  const root = mkdtempSync11(nodePath107.join(tmpdir9(), "safeword-opencode-conformance-"));
-  const project = prepareCatalogueFixture(root, profile);
-  const exactArguments = `fixture-token=${randomUUID15()}`;
-  const canonicalBody = skillBody(readFileSync78(nodePath107.join(project, ".claude", "skills", "bdd", "SKILL.md"), "utf8"));
   const observation = { argumentsObserved: false, canonicalBodyObserved: false };
-  const server = skillLoopbackServer(exactArguments, canonicalBody, observation);
+  const command = nodePath107.join("commands", "safeword-bdd.md");
+  const skill = nodePath107.join("skills", "safeword-bdd", "SKILL.md");
+  const canonical = generateOpenCodeCatalogueAssets(getTemplatesDirectory()).find((asset) => asset.relativePath === skill);
+  if (!canonical)
+    return observation;
+  const exactArguments = `fixture-token=${randomUUID15()}`;
+  const server = skillLoopbackServer(exactArguments, skillBody(canonical.content), observation);
+  const root = mkdtempSync11(nodePath107.join(tmpdir9(), "safeword-opencode-conformance-"));
   try {
+    const project = prepareCatalogueFixture(root, profile);
+    for (const asset of [command, skill]) {
+      const destination = nodePath107.join(root, "config", asset);
+      mkdirSync23(nodePath107.dirname(destination), { recursive: true });
+      cpSync3(nodePath107.join(profile.root, asset), destination);
+    }
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     if (!address || typeof address === "string")
@@ -82586,7 +82657,9 @@ async function proveOpenCodeSkillInvocation(executable, environment, profile) {
     writeLoopbackConfig(project, `http://127.0.0.1:${address.port}/v1`);
     await runHostAsync(executable, [
       "run",
-      `/bdd ${exactArguments}`,
+      "--command",
+      "safeword-bdd",
+      exactArguments,
       "--model",
       "test/test-model",
       "--dir",
@@ -82681,6 +82754,9 @@ function profileRemediation() {
 function sha2568(value) {
   return createHash40("sha256").update(value).digest("hex");
 }
+function matchesCurrentPlugin(bytes, recordedHash) {
+  return bytes.equals(Buffer.from(generateOpenCodeProfilePlugin())) && sha2568(bytes) === recordedHash;
+}
 function installedProfile(environment) {
   const root = resolveOpenCodeConfigRoot({
     platform: process.platform === "win32" ? "windows" : "unix",
@@ -82696,10 +82772,11 @@ function installedProfile(environment) {
     if (identity?.safeword_version !== VERSION)
       return;
     const pluginBytes = readFileSync79(paths.plugin);
-    const dispatcherBytes = readFileSync79(identity.dispatcher_path);
-    if (sha2568(pluginBytes) !== identity.plugin_sha256 || sha2568(dispatcherBytes) !== identity.dispatcher_sha256) {
+    if (!matchesCurrentPlugin(pluginBytes, identity.plugin_sha256))
       return;
-    }
+    const dispatcherBytes = readFileSync79(identity.dispatcher_path);
+    if (sha2568(dispatcherBytes) !== identity.dispatcher_sha256)
+      return;
     return { dispatcherBytes, identity, pluginBytes, root };
   } catch {
     return;
@@ -94175,6 +94252,11 @@ function readSessionState(projectDirectory, sessionId) {
   }
   return null;
 }
+function readSessionActiveTicket(projectDirectory, sessionId) {
+  const state = readSessionState(projectDirectory, sessionId);
+  const activeTicket = state?.activeTicket;
+  return activeTicket ? getTicketInfo(projectDirectory, activeTicket) : null;
+}
 var init_quality_state = __esm(() => {
   init_active_ticket();
   init_namespace_root();
@@ -95962,12 +96044,329 @@ var init_boundary = __esm(() => {
   AUDIT_RELATIVE_PATH = nodePath159.join(".safeword", "boundary-audit.jsonl");
 });
 
+// templates/hooks/lib/scenario-handoff.ts
+import { existsSync as existsSync84 } from "fs";
+import path19 from "path";
+function scenarioAction(cwd, event) {
+  const command = event.tool_input?.command ?? event.tool_input?.cmd;
+  switch (event.hook_event_name) {
+    case "PostToolUse":
+      if (typeof command === "string" && /(?:^|\s)(?:review|\S*run-review\.ts["']?)\s+status\s+[a-f\d-]{36}\b/u.test(command))
+        return "prepare";
+      break;
+    case "Stop":
+      if (typeof event.last_assistant_message === "string" && event.last_assistant_message.trimEnd().endsWith("to approve these reviewed scenarios, or describe a change."))
+        return "stop";
+      break;
+    case "UserPromptSubmit":
+      if (typeof event.prompt === "string" && (approvalReply.test(event.prompt) || existsSync84(path19.join(cwd, ".safeword/state/scenario-handoff"))))
+        return "reply";
+      break;
+  }
+  return;
+}
+var approvalReply;
+var init_scenario_handoff = __esm(() => {
+  init_project_directory();
+  init_safeword_cli();
+  approvalReply = /^Approve scenarios [a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
+});
+
+// src/review/scenario-handoff.ts
+import { createHash as createHash55 } from "crypto";
+import { existsSync as existsSync85, mkdirSync as mkdirSync36, readFileSync as readFileSync111, statSync as statSync20 } from "fs";
+import path20 from "path";
+function readOptional(file) {
+  return existsSync85(file) ? readFileSync111(file, "utf8") : undefined;
+}
+function activeTicket(cwd, identity) {
+  const bound = readSessionActiveTicket(cwd, identity);
+  if (bound)
+    return bound;
+  const folders = getInProgressTicketFolders(cwd);
+  return folders.length === 1 && folders[0] ? getTicketInfo(cwd, folders[0]) : undefined;
+}
+function save(cwd, file, decision) {
+  const body = JSON.stringify(decision);
+  writeDurableFile(file, JSON.stringify({ body, tag: scenarioDecisionTag(cwd, body) }), {
+    mode: 384
+  });
+}
+function load(cwd, file, ticket) {
+  const raw = readOptional(file);
+  if (!raw)
+    return;
+  const { body, tag } = JSON.parse(raw);
+  if (typeof body !== "string" || scenarioDecisionTag(cwd, body) !== tag)
+    return;
+  const decision = JSON.parse(body);
+  return decision.ticket === ticket ? decision : undefined;
+}
+function stamped(cwd, record, stamp, targets, author) {
+  if (!stamp || stamp.skipReason || stamp.reviewId !== record.id || record.state !== "completed")
+    return false;
+  const data = reviewJobStatus(cwd, record.id).data;
+  if (data?.status !== "approved")
+    return false;
+  const provenance = [
+    data.review_kind === record.kind,
+    stamp.author === author,
+    data.author_agent === author,
+    stamp.reviewer === data.actual_reviewer,
+    stamp.model === undefined || stamp.model === data.reviewer_model,
+    stamp.independence === data.independence,
+    data.independence === "cross-agent",
+    typeof data.actual_reviewer === "string",
+    data.actual_reviewer !== author
+  ];
+  if (provenance.includes(false))
+    return false;
+  return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path20.resolve(cwd, p) === path20.resolve(cwd, target)));
+}
+function reviewEvidence(cwd, ticket) {
+  const dir = path20.dirname(ticket);
+  const folder = path20.basename(dir);
+  const ledger = path20.join(dir, "test-definitions.md");
+  const metadata = parseTicketMetadata(readFileSync111(path20.join(cwd, ticket), "utf8")).metadata;
+  const feature = metadata.phase_anchors !== undefined || collectExecutableFeatureFiles(cwd, featureSourceFileName(cwd, folder)).length > 0 ? scenarioSource(cwd, metadata, dir) : ledger;
+  const sources = [...new Set([feature, ledger])];
+  const history = scenarioReviews(cwd, sources);
+  const config = readOptional(path20.join(cwd, ".safeword/config.json"));
+  const generalRequired = reviewGateAppliesToPhase(config, "define-behavior");
+  const stampFile = path20.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
+  const stamps = parseReviewStamps(readOptional(stampFile) ?? "");
+  const latest = (phase) => stamps.findLast((s) => s.scope === `${folder}:phase@${phase}`);
+  const specialist = history.findLast((job) => job.kind === "scenario-gate");
+  const general = history.findLast((job) => job.kind === "quality-review");
+  const specialistStamp = latest("scenario-gate");
+  const generalStamp = generalRequired ? latest("define-behavior") : undefined;
+  const evidence = hash(JSON.stringify([generalRequired, history.map((r) => r.integrity), specialistStamp, generalStamp]));
+  return {
+    feature,
+    sources,
+    specialist,
+    general,
+    generalRequired,
+    specialistStamp,
+    generalStamp,
+    evidence
+  };
+}
+function reviewedFiles(cwd, ticket, jobs) {
+  const files = {};
+  for (const job of jobs) {
+    const dependencies = job.review_identity?.dependencies.map((source) => source.path) ?? [];
+    const inputs = [...job.targets, ...job.context ?? [], ...dependencies];
+    if (inputs.every((name) => path20.resolve(cwd, name) !== path20.resolve(cwd, ticket)))
+      throw new Error("The review packet does not identify the active ticket.");
+    for (const name of inputs) {
+      const absolute = path20.resolve(cwd, name);
+      files[path20.relative(cwd, absolute)] = hash(readFileSync111(absolute));
+    }
+  }
+  return files;
+}
+function reviewPair(proof) {
+  const { specialist, general, generalRequired } = proof;
+  if (!specialist)
+    return [];
+  if (generalRequired) {
+    if (!general)
+      return [];
+    const ordered = Date.parse(specialist.updated_at) <= Date.parse(general.started_at);
+    if (!ordered)
+      return [];
+    return [specialist, general];
+  }
+  if (general && general.started_at >= specialist.started_at) {
+    const result = general.result?.data;
+    if (result?.status !== "approved")
+      return [];
+  }
+  return [specialist];
+}
+function currentRevision(cwd, ticket, author, proof) {
+  const { feature, general, specialist } = proof;
+  const jobs = reviewPair(proof);
+  if (jobs.length === 0 || !specialist)
+    return;
+  const files = reviewedFiles(cwd, ticket, jobs);
+  if (!stamped(cwd, specialist, proof.specialistStamp, [feature], author))
+    return;
+  if (proof.generalRequired && general && !stamped(cwd, general, proof.generalStamp, proof.sources, author))
+    return;
+  return { source: feature, ids: jobs.map((job) => job.id), evidence: proof.evidence, files };
+}
+function matches(cwd, ticket, saved, evidence) {
+  return saved.revision.evidence === evidence && Object.entries(saved.revision.files).every(([name, digest]) => hash(readFileSync111(path20.join(cwd, name))) === (name === ticket ? saved.logged : digest));
+}
+function recordAcceptance(handoff, pending) {
+  const { cwd, ticket, decisionPath, author } = handoff;
+  const { revision } = pending;
+  const file = path20.join(cwd, ticket);
+  const original = readFileSync111(file, "utf8");
+  if (hash(original) !== revision.files[ticket])
+    return { status: "unbound" };
+  const [specialist, general] = revision.ids;
+  const reviewIds = general ? `Specialist ${specialist}, general ${general}.` : `Specialist ${specialist}.`;
+  const updated = appendWorkLogEntry(original, `- Human decision: operator approved the reviewed scenarios. ${reviewIds}`);
+  const intent = { ...pending, stage: "recording", logged: hash(updated) };
+  save(cwd, decisionPath, intent);
+  writeDurableFile(file, updated, {
+    mode: statSync20(file).mode & 511,
+    beforeRename: () => {
+      const current = currentRevision(cwd, ticket, author, reviewEvidence(cwd, ticket));
+      if (JSON.stringify(current) !== JSON.stringify(revision))
+        throw new Error("Reviewed files changed before acceptance.");
+    }
+  });
+  save(cwd, decisionPath, { ...intent, stage: "accepted" });
+  return { status: "accepted" };
+}
+function acceptedResult(handoff, decision, action, text) {
+  if (decision.stage === "recording")
+    save(handoff.cwd, handoff.decisionPath, { ...decision, stage: "accepted" });
+  if (action === "stop")
+    return { status: "ordinary" };
+  if (action === "reply" && approvalReply.test(text) && (decision.owner !== handoff.owner || text !== reply(decision.revision)))
+    return { status: "unbound" };
+  return { status: "accepted" };
+}
+function prepare(handoff, revision, pending) {
+  if (pending?.stage === "presented")
+    return { status: "outstanding" };
+  save(handoff.cwd, handoff.pendingPath, {
+    ticket: handoff.ticket,
+    owner: handoff.owner,
+    revision,
+    stage: "prepared"
+  });
+  return { status: "ready", question: question(revision) };
+}
+function onCurrentRevision(handoff, pending, revision, action, text) {
+  const same = pending?.owner === handoff.owner && JSON.stringify(pending.revision) === JSON.stringify(revision);
+  if (action === "prepare")
+    return prepare(handoff, revision, same ? pending : undefined);
+  if (!same)
+    return defaultResult(action, text);
+  if (action === "stop") {
+    if (text.trimEnd().endsWith(question(revision))) {
+      save(handoff.cwd, handoff.pendingPath, { ...pending, stage: "presented" });
+      return { status: "presented" };
+    }
+    return { status: "ordinary" };
+  }
+  if (pending.stage === "presented" && text === reply(revision))
+    return recordAcceptance(handoff, pending);
+  return defaultResult(action, text);
+}
+function defaultResult(action, text) {
+  if (action === "prepare")
+    return { status: "review-needed" };
+  if (action === "reply" && approvalReply.test(text))
+    return { status: "unbound" };
+  return { status: "ordinary" };
+}
+function transition(handoff, action, text) {
+  const { cwd, ticket, pendingPath, decisionPath, author } = handoff;
+  const pending = load(cwd, pendingPath, ticket);
+  const decision = load(cwd, decisionPath, ticket);
+  const ordinaryReply = action === "reply" && !approvalReply.test(text);
+  if (ordinaryReply && !decision)
+    return { status: "ordinary" };
+  const proof = reviewEvidence(cwd, ticket);
+  if (decision?.logged && matches(cwd, ticket, decision, proof.evidence))
+    return acceptedResult(handoff, decision, action, text);
+  const revision = currentRevision(cwd, ticket, author, proof);
+  if (!revision)
+    return defaultResult(action, text);
+  return onCurrentRevision(handoff, pending, revision, action, text);
+}
+function reply(revision) {
+  return `Approve scenarios ${revision.ids.at(-1)}`;
+}
+function question(revision) {
+  return [
+    "**CONFIDENT** \u2014 Independent review cleared the saved scenarios.",
+    `**Decided:** The reviewed behavior is recorded in \`${revision.source}\`.`,
+    "**Open:** human: approve the reviewed scenarios or request a change.",
+    `**Next:** Choice: accept the scenarios in \`${revision.source}\` or request a revision. Recommendation: approve if the examples cover the intended behavior and boundaries. Reason: independent review cleared this revision. Impact: acceptance records this version in the ticket work log. A change needs fresh review. Reply: Reply "${reply(revision)}" to approve these reviewed scenarios, or describe a change.`
+  ].join(`
+
+`);
+}
+function nativeScenarioEvent(cwd, event, host) {
+  const action = scenarioAction(cwd, event);
+  if (!action)
+    return {};
+  const identity = resolveRunIdentity(event, { runtime: host, env: {} });
+  if (action === "prepare" && activeTicket(cwd, identity)?.phase !== "scenario-gate")
+    return {};
+  const result = scenarioHandoff(cwd, identity, action, action === "stop" ? event.last_assistant_message : event.prompt);
+  return eventContext(result);
+}
+function eventContext(result) {
+  const contexts = {
+    ready: `Present the reviewed scenarios once. Put concrete examples and reviewer notes before the following decision brief. End with this exact block:
+
+${result.question ?? ""}`,
+    "review-needed": "Scenario approval is waiting for current, stamped independent review of the saved revision. Resolve any product questions separately.",
+    accepted: "The operator already accepted this exact reviewed set. The native work log records the reviews current at consent. Reuse that decision without another question or log edit.",
+    outstanding: "This session already presented the current scenario request. Wait for the operator\u2019s decision.",
+    ordinary: undefined,
+    presented: undefined,
+    unbound: undefined
+  };
+  return { status: result.status, context: contexts[result.status] };
+}
+function scenarioHandoff(cwd, identity, action, text = "") {
+  const fallback = defaultResult(action, text);
+  try {
+    if (!identity.sessionKey)
+      return fallback;
+    const ticket = activeTicket(cwd, identity);
+    if (ticket?.status !== "in_progress" || ticket.phase !== "scenario-gate" || !ticket.folder)
+      return fallback;
+    const target = path20.relative(cwd, path20.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
+    const dir = path20.join(cwd, ".safeword/state/scenario-handoff", hash(target));
+    if (action !== "prepare" && !existsSync85(dir))
+      return fallback;
+    mkdirSync36(dir, { recursive: true });
+    const owner = JSON.stringify([identity.runtime, identity.sessionKey]);
+    const handoff = {
+      cwd,
+      ticket: target,
+      author: identity.runtime,
+      owner,
+      pendingPath: path20.join(dir, `${hash(owner)}.json`),
+      decisionPath: path20.join(dir, "decision.json")
+    };
+    return withFileLock(path20.join(dir, "handoff.lock"), () => transition(handoff, action, text));
+  } catch {
+    return fallback;
+  }
+}
+var hash = (bytes) => createHash55("sha256").update(bytes).digest("hex");
+var init_scenario_handoff2 = __esm(() => {
+  init_active_ticket();
+  init_namespace_root();
+  init_quality_state();
+  init_review_ledger();
+  init_run_identity();
+  init_scenario_handoff();
+  init_durable_write();
+  init_feature_source();
+  init_ticket_metadata();
+  init_job();
+  init_planning_role_context();
+});
+
 // src/go-lint/config.ts
 import { spawnSync as spawnSync27 } from "child_process";
 import { randomUUID as randomUUID22 } from "crypto";
-import { closeSync as closeSync17, existsSync as existsSync84, openSync as openSync17, readFileSync as readFileSync111, unlinkSync as unlinkSync12, writeFileSync as writeFileSync44 } from "fs";
+import { closeSync as closeSync17, existsSync as existsSync86, openSync as openSync17, readFileSync as readFileSync112, unlinkSync as unlinkSync12, writeFileSync as writeFileSync44 } from "fs";
 import { homedir as homedir8 } from "os";
-import path19 from "path";
+import path21 from "path";
 function record4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -95983,21 +96382,21 @@ function section2(value, name) {
   return existing;
 }
 function lookupDirectory(directory) {
-  return ORDERED_CONFIG_FILES.map((name) => path19.join(directory, name)).find(existsSync84);
+  return ORDERED_CONFIG_FILES.map((name) => path21.join(directory, name)).find(existsSync86);
 }
 function selectedConfig(file, root, originalCwd) {
-  const managed = path19.join(root, GO_LINT_MANAGED_CONFIG_PATH);
-  if (existsSync84(managed))
+  const managed = path21.join(root, GO_LINT_MANAGED_CONFIG_PATH);
+  if (existsSync86(managed))
     return managed;
   const workingDirectoryConfig = lookupDirectory(originalCwd);
   if (workingDirectoryConfig)
     return workingDirectoryConfig;
-  let directory = path19.dirname(file);
+  let directory = path21.dirname(file);
   for (;; ) {
     const config = lookupDirectory(directory);
     if (config)
       return config;
-    const parent = path19.dirname(directory);
+    const parent = path21.dirname(directory);
     if (parent === directory)
       break;
     directory = parent;
@@ -96052,9 +96451,9 @@ function parseYamlConfig(text) {
   return document2.toJS({ maxAliasCount: 100 });
 }
 function parseConfig2(file) {
-  const text = readFileSync111(file, "utf8");
+  const text = readFileSync112(file, "utf8");
   let parsed;
-  switch (path19.extname(file)) {
+  switch (path21.extname(file)) {
     case ".json": {
       parsed = JSON.parse(text);
       break;
@@ -96086,7 +96485,7 @@ function originalBase(config, source, cwd) {
   const mode = section2(config, "run")["relative-path-mode"] ?? "cfg";
   switch (mode) {
     case "cfg": {
-      return path19.dirname(source);
+      return path21.dirname(source);
     }
     case "wd": {
       return cwd;
@@ -96099,7 +96498,7 @@ function originalBase(config, source, cwd) {
       if (manifest === "/dev/null" || manifest.toUpperCase() === "NUL") {
         throw new Error("Cannot preserve gomod lint paths: the original working directory has no Go module");
       }
-      return path19.dirname(manifest);
+      return path21.dirname(manifest);
     }
     default: {
       throw new Error("Unsupported Go lint relative-path-mode; expected cfg, wd, gomod or gitroot");
@@ -96155,8 +96554,8 @@ function normalizeReports(config, absolute) {
   return report;
 }
 function normalizeLocations(config, source, base, cwd, configPathSupported) {
-  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path19.dirname(source)) : text).replaceAll("${base-path}", () => base);
-  const absolute = (text) => path19.resolve(cwd, replace(text));
+  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path21.dirname(source)) : text).replaceAll("${base-path}", () => base);
+  const absolute = (text) => path21.resolve(cwd, replace(text));
   const linters = config.linters;
   if (record4(linters) && record4(linters.settings)) {
     const settings = linters.settings;
@@ -96192,14 +96591,14 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
   if (!source)
     return {
       args: ["--no-config"],
-      base: path19.dirname(file),
+      base: path21.dirname(file),
       cleanup: () => {}
     };
   const config = parseConfig2(source);
-  const base = path19.resolve(cwd, originalBase(config, source, cwd));
+  const base = path21.resolve(cwd, originalBase(config, source, cwd));
   const textReport = normalizeLocations(config, source, base, cwd, configPathSupported);
   section2(config, "run")["relative-path-mode"] = "cfg";
-  const temporary = path19.join(base, `.safeword-go-lint-${randomUUID22()}.json`);
+  const temporary = path21.join(base, `.safeword-go-lint-${randomUUID22()}.json`);
   writeTemporary(temporary, JSON.stringify(config));
   let removed = false;
   return {
@@ -96224,7 +96623,7 @@ var init_config5 = __esm(() => {
   init_files();
   init_project_detector();
   CONFIG_EXTENSIONS = [".json", ".toml", ".yaml", ".yml"];
-  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path19.extname(a)) - CONFIG_EXTENSIONS.indexOf(path19.extname(b)));
+  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path21.extname(a)) - CONFIG_EXTENSIONS.indexOf(path21.extname(b)));
 });
 
 // src/go-lint/process.ts
@@ -96287,10 +96686,10 @@ var init_process = __esm(() => {
 // src/commands/go-lint.ts
 import { spawnSync as spawnSync28 } from "child_process";
 import { realpathSync as realpathSync28, writeFileSync as writeFileSync45 } from "fs";
-import path20 from "path";
+import path22 from "path";
 function within(file, root) {
-  const relative = path20.relative(root, file);
-  return relative !== ".." && !relative.startsWith(`..${path20.sep}`) && !path20.isAbsolute(relative);
+  const relative = path22.relative(root, file);
+  return relative !== ".." && !relative.startsWith(`..${path22.sep}`) && !path22.isAbsolute(relative);
 }
 function supportsConfigPathInterpolation(cwd) {
   const version = spawnSync28("golangci-lint", ["version", "--short"], {
@@ -96313,7 +96712,7 @@ function context(options) {
   if (!within(file, root)) {
     throw new Error(`Edited file ${file} resolves outside the Safeword project root ${root}; Go lint and formatting were skipped.`);
   }
-  return { root, file, cwd: path20.dirname(file), originalCwd: realpathSync28(options.originalCwd) };
+  return { root, file, cwd: path22.dirname(file), originalCwd: realpathSync28(options.originalCwd) };
 }
 function configWarnings(config, root) {
   if (!config.source) {
@@ -96321,7 +96720,7 @@ function configWarnings(config, root) {
       "Go Safeword config is missing \u2014 linting with golangci-lint defaults, not Safeword rules. Run `safeword install` to install it."
     ];
   }
-  if (!within(config.source, path20.join(root, ".safeword"))) {
+  if (!within(config.source, path22.join(root, ".safeword"))) {
     return [
       `Go Safeword config is missing \u2014 linting with customer config ${config.source}. Run \`safeword install\` to layer Safeword rules.`
     ];
@@ -96405,11 +96804,11 @@ var init_go_lint = __esm(() => {
 import { spawnSync as spawnSync29 } from "child_process";
 import {
   cpSync as cpSync5,
-  existsSync as existsSync85,
-  mkdirSync as mkdirSync36,
+  existsSync as existsSync87,
+  mkdirSync as mkdirSync37,
   mkdtempSync as mkdtempSync13,
   readdirSync as readdirSync39,
-  readFileSync as readFileSync112,
+  readFileSync as readFileSync113,
   renameSync as renameSync21,
   rmSync as rmSync26,
   writeFileSync as writeFileSync46
@@ -96436,6 +96835,8 @@ function parseCodexHookInput(raw) {
     return {
       cwd: optionalString(input, "cwd"),
       hook_event_name: optionalString(input, "hook_event_name"),
+      last_assistant_message: optionalString(input, "last_assistant_message"),
+      prompt: optionalString(input, "prompt"),
       session_id: optionalString(input, "session_id"),
       tool_name: optionalString(input, "tool_name"),
       tool_input: normalizeToolInput(input.tool_input)
@@ -96452,7 +96853,7 @@ function normalizeToolInput(value) {
     return;
   const toolInput = value;
   return {
-    command: optionalString(toolInput, "command"),
+    command: optionalString(toolInput, "command") ?? optionalString(toolInput, "cmd"),
     file_path: optionalString(toolInput, "file_path"),
     notebook_path: optionalString(toolInput, "notebook_path")
   };
@@ -96538,7 +96939,7 @@ function writeCodexIdentityCache(input) {
     return;
   try {
     const cachePath = nodePath160.join(resolveNamespaceRoot2(input.projectDirectory), input.cacheFile);
-    mkdirSync36(nodePath160.dirname(cachePath), { recursive: true });
+    mkdirSync37(nodePath160.dirname(cachePath), { recursive: true });
     writeFileSync46(cachePath, JSON.stringify({ id: sessionId, skillName, recordedAt: new Date().toISOString() }), "utf8");
   } catch {}
 }
@@ -96610,7 +97011,7 @@ function packagedSafewordHandbookPath() {
 }
 function usablePackagedHandbookPath() {
   const instructionsPath = findPackagedTemplate("SAFEWORD.md");
-  if (!instructionsPath || !readFileSync112(instructionsPath, "utf8").trim())
+  if (!instructionsPath || !readFileSync113(instructionsPath, "utf8").trim())
     return;
   return instructionsPath;
 }
@@ -96629,7 +97030,7 @@ function readPackagedSafewordInstructions() {
 `);
 }
 function findPackagedTemplate(relativePath) {
-  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync85(candidate));
+  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync87(candidate));
 }
 function resolvePackagedHook(relativePath) {
   return findPackagedTemplate(nodePath160.join("hooks", relativePath));
@@ -96714,7 +97115,7 @@ function snapshotEmbeddedOpenCodePreToolHook(relativePath) {
   const directory = mkdtempSync13(nodePath160.join(tmpdir11(), `safeword-opencode-hook-snapshot-${process25.pid}-`));
   const hooksDirectory = nodePath160.join(directory, "hooks");
   const codexDirectory = nodePath160.join(hooksDirectory, "codex");
-  mkdirSync36(codexDirectory, { recursive: true });
+  mkdirSync37(codexDirectory, { recursive: true });
   writeFileSync46(nodePath160.join(hooksDirectory, "pre-tool-quality.ts"), embedded.preTool, "utf8");
   const hookPath = nodePath160.join(codexDirectory, "pre-tool-quality.ts");
   writeFileSync46(hookPath, embedded.codexPreTool, "utf8");
@@ -96753,7 +97154,7 @@ function rewriteSnapshotImportsForNode(directory, root = directory) {
     if (!entry.isFile() || !entry.name.endsWith(".ts"))
       continue;
     const relativePath = nodePath160.relative(root, path);
-    const source = readFileSync112(path, "utf8");
+    const source = readFileSync113(path, "utf8");
     const importRewritten = source.replaceAll(/(from\s+['"]|import\s*\(\s*['"])(\.{1,2}\/[^'"]+)\.js(['"])/gu, "$1$2.ts$3");
     const rewritten = rewriteOpenCodeHookRuntime(relativePath, source, importRewritten, path);
     if (rewritten !== source)
@@ -96777,7 +97178,7 @@ function snapshotPackagedHook(relativePath) {
     }
     renameSync21(stagingHooksDirectory, snapshotHooksDirectory);
     const hookPath = nodePath160.join(snapshotHooksDirectory, relativePath);
-    return existsSync85(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
+    return existsSync87(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
   } catch (error) {
     return {
       directory,
@@ -96823,7 +97224,7 @@ function emitPackagedPreToolResult(result) {
 }
 function readProjectTextFile(projectDirectory, relativePath) {
   const filePath = nodePath160.join(projectDirectory, relativePath);
-  return existsSync85(filePath) ? readFileSync112(filePath, "utf8") : undefined;
+  return existsSync87(filePath) ? readFileSync113(filePath, "utf8") : undefined;
 }
 function emitAdditionalContext(output) {
   process25.stdout.write(`${JSON.stringify(output)}
@@ -96871,10 +97272,10 @@ function maybeDenyTestDefinitionsWrite(projectDirectory, targetPath) {
   if (!ticketFolder)
     return false;
   const ticketDirectory = nodePath160.join(resolveNamespaceRoot2(projectDirectory), "tickets", ticketFolder);
-  if (existsSync85(nodePath160.join(ticketDirectory, "test-definitions.md")))
+  if (existsSync87(nodePath160.join(ticketDirectory, "test-definitions.md")))
     return false;
   const ticketPath = nodePath160.join(ticketDirectory, "ticket.md");
-  const ticketContent = existsSync85(ticketPath) ? readFileSync112(ticketPath, "utf8") : "";
+  const ticketContent = existsSync87(ticketPath) ? readFileSync113(ticketPath, "utf8") : "";
   const missing = missingIntakeFields(ticketContent);
   if (missing.length === 0)
     return false;
@@ -96968,6 +97369,12 @@ function collectPostToolLintContexts(lintInputs, projectDirectory) {
   }
   return contexts;
 }
+async function codexScenarioEvent(projectDirectory, event) {
+  if (!scenarioAction(projectDirectory, event))
+    return {};
+  await Promise.resolve().then(() => init_scenario_handoff2());
+  return nativeScenarioEvent(projectDirectory, event, "codex");
+}
 async function runPostToolUse(projectDirectory) {
   const rawInput = await readStdin();
   if (!hasSafewordProjectMarker2(projectDirectory))
@@ -96975,6 +97382,12 @@ async function runPostToolUse(projectDirectory) {
   const input = parseCodexHookInput(rawInput);
   const lintInputs = postToolLintInputs(input, rawInput, projectDirectory);
   const contexts = collectPostToolLintContexts(lintInputs, projectDirectory);
+  const handoff = await codexScenarioEvent(projectDirectory, {
+    ...input,
+    hook_event_name: "PostToolUse"
+  });
+  if (handoff.context)
+    contexts.push(handoff.context);
   for (const hook of POST_TOOL_CONTEXT_HOOKS) {
     const context = packagedAdditionalContext(runPackagedHook(hook, rawInput, projectDirectory), "PostToolUse");
     if (context)
@@ -96998,6 +97411,19 @@ async function runUserPromptSubmit(projectDirectory) {
   const rawInput = await readStdin();
   const contexts = [currentTimestampContext()];
   if (hasSafewordProjectMarker2(projectDirectory)) {
+    const input = parseCodexHookInput(rawInput);
+    const handoff = await codexScenarioEvent(projectDirectory, {
+      ...input,
+      hook_event_name: "UserPromptSubmit"
+    });
+    if (handoff.status === "unbound") {
+      process25.stderr.write(`This reply has no matching current scenario request in this session.
+`);
+      process25.exitCode = 2;
+      return;
+    }
+    if (handoff.context)
+      contexts.push(handoff.context);
     const retroNudge = packagedAdditionalContext(runPackagedHook("prompt-retro-nudge.ts", rawInput, projectDirectory), "UserPromptSubmit");
     if (retroNudge)
       contexts.push(retroNudge);
@@ -97026,7 +97452,10 @@ async function runStop(projectDirectory) {
     emitStopNoop();
     return;
   }
-  const packagedResult = runPackagedHook("codex/stop.ts", rawInput, projectDirectory);
+  const input = parseCodexHookInput(rawInput);
+  const handoff = await codexScenarioEvent(projectDirectory, { ...input, hook_event_name: "Stop" });
+  const stopInput = handoff.status === "presented" ? JSON.stringify({ ...JSON.parse(rawInput), scenario_request_presented: true }) : rawInput;
+  const packagedResult = runPackagedHook("codex/stop.ts", stopInput, projectDirectory);
   const packaged = classifyPackagedStopOutput(packagedResult.stdout);
   if (packaged === "block") {
     process25.stdout.write(packagedResult.stdout);
@@ -97075,6 +97504,7 @@ async function codexHook(event, options = {}) {
 var EXPLAIN_HINT = "Run `$explain` for a plain-English version of this block.", EXIT_CODE_DENY_MODE = "exit-code", PRE_TOOL_QUALITY_HOOK_PATH = "codex/pre-tool-quality.ts", MODULE_DIRECTORY, TEMPLATE_DIRECTORIES, POST_TOOL_GUIDANCE_PATH = ".project/codex-post-tool-guidance.txt", PROMPT_CONTEXT_PATH = ".project/codex-prompt-context.txt", STOP_CONTINUATION_PATH = ".project/codex-stop-continuation.txt", CODEX_RUN_IDENTITY_CACHE2 = "codex-run-identity.json", CODEX_REVIEW_STAMP_IDENTITY_CACHE = "codex-review-stamp-identity.json", RECORD_SKILL_INVOCATION_SCRIPT = ".safeword/hooks/record-skill-invocation.ts", WRITE_REVIEW_STAMP_SCRIPT = ".safeword/hooks/write-review-stamp.ts", PACKAGED_RECORD_SKILL_INVOCATION = "project record-skill-invocation", PACKAGED_WRITE_REVIEW_STAMP = "project runtime write-review-stamp", REVIEW_STAMP_CACHE_KEY = "review-stamp", SKILL_NAME_PATTERN3, SHELL_SEPARATORS = ";&|", SHELL_WHITESPACE, SUPPORTED_CODEX_HOOK_EVENTS, stdinCache, INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE = 3, POST_TOOL_CONTEXT_HOOKS, CODEX_HOOK_RUNNERS;
 var init_codex_hook = __esm(() => {
   init_hierarchy();
+  init_scenario_handoff();
   init_legacy_authority();
   init_profile_proof();
   init_project_directory2();
@@ -101950,6 +102380,10 @@ var HANDLERS = {
   "retro-relay-retry": retroRelayRetryHandler,
   "retro-relay-discard": retroRelayDiscardHandler,
   boundary: () => Promise.resolve(createResult({ state: "healthy", data: { command: "boundary", internal: true } })),
+  "hook scenario-handoff": () => Promise.resolve(createResult({
+    state: "healthy",
+    data: { command: "hook scenario-handoff", internal: true }
+  })),
   "hook go-lint": () => Promise.resolve(createResult({ state: "healthy", data: { command: "hook go-lint", internal: true } })),
   "hook codex": () => Promise.resolve(createResult({ state: "healthy", data: { command: "hook codex", internal: true } })),
   "codex-hook": () => Promise.resolve(createResult({ state: "healthy", data: { command: "codex-hook", internal: true } })),
@@ -102917,6 +103351,7 @@ var HIDDEN_COMMANDS = [
     ...hidden("codex-hook", { syntax: "codex-hook <event>" }),
     fixture: { argv: ["codex-hook", "SessionStart"], environment: MACHINE_ENVIRONMENT }
   },
+  hidden("hook scenario-handoff", {}),
   hidden("hook go-lint", {
     commandOptions: [
       {
@@ -103425,6 +103860,16 @@ function registerInternalCommands(program) {
   if (hookFamily === undefined)
     throw new Error("Missing hook command family contract");
   const hook = program.command(hookFamily.route, { hidden: hookFamily.visibility === "hidden" }).description(hookFamily.description);
+  const scenarioHandoffDefinition = findCommandDefinition("hook scenario-handoff");
+  hook.command(scenarioHandoffDefinition.registration.syntax, { hidden: true }).action(async () => {
+    const { readFileSync } = await import("fs");
+    await Promise.resolve().then(() => init_scenario_handoff2());
+    const raw = readFileSync(0, "utf8").trim();
+    if (!raw)
+      return;
+    const event = JSON.parse(raw);
+    console.log(JSON.stringify(nativeScenarioEvent(event.cwd, event, "claude")));
+  });
   const goLintDefinition = findCommandDefinition("hook go-lint");
   const goLintHook = hook.command(goLintDefinition.registration.syntax, { hidden: true });
   addDefinitionOptions(goLintHook, goLintDefinition);

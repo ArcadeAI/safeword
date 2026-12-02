@@ -2,10 +2,10 @@
 
 **Keep the hook for a writable trial. Hold the production change.** Codex showed one approval question in each of two cleared CSV sessions. The hook delivered the prepared text to Codex as a developer message. The terminal displayed the question for the first time in the final answer. With a later reviewer objection on that same draft, Codex described the required repair and asked for no approval.
 
-| Delivery method | Visible questions on cleared draft, by run | Extra questions on reopen | Visible questions after objection |
-| --- | --- | --- | --- |
-| Read the prepared file | 1, 1 | 0, 0 | 0 |
-| Receive the text from the corrected hook | 1, 1 | 0, 0 | 0 |
+| Delivery method                          | Visible questions on cleared draft, by run | Extra questions on reopen | Visible questions after objection |
+| ---------------------------------------- | ------------------------------------------ | ------------------------- | --------------------------------- |
+| Read the prepared file                   | 1, 1                                       | 0, 0                      | 0                                 |
+| Receive the text from the corrected hook | 1, 1                                       | 0, 0                      | 0                                 |
 
 The file method previously showed the question twice when the terminal previewed a shell command’s output. In these two fresh controls, the terminal collapsed the reads to filenames. The hook removes the need to read a file containing the question. Six scored sessions establish that the new route works in this terminal. The fresh runs tied on the number of visible questions. [Earlier terminal capture and comparison](csv-handoff-scorecard.md)
 
