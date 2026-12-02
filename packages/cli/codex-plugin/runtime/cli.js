@@ -3569,7 +3569,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/SCENARIO_GATE.md": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b",
         ".claude/skills/bdd/SCENARIOS.md": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd",
         ".claude/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
-        ".claude/skills/bdd/SPLITTING.md": "5e20996c0fe296542018a95515bc3a5699f505ab9761ac8df2db3aef627f1c4f",
+        ".claude/skills/bdd/SPLITTING.md": "48f367dda86acfd1c287319336f7b80733889b002d4f9b2c5e175871bd96de78",
         ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",

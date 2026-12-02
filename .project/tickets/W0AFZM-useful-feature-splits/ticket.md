@@ -5,7 +5,7 @@ type: task
 phase: done
 status: done
 created: 2026-12-01T16:41:52.042Z
-last_modified: 2026-12-02T05:46:54.943Z
+last_modified: 2026-12-02T06:01:35.219Z
 ---
 
 # Suggest useful feature splits for authors
@@ -55,3 +55,4 @@ With the split command installed, both hosts used it on the garden and unseen cr
 - 2026-12-01T20:57:20.336Z Ran six fresh two-turn author sessions at 79d94767b. Checked guide delivery, actual invocation, the first-turn consent boundary, the saved tickets and independent packet preparation. Codex tried M1 on the incomplete plan and the command refused it. On the unseen M4 plan both hosts delivered three reviewable children. [Receipts and reproduction](command-adoption/results.md)
 - 2026-12-01T21:34:16.700Z Replayed the matched trials and all six command-adoption sessions. Fixed recovery after a competing edit and checked scenario titles against each assigned rule. Both packaged runtimes passed the garden and crew checks, the focused CLI suite passed all 12 tests, and the independent second review approved the repair. [Review and reproduction](quality-review.md)
 - 2026-12-02T05:46:54.943Z Resumed both original compact garden sessions with “Use M2.” Codex created two reviewable M2 children and preserved all four scenarios. Claude saved the M2 assignments and stopped for approval of milestone wording. [Results, receipts and replay](milestone-reply/results.md)
+- 2026-12-02T06:01:35.219Z Compared the supplied-milestone wording in eight matched native sessions. Claude finished the settled split under the candidate. Codex finished under both wordings. Both hosts preserved the open alert-timing decision. Adopted the tested instruction. [Comparison and receipts](milestone-guidance/results.md)

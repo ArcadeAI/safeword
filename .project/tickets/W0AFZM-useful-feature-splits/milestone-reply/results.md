@@ -13,6 +13,8 @@ Neither host asked whether to split again. Claude asked a narrower question abou
 
 These are one continuation per host on the original trial’s pinned local runtime at `79d94767b`. The packet checks establish that the children could enter independent review. The trial ended before a reviewer assessed either child. [Protocol](protocol.md) · [Prior two-turn trial](../command-adoption/results.md)
 
+The [matched guide comparison](../milestone-guidance/results.md) tested this follow-up on both hosts.
+
 ## Reproduce the evidence
 
 From the repository root, run the checker against both saved receipts. It verifies the identity of the prior session, rebuilds the saved projects, opens review packets, and compares each child’s milestone, ledger and scenario steps with the original feature.

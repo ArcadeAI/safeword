@@ -47,7 +47,7 @@ STEP 2: Assess depth
 ]
 ```
 
-Run `bun "${CLAUDE_PLUGIN_ROOT}/runtime/cli.js" ticket split <ticket-id> <plan-file>` for local tickets. The command checks the proposed children with the scenario review tool before promoting the original feature. Report the returned child IDs on success. If the plan needs an owner decision, explain the missing information. After interruption, retry with the same plan. A tracker-backed project needs a tracker-aware split before these local steps apply.
+Run `bun "${CLAUDE_PLUGIN_ROOT}/runtime/cli.js" ticket split <ticket-id> <plan-file>` for local tickets. The command checks the proposed children with the scenario review tool before promoting the original feature. Report the returned child IDs on success. When the owner supplies a missing milestone for an agreed split, record it in the parent Product Plan and the split plan. Fill required plan fields from already approved outcomes and non-goals, then retry the command. Ask the owner only when a required field still depends on a new product decision. After interruption, retry with the same plan. A tracker-backed project needs a tracker-aware split before these local steps apply.
 
 **Existing ticket at other checkpoints (promote):** change `type: feature` → `type: epic`, add the `children:` array, and create the child tickets with `parent:` links.
 
