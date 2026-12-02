@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import {
@@ -44,6 +44,7 @@ interface Decision {
   revision: Revision;
   stage: 'prepared' | 'presented' | 'recording' | 'accepted';
   logged?: string;
+  originalTicket?: string;
 }
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 function readOptional(file: string) {
@@ -142,14 +143,16 @@ function reviewEvidence(cwd: string, ticket: string) {
 
 function reviewedFiles(cwd: string, ticket: string, jobs: Attempt[]) {
   const files: Record<string, string> = {};
+  const canonicalRoot = realpathSync.native(cwd);
+  const canonicalTicket = realpathSync.native(path.resolve(cwd, ticket));
   for (const job of jobs) {
     const dependencies = job.review_identity?.dependencies.map(source => source.path) ?? [];
     const inputs = [...job.targets, ...(job.context ?? []), ...dependencies];
-    if (inputs.every(name => path.resolve(cwd, name) !== path.resolve(cwd, ticket)))
+    if (inputs.every(name => realpathSync.native(path.resolve(cwd, name)) !== canonicalTicket))
       throw new Error('The review packet does not identify the active ticket.');
     for (const name of inputs) {
-      const absolute = path.resolve(cwd, name);
-      files[path.relative(cwd, absolute)] = hash(readFileSync(absolute));
+      const absolute = realpathSync.native(path.resolve(cwd, name));
+      files[path.relative(canonicalRoot, absolute)] = hash(readFileSync(absolute));
     }
   }
   return files;
@@ -226,7 +229,12 @@ function recordAcceptance(handoff: Handoff, pending: Decision): Result {
     original,
     `- Human decision: operator approved the reviewed scenarios. ${reviewIds}`,
   );
-  const intent: Decision = { ...pending, stage: 'recording', logged: hash(updated) };
+  const intent: Decision = {
+    ...pending,
+    stage: 'recording',
+    logged: hash(updated),
+    originalTicket: original,
+  };
   // Commit the expected post-image first. A retry can finish either side of the rename.
   save(cwd, decisionPath, intent);
   writeDurableFile(file, updated, {

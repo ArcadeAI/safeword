@@ -1,0 +1,14 @@
+{
+  "feature": "packages/cli/features/preserve-scenario-review-after-acceptance.feature",
+  "scenarios": {
+    "The reviewed scenarios can proceed after the user accepts them": [
+      "packages/cli/tests/review/scenario-handoff.test.ts",
+      "only accepts a presented current revision in its own ticket and session (%s context)",
+      "relative"
+    ],
+    "A later ticket change requires fresh review": [
+      "packages/cli/tests/review/scenario-handoff.test.ts",
+      "blocks planning when the accepted ticket changes"
+    ]
+  }
+}

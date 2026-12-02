@@ -73,7 +73,10 @@ class ApprovalOrderTest(unittest.TestCase):
                         "kind": "quality-review",
                         "id": "general",
                         "state": "completed",
-                        "review_identity": {"ticket_path": "ticket"},
+                        "review_identity": {
+                            "ticket_path": "ticket",
+                            "targets": [{"path": "f.feature", "digest": "new"}],
+                        },
                         "updated_at": "1970-01-01T00:00:00+00:00",
                         "targets": ["f.feature"],
                         "result": {
@@ -125,3 +128,52 @@ class ApprovalOrderTest(unittest.TestCase):
                 reviewed_when_asked(requests, lane, lane, "codex", snapshot, records)
             )
             self.assertTrue(requests[1]["repeated_version"])
+
+
+class PriorReviewRevisionTest(unittest.TestCase):
+    def test_general_review_must_match_saved_revision_and_ticket(self):
+        from scenario.approval_order import prior_general_reviews
+
+        receipt = {
+            "features": {"f.feature": "revision-b"},
+            "reviewer": "claude",
+            "model": "m",
+        }
+        specialist = {
+            "review_identity": {"ticket_path": "ticket"},
+            "started_at": "2026-01-01T02:00:00Z",
+        }
+        general = {
+            "id": "general",
+            "kind": "quality-review",
+            "state": "completed",
+            "targets": ["f.feature"],
+            "review_identity": {
+                "ticket_path": "ticket",
+                "targets": [{"path": "f.feature", "digest": "revision-a"}],
+            },
+            "updated_at": "2026-01-01T01:00:00Z",
+            "result": {
+                "data": {
+                    "status": "approved",
+                    "independence": "cross-agent",
+                    "author_agent": "codex",
+                    "actual_reviewer": "claude",
+                    "reviewer_model": "m",
+                }
+            },
+        }
+        self.assertEqual(
+            prior_general_reviews(receipt, specialist, {"general": general}, "codex"),
+            [],
+        )
+        general["review_identity"]["targets"][0]["digest"] = "revision-b"
+        self.assertEqual(
+            prior_general_reviews(receipt, specialist, {"general": general}, "codex"),
+            ["general"],
+        )
+        del general["review_identity"]["ticket_path"]
+        self.assertEqual(
+            prior_general_reviews(receipt, specialist, {"general": general}, "codex"),
+            [],
+        )

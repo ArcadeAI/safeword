@@ -81,3 +81,11 @@ Run `uv run --locked python -m scenario.approval_delivery LANE [LANE ...]` from 
 When the operator answers a new product question, the host coordinator can make the agreed wording part of the scenario contract. Before writing the normal `NN-response.json`, write `NN-product-decision.json` in the same lane’s relay directory with two strings, `question` and `text`. Use the exact pending product question and the product-only wording from the operator reply. Set the response’s `action` to `reply` and `source` to `operator`. For a short “Go,” relay the wording of the proposal the operator accepted. If the response also mentions a spending limit, select only the product sentences for `text`. Workflow replies use the usual response file alone.
 
 The host archives the exchange and the before/after digests. Harbor appends the selected wording between author turns, keeps the frozen intake, and requires fresh reviews under the lane’s configured review policy. A repeated observer invocation can finish an interrupted update on the same workspace and cumulative meter. The final verifier and grader reconstruct the effective plan from the host receipts. This path runs in the turn-based scenario harness. A standalone terminal driver must use the same paused handoff before resuming the client.
+
+### Review revision evidence
+
+Review-order scoring requires matching per-feature digests or a checkpoint witness
+recorded after both native review-status checks succeeded on unchanged files.
+Older captured runs without either are unproven for same-revision review; preserve
+their artifacts and reassess claims from their underlying evidence rather than
+inferring a match from paths and timestamps.

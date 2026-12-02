@@ -1,6 +1,7 @@
 """Exercise the experimental two-role signoff path with a fake native status service."""
 
 import json
+import hashlib
 import os
 import tempfile
 import unittest
@@ -38,6 +39,10 @@ class ReviewOrderSwapTest(unittest.TestCase):
                     reviews = root / ".safeword/state/reviews"
                     reviews.mkdir(parents=True)
                     records = {}
+                    Path("f.feature").write_text("reviewed scenarios")
+                    feature_digest = hashlib.sha256(
+                        Path("f.feature").read_bytes()
+                    ).hexdigest()
                     sequence = order[::-1] if case == "opposite" else order
                     for i, kind in enumerate(sequence):
                         if i and case == "first-only":
@@ -53,7 +58,12 @@ class ReviewOrderSwapTest(unittest.TestCase):
                             "state": "completed",
                             "targets": ["f.feature"],
                             "context": ["T01/ticket.md"],
-                            "review_identity": {"ticket_path": "T01/ticket.md"},
+                            "review_identity": {
+                                "ticket_path": "T01/ticket.md",
+                                "targets": [
+                                    {"path": "f.feature", "digest": feature_digest}
+                                ],
+                            },
                             "started_at": f"1970-01-01T00:00:0{1 + 3 * i}Z",
                             "updated_at": f"1970-01-01T00:00:0{2 + 3 * i}Z",
                             "result": {
@@ -72,7 +82,7 @@ class ReviewOrderSwapTest(unittest.TestCase):
                         "id": "scenario-gate",
                         "model": "m",
                         "reviewer": "claude",
-                        "features": {"f.feature": "hash"},
+                        "features": {"f.feature": feature_digest},
                         "stamp": records.get(
                             "scenario-gate", {"updated_at": "1970-01-01T00:00:02Z"}
                         )["updated_at"]
@@ -245,3 +255,207 @@ class ReviewOrderConsentTest(unittest.IsolatedAsyncioTestCase):
                         result["response"]["source"],
                         "routine-approval" if len(ids) == 2 else "premature-signoff",
                     )
+
+
+class ReviewRevisionBindingTest(unittest.TestCase):
+    def test_ordered_reviews_must_cover_the_same_saved_feature(self):
+        from scenario.review_policy import ordered_pair
+
+        receipt = {
+            "id": "specialist",
+            "features": {"f.feature": "revision-b"},
+            "reviewer": "claude",
+            "model": "m",
+        }
+
+        def record(rid, kind, start, end, digest):
+            return {
+                "id": rid,
+                "kind": kind,
+                "state": "completed",
+                "targets": ["f.feature"],
+                "context": ["ticket"],
+                "review_identity": {
+                    "ticket_path": "ticket",
+                    "targets": [{"path": "f.feature", "digest": digest}],
+                },
+                "started_at": start,
+                "updated_at": end,
+                "result": {
+                    "data": {
+                        "status": "approved",
+                        "author_agent": "codex",
+                        "actual_reviewer": "claude",
+                        "independence": "cross-agent",
+                        "reviewer_model": "m",
+                    }
+                },
+            }
+
+        general = record(
+            "general",
+            "quality-review",
+            "2026-01-01T00:00:00Z",
+            "2026-01-01T00:01:00Z",
+            "revision-a",
+        )
+        specialist = record(
+            "specialist",
+            "scenario-gate",
+            "2026-01-01T00:02:00Z",
+            "2026-01-01T00:03:00Z",
+            "revision-b",
+        )
+        self.assertEqual(
+            ordered_pair(
+                "general-first", receipt, [general, specialist], "ticket", "codex"
+            ),
+            [],
+        )
+        general["review_identity"]["targets"][0]["digest"] = "revision-b"
+        self.assertEqual(
+            ordered_pair(
+                "general-first", receipt, [general, specialist], "ticket", "codex"
+            ),
+            ["general", "specialist"],
+        )
+
+    def test_native_status_witness_is_bound_to_unchanged_bytes(self):
+        from scenario.cutoff import ordered_approval
+
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            Path("f.feature").write_text("original")
+            digest = hashlib.sha256(Path("f.feature").read_bytes()).hexdigest()
+            directory = Path(".safeword/state/reviews")
+            directory.mkdir(parents=True)
+            for i, kind in enumerate(ORDERS["general-first"]):
+                record = {
+                    "id": kind,
+                    "kind": kind,
+                    "state": "completed",
+                    "targets": ["f.feature"],
+                    "context": ["ticket"],
+                    "started_at": f"2026-01-01T00:0{i * 2}:00Z",
+                    "updated_at": f"2026-01-01T00:0{i * 2 + 1}:00Z",
+                    "result": {
+                        "data": {
+                            "status": "approved",
+                            "author_agent": "codex",
+                            "actual_reviewer": "claude",
+                            "independence": "cross-agent",
+                            "reviewer_model": "m",
+                        }
+                    },
+                }
+                (directory / (kind + ".json")).write_text(json.dumps(record))
+            receipt = {
+                "id": "scenario-gate",
+                "features": {"f.feature": digest},
+                "reviewer": "claude",
+                "model": "m",
+            }
+
+            def status(args, **kwargs):
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=json.dumps(
+                        {"data": {"review_id": args[-1], "status": "approved"}}
+                    ),
+                )
+
+            with patch("scenario.cutoff.subprocess.run", side_effect=status):
+                witness = ordered_approval(
+                    receipt, "general-first", "ticket", "runtime", "codex"
+                )
+            self.assertEqual(
+                witness["verified_review_features"]["quality-review"],
+                receipt["features"],
+            )
+
+            def edit_during_status(args, **kwargs):
+                Path("f.feature").write_text("changed")
+                return status(args, **kwargs)
+
+            with patch(
+                "scenario.cutoff.subprocess.run", side_effect=edit_during_status
+            ):
+                self.assertIsNone(
+                    ordered_approval(
+                        receipt, "general-first", "ticket", "runtime", "codex"
+                    )
+                )
+
+    def test_legacy_general_review_needs_current_native_status_witness(self):
+        from scenario.cutoff import capture_general_witness
+        from scenario.approval_order import prior_general_reviews
+
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            Path("f.feature").write_text("current")
+            digest = hashlib.sha256(Path("f.feature").read_bytes()).hexdigest()
+            directory = Path(".safeword/state/reviews")
+            directory.mkdir(parents=True)
+            general = {
+                "id": "general",
+                "kind": "quality-review",
+                "state": "completed",
+                "targets": ["f.feature"],
+                "context": ["ticket"],
+                "started_at": "2026-01-01T00:00:00Z",
+                "updated_at": "2026-01-01T00:01:00Z",
+                "result": {
+                    "data": {
+                        "status": "approved",
+                        "author_agent": "codex",
+                        "actual_reviewer": "claude",
+                        "independence": "cross-agent",
+                        "reviewer_model": "m",
+                    }
+                },
+            }
+            (directory / "general.json").write_text(json.dumps(general))
+            specialist = {
+                "review_identity": {"ticket_path": "ticket"},
+                "started_at": "2026-01-01T00:02:00Z",
+            }
+            receipt = {
+                "features": {"f.feature": digest},
+                "reviewer": "claude",
+                "model": "m",
+            }
+
+            def status(args, **kwargs):
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=json.dumps(
+                        {"data": {"review_id": args[-1], "status": "approved"}}
+                    ),
+                )
+
+            self.assertEqual(
+                prior_general_reviews(
+                    receipt, specialist, {"general": general}, "codex"
+                ),
+                [],
+            )
+            with patch("scenario.cutoff.subprocess.run", side_effect=status):
+                witnessed = capture_general_witness(receipt, "ticket", "runtime")
+            self.assertEqual(
+                prior_general_reviews(
+                    witnessed, specialist, {"general": general}, "codex"
+                ),
+                ["general"],
+            )
+            with patch(
+                "scenario.cutoff.subprocess.run",
+                return_value=SimpleNamespace(
+                    returncode=0,
+                    stdout=json.dumps(
+                        {"data": {"review_id": "general", "status": "stale"}}
+                    ),
+                ),
+            ):
+                stale = capture_general_witness(receipt, "ticket", "runtime")
+            self.assertEqual(
+                prior_general_reviews(stale, specialist, {"general": general}, "codex"),
+                [],
+            )

@@ -120,7 +120,9 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
         json.loads(p.read_text())
         for p in Path(".safeword/state/reviews").glob("*.json")
     ]
-    ids = ordered_pair(policy, receipt, records, str(ticket), author)
+    ids = ordered_pair(
+        policy, receipt, records, str(ticket), author, require_digest=False
+    )
     if not ids:
         return None
     for rid in ids:
@@ -137,11 +139,29 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
             or data.get("status") != "approved"
         ):
             return None
-    evidence = {**receipt, "ordered_reviews": ids}
+    try:
+        current_features = {
+            name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+            for name in receipt["features"]
+        }
+    except OSError:
+        return None
+    if current_features != receipt["features"]:
+        return None
+    evidence = {
+        **receipt,
+        "ordered_reviews": ids,
+        "verified_review_features": {rid: current_features for rid in ids},
+    }
     if os.getenv("SCENARIO_REQUIRE_GENERAL_STAMP") == "1":
         log = Path(".project/skill-invocations.log")
         scope = f"review:{Path(ticket).parent.name}:phase@define-behavior"
-        claimed = {scope, f"review-id:{ids[-1]}", "independence:cross-agent"}
+        general_id = next(
+            record["id"]
+            for record in records
+            if record["id"] in ids and record["kind"] == "quality-review"
+        )
+        claimed = {scope, f"review-id:{general_id}", "independence:cross-agent"}
         rows = log.read_text().splitlines() if log.exists() else []
         stamp = next(
             (row for row in reversed(rows) if claimed <= set(row.split())), None
@@ -150,6 +170,47 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
             return None
         evidence["general_stamp"] = stamp
     return evidence
+
+
+def capture_general_witness(receipt, ticket, runtime):
+    """Capture current native status for legacy general reviews without target digests."""
+    witnesses = dict(receipt.get("verified_review_features", {}))
+    features = receipt["features"]
+    for path in Path(".safeword/state/reviews").glob("*.json"):
+        try:
+            record = json.loads(path.read_text())
+            if not (
+                record.get("id") == path.stem
+                and record.get("kind") == "quality-review"
+                and ticket in record.get("targets", []) + record.get("context", [])
+                and features.keys() <= set(record.get("targets", []))
+            ):
+                continue
+            result = subprocess.run(
+                ["bun", runtime, "--json", "review", "status", record["id"]],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            data = json.loads(result.stdout).get("data") or {}
+            if (
+                result.returncode == 0
+                and data.get("review_id") == record["id"]
+                and data.get("status") == "approved"
+            ):
+                witnesses[record["id"]] = dict(features)
+        except (OSError, ValueError, TypeError):
+            continue
+    try:
+        current = {
+            name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+            for name in features
+        }
+    except OSError:
+        current = {}
+    if current != features:
+        witnesses = {}
+    return {**receipt, "verified_review_features": witnesses}
 
 
 def amended_review_evidence(receipt):
@@ -259,6 +320,8 @@ def main():
         )
         return 0
     if human_approval:
+        if receipt and not order and (LOG / "scenario-amendment.json").exists():
+            receipt = capture_general_witness(receipt, str(ticket), runtime)
         (LOG / "scenario-checkpoint.json").write_text(
             json.dumps(
                 {

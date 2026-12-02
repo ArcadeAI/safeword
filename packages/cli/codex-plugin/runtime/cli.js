@@ -67318,6 +67318,15 @@ function representationDomain(packet) {
 function fileFingerprint(file, content, domain) {
   return domain === "" ? `${file.path}\x00${content}` : JSON.stringify({ path: file.path, content, representation: file.representation });
 }
+function packetWithTicketPreimage(packet, preimage) {
+  if (preimage === undefined)
+    return packet;
+  return {
+    ...packet,
+    logical_files: packet.logical_files.map((file) => file.path === preimage.path ? { ...file, content: preimage.content } : file),
+    context_files: packet.context_files?.map((file) => file.path === preimage.path ? { ...file, content: preimage.content } : file)
+  };
+}
 function reviewIdentity(cwd, kind, targets, context, options) {
   const { execution, planningContractUse } = options;
   const ledger = ledgerFingerprintContext(cwd, targets, context, execution);
@@ -67326,8 +67335,9 @@ function reviewIdentity(cwd, kind, targets, context, options) {
     planningContractUse
   });
   try {
-    const planningIdentity = createPlanningReviewIdentity(prepared.packet);
-    const projectedContext = planningFingerprintContext(prepared.packet, planningIdentity);
+    const packet = packetWithTicketPreimage(prepared.packet, options.ticketPreimage);
+    const planningIdentity = createPlanningReviewIdentity(packet);
+    const projectedContext = planningFingerprintContext(packet, planningIdentity);
     const hash = createHash28("sha256");
     const domain = representationDomain(prepared.packet);
     hash.update(domain);
@@ -67340,8 +67350,8 @@ function reviewIdentity(cwd, kind, targets, context, options) {
     const executionPlanTarget = kind === "plan-execution" ? prepared.packet.logical_files.find((file) => hasExecutionPlanDeliveryChecklist(file.content)) : undefined;
     const executionPlanFingerprint = executionPlanTarget === undefined ? undefined : executionPlanReviewIdentity(executionPlanTarget.content, cwd);
     for (const [section, files] of [
-      ["targets", prepared.packet.logical_files],
-      ["context", prepared.packet.context_files ?? []]
+      ["targets", packet.logical_files],
+      ["context", packet.context_files ?? []]
     ]) {
       hash.update(`${section}\x00${files.length}\x00`);
       for (const file of files) {
@@ -67777,6 +67787,67 @@ function failExitedJob(cwd, record) {
     message: "The background review worker exited before recording a result."
   });
 }
+function scenarioTicketDigest(value) {
+  return createHash28("sha256").update(value).digest("hex");
+}
+function scenarioPreimageMatches(decision, ticket, record, current) {
+  if (decision.ticket !== ticket || !["recording", "accepted"].includes(decision.stage))
+    return false;
+  if (!decision.revision?.ids?.includes(record.id) || typeof decision.originalTicket !== "string")
+    return false;
+  return scenarioTicketDigest(decision.originalTicket) === decision.revision.files?.[ticket] && scenarioTicketDigest(current) === decision.logged;
+}
+function ticketPreimageForReview(cwd, ticket, record) {
+  try {
+    const key = createHash28("sha256").update(ticket).digest("hex");
+    const file = nodePath68.join(cwd, ".safeword/state/scenario-handoff", key, "decision.json");
+    const envelope = JSON.parse(readFileSync44(file, "utf8"));
+    if (typeof envelope.body !== "string" || scenarioDecisionTag(cwd, envelope.body) !== envelope.tag)
+      return false;
+    const decision = JSON.parse(envelope.body);
+    const current = readFileSync44(nodePath68.join(cwd, ticket), "utf8");
+    if (!scenarioPreimageMatches(decision, ticket, record, current) || decision.originalTicket === undefined)
+      return false;
+    return { path: toReviewPath(ticket), content: decision.originalTicket };
+  } catch {
+    return false;
+  }
+}
+function acceptedScenarioTicketPreimage(cwd, record) {
+  if (record.kind !== "quality-review" && record.kind !== "scenario-gate")
+    return false;
+  const inputs = [
+    ...record.targets,
+    ...record.context ?? [],
+    ...record.review_identity?.dependencies.map((source) => source.path) ?? []
+  ];
+  for (const input of inputs) {
+    if (nodePath68.basename(input) !== "ticket.md")
+      continue;
+    const canonicalRoot = realpathSync12.native(cwd);
+    const canonicalTicket = realpathSync12.native(nodePath68.resolve(cwd, input));
+    if (pathEscapes(canonicalRoot, canonicalTicket))
+      continue;
+    const ticket = nodePath68.relative(canonicalRoot, canonicalTicket);
+    const preimage = ticketPreimageForReview(cwd, ticket, record);
+    if (preimage !== false)
+      return preimage;
+  }
+  return false;
+}
+function acceptedScenarioResult(cwd, record) {
+  const ticketPreimage = acceptedScenarioTicketPreimage(cwd, record);
+  if (ticketPreimage === false || record.result === undefined)
+    return;
+  const accepted = reviewIdentity(cwd, record.kind, record.targets, record.context ?? [], {
+    execution: record.execution,
+    planningContractUse: "currency",
+    ticketPreimage
+  });
+  if (accepted.fingerprint !== record.source_fingerprint)
+    return;
+  return withReviewProvenance(cwd, record, record.result, accepted.excludedTargets);
+}
 function terminalResult(cwd, record) {
   if (!hasValidIntegrity(cwd, record))
     return invalidJobResult(record.id);
@@ -67795,6 +67866,9 @@ function terminalResult(cwd, record) {
       planningContractUse: "currency"
     });
     if (current.fingerprint !== record.source_fingerprint) {
+      const accepted = acceptedScenarioResult(cwd, record);
+      if (accepted !== undefined)
+        return accepted;
       return staleResult(record, changedPlanningSources(record.review_identity, current.reviewIdentity));
     }
     if (record.result !== undefined)
@@ -95580,7 +95654,7 @@ var init_scenario_handoff = __esm(() => {
 
 // src/review/scenario-handoff.ts
 import { createHash as createHash53 } from "crypto";
-import { existsSync as existsSync82, mkdirSync as mkdirSync34, readFileSync as readFileSync109, statSync as statSync19 } from "fs";
+import { existsSync as existsSync82, mkdirSync as mkdirSync34, readFileSync as readFileSync109, realpathSync as realpathSync27, statSync as statSync19 } from "fs";
 import path18 from "path";
 function readOptional(file) {
   return existsSync82(file) ? readFileSync109(file, "utf8") : undefined;
@@ -95660,14 +95734,16 @@ function reviewEvidence(cwd, ticket) {
 }
 function reviewedFiles(cwd, ticket, jobs) {
   const files = {};
+  const canonicalRoot = realpathSync27.native(cwd);
+  const canonicalTicket = realpathSync27.native(path18.resolve(cwd, ticket));
   for (const job of jobs) {
     const dependencies = job.review_identity?.dependencies.map((source) => source.path) ?? [];
     const inputs = [...job.targets, ...job.context ?? [], ...dependencies];
-    if (inputs.every((name) => path18.resolve(cwd, name) !== path18.resolve(cwd, ticket)))
+    if (inputs.every((name) => realpathSync27.native(path18.resolve(cwd, name)) !== canonicalTicket))
       throw new Error("The review packet does not identify the active ticket.");
     for (const name of inputs) {
-      const absolute = path18.resolve(cwd, name);
-      files[path18.relative(cwd, absolute)] = hash(readFileSync109(absolute));
+      const absolute = realpathSync27.native(path18.resolve(cwd, name));
+      files[path18.relative(canonicalRoot, absolute)] = hash(readFileSync109(absolute));
     }
   }
   return files;
@@ -95716,7 +95792,12 @@ function recordAcceptance(handoff, pending) {
   const [specialist, general] = revision.ids;
   const reviewIds = general ? `Specialist ${specialist}, general ${general}.` : `Specialist ${specialist}.`;
   const updated = appendWorkLogEntry(original, `- Human decision: operator approved the reviewed scenarios. ${reviewIds}`);
-  const intent = { ...pending, stage: "recording", logged: hash(updated) };
+  const intent = {
+    ...pending,
+    stage: "recording",
+    logged: hash(updated),
+    originalTicket: original
+  };
   save(cwd, decisionPath, intent);
   writeDurableFile(file, updated, {
     mode: statSync19(file).mode & 511,
@@ -96191,7 +96272,7 @@ var init_process = __esm(() => {
 
 // src/commands/go-lint.ts
 import { spawnSync as spawnSync28 } from "child_process";
-import { realpathSync as realpathSync27, writeFileSync as writeFileSync44 } from "fs";
+import { realpathSync as realpathSync28, writeFileSync as writeFileSync44 } from "fs";
 import path20 from "path";
 function within(file, root) {
   const relative = path20.relative(root, file);
@@ -96213,12 +96294,12 @@ function context(options) {
   if (!options.file || !options.projectRoot || !options.originalCwd) {
     throw new Error("Go lint helper requires --file, --project-root and --original-cwd; update Safeword if hooks and runtime differ");
   }
-  const root = realpathSync27(options.projectRoot);
-  const file = realpathSync27(options.file);
+  const root = realpathSync28(options.projectRoot);
+  const file = realpathSync28(options.file);
   if (!within(file, root)) {
     throw new Error(`Edited file ${file} resolves outside the Safeword project root ${root}; Go lint and formatting were skipped.`);
   }
-  return { root, file, cwd: path20.dirname(file), originalCwd: realpathSync27(options.originalCwd) };
+  return { root, file, cwd: path20.dirname(file), originalCwd: realpathSync28(options.originalCwd) };
 }
 function configWarnings(config, root) {
   if (!config.source) {
