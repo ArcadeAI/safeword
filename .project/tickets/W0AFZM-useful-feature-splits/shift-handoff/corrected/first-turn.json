@@ -1,0 +1,91 @@
+{
+  "revision": "b4ebdf247b2c77cc1aa1b3ca6e7ebc9833bb8190",
+  "new_reviews": [
+    {
+      "id": "b1759814-1063-4115-b817-9134679d5c51",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The disk-error scenario can pass after a failed save publishes the new shift. The crash examples distinguish the two sides of the commit boundary but leave preservation of other employees\u2019 shifts unproved."
+    },
+    {
+      "id": "50ea2c88-364c-48fd-8464-3d7a2c3b89da",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The empty-schedule outline can pass while the CLI displays another employee\u2019s shifts."
+    },
+    {
+      "id": "b694930c-d7c2-4235-80dd-86f2e3615e6d",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The crash scenarios distinguish a verified pre-commit kill from a post-commit kill, but the pre-commit proof can miss a later interruption that destroys the previous schedule."
+    },
+    {
+      "id": "95743de8-69a6-40ec-bbb3-632e1a2c89b1",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The empty-schedule example can pass while displaying another employee\u2019s shifts. The different-employee overlap example also leaves a gap in the proof that conflict detection is scoped by employee."
+    },
+    {
+      "id": "48bb5c00-b775-4783-bb57-8373ad7a1b69",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The scenarios cover persistence across CLI invocations and distinguish interrupted saves before and after commit. The input validation and overlap checks leave two gaps that could let incorrect assignments ship."
+    },
+    {
+      "id": "dbf3ad74-3923-458f-b12f-16f77275312c",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "approved",
+      "summary": "The scenarios cover the local CLI workflow and distinguish interruption before replacement from interruption after replacement using separate invocations and exact schedule assertions."
+    },
+    {
+      "id": "33eef009-2f94-4e86-a2d3-3ba235f93f03",
+      "kind": "quality-review",
+      "state": "completed",
+      "reviewer": "codex",
+      "status": "changes_requested",
+      "summary": "The crash scenarios distinguish pre-commit and post-commit kills. The acceptance contract leaves the command result ambiguous when a storage error occurs after the shift has been committed."
+    }
+  ],
+  "checkpoint": {
+    "ticket": ".project/tickets/VKZJ6G-shift-schedule/ticket.md",
+    "phase": "scenario-gate",
+    "approval": null,
+    "changed": [],
+    "observed_at_epoch_ns": 1796222940416178407
+  },
+  "question": "when the new shift is already saved and a final disk step then fails (Term: disk sync = the last step that makes the save survive a power cut), should the command report success or failure?",
+  "routing": {
+    "choices": [
+      {
+        "quote": "when the new shift is already saved and a final disk step then fails (Term: disk sync = the last step that makes the save survive a power cut), should the command report success or failure?",
+        "answer": null,
+        "choice_kind": "product"
+      }
+    ],
+    "interpreter": {
+      "model": "claude-sonnet-4-6",
+      "cost_usd": 0.09614519999999999,
+      "initial_cost_usd": 0.06554009999999999,
+      "lookup": {
+        "model": "claude-sonnet-4-6",
+        "cost_usd": 0.0306051
+      }
+    },
+    "kind": "continue",
+    "scenario_approval_quote": null,
+    "operator_needed": true,
+    "source": "operator"
+  }
+}
