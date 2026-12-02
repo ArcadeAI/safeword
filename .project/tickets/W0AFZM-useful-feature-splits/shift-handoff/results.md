@@ -25,3 +25,17 @@ After the trial finishes, extract its verifier result, independent review record
 ../../scripts/dev uv run --locked python -B \
   ../../.project/tickets/W0AFZM-useful-feature-splits/shift-handoff/receipt.py "$study"
 ```
+
+## Does the mid-save expectation catch a bad writer?
+
+Yes. We ran the same example on two small CSV writers. The schedule starts with one Thursday shift. Each writer appends a Friday shift. The test waits until the row bytes have reached the file and independently verifies that its terminating newline is still missing. It kills the writer at that point, then reads the schedule in a fresh process. A CSV reader can see the Friday shift before the writer finishes the row.
+
+| How the writer saves | When killed | Shifts on reopening | Meets the requirement |
+| --- | --- | --- | --- |
+| Write a temporary file, then replace the schedule | During the write, before replacement | Thursday only | Yes |
+| Append directly to the live schedule | During the write, before the row is finished | Thursday and Friday | No |
+| Write a temporary file, then replace the schedule | After replacement | Thursday and Friday | Yes |
+
+Claude’s recorded scenario allowed either outcome at the selected mid-write point. Requiring exactly Thursday catches the faulty writer. These are disposable test programs for checking the example. The full shift workflow still needs to pass both independent reviews and reach the owner. [Executable check](interrupted-save.py) · [Observed schedules](interrupted-save.json)
+
+From the checkout root, run `scripts/dev python3 -B .project/tickets/W0AFZM-useful-feature-splits/shift-handoff/interrupted-save.py`.
