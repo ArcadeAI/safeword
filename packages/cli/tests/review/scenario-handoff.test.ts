@@ -194,6 +194,57 @@ it('only accepts a presented current revision in its own ticket and session', as
   expect(act('prepare').status).toBe('review-needed');
 });
 
+it('withholds a stale stamped final status while other review polls and product questions pass', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'safeword-final-signoff-'));
+  roots.push(root);
+  vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', join(root, 'keys'));
+  const { review, ticket } = setupReviewProject(root);
+  const { nativeScenarioEvent } = await import('../../src/review/scenario-handoff.js');
+  const poll = (id: string, hookEvent = 'PostToolUse') =>
+    nativeScenarioEvent(
+      root,
+      {
+        session_id: 'first',
+        hook_event_name: hookEvent,
+        tool_name: 'Bash',
+        tool_input: { command: `safeword review status ${id} --json` },
+      },
+      'claude',
+    );
+  const specialist = await review('scenario-gate');
+  expect(poll(specialist).status).toBe('review-needed');
+  const general = await review('quality-review');
+  expect(poll(general, 'PreToolUse')).toEqual({});
+  expect(poll(general).status).toBe('ready');
+  appendFileSync(join(root, ticket), 'Edited after stamping.\n');
+  expect(
+    nativeScenarioEvent(
+      root,
+      {
+        session_id: 'first',
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Bash',
+        tool_input: { command: `echo safeword review status ${general}` },
+      },
+      'claude',
+    ),
+  ).toEqual({});
+  expect(poll(general, 'PreToolUse').status).toBe('withheld');
+  expect(poll(general).status).toBe('withheld');
+  expect(poll(specialist).status).toBe('review-needed');
+  expect(
+    nativeScenarioEvent(
+      root,
+      {
+        session_id: 'first',
+        hook_event_name: 'UserPromptSubmit',
+        prompt: 'Use the local weekday.',
+      },
+      'claude',
+    ).status,
+  ).toBe('ordinary');
+});
+
 it('defers a launch-checkout reminder while Claude presents approval in a linked worktree', async () => {
   const sandbox = mkdtempSync(join(tmpdir(), 'safeword-handoff-worktree-'));
   roots.push(sandbox);

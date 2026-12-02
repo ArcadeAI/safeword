@@ -3566,7 +3566,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
         ".claude/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
         ".claude/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
-        ".claude/skills/bdd/SCENARIOS.md": "889c7123d1814e2d3df6f3648f49769c18ee5136ca73a763d763e14812114036",
+        ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
         ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
         ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
@@ -3612,7 +3612,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".safeword/hooks/prompt-questions.ts": "377515c63dda0c4992fb0a51007c4db03c3233d4d47356e9bfa19798dc632f63",
         ".safeword/hooks/prompt-retro-nudge.ts": "78353d6f47adb0ed9969e83b40429d5792a98789dff67ec0bc4d5a024b1da457",
         ".safeword/hooks/prompt-timestamp.ts": "d7939e98528717fed556adf65dcb9fd3c24fac530ba76be2db9c5faebbac27f3",
-        ".safeword/hooks/scenario-handoff.ts": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652",
+        ".safeword/hooks/scenario-handoff.ts": "78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719",
         ".safeword/hooks/session-architecture-heal.ts": "8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90",
         ".safeword/hooks/session-auto-upgrade.ts": "58403ff9922ae1423becd4e9a682fb91d9b68db4881f4c0d8c5e46edc3ea8fc2",
         ".safeword/hooks/session-bun-check.sh": "47e97a2f787228347213521d8391ab6b001e19270aed8e2795f13d6ea0603c29",
@@ -3657,6 +3657,7 @@ var init_historical_catalogue_generated = __esm(() => {
           "fb64b381e9af34f6a19277b572e46f9069266073c12e93e6851893a6a34b5429"
         ],
         PreToolUse: [
+          "c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2",
           "ada31831d8fc49b5b33bf72a5f0d47d883ca142a6f522fa2bbfff347174c07f3",
           "921a0c53ce98ef7d84b1c6e4607f4703d1bda419fb6c813d0ed2925b0f16a9cc",
           "b999d2b8223d74226377cc18ba5ae8e166586195c72208758ff115b91e2dce20",
@@ -15291,6 +15292,7 @@ var init_config = __esm(() => {
       asyncHook(`bun ${HOOKS_DIR}/stop-retro.ts`)
     ],
     PreToolUse: [
+      matchedHook("Bash", `bun ${HOOKS_DIR}/scenario-handoff.ts`),
       matchedHook("Bash", `bun ${HOOKS_DIR}/pre-tool-dependency-readiness.ts`),
       matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/pre-tool-quality.ts`),
       matchedHook("Bash", `bun ${HOOKS_DIR}/pre-tool-quality.ts`),
@@ -88969,6 +88971,9 @@ function parseShellCommandList(command) {
   pushCommandSegment(segments, current);
   return segments;
 }
+function splitShellSegments(command) {
+  return parseShellCommandList(command).map((segment) => segment.command);
+}
 function pushCommandSegment(segments, segment, operatorAfter) {
   const trimmed = segment.trim();
   if (trimmed.length > 0) {
@@ -95418,11 +95423,30 @@ var init_boundary = __esm(() => {
 // templates/hooks/lib/scenario-handoff.ts
 import { existsSync as existsSync81 } from "fs";
 import path16 from "path";
-function scenarioAction(cwd, event) {
+function scenarioStatusReviewId(event) {
   const command = event.tool_input?.command ?? event.tool_input?.cmd;
+  if (typeof command !== "string" || !command.includes("status"))
+    return;
+  const [first] = splitShellSegments(command);
+  const words = commandWords(first ?? "");
+  const executable = path16.basename(words[0] ?? "");
+  if (!["safeword", "bun", "bunx", "node", "run-review.ts", "review"].includes(executable))
+    return;
+  const index = words.indexOf("status");
+  const previous = words[index - 1] ?? "";
+  if (previous !== "review" && path16.basename(previous) !== "run-review.ts")
+    return;
+  const id = words[index + 1];
+  return id && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/u.test(id) ? id : undefined;
+}
+function scenarioAction(cwd, event) {
   switch (event.hook_event_name) {
+    case "PreToolUse":
+      if (scenarioStatusReviewId(event))
+        return "inspect";
+      break;
     case "PostToolUse":
-      if (typeof command === "string" && /(?:^|\s)(?:review|\S*run-review\.ts["']?)\s+status\s+[a-f\d-]{36}\b/u.test(command))
+      if (scenarioStatusReviewId(event))
         return "prepare";
       break;
     case "Stop":
@@ -95440,6 +95464,7 @@ var approvalReply;
 var init_scenario_handoff = __esm(() => {
   init_project_directory();
   init_safeword_cli();
+  init_shell_segments();
   approvalReply = /^Approve scenarios [a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 });
 
@@ -95494,6 +95519,16 @@ function stamped(cwd, record, stamp, targets, author) {
     return false;
   return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path17.resolve(cwd, p) === path17.resolve(cwd, target)));
 }
+function scenarioStamps(cwd, folder) {
+  const config = readOptional(path17.join(cwd, ".safeword/config.json"));
+  const generalRequired = reviewGateAppliesToPhase(config, "define-behavior");
+  const stampFile = path17.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
+  const stamps = parseReviewStamps(readOptional(stampFile) ?? "");
+  const latest = (phase) => stamps.findLast((s) => s.scope === `${folder}:phase@${phase}`);
+  const specialistStamp = latest("scenario-gate");
+  const generalStamp = generalRequired ? latest("define-behavior") : undefined;
+  return { generalRequired, specialistStamp, generalStamp };
+}
 function reviewEvidence(cwd, ticket) {
   const dir = path17.dirname(ticket);
   const folder = path17.basename(dir);
@@ -95502,15 +95537,9 @@ function reviewEvidence(cwd, ticket) {
   const feature = metadata.phase_anchors !== undefined || collectExecutableFeatureFiles(cwd, featureSourceFileName(cwd, folder)).length > 0 ? scenarioSource(cwd, metadata, dir) : ledger;
   const sources = [...new Set([feature, ledger])];
   const history = scenarioReviews(cwd, sources);
-  const config = readOptional(path17.join(cwd, ".safeword/config.json"));
-  const generalRequired = reviewGateAppliesToPhase(config, "define-behavior");
-  const stampFile = path17.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
-  const stamps = parseReviewStamps(readOptional(stampFile) ?? "");
-  const latest = (phase) => stamps.findLast((s) => s.scope === `${folder}:phase@${phase}`);
+  const { generalRequired, specialistStamp, generalStamp } = scenarioStamps(cwd, folder);
   const specialist = history.findLast((job) => job.kind === "scenario-gate");
   const general = history.findLast((job) => job.kind === "quality-review");
-  const specialistStamp = latest("scenario-gate");
-  const generalStamp = generalRequired ? latest("define-behavior") : undefined;
   const evidence = hash(JSON.stringify([generalRequired, history.map((r) => r.integrity), specialistStamp, generalStamp]));
   return {
     feature,
@@ -95631,8 +95660,11 @@ function onCurrentRevision(handoff, pending, revision, action, text) {
     return recordAcceptance(handoff, pending);
   return defaultResult(action, text);
 }
+function isReviewCheck(action) {
+  return action === "inspect" || action === "prepare";
+}
 function defaultResult(action, text) {
-  if (action === "prepare")
+  if (isReviewCheck(action))
     return { status: "review-needed" };
   if (action === "reply" && approvalReply.test(text))
     return { status: "unbound" };
@@ -95651,6 +95683,8 @@ function transition(handoff, action, text) {
   const revision = currentRevision(cwd, ticket, author, proof);
   if (!revision)
     return defaultResult(action, text);
+  if (action === "inspect")
+    return { status: "ordinary" };
   return onCurrentRevision(handoff, pending, revision, action, text);
 }
 function reply(revision) {
@@ -95666,22 +95700,47 @@ function question(revision) {
 
 `);
 }
+function isFinalStatusCheck(cwd, folder, event) {
+  if (!folder)
+    return false;
+  try {
+    const { generalRequired, generalStamp, specialistStamp } = scenarioStamps(cwd, folder);
+    const stamp = generalRequired ? generalStamp : specialistStamp;
+    return Boolean(stamp?.reviewId && !stamp.skipReason && stamp.reviewId === scenarioStatusReviewId(event));
+  } catch {
+    return false;
+  }
+}
 function nativeScenarioEvent(cwd, event, host) {
   const action = scenarioAction(cwd, event);
   if (!action)
     return {};
   const identity = resolveRunIdentity(event, { runtime: host, env: {} });
-  if (action === "prepare" && activeTicket(cwd, identity)?.phase !== "scenario-gate")
+  if (isReviewCheck(action))
+    return prepareEvent(cwd, event, identity, action);
+  return eventContext(scenarioHandoff(cwd, identity, action, action === "stop" ? event.last_assistant_message : event.prompt));
+}
+function prepareEvent(cwd, event, identity, action) {
+  const ticket = activeTicket(cwd, identity);
+  if (ticket?.phase !== "scenario-gate")
     return {};
-  const result = scenarioHandoff(cwd, identity, action, action === "stop" ? event.last_assistant_message : event.prompt);
-  return eventContext(result);
+  const finalProbe = isFinalStatusCheck(cwd, ticket.folder, event);
+  if (action === "inspect" && !finalProbe)
+    return {};
+  const result = scenarioHandoff(cwd, identity, action);
+  if (result.status === "review-needed" && finalProbe)
+    return {
+      status: "withheld",
+      context: "Scenario approval is waiting for current, stamped independent review of the saved revision. Check the review records and reviewed files before requesting signoff. A genuine product question can go to the operator separately."
+    };
+  return action === "inspect" ? {} : eventContext(result);
 }
 function eventContext(result) {
   const contexts = {
     ready: `Present the reviewed scenarios once. Put concrete examples and reviewer notes before the following decision brief. End with this exact block:
 
 ${result.question ?? ""}`,
-    "review-needed": "Scenario approval is waiting for current, stamped independent review of the saved revision. Resolve any product questions separately.",
+    "review-needed": "Scenario approval is waiting for current, stamped independent review of the saved revision. Withhold signoff in chat and question tools. Continue review or ask the specific unresolved product question.",
     accepted: "The operator already accepted this exact reviewed set. The native work log records the reviews current at consent. Reuse that decision without another question or log edit.",
     outstanding: "This session already presented the current scenario request. Wait for the operator\u2019s decision.",
     ordinary: undefined,
@@ -95700,7 +95759,7 @@ function scenarioHandoff(cwd, identity, action, text = "") {
       return fallback;
     const target = path17.relative(cwd, path17.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
     const dir = path17.join(cwd, ".safeword/state/scenario-handoff", hash(target));
-    if (action !== "prepare" && !existsSync82(dir))
+    if (!isReviewCheck(action) && !existsSync82(dir))
       return fallback;
     mkdirSync34(dir, { recursive: true });
     const owner = JSON.stringify([identity.runtime, identity.sessionKey]);
@@ -96767,6 +96826,10 @@ async function runPostToolUse(projectDirectory) {
   const additionalContext = readProjectTextFile(projectDirectory, POST_TOOL_GUIDANCE_PATH)?.trim();
   if (additionalContext)
     contexts.push(additionalContext);
+  if (handoff.status === "withheld") {
+    process25.stdout.write(JSON.stringify({ continue: false, stopReason: handoff.context }));
+    return;
+  }
   if (contexts.length === 0)
     return;
   emitAdditionalContext({
