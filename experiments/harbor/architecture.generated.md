@@ -1,6 +1,6 @@
 ---
 generator: safeword-architecture
-fingerprint: a2e7a5961befe2cbf158dff727222f4a8a4be954f06060ac764a604a119d2e1d
+fingerprint: 85836af400f4e3baf848c6689f21b7d1582ada9af0a773e4d86ba8e0c2560d61
 ---
 
 # Architecture
@@ -130,6 +130,8 @@ Resolve signed-in models and freeze their rates for one Harbor comparison.
 `test_decision_pilot.py`
 
 No description yet — awaiting prose.
+
+> ⚠ stale: structure changed since this section was reconciled.
 
 ### test_fixture_graders
 

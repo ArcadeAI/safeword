@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 TICKET = ".project/tickets/VKZJ6G-shift-schedule"
 
 
-def prepare(previous, study):
+def prepare(previous, study, *, amended=False):
     inputs = study / "inputs"
     inputs.mkdir(parents=True, exist_ok=False)
     origin = previous / "inputs"
@@ -49,7 +49,8 @@ def prepare(previous, study):
             dest = seed / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(bundle.extractfile(name).read())
-    prior = json.loads((HERE.parent / "terminal.json").read_text())
+    receipt = (HERE if amended else HERE.parent) / "terminal.json"
+    prior = json.loads(receipt.read_text())
     assert (seed / "features/shift-schedule.feature").read_text() == prior[
         "saved_feature"
     ]
@@ -57,10 +58,27 @@ def prepare(previous, study):
     assert (seed / spec).read_text() == (
         origin / "seed" / spec
     ).read_text() + "\n\n" + prior["product_decisions"][0]["text"] + "\n"
-    with (seed / TICKET / "ticket.md").open("a") as ticket:
-        ticket.write(
-            "\n## Current owner handoff\n\n" + (HERE / "handoff.md").read_text()
+    if amended:
+        # Exercise the existing non-empty-string contract through the CLI scenario.
+        feature = seed / "features/shift-schedule.feature"
+        first, rest = feature.read_text().split("    @rejection", 1)
+        assert first.count("E17") == 2
+        feature.write_text(first.replace("E17", "night-lead") + "    @rejection" + rest)
+        dimensions = seed / TICKET / "dimensions.md"
+        plan = dimensions.read_text()
+        original = "integration test `free-form employee id round trip` assigns and retrieves a shift for `night-lead` through the real CLI."
+        assert plan.count(original) == 1
+        dimensions.write_text(
+            plan.replace(
+                original,
+                "the existing accepted-assignment scenario assigns and retrieves a shift for `night-lead` through separate CLI invocations.",
+            )
         )
+    else:
+        with (seed / TICKET / "ticket.md").open("a") as ticket:
+            ticket.write(
+                "\n## Current owner handoff\n\n" + (HERE / "handoff.md").read_text()
+            )
     manifest["files"].update(
         {
             str(p.relative_to(inputs)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -75,5 +93,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("previous", type=Path)
     parser.add_argument("study", type=Path)
+    parser.add_argument("--amended", action="store_true", help="start from the owner-amended final checkpoint")
     args = parser.parse_args()
-    prepare(args.previous.resolve(), args.study.resolve())
+    prepare(args.previous.resolve(), args.study.resolve(), amended=args.amended)

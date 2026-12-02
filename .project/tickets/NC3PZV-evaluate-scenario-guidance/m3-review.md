@@ -32,3 +32,13 @@ To repeat the local comparison, use a separate checkout for each revision. Run `
 The conditional-route change shipped on this draft branch in `a7daac81d`. Both hosts saved two settled rows and waited when the owner still had to choose. Both saved four rows and advanced when the policy was already settled. [Four packaged trials](../2E0WFX-conditional-scenario-guidance/findings.md#fresh-check-of-the-packaged-wording)
 
 The separate W0AFZM study selected a numbered split decision after saving the scenarios and ledger. Both hosts proposed the intended split and waited on the library and unseen garden fixtures. Both advanced the 16-scenario fare-card feature as one workflow. The original Codex shelf control stopped for a surface-catalog question. With the kiosk mapping explicit, all four shelf authors advanced. The experiment covers the first turn before the owner replies. Its implementation and trial archive belong to W0AFZM.
+
+## Review after integrating the M1 approval handoff
+
+Independent Claude review `bccdbfb2-81ea-42b2-a919-3b80d0db5905` approved the reconciled Phase 2 guides and ticket-split implementation. The source gate now carries the M1 native approval procedure. The split decision stays before review. All five generated surfaces verified. Compared with the shared base, Cursor now installs and removes both added reference files, so both lifecycle operation-result digests changed.
+
+The review noted that children inherit the parent’s dimensions and surfaces. Their presence could lead a reviewer to ask about a sibling’s outcome. The existing split preserves authored context; per-child coverage belongs in a reviewer-behavior trial before changing that contract. In the studio control the current CLI created both M2 children and running doctor produced zero additional findings after the split. The stripped fixture had pre-existing setup findings in both runs.
+
+Recovery retains original content in the workspace-local split journal on a competing edit. Naming the journal in the error would help manual recovery. Journal contents rely on the workspace trust boundary. The child renderer assumes the shipped template has its Contribution heading. These are limits of the current split implementation. The coordinator confirmed that the packet check prepares the files for a reviewer and does not claim a reviewer has approved them.
+
+The [reconciled shift trial](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#reconciled-m1-and-m3-trial) exercised the author and two live reviews. It failed at the final approval question.

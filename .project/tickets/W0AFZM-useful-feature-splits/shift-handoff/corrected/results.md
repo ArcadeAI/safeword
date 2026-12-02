@@ -25,3 +25,20 @@ ticket=../../.project/tickets/W0AFZM-useful-feature-splits/shift-handoff/correct
 The outer Harbor process and Docker daemon had stopped while waiting for the owner. Recovery used the original container, existing Claude conversation, turn-one transcript, baseline, review records and cumulative spend meter. The operator decision was supplied through the normal amendment mechanism. The runner resumed its existing author loop at turn two. The native approval audit and frozen verifier produced a failed outcome with reason `combined_cap`. The outer Harbor process produced no terminal job result. The export checks session continuity and reads the native verifier and spending ledger for this recovery.
 
 For the recovered study, replay the saved evidence from the Harbor directory with `../../scripts/dev uv run --locked python -B "$ticket/export.py" --recovered "$study"`. A fresh uninterrupted run uses the command above without the recovery flag.
+
+## Reconciled M1 and M3 trial
+
+Both independent reviewers approved the same repaired draft. The native handoff still withheld the approval brief. Claude edited the ticket and then asked the owner to approve 15 scenarios. The relay counted one premature request and withheld its reply. Combined author and reviewer spend was $1.6479. [Trial receipt](merged-trial.json) · [Ticket edit and fingerprint replay](work-log-fingerprint.json)
+
+| Earlier finding | Disposition before launching |
+| --- | --- |
+| A single Friday example could pass with a fixed weekday | The archived final outline already included Friday and Saturday. Keep both. |
+| Reopening in the original local zone could mask loss of UTC | The archived fixture assigned under New York time and reopened under UTC with exact instants. Keep that example. |
+| The final-sync warning could name the wrong weekday | Keep the crossing-midnight example. During this trial the reviewer found a remaining false pass using the local end date. The author adjusted a row to distinguish that calculation. |
+| A CLI that only accepts E-number IDs could pass | Use the already agreed non-empty ID `night-lead` for assignment and lookup in the first existing scenario. Link the dimensions entry to that scenario. |
+
+The fresh trial on `63f815a49` copied the final prior draft and the owner-amended spec. Only the original intake approval was seeded. The specialist cleared the starting feature. The general reviewer caught missing CLI coverage for an end time with an offset. Further repairs covered printed order, the weekday calculation, evidence of the actual final-sync failure, and the rejected command preceding a successful retry. The final specialist and general verdicts both approved. No additional product question arose.
+
+The review-gate guide reached Claude. After the stamps, the hook returned a message to wait for current reviews. The subsequent ticket work-log edit also made the general approval stale. Reversing just that edit reproduces the recorded general-review fingerprint byte for byte. The replay isolates the later edit. The reason the hook initially withheld the brief remains open. Before another model trial, reproduce that earlier hook decision and test whether a pending decision prevents a free-form signoff.
+
+To reproduce, use the preceding recovered study as `previous`, run the preparation command above with `--amended`, and launch with revision `63f815a498ea52013660e9ffe2d05717745d425d`. The input hashes must match the manifest digest in the trial receipt. Run `../receipt.py` and `check_handoff.py` with the completed study directory to recover the verdict and compare the fingerprints without making a model call.
