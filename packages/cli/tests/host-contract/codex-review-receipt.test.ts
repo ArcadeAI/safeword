@@ -319,6 +319,21 @@ function latestStatus(approved = true, change: (shell: string) => string = shell
   return c;
 }
 
+it.each(['/owned/project', '/foreign'])(
+  'checks literal status cwd %s against the current project',
+  cwd => {
+    const c = latestStatus(
+      false,
+      () =>
+        `SAFEWORD_PLUGIN_RUNTIME=${runtime};\nbun "$SAFEWORD_PLUGIN_RUNTIME" review status --cwd ${cwd} --json`,
+    );
+    const status = JSON.parse(renderJsonResult(c.status));
+    const check = () => correlatedReview(c.turn, runtime, status, '/owned/project');
+    if (cwd === '/owned/project') expect(check().callId).toBe('call-control');
+    else expect(check).toThrow('HOST_CONTRACT_PROOF_UNAVAILABLE');
+  },
+);
+
 // Captured current-project status recipe; synthetic outputs are NONRECEIPTS.
 it.each([false, true])('correlates bound --cwd latest status, approved=%s', approved => {
   const c = latestStatus(approved, s =>

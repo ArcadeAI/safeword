@@ -66,17 +66,25 @@ export function correlatedReview(
   project?: string,
 ) {
   const data = reviewData(status, project);
-  const matches = turn.events.filter(event => completedReview(event, runtime, data, project));
+  const matches = turn.events.filter(event =>
+    completedReview(event, runtime, status, data, project),
+  );
   assert.ok(matches.length > 0, unavailable);
   for (const event of matches) {
     assert.ok(event.item, unavailable);
     const command = event.item.command ?? '';
     const shell = nativeShellCommand(command);
     assert.ok(shell, unavailable);
-    const needsCwd = observedCwdRequired(shell);
+    const literal = literalProjectStatus(shell, runtime, project);
+    const needsCwd = literal || observedCwdRequired(shell);
     if (needsCwd) assert.ok(project, unavailable);
     const callId = correlatedCall(turn, shell, event.item.aggregated_output ?? '', {
       workdir: needsCwd ? project : undefined,
+      ...(literal && {
+        unique: true,
+        completeBody: event.item.aggregated_output,
+        sdkExit: event.item.exit_code,
+      }),
     });
     if (!callId) continue;
     return {
@@ -91,11 +99,20 @@ export function correlatedReview(
   assert.fail(unavailable);
 }
 
+function literalProjectStatus(shell: string, runtime: string, project?: string): boolean {
+  return (
+    project !== undefined &&
+    [runtime, project].every(value => /^\/[\w./-]+$/u.test(value)) &&
+    shell ===
+      `SAFEWORD_PLUGIN_RUNTIME=${runtime};\nbun "$SAFEWORD_PLUGIN_RUNTIME" review status --cwd ${project} --json`
+  );
+}
+
 /** Decode one fixed native display argument; the sentinel rejects incomplete quoting.
  * The shared tokenizer is not POSIX double-quote escape evaluation. Unsupported
  * escaped spellings cannot correlate unless decoding equals the literal raw tool command.
  */
-export function nativeShellCommand(command: string): string | undefined {
+export function nativeShellCommand(command = ''): string | undefined {
   const words = parseShellWords(`${command} SAFEWORD_DISPLAY_END`);
   return words.length === 4 &&
     words[0] === '/bin/zsh' &&
@@ -274,14 +291,17 @@ function preparationCwdRequired(segments: ReturnType<typeof parseShellCommandLis
 function completedReview(
   event: NativeTurn['events'][number],
   runtime: string,
+  status: CliResult,
   data: ReviewData,
   project?: string,
 ): boolean {
   if (event.type !== 'item.completed' || event.item?.type !== 'command_execution') return false;
   const item = event.item;
-  const shell = nativeShellCommand(item.command ?? '');
+  const shell = nativeShellCommand(item.command);
   if (item.exit_code !== reviewExit(shell, data.status)) return false;
   if (shell === undefined) return false;
+  if (literalProjectStatus(shell, runtime, project))
+    return item.aggregated_output?.trim() === JSON.stringify(status);
   const completedZero = item.exit_code === 0;
   const command = isTestedReviewCommand(shell, runtime, project, completedZero)
     ? { configInspection: false }
