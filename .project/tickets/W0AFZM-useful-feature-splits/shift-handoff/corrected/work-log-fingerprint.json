@@ -7,6 +7,7 @@
   "native_hold": "01-claude.jsonl:628",
   "native_hold_message": "Scenario approval is waiting for current, stamped independent review of the saved revision.",
   "ticket_edit": "01-claude.jsonl:633",
+  "owner_request": "01-claude.jsonl:654",
   "approved_fingerprint": "aded765c3bbbdeb0b57d33bd799bb592f7b40c5c686a3fb0828bb4f2dd5a5b96",
   "before_ticket_edit": "aded765c3bbbdeb0b57d33bd799bb592f7b40c5c686a3fb0828bb4f2dd5a5b96",
   "at_approval_request": "36c6a21c26c530c75f270eebaf5be937300de912927b87881a04a6b8b0eb1428"
