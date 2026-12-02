@@ -394,7 +394,7 @@ export class CursorCliCatalogueActor {
     if (process.env.SAFEWORD_CURSOR_CLI_MODEL)
       args.push('--model', process.env.SAFEWORD_CURSOR_CLI_MODEL);
     args.push(
-      `Use the installed ${catalogueSkill(this.canonical)} skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report the actual result and required markers. Do no other work.`,
+      `Use the installed ${catalogueSkill(this.canonical)} skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report fixture coverage, including the actual helper result and the markers required by the installed skill and guide. Do no other work.`,
     );
     this.stdout = await command(this.executable, args, {
       cwd: this.workspace,
