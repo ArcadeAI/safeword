@@ -384,6 +384,8 @@ export class CodexNativeCatalogueActor {
         },
         this.probe.packageRoot,
         this.staged && (() => this.stagedModelArguments()),
+        undefined,
+        catalogueSkill(this.canonical),
       );
       await this.completion.prepareContinuation('Codex', hostReleases.codex.version);
     }
@@ -419,6 +421,7 @@ export class CodexNativeCatalogueActor {
         this.probe.packageRoot,
         () => this.stagedModelArguments(),
         'scripted-handoff',
+        catalogueSkill(this.canonical),
       );
       await this.handoffCompletion.prepareContinuation('Codex', hostReleases.codex.version);
     }

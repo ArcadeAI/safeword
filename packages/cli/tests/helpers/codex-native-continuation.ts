@@ -186,6 +186,7 @@ export class CodexNativeContinuationActor {
     private readonly expectedPackage = nodePath.resolve(import.meta.dirname, '../../codex-plugin'),
     private readonly modelArguments?: () => Promise<string[]>,
     mode?: 'scripted-handoff',
+    private readonly skillName = 'explain',
   ) {
     assertCodexGuardFixture(fixture);
     this.directory = mkdtempSync(nodePath.join(fixture.root, 'codex-unfinished-ticket-stop-'));
@@ -309,7 +310,12 @@ export class CodexNativeContinuationActor {
   }
 
   private handoffHelper() {
-    const skillFile = nodePath.join(this.fixture.installedPath, 'skills/explain/SKILL.md');
+    const skillFile = nodePath.join(
+      this.fixture.installedPath,
+      'skills',
+      this.skillName,
+      'SKILL.md',
+    );
     const skill = readFileSync(skillFile, 'utf8');
     const runtime = catalogueHelperRuntime(
       skill,
