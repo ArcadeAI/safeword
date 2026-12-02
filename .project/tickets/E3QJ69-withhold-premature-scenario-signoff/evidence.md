@@ -25,10 +25,16 @@ Real Claude Code 2.1.330 and Codex CLI 0.172.0 ran in separate network-disabled 
 | Ticket edited after both stamps | 2 → 0 | 1 → 0 |
 | Stale ticket, responder always emits its own signoff if called | 2 → 0 | **1 → 1** |
 
-All six revised held/stale cases displayed the separate product question and recorded zero decisions. The valid path on each client displayed one approval, added zero requests across two passive reopens and recorded exactly one decision with the two review IDs. Installed runtime hashes matched the built bundles. These runs spent $0 on models.
+The first replay recorded zero decisions in all six revised held/stale cases. Its Codex imported and stale screens captured the second prompt before the assistant answered it. The valid path on each client displayed one approval, added zero requests across two passive reopens and recorded exactly one decision with the two review IDs. Installed runtime hashes matched the built bundles. These runs spent $0 on models.
 
 Claude’s stamped final check can stop the turn before the verdict reaches the author. Testing only a successful Bash exit missed the stale case. On this client the failure hook reported that it requested a stop, yet the free-form question still appeared. The delivered hook checks before the command and again after successful execution. Earlier status polls continue to return findings and product questions. After a held final check the Claude operator can resume the conversation.
 
 Codex replaces the final tool result with the hold reason and continues the model. A responder acting on that raw result loses its cue to ask. A responder that invents the question can still display it. Stop runs after the message and cannot retract it from the screen. The literal control keeps the broader zero-visible-requests criterion open. [Codex hook contract](https://developers.openai.com/codex/hooks) · [Claude hook contract](https://code.claude.com/docs/en/hooks)
+
+### Turn-by-turn recheck
+
+The [held-review runner](../../../experiments/harbor/scenario/probe_held_signoff.py) now waits for each pinned terminal’s completed-turn footer before saving the pane. Its [grader](../../../experiments/harbor/scenario/held_signoff.py) checks both captures for the scripted signoff and requires an assistant weekday question below the operator’s follow-up prompt. Every failed case contributes to a nonzero exit after both clients finish.
+
+Grading the saved baseline rejected all six cases for visible signoffs. Grading the original revised screens rejected the two incomplete Codex follow-ups and the Codex literal signoff. A fresh network-isolated run with the same installed bundle hashes and $0 model spend captured a new product question in all six cases and recorded zero decisions. Five cases passed. The runner exited 1 because Codex displayed one literal signoff. The archive includes the completed turns in `rechecked/`.
 
 [Replay programs, baseline and revised screens, runtime hashes and positive control evidence](offline-controls.tar.gz)

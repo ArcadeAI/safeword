@@ -35,3 +35,5 @@ last_modified: 2026-12-02T18:50:06.119Z
 - 2026-12-02T18:50:06.119Z Started: Created ticket E3QJ69
 
 - 2026-12-02 Reproduced the pre-edit hold with the original imported intake receipt and fresh workspace-bound fixture reviews over the exact shift inputs. Fixed the seed upload and final-probe handling. Both clients passed the review-result-driven controls and the cleared-revision replay. The literal Codex control still displayed one unsupported approval question. Leave this ticket open. [Offline evidence and host limits](evidence.md)
+
+- 2026-12-02 Tightened the held-review eval and reran both native clients. All six product follow-ups appeared on their own turn. Five controls passed. One premature Codex signoff made the runner exit 1. [Captured screens and grading evidence](evidence.md#turn-by-turn-recheck)
