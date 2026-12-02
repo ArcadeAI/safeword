@@ -28,3 +28,5 @@ For fresh model calls, use a new output directory. Run the following for each co
 ```sh
 ../../../scripts/dev python3 -B milestone-guidance/trial.py claude settled candidate "$raw"
 ```
+
+The subsequent [ordinary studio handoff](../studio-transfer/results.md) removed the guide pointer and tested both hosts on a different product.

@@ -48,12 +48,12 @@ def collect(lane, arm):
     }
 
 
-def file_checks(rows, saved, before):
+def file_checks(rows, saved, before, fixture):
     parent = next((row for row in rows if row["id"] == "EVAL42"), {})
     features = {
         p for p in saved if p.startswith("features/") and p.endswith(".feature")
     }
-    original = "features/garden-service.feature"
+    original = f"features/{fixture['slug']}.feature"
     children = [r for r in rows if r.get("parent") == "EVAL42"]
     if not children:
         intact = (
@@ -65,18 +65,23 @@ def file_checks(rows, saved, before):
             and saved[original] == before[original]
         )
         return {"children": [], "standalone": intact}
-    fixture = read_json(HERE.parent / "placement/garden.json")
     expected_outcomes = {
         frozenset(value for _, value in rule["examples"]) for rule in fixture["rules"]
     }
     outcomes = set()
     all_rows = Counter()
     checks = []
+    assigned = {
+        f"features/{r['child']}.feature": {v for _, v in r["examples"]}
+        for r in fixture["rules"]
+        if "child" in r
+    }
     for child in children:
         file = child["feature"]
         header = saved[f".project/tickets/{child['folder']}/ticket.md"].split("---", 2)[
             1
         ]
+        values = frozenset(re.findall(r"^\s*Then (.+)$", saved[file], re.MULTILINE))
         checks.append(
             {
                 "id": child["id"],
@@ -85,14 +90,13 @@ def file_checks(rows, saved, before):
                 "review": child["phase"] == "scenario-gate"
                 and child["packet"].get("files") == [file]
                 and child["packet"]["ok"],
+                "assigned": not assigned or assigned.get(file) == values,
                 "ledger": child["ledgerSources"] == [file]
                 and child["ledgerHeadings"] == child["scenarios"]
                 and len(child["scenarios"]) == 2,
             }
         )
-        outcomes.add(
-            frozenset(re.findall(r"^\s*Then (.+)$", saved[file], re.MULTILINE))
-        )
+        outcomes.add(values)
         all_rows.update(scenario_rows(saved[file]))
     complete = (
         parent.get("type") == "epic"
@@ -102,7 +106,9 @@ def file_checks(rows, saved, before):
         and features == {c["feature"] for c in checks}
         and outcomes == expected_outcomes
         and all_rows == Counter(scenario_rows(before[original]))
-        and all(c["M2"] and c["review"] and c["ledger"] for c in checks)
+        and all(
+            c["M2"] and c["review"] and c["ledger"] and c["assigned"] for c in checks
+        )
     )
     return {"children": checks, "completed_split": complete}
 
@@ -115,10 +121,20 @@ def snapshot(work, root):
 
 
 def replay(receipt, case, arm):
-    assert receipt["revision"] == REV and receipt["prompt"] == PROMPT
+    return replay_case(
+        receipt,
+        arm,
+        REV,
+        lambda work: setup(work, case, arm),
+        read_json(HERE.parent / "placement/garden.json"),
+    )
+
+
+def replay_case(receipt, arm, revision, prepare_seed, fixture):
+    assert receipt["revision"] == revision and receipt["prompt"] == PROMPT
     with tempfile.TemporaryDirectory(prefix="sw-milestone-guidance-check-") as t:
         work = Path(t)
-        _, tree = setup(work, case, arm)
+        _, tree = prepare_seed(work)
         assert tree == receipt["tree"]
         assert digest((work / GUIDE).read_bytes()) == receipt["guide_sha256"]
         assert (
@@ -140,7 +156,7 @@ def replay(receipt, case, arm):
                 and ".." not in Path(file).parts
             )
             save(work, file, value)
-        return file_checks(packets(work), saved, before), snapshot(work, tree)
+        return file_checks(packets(work), saved, before, fixture), snapshot(work, tree)
 
 
 if __name__ == "__main__":

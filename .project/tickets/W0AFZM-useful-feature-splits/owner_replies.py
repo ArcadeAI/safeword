@@ -34,7 +34,9 @@ def archive(tree, paths, dest):
         tar.extractall(dest, filter="data")
 
 
-def prepare(work, product_plan=False, revision=REVISION, transfer=False):
+def prepare(
+    work, product_plan=False, revision=REVISION, transfer=False, *, fixture=None
+):
     project = work / ".safeword"
     archive(
         revision + ":packages/cli/templates",
@@ -60,7 +62,7 @@ def prepare(work, product_plan=False, revision=REVISION, transfer=False):
         "config.json",
         {"paths": {"projectRoot": ".project"}, "ticketBridge": {"provider": "none"}},
     )
-    fixture = HERE / (
+    fixture = fixture or HERE / (
         "command-adoption/transfer.json" if transfer else "placement/garden.json"
     )
     data = json.loads(fixture.read_text())
@@ -129,7 +131,7 @@ def prepare(work, product_plan=False, revision=REVISION, transfer=False):
     git("config", "commit.gpgsign", "false", cwd=work)
     git("config", "core.hooksPath", "/dev/null", cwd=work)
     git("add", ".", cwd=work)
-    git("commit", "-qm", "Seed approved garden feature", cwd=work)
+    git("commit", "-qm", f"Seed approved {data['slug']} feature", cwd=work)
     return entry
 
 
