@@ -15,7 +15,7 @@
     },
     {
       "path": "hooks/hooks.json",
-      "sha256": "3014d14e2d22ef44a4774efc572bb02c92b0df34e06f91d1d8ef587083aefd34"
+      "sha256": "de30c0343f07a667729ff4c681a00f8c7b4d827957785330240ec0085a980310"
     },
     {
       "path": "package.json",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "12ecd19057f2d18aff1577b45c9b1dd8803a13683deaf6957d4eae480c2283b6"
+      "sha256": "009f78315cbf0e4216231b962c20c5b1cdbb3af0a1ad41b4682ab00d1ebc88e8"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "08ba7bffa6d44dd372b6f9089588fcecb87157feb540dccf9ac944e26e954100"
+      "sha256": "58bd55a5911ded8b81d99a5e4777c2d00144e8764d68133d1dca12ba22fcedca"
     },
     {
       "path": "runtime/event-groups.json",
@@ -443,7 +443,7 @@
     },
     {
       "path": "runtime/hooks/lib/scenario-handoff.ts",
-      "sha256": "641d8660f267c92971d0193df66e432b588b830982ec30a4b7bf9d2dd2b2723f"
+      "sha256": "a52380c75bd2bc0df9f41618ed67296133f13e0be18354e428abacc2962eadd8"
     },
     {
       "path": "runtime/hooks/lib/self-report.ts",
@@ -575,7 +575,7 @@
     },
     {
       "path": "runtime/hooks/scenario-handoff.ts",
-      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+      "sha256": "78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719"
     },
     {
       "path": "runtime/hooks/session-architecture-heal.ts",
@@ -676,7 +676,7 @@
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "889c7123d1814e2d3df6f3648f49769c18ee5136ca73a763d763e14812114036"
+      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
     },
     {
       "path": "skills/bdd/SKILL.md",
@@ -1451,7 +1451,7 @@
     },
     {
       "path": "templates/hooks/lib/scenario-handoff.ts",
-      "sha256": "641d8660f267c92971d0193df66e432b588b830982ec30a4b7bf9d2dd2b2723f"
+      "sha256": "a52380c75bd2bc0df9f41618ed67296133f13e0be18354e428abacc2962eadd8"
     },
     {
       "path": "templates/hooks/lib/self-report.ts",
@@ -1583,7 +1583,7 @@
     },
     {
       "path": "templates/hooks/scenario-handoff.ts",
-      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+      "sha256": "78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719"
     },
     {
       "path": "templates/hooks/session-architecture-heal.ts",
@@ -1715,7 +1715,7 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "889c7123d1814e2d3df6f3648f49769c18ee5136ca73a763d763e14812114036"
+      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",

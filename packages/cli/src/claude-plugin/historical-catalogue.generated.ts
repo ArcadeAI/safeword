@@ -18,7 +18,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/PLAN_IMPLEMENTATION.md':
         'da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b',
       '.claude/skills/bdd/SCENARIOS.md':
-        '889c7123d1814e2d3df6f3648f49769c18ee5136ca73a763d763e14812114036',
+        '8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5',
       '.claude/skills/bdd/SKILL.md':
         'b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68',
       '.claude/skills/bdd/SPLITTING.md':
@@ -108,7 +108,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/prompt-timestamp.ts':
         'd7939e98528717fed556adf65dcb9fd3c24fac530ba76be2db9c5faebbac27f3',
       '.safeword/hooks/scenario-handoff.ts':
-        'b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652',
+        '78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719',
       '.safeword/hooks/session-architecture-heal.ts':
         '8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90',
       '.safeword/hooks/session-auto-upgrade.ts':
@@ -169,6 +169,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         'fb64b381e9af34f6a19277b572e46f9069266073c12e93e6851893a6a34b5429',
       ],
       PreToolUse: [
+        'c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2',
         'ada31831d8fc49b5b33bf72a5f0d47d883ca142a6f522fa2bbfff347174c07f3',
         '921a0c53ce98ef7d84b1c6e4607f4703d1bda419fb6c813d0ed2925b0f16a9cc',
         'b999d2b8223d74226377cc18ba5ae8e166586195c72208758ff115b91e2dce20',

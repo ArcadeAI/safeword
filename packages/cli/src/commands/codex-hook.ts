@@ -900,6 +900,11 @@ async function runPostToolUse(projectDirectory: string): Promise<void> {
 
   const additionalContext = readProjectTextFile(projectDirectory, POST_TOOL_GUIDANCE_PATH)?.trim();
   if (additionalContext) contexts.push(additionalContext);
+  if (handoff.status === 'withheld') {
+    // Replace the individual review verdict with the outcome of the final handoff check.
+    process.stdout.write(JSON.stringify({ continue: false, stopReason: handoff.context }));
+    return;
+  }
   if (contexts.length === 0) return;
 
   emitAdditionalContext({

@@ -16,6 +16,7 @@ import {
 import { resolveRunIdentity, type RunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import {
   approvalReply,
+  hasScenarioStatusCheck,
   scenarioAction,
   type ScenarioEvent,
 } from '../../templates/hooks/lib/scenario-handoff.js';
@@ -26,7 +27,7 @@ import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 import { reviewJobStatus, scenarioDecisionTag, scenarioReviews, withFileLock } from './job.js';
 import { scenarioSource } from './planning-role-context.js';
 
-type Action = 'prepare' | 'stop' | 'reply';
+type Action = 'inspect' | 'prepare' | 'stop' | 'reply';
 interface Result {
   status:
     'ordinary' | 'review-needed' | 'ready' | 'outstanding' | 'presented' | 'unbound' | 'accepted';
@@ -105,6 +106,17 @@ function stamped(
   );
 }
 
+function scenarioStamps(cwd: string, folder: string) {
+  const config = readOptional(path.join(cwd, '.safeword/config.json'));
+  const generalRequired = reviewGateAppliesToPhase(config, 'define-behavior');
+  const stampFile = path.join(resolveNamespaceRoot(cwd), 'skill-invocations.log');
+  const stamps = parseReviewStamps(readOptional(stampFile) ?? '');
+  const latest = (phase: string) => stamps.findLast(s => s.scope === `${folder}:phase@${phase}`);
+  const specialistStamp = latest('scenario-gate');
+  const generalStamp = generalRequired ? latest('define-behavior') : undefined;
+  return { generalRequired, specialistStamp, generalStamp };
+}
+
 function reviewEvidence(cwd: string, ticket: string) {
   const dir = path.dirname(ticket);
   const folder = path.basename(dir);
@@ -117,15 +129,9 @@ function reviewEvidence(cwd: string, ticket: string) {
       : ledger;
   const sources = [...new Set([feature, ledger])];
   const history = scenarioReviews(cwd, sources);
-  const config = readOptional(path.join(cwd, '.safeword/config.json'));
-  const generalRequired = reviewGateAppliesToPhase(config, 'define-behavior');
-  const stampFile = path.join(resolveNamespaceRoot(cwd), 'skill-invocations.log');
-  const stamps = parseReviewStamps(readOptional(stampFile) ?? '');
-  const latest = (phase: string) => stamps.findLast(s => s.scope === `${folder}:phase@${phase}`);
+  const { generalRequired, specialistStamp, generalStamp } = scenarioStamps(cwd, folder);
   const specialist = history.findLast(job => job.kind === 'scenario-gate');
   const general = history.findLast(job => job.kind === 'quality-review');
-  const specialistStamp = latest('scenario-gate');
-  const generalStamp = generalRequired ? latest('define-behavior') : undefined;
   const evidence = hash(
     JSON.stringify([generalRequired, history.map(r => r.integrity), specialistStamp, generalStamp]),
   );
@@ -302,8 +308,12 @@ function onCurrentRevision(
   return defaultResult(action, text);
 }
 
+function isReviewCheck(action: Action): action is 'inspect' | 'prepare' {
+  return action === 'inspect' || action === 'prepare';
+}
+
 function defaultResult(action: Action, text: string): Result {
-  if (action === 'prepare') return { status: 'review-needed' };
+  if (isReviewCheck(action)) return { status: 'review-needed' };
   if (action === 'reply' && approvalReply.test(text)) return { status: 'unbound' };
   return { status: 'ordinary' };
 }
@@ -319,6 +329,7 @@ function transition(handoff: Handoff, action: Action, text: string): Result {
     return acceptedResult(handoff, decision, action, text);
   const revision = currentRevision(cwd, ticket, author, proof);
   if (!revision) return defaultResult(action, text);
+  if (action === 'inspect') return { status: 'ordinary' };
   return onCurrentRevision(handoff, pending, revision, action, text);
 }
 
@@ -354,6 +365,21 @@ function acceptedScenarioDecision(cwd: string, target: string | undefined): bool
   }
 }
 
+// Ordinary review polling must deliver its findings, including open product questions.
+function isFinalStatusCheck(cwd: string, folder: string | undefined, event: ScenarioEvent) {
+  if (!folder) return false;
+  try {
+    const { generalRequired, generalStamp, specialistStamp } = scenarioStamps(cwd, folder);
+    const stamp = generalRequired ? generalStamp : specialistStamp;
+    return Boolean(
+      stamp?.reviewId && !stamp.skipReason && hasScenarioStatusCheck(event, stamp.reviewId),
+    );
+  } catch {
+    // An unreadable ledger cannot identify a final probe. Keep the ordinary review hold.
+    return false;
+  }
+}
+
 export function nativeScenarioEvent(
   cwd: string,
   event: ScenarioEvent,
@@ -364,21 +390,42 @@ export function nativeScenarioEvent(
     return { status: acceptedScenarioDecision(cwd, event.ticket_path) ? 'accepted' : 'unbound' };
   if (!action) return {};
   const identity = resolveRunIdentity(event, { runtime: host, env: {} });
-  if (action === 'prepare' && activeTicket(cwd, identity)?.phase !== 'scenario-gate') return {};
-  const result = scenarioHandoff(
-    cwd,
-    identity,
-    action,
-    action === 'stop' ? event.last_assistant_message : event.prompt,
+  if (isReviewCheck(action)) return prepareEvent(cwd, event, identity, action);
+  return eventContext(
+    scenarioHandoff(
+      cwd,
+      identity,
+      action,
+      action === 'stop' ? event.last_assistant_message : event.prompt,
+    ),
   );
-  return eventContext(result);
+}
+
+function prepareEvent(
+  cwd: string,
+  event: ScenarioEvent,
+  identity: RunIdentity,
+  action: 'inspect' | 'prepare',
+) {
+  const ticket = activeTicket(cwd, identity);
+  if (ticket?.phase !== 'scenario-gate') return {};
+  const finalProbe = isFinalStatusCheck(cwd, ticket.folder, event);
+  if (action === 'inspect' && !finalProbe) return {};
+  const result = scenarioHandoff(cwd, identity, action);
+  if (result.status === 'review-needed' && finalProbe)
+    return {
+      status: 'withheld',
+      context:
+        'Scenario approval is waiting for current, stamped independent review of the saved revision. Check the review records and reviewed files before requesting signoff. A genuine product question can go to the operator separately.',
+    };
+  return action === 'inspect' ? {} : eventContext(result);
 }
 
 function eventContext(result: Result) {
   const contexts = {
     ready: `Present the reviewed scenarios once. Put concrete examples and reviewer notes before the following decision brief. End with this exact block:\n\n${result.question ?? ''}`,
     'review-needed':
-      'Scenario approval is waiting for current, stamped independent review of the saved revision. Resolve any product questions separately.',
+      'Scenario approval is waiting for current, stamped independent review of the saved revision. Withhold signoff in chat and question tools. Continue review or ask the specific unresolved product question.',
     accepted:
       'The operator already accepted this exact reviewed set. The native work log records the reviews current at consent. Reuse that decision without another question or log edit.',
     outstanding:
@@ -407,7 +454,7 @@ export function scenarioHandoff(
       path.join(resolveNamespaceRoot(cwd), 'tickets', ticket.folder, 'ticket.md'),
     );
     const dir = path.join(cwd, '.safeword/state/scenario-handoff', hash(target));
-    if (action !== 'prepare' && !existsSync(dir)) return fallback;
+    if (!isReviewCheck(action) && !existsSync(dir)) return fallback;
     mkdirSync(dir, { recursive: true });
     const owner = JSON.stringify([identity.runtime, identity.sessionKey]);
     const handoff = {
