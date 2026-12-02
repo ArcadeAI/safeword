@@ -106,8 +106,14 @@ export class RetainedPolicyPhases {
         exit: before?.policy === after.policy ? 0 : 2,
         failures: [`PROPAGATION_RESOURCES_CHANGED_POLICY:${lane.id}`],
       });
+      assert.ok(before);
+      const [oldSkill, oldGuide, oldHelper] = before.resources;
+      const [skill, guide, helper] = after.resources;
+      const changed = [skill !== oldSkill, guide !== oldGuide, helper !== oldHelper];
+      // The shared-rule fixture preserves the helper across both resource revisions.
+      const expected = [true, true, !this.plan.inputs.ruleOwner];
       requireGrade({
-        exit: after.resources.every((hash, index) => hash !== before?.resources[index]) ? 0 : 2,
+        exit: changed.every((value, index) => value === expected[index]) ? 0 : 2,
         failures: [`PROPAGATION_RESOURCE_BYTES_STALE:${lane.id}`],
       });
     }
