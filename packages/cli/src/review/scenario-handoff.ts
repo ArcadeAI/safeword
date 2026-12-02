@@ -16,9 +16,9 @@ import {
 import { resolveRunIdentity, type RunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import {
   approvalReply,
+  hasScenarioStatusCheck,
   scenarioAction,
   type ScenarioEvent,
-  scenarioStatusReviewId,
 } from '../../templates/hooks/lib/scenario-handoff.js';
 import { appendWorkLogEntry } from '../../templates/hooks/lib/work-log-stamp.js';
 import { writeDurableFile } from '../codex-plugin/durable-write.js';
@@ -344,7 +344,7 @@ function isFinalStatusCheck(cwd: string, folder: string | undefined, event: Scen
     const { generalRequired, generalStamp, specialistStamp } = scenarioStamps(cwd, folder);
     const stamp = generalRequired ? generalStamp : specialistStamp;
     return Boolean(
-      stamp?.reviewId && !stamp.skipReason && stamp.reviewId === scenarioStatusReviewId(event),
+      stamp?.reviewId && !stamp.skipReason && hasScenarioStatusCheck(event, stamp.reviewId),
     );
   } catch {
     // An unreadable ledger cannot identify a final probe. Keep the ordinary review hold.

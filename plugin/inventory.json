@@ -155,7 +155,7 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "0103111e1b9c815dbae1b3e551bc79a4740c6f7922d9e073de95e563036d7e04"
+      "sha256": "54bc63545115f77fe8ceaa09b9a3fa638e8d6e7b8342d01650b66c6af4ff1198"
     },
     {
       "path": "runtime/dispatch.js",
@@ -439,7 +439,7 @@
     },
     {
       "path": "runtime/hooks/lib/scenario-handoff.ts",
-      "sha256": "9d831a958a7a559e48afa43cc47ee913ddf86387d5586e8e4497bbc9390723a6"
+      "sha256": "044ba1194f168f74d26002e0054a8910e1c3ccc4c8e2407d218637cf73636d83"
     },
     {
       "path": "runtime/hooks/lib/self-report.ts",
@@ -1443,7 +1443,7 @@
     },
     {
       "path": "templates/hooks/lib/scenario-handoff.ts",
-      "sha256": "9d831a958a7a559e48afa43cc47ee913ddf86387d5586e8e4497bbc9390723a6"
+      "sha256": "044ba1194f168f74d26002e0054a8910e1c3ccc4c8e2407d218637cf73636d83"
     },
     {
       "path": "templates/hooks/lib/self-report.ts",

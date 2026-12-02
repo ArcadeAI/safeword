@@ -200,35 +200,28 @@ it('withholds a stale stamped final status while other review polls and product 
   vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', join(root, 'keys'));
   const { review, ticket } = setupReviewProject(root);
   const { nativeScenarioEvent } = await import('../../src/review/scenario-handoff.js');
-  const poll = (id: string, hookEvent = 'PostToolUse') =>
+  const shell = (command: string, hookEvent = 'PostToolUse') =>
     nativeScenarioEvent(
       root,
       {
         session_id: 'first',
         hook_event_name: hookEvent,
         tool_name: 'Bash',
-        tool_input: { command: `safeword review status ${id} --json` },
+        tool_input: { command },
       },
       'claude',
     );
+  const status = (id: string) => `safeword review status ${id} --json`;
+  const poll = (id: string, hookEvent = 'PostToolUse') => shell(status(id), hookEvent);
   const specialist = await review('scenario-gate');
   expect(poll(specialist).status).toBe('review-needed');
   const general = await review('quality-review');
   expect(poll(general, 'PreToolUse')).toEqual({});
   expect(poll(general).status).toBe('ready');
   appendFileSync(join(root, ticket), 'Edited after stamping.\n');
-  expect(
-    nativeScenarioEvent(
-      root,
-      {
-        session_id: 'first',
-        hook_event_name: 'PreToolUse',
-        tool_name: 'Bash',
-        tool_input: { command: `echo safeword review status ${general}` },
-      },
-      'claude',
-    ),
-  ).toEqual({});
+  expect(shell(`cd . && echo "${status(general)}"`, 'PreToolUse')).toEqual({});
+  expect(shell(`cd . && ${status(general)}`, 'PreToolUse').status).toBe('withheld');
+  expect(shell(`${status(specialist)} && ${status(general)}`).status).toBe('withheld');
   expect(poll(general, 'PreToolUse').status).toBe('withheld');
   expect(poll(general).status).toBe('withheld');
   expect(poll(specialist).status).toBe('review-needed');
