@@ -150,7 +150,6 @@ it('refuses an old nine-target review after valid authenticated capture', async 
 it('accepts both fully captured current expanded roles', async () => {
   const [code, raw] = workflowReviewGroups(state.pair);
   expect(code.context).toHaveLength(6);
-  expect(raw.context).toHaveLength(9);
   const first = state.pair.stages[0];
   expect(first).toBeDefined();
   if (!first) throw new Error('missing staged fixture');
@@ -207,12 +206,20 @@ it('accepts both fully captured current expanded roles', async () => {
       left.localeCompare(right),
     ),
   );
-  for (const file of [
+  const reviewContext = [
     'src/review/coordinator.ts',
     'tests/helpers/codex-wiring-grade.ts',
     'tests/helpers/codex-reviewed-workflow.ts',
-  ])
-    expect(raw.context).toContain(staged(file));
+    'tests/review/isolated-grader-transport.test.ts',
+    'tests/host-contract/codex-internal-reference.test.ts',
+    'tests/host-contract/codex-wiring-calibration.test.ts',
+    'tests/helpers/codex-wiring-dispatch.ts',
+    'tests/helpers/codex-isolated-project.ts',
+    'tests/helpers/codex-review-wiring.ts',
+    'tests/fixtures/host-contract/codex-wiring-calibration.json',
+    'src/review/codex-app-server-proof.ts',
+  ];
+  expect(raw.context).toEqual([...code.context, ...reviewContext.map(staged)]);
   expect(check(await approve(code), await approve(raw))).toEqual(state.pair);
 }, 180_000);
 

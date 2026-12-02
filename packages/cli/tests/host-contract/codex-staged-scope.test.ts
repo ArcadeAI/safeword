@@ -24,8 +24,8 @@ import { authenticatedReviewStatus } from '../helpers/codex-review-authenticatio
 import {
   reviewedWorkflowPair,
   type WorkflowPair,
-  workflowReviewCallers,
   workflowReviewCollaborators,
+  workflowReviewContext,
   workflowReviewGroups,
 } from '../helpers/codex-reviewed-workflow.js';
 import { CodexWorkflowRuntimeActor } from '../helpers/codex-workflow-runtime.js';
@@ -101,7 +101,7 @@ function judgedRawRole() {
   return {
     role: 'raw-deltas' as const,
     targets: [...targets, ...workflowReviewCollaborators.map(staged)],
-    context: [...code.context, ...workflowReviewCallers.map(staged)],
+    context: [...code.context, ...workflowReviewContext(state.pair.ownership).map(staged)],
   };
 }
 
@@ -366,9 +366,15 @@ it('captures every owned Codex helper and the exercised entrypoints without proj
     }
   }
   expect([...capturedPaths].toSorted((left, right) => left.localeCompare(right))).toEqual(
-    [...new Set([...state.pair.targets, ...state.pair.context])].toSorted((left, right) =>
-      left.localeCompare(right),
-    ),
+    [
+      ...new Set([
+        ...state.pair.targets,
+        ...state.pair.context,
+        ...workflowReviewContext(state.pair.ownership).map(file =>
+          path.join(a.source, 'packages/cli', file),
+        ),
+      ]),
+    ].toSorted((left, right) => left.localeCompare(right)),
   );
 });
 it.each(['omitted-capture', 'extra-capture'] as const)(

@@ -41,6 +41,7 @@ import {
   preparedWorkflowPair,
   requireWorkflowBindings,
   reviewedWorkflowPair,
+  workflowCaptureSources,
   workflowHookInventory,
   workflowInputDelta,
   type WorkflowPair,
@@ -133,10 +134,7 @@ export function stageWorkflowPair<T extends object>(
       filter: file =>
         !['node_modules', '.git', '.project', 'dist'].includes(nodePath.basename(file)),
     });
-    for (const relative of [
-      ...workflowReviewTargets(ownership),
-      ...workflowReviewCollaborators.map(file => `packages/cli/${file}`),
-    ]) {
+    for (const relative of workflowCaptureSources(ownership)) {
       const target = nodePath.join(source, relative);
       mkdirSync(nodePath.dirname(target), { recursive: true });
       cpSync(nodePath.join(repo, relative), target);

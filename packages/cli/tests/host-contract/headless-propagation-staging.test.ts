@@ -62,6 +62,7 @@ it('reviews propagation source with the raw deltas and retains both role context
   const inventory = path.join(project, 'inventory.json');
   const inputs = path.join(project, 'inputs.json');
   const [code, raw] = workflowReviewGroups({
+    ownership: { caseId: 'headless-propagation', arm: 'baseline' },
     project,
     targets: [commonSource, runner, receiptControls],
     context: [rawDelta],

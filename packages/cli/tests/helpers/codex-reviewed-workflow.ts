@@ -48,11 +48,27 @@ export const workflowReviewCollaborators = [
   'tests/helpers/propagation-policy-case.ts',
   'tests/fixtures/host-contract/codex-stop-observer.mjs',
 ];
-export const workflowReviewCallers = [
+const workflowReviewCallers = [
   'src/review/coordinator.ts',
   'tests/helpers/codex-wiring-grade.ts',
   'tests/helpers/codex-reviewed-workflow.ts',
 ];
+const invocationReviewEvidence = [
+  'tests/review/isolated-grader-transport.test.ts',
+  'tests/host-contract/codex-internal-reference.test.ts',
+  'tests/host-contract/codex-wiring-calibration.test.ts',
+  'tests/helpers/codex-wiring-dispatch.ts',
+  'tests/helpers/codex-isolated-project.ts',
+  'tests/helpers/codex-review-wiring.ts',
+  'tests/fixtures/host-contract/codex-wiring-calibration.json',
+  'src/review/codex-app-server-proof.ts',
+];
+export function workflowReviewContext(selection?: WorkflowSelection): string[] {
+  return !selection || selection.caseId === 'headless-propagation'
+    ? workflowReviewCallers
+    : [...workflowReviewCallers, ...invocationReviewEvidence];
+}
+
 export const workflowReviewSources = [
   ...readdirSync(path.join(repo, 'packages/cli/tests/helpers'))
     .filter(name => /^codex-.*\.(?:ts|py)$/u.test(name))
@@ -95,6 +111,17 @@ export function workflowReviewTargets(selection?: WorkflowSelection): string[] {
   return selection?.caseId === 'headless-propagation'
     ? [...workflowReviewSources, ...headlessPropagationReviewSources]
     : workflowReviewSources;
+}
+
+export function workflowCaptureSources(selection?: WorkflowSelection): string[] {
+  return [
+    ...new Set([
+      ...workflowReviewTargets(selection),
+      ...[...workflowReviewCollaborators, ...workflowReviewContext(selection)].map(
+        file => `packages/cli/${file}`,
+      ),
+    ]),
+  ];
 }
 
 const propagationFixtureOwners = new Set([
@@ -175,7 +202,7 @@ export function workflowInputDelta(
 
 /** Fixed roles over the owned descriptor; preparation does not grant authority. */
 export function workflowReviewGroups(
-  pair: Pick<WorkflowPair, 'project' | 'targets' | 'context'> & {
+  pair: Pick<WorkflowPair, 'ownership' | 'project' | 'targets' | 'context'> & {
     stages: readonly Pick<WorkflowPair['stages'][number], 'source' | 'inventory' | 'inputs'>[];
   },
 ): readonly [
@@ -206,7 +233,7 @@ export function workflowReviewGroups(
         ...pair.context.filter(file => !context.includes(file)),
         ...pair.targets.filter(file => propagationSources.has(file)),
       ],
-      context: [...context, ...workflowReviewCallers.map(staged)],
+      context: [...context, ...workflowReviewContext(pair.ownership).map(staged)],
     },
   ] as const;
 }
@@ -292,10 +319,7 @@ export function preparedWorkflowPair(
       ],
       unavailable,
     );
-    for (const relative of [
-      ...workflowReviewTargets(review),
-      ...workflowReviewCollaborators.map(file => `packages/cli/${file}`),
-    ])
+    for (const relative of workflowCaptureSources(review))
       assert.equal(
         digest(path.join(stage.source, relative)),
         digest(path.join(repo, relative)),

@@ -524,6 +524,8 @@ Main commit da2778353 removed customer cross-model author capture. Retaining aut
 
 Use two independently approved bounded reviews for each frozen input pair. Keep the disposable Codex behavior test separate from normal native trust verification. Preserve exact reviewed package bytes, deadlines, model choices, limits and all failed attempts. The [original decisions and evidence](propagation-planning-history.md) retain the packet composition, worktree procedure and historical approvals.
 
+The raw-delta review for each of the 11 isolated Codex invocation setups includes the existing grader transport, calibration, and resource-checker tests, their four implementation helpers, and the calibration corpus. Both staged revisions must match the checkout for those files. The combined five-delivery propagation check has a 45-minute deadline. Each host keeps its own time limit.
+
 #### OpenCode retarget
 
 - **Decision:** Qualify OpenCode 2.4.1 with the existing adapter.

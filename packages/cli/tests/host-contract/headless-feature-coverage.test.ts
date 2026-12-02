@@ -70,8 +70,13 @@ it('loads the invocation checker without running the native CLI', () => {
 
 it('keeps isolated model behavior separate from normal trust and read-only checks', () => {
   const isolated = { mode: 'isolated-behavior', persistedHookTrustBypassed: true };
-  expect(() => { assertInvocationTrustMode(isolated, false); }).toThrow('Invocation trust mode differs');
-  expect(() => { assertInvocationTrustMode(isolated, true); }).not.toThrow();
-  expect(() => { assertInvocationTrustMode({ ...isolated, nativeModelInvocation: 'not-applicable' }, true); },
-  ).toThrow('Invocation trust bypass differs');
+  expect(() => {
+    assertInvocationTrustMode(isolated, false);
+  }).toThrow('Invocation trust mode differs');
+  expect(() => {
+    assertInvocationTrustMode(isolated, true);
+  }).not.toThrow();
+  expect(() => {
+    assertInvocationTrustMode({ ...isolated, nativeModelInvocation: 'not-applicable' }, true);
+  }).toThrow('Invocation trust bypass differs');
 });
