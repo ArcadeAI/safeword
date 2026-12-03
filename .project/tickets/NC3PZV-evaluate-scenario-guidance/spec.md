@@ -26,9 +26,13 @@ Give maintainers an auditable decision for each scenario instruction on local Cl
 
 For each host, record the returned passage, injected prompt, reviewer packet or explicit evidence gap. Cite the corresponding saved feature, ledger, review finding or user exchange. Exercise the trigger and an absent-trigger case where applicable.
 
-#### scenario-approval.SWM2.NC3PZV.R2 — Each proposed cut preserves the outcome when the passage is needed
+#### scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
-Change one passage at a time on matched inputs. Hold review routing and approval timing fixed, measure the outcomes the change could affect, and verify a proposed cut on an unseen feature with the same trigger. Record “test again” with the missing evidence when the comparison is inconclusive.
+Give every in-scope section a decision and cite the artifact, verdict or exchange that supports it. **Keep** a passage when the evidence shows what it contributes or removing it regresses either host. **Shorten** when the shorter wording preserves the required behavior on both hosts in the situation that needs it. **Cut** only when removal preserves the affected outcomes on both hosts and passes on an unseen feature with the same trigger. **Test again** when the evidence cannot distinguish the options. Identify the missing observation and the next comparison. A skipped passage or a single tie cannot establish that removal is safe.
+
+Compare the original and edited passage on matched inputs on Claude Code and OpenAI Codex. For every source edit in the draft PR, including owner-requested wording, cite its comparison and an unseen feature that needs the passage, or name the outstanding test. Any reduction of guidance on the author path needs that transfer check, whether the change is called a shortening, move or cut. For a move, also check that the procedure reaches its recipient at the destination. Change one passage at a time and hold review routing and approval timing fixed. A combined trial establishes only the group's outcome. Keep an individual shortening or removal under “test again” until its own comparison supports it.
+
+The guidance delivered to each author must match the recorded decision. Apply supported shortenings and cuts to the source and its host copies. For “keep” or “test again,” retain the accepted wording and withhold any experimental replacement. Use the owner's recorded decisions as the baseline, including the drafting changes and the move of specialist and gate procedures to their respective phases. Check a moved procedure for delivery when its trigger fires. Count removal of its instruction from the workflow as a cut. If evidence contradicts an accepted change, record the regression and return that specific change to the owner before reversing it.
 
 <!-- markdownlint-enable MD001 -->
 

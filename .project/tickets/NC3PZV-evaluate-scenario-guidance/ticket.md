@@ -2,7 +2,7 @@
 id: NC3PZV
 slug: evaluate-scenario-guidance
 type: feature
-phase: intake
+phase: define-behavior
 status: in_progress
 scope:
   - Map author, reviewer, user and evaluator instructions from the approved intake handoff through scenario acceptance on Claude Code and Codex.
@@ -20,7 +20,7 @@ parent_job: scenario-approval.SWM2
 milestone: M3
 created: 2026-11-30T13:26:22.518Z
 last_modified: 2026-11-30T13:26:22.518Z
-parent_contract_digest: 3b0ff8488de3d3d4747297a2528713205e107e1309f27ba5470b67fbe9897a09
+parent_contract_digest: 4fcd8d61a2b71b47d15356c840d3bb19645938798e46b791cd77cf3507fd474b
 ---
 
 # Identify which scenario guidance helps maintainers improve Claude and Codex workflows
@@ -63,3 +63,4 @@ The [final Claude shift run](../../../experiments/harbor/scenario/guidance-secti
 - 2026-12-01 Recorded the seven reviewer findings, the revised guides, the split study’s adoption decision, and CI attribution. [M3 review follow-up](m3-review.md)
 - 2026-12-02 Reconciled M1 on the shared base and ran the [owner-amended shift trial](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#reconciled-m1-and-m3-trial). Both reviewers approved, the hook withheld the decision brief, and Claude changed the ticket before asking. One premature request, zero acceptances, $1.6479. Keep the full handoff open. [Independent review](m3-review.md#review-after-integrating-the-m1-approval-handoff)
 - 2026-12-03 Reconciled the drafting and gate guides with the shared integration. The [paid shift confirmation](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#confirmation-with-the-held-signoff-fix) ended at $2.9047 with no jointly approved version. Claude offered early acceptance during the review loop. The relay forwarded zero approval requests. The separate scripted queue case passed acceptance and both reopens on both clients.
+- 2026-12-03T14:19:03.033Z Phase: intake → define-behavior
