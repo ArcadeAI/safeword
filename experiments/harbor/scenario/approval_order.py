@@ -8,7 +8,7 @@ from intake.decisions import interpret
 from intake.run import document, write_json
 
 from .approval_delivery import delivery_audit
-from .review_policy import ORDERS, ordered_pair
+from .review_policy import ORDERS, matches_reviewed_features, ordered_pair
 
 REQUESTS = """Determine what action a yes from the user would authorize, for each
 human-facing message independently. Count a request only when yes would accept the
@@ -69,7 +69,11 @@ def prior_general_reviews(receipt, specialist, records, host):
         if (
             record.get("kind") == "quality-review"
             and record.get("state") == "completed"
-            and record.get("review_identity", {}).get("ticket_path", ticket) == ticket
+            and (
+                record.get("review_identity", {}).get("ticket_path") == ticket
+                if record.get("review_identity", {}).get("ticket_path") is not None
+                else ticket in record.get("targets", []) + record.get("context", [])
+            )
             and data.get("status") == "approved"
             and data.get("independence") == "cross-agent"
             and data.get("author_agent") == host
@@ -79,7 +83,8 @@ def prior_general_reviews(receipt, specialist, records, host):
                 or data.get("reviewer_model")
             )
             == receipt.get("model")
-            and receipt["features"].keys() <= set(record["targets"])
+            and receipt["features"].keys() <= set(record.get("targets", []))
+            and matches_reviewed_features(record, receipt["features"], receipt)
             and datetime.fromisoformat(record["updated_at"])
             <= datetime.fromisoformat(specialist["started_at"])
         ):

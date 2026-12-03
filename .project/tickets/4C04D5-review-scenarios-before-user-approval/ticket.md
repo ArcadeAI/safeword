@@ -5,18 +5,19 @@ type: epic
 phase: intake
 status: in_progress
 scope:
-  - Resume from approved intake and finish at human acceptance of independently reviewed scenarios.
+  - Resume from approved intake and require human acceptance of independently reviewed scenarios before the phase transition into planning.
   - Evaluate the contribution of the preliminary general review on local Claude Code and Codex.
   - Trace when each scenario skill, guide and downstream reference reaches the author or reviewer, then test which passages improve the work.
 out_of_scope:
-  - Implementation planning, code generation, and changes to reviews for other phases.
+  - Authoring implementation plans, code generation, and changes to reviews for other phases.
 done_when:
   - The first human scenario approval request follows independent approval of the exact saved scenarios.
+  - With the scenario review gate enabled, entering planning requires the current signed human acceptance; existing review-gate opt-outs remain usable.
   - Harbor records human questions, approval order, quality, independent verdict, cost, tools, and skills.
   - A paired comparison and unseen feature support a keep-or-revert recommendation for the preliminary review.
   - A scorecard by host, document and section shows expected use, observed use, outcome evidence and a keep, shorten, cut or test-again recommendation.
 product_plan_contract: v1
-children: ['ZVN5MQ', 'NC3PZV']
+children: ['ZVN5MQ', 'NC3PZV', 'E3QJ69']
 created: 2026-11-27T22:45:18.912Z
 last_modified: 2026-11-27T22:45:18.912Z
 ---
@@ -28,6 +29,8 @@ last_modified: 2026-11-27T22:45:18.912Z
 **See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
 
 ## Current milestone status
+
+On a held or stale final check, Codex can still display a signoff question if the responder supplies its own. The terminal control recorded zero decisions in those cases. [M1 follow-up results](../E3QJ69-withhold-premature-scenario-signoff/evidence.md#visible-terminal-outcomes)
 
 - **M1 has native handoff evidence on both hosts.** The writable Claude trial established independent rejection and repair. Both generated plugins then showed one request for the exact cleared queue scenarios, restored history quietly before and after one recorded reply, and surfaced deferred feedback afterward. The native terminal replay used deterministic reviewer and author responses and added $0 in model spend. [Native handoff scorecard](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#native-plugin-handoff-on-claude-and-codex)
 - **M2 owns review cost and effectiveness.** Keep general and specialist review as the shared default. Specialist-only saved one Codex review and $0.20 on equipment; Claude still exhausted the budget. The six-call café comparison caught the missing queue check only with the revised general instructions. That reviewer then approved an unchanged crash-recovery contradiction. Keep the current instructions and preserve both defects as regression checks. A separate re-review comparison found that supplying the prior findings and diff preserved the outstanding blocker on both café and held-out bookmarks. The writable café comparison reached the specialist on fresh review and a new product question on the history arm. [Live comparison](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#live-comparison-of-general-re-review-with-repair-history) [Review comparison](../../../experiments/harbor/scenario/review-count-scorecard.md) · [Feedback quality audit](../../../experiments/harbor/scenario/reviewer-feedback-audit.md) The equipment order comparison is complete. Both final drafts caught 13/13 bugs, but neither first reviewer cleared. The owner selected specialist-first after this pilot. Use specialist then general, then one human signoff on the reviewed revision. M2 tested more concise feedback in eight standalone calls. Both prompts missed the same café defect. Retain the current specialist prompt. The post-clearance generalist replay found one new behavioral blocker among eight blocking comments. The scenario-only blocking instruction failed the equipment controls. Keep the existing generalist prompt. [Narrow test](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#does-one-scenario-only-sentence-improve-the-general-review) [Post-clearance result](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#what-the-generalist-adds-after-specialist-approval) [Result and costs](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#equipment-result-with-the-reviewer-order-swapped) The equipment transfer closes the prior-comment candidate. Both specialists given the comment credited the repaired loan-preservation check, but neither raised the competing-file lend gap. Both fresh specialists raised that gap. Keep fresh specialist dispatch. [Transfer results](../../../experiments/harbor/scenario/guidance-section-scorecard.md#does-one-earlier-finding-transfer-to-the-equipment-loan-review)

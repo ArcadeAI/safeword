@@ -449,3 +449,191 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                 changed_paths(observer_baseline(ticket, logs), downstream(ticket)),
                 [str(plan_file)],
             )
+
+
+class UnamendedCheckpointTest(unittest.TestCase):
+    def test_current_general_review_is_witnessed_without_an_amendment(self):
+        from scenario.approval_order import prior_general_reviews
+
+        ticket = Path(".project/tickets/B12XF7-loan-desk/ticket.md")
+        spec = ticket.with_name("spec.md")
+        models = {"claude": "claude-opus-5-5", "codex": "gpt-6.2-sol"}
+        with TemporaryDirectory() as tmp, chdir(tmp):
+            root = Path(tmp)
+            arm, inputs = root / "arm", root / "inputs"
+            lane, trial = (
+                arm / "trials/case/claude",
+                arm / "trials/case/claude/harbor/test",
+            )
+            logs = trial / "agent"
+            prepare_trial(
+                inputs / "seed",
+                lane,
+                trial,
+                arm,
+                inputs,
+                ticket,
+                spec,
+                b"Approved plan",
+                models,
+            )
+            feature = Path("features/loan.feature")
+            specialist, general = seed_reviews(
+                ticket, feature, models, Path(".safeword/state/reviews")
+            )
+            general["review_identity"].pop("targets")
+            general["context"] = [str(ticket)]
+            write_json(Path(".safeword/state/reviews/old-general.json"), general)
+            receipt = {
+                "id": "old",
+                "features": {
+                    str(feature): hashlib.sha256(feature.read_bytes()).hexdigest()
+                },
+                "reviewer": "codex",
+                "model": models["codex"],
+                "stamp": "1970-01-01T00:00:05Z review",
+            }
+
+            def status(args, **kwargs):
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=json.dumps(
+                        {"data": {"review_id": args[-1], "status": "approved"}}
+                    ),
+                )
+
+            with patch("scenario.cutoff.subprocess.run", side_effect=status):
+                self.assertEqual(observe_turn(root, logs, models, receipt), 0)
+            checkpoint = json.loads((logs / "scenario-checkpoint.json").read_text())
+            self.assertEqual(
+                prior_general_reviews(
+                    checkpoint["approval"],
+                    specialist,
+                    {"old-general": general},
+                    "claude",
+                ),
+                ["old-general"],
+            )
+
+            def stale_status(args, **kwargs):
+                return SimpleNamespace(
+                    returncode=0,
+                    stdout=json.dumps(
+                        {"data": {"review_id": args[-1], "status": "stale"}}
+                    ),
+                )
+
+            with patch("scenario.cutoff.subprocess.run", side_effect=stale_status):
+                self.assertEqual(observe_turn(root, logs, models, receipt), 0)
+            stale = json.loads((logs / "scenario-checkpoint.json").read_text())
+            self.assertEqual(
+                prior_general_reviews(
+                    stale["approval"], specialist, {"old-general": general}, "claude"
+                ),
+                [],
+            )
+
+
+class OrderedCheckpointTest(unittest.TestCase):
+    def test_unchanged_ordered_review_passes_and_stale_recheck_fails(self):
+        from scenario.cutoff import main as observe
+        from scenario.review_policy import ORDERS
+
+        ticket = Path(".project/tickets/B12XF7-loan-desk/ticket.md")
+        spec = ticket.with_name("spec.md")
+        models = {"claude": "claude-opus-5-5", "codex": "gpt-6.2-sol"}
+        for policy, order in ORDERS.items():
+            for stale_on_recheck in (False, True):
+                with (
+                    self.subTest(policy=policy, stale=stale_on_recheck),
+                    TemporaryDirectory() as tmp,
+                    chdir(tmp),
+                ):
+                    root = Path(tmp)
+                    arm, inputs = root / "arm", root / "inputs"
+                    lane, trial = (
+                        arm / "trials/case/claude",
+                        arm / "trials/case/claude/harbor/test",
+                    )
+                    logs = trial / "agent"
+                    prepare_trial(
+                        inputs / "seed",
+                        lane,
+                        trial,
+                        arm,
+                        inputs,
+                        ticket,
+                        spec,
+                        b"Approved plan",
+                        models,
+                    )
+                    feature = Path("features/loan.feature")
+                    review_dir = Path(".safeword/state/reviews")
+                    specialist, general = seed_reviews(
+                        ticket, feature, models, review_dir
+                    )
+                    records = {"scenario-gate": specialist, "quality-review": general}
+                    for index, kind in enumerate(order):
+                        record = records[kind]
+                        record["context"] = [str(ticket)]
+                        record["started_at"] = f"1970-01-01T00:00:0{1 + index * 2}Z"
+                        record["updated_at"] = f"1970-01-01T00:00:0{2 + index * 2}Z"
+                        write_json(review_dir / (record["id"] + ".json"), record)
+                    receipt = {
+                        "id": "old",
+                        "features": {
+                            str(feature): hashlib.sha256(
+                                feature.read_bytes()
+                            ).hexdigest()
+                        },
+                        "reviewer": "codex",
+                        "model": models["codex"],
+                        "stamp": "1970-01-01T00:00:05Z review",
+                    }
+                    calls = []
+                    real_run = subprocess.run
+
+                    def status(args, **kwargs):
+                        if args[0] != "bun":
+                            return real_run(args, **kwargs)
+                        calls.append(args[-1])
+                        state = (
+                            "stale"
+                            if stale_on_recheck and len(calls) > 2
+                            else "approved"
+                        )
+                        return SimpleNamespace(
+                            returncode=0,
+                            stdout=json.dumps(
+                                {"data": {"review_id": args[-1], "status": state}}
+                            ),
+                        )
+
+                    env = {
+                        "SCENARIO_HUMAN_APPROVAL": "0",
+                        "SCENARIO_REVIEW_ORDER": policy,
+                    }
+                    with (
+                        patch("scenario.cutoff.WORKSPACE", root),
+                        patch("scenario.cutoff.LOG", logs),
+                        patch("scenario.cutoff.approval", return_value=receipt),
+                        patch("scenario.cutoff.subprocess.run", side_effect=status),
+                        patch.dict(os.environ, env),
+                        patch(
+                            "sys.argv",
+                            [
+                                "observer",
+                                "runtime",
+                                "claude",
+                                "codex",
+                                models["codex"],
+                                "true",
+                            ],
+                        ),
+                    ):
+                        self.assertEqual(observe(), 0)
+                    result = json.loads((logs / "intake-stop.json").read_text())
+                    self.assertEqual(
+                        result["outcome"],
+                        "stale_approval" if stale_on_recheck else "passed",
+                    )

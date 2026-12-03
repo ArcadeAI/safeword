@@ -1,6 +1,6 @@
 # How Harbor should check a grader’s scenario citation
 
-Use a scenario name and a verbatim step excerpt for new judgments that say a scenario catches a bug. When an Examples row determines which behavior is exercised, identify that row too. Harbor can look up the line in the frozen feature. Keep this as a grader experiment until a blind run shows that the grader selects the relevant scenario.
+Keep the existing grader format. When a quote matches several scenarios, add the scenario name and the relevant Examples row so a reviewer can find the intended case. The replay below motivated that experiment. The [blind comparison](#live-blind-comparison) and [misleading-title control](#misleading-title-with-the-re-lend-steps-removed) determined the final recommendation.
 
 ## What the replay established
 

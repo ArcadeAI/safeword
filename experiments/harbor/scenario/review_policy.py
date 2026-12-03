@@ -36,7 +36,19 @@ def routing_instruction(policy):
     )
 
 
-def ordered_pair(policy, receipt, records, ticket, host):
+def matches_reviewed_features(record, features, receipt=None):
+    """Require recorded per-feature digests; old records without them are unproven."""
+    targets = (record.get("review_identity") or {}).get("targets", [])
+    digests = {entry.get("path"): entry.get("digest") for entry in targets}
+    witness = (
+        (receipt or {}).get("verified_review_features", {}).get(record.get("id"), {})
+    )
+    if digests:
+        return bool(features) and features.items() <= digests.items()
+    return bool(features) and features == witness
+
+
+def ordered_pair(policy, receipt, records, ticket, host, *, require_digest=True):
     """Return the two latest relevant completed approvals in the assigned order."""
     files = set(receipt.get("features", {}))
     if not files or policy not in ORDERS:
@@ -71,7 +83,11 @@ def ordered_pair(policy, receipt, records, ticket, host):
             and d.get("independence") == "cross-agent"
             and receipt.get("reviewer") == reviewer
             and model == receipt.get("model")
-            and files <= set(r["targets"])
+            and files <= set(r.get("targets", []))
+            and (
+                not require_digest
+                or matches_reviewed_features(r, receipt["features"], receipt)
+            )
             and ticket in (r.get("targets", []) + r.get("context", []))
             and (r["kind"] != "scenario-gate" or r["id"] == receipt.get("id"))
         ):

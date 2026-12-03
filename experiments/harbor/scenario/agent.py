@@ -23,6 +23,16 @@ from .relay import route
 from .review_policy import ORDERS, gates, routing_instruction
 
 
+def workspace_seed_files(seed):
+    # The frozen intake receipt stays available to the host-side verifier. Its
+    # signing key and workspace identity belong to the original intake lane.
+    reviews = Path(".safeword/state/reviews")
+    for path in sorted(seed.rglob("*")):
+        relative = path.relative_to(seed)
+        if path.is_file() and not relative.is_relative_to(reviews):
+            yield relative
+
+
 class ScenarioAgent(IntakeAgent):
     async def route(self, directory, step, message):
         if not (self.bundle / "human-approval").exists():
@@ -236,13 +246,13 @@ class ScenarioAgent(IntakeAgent):
                         environment,
                         f"for f in AGENTS.md CLAUDE.md; do printf '\n%s\n' {guidance} >> \"$f\"; done",
                     )
-            for path in sorted((self.bundle / "seed").rglob("*")):
-                if path.is_file():
-                    dest = "/app/" + str(path.relative_to(self.bundle / "seed"))
-                    await self.checked(
-                        environment, "mkdir -p " + shlex.quote(dest.rsplit("/", 1)[0])
-                    )
-                    await environment.upload_file(path, dest)
+            seed = self.bundle / "seed"
+            for relative in workspace_seed_files(seed):
+                dest = "/app/" + relative.as_posix()
+                await self.checked(
+                    environment, "mkdir -p " + shlex.quote(dest.rsplit("/", 1)[0])
+                )
+                await environment.upload_file(seed / relative, dest)
             await environment.upload_file(
                 HARBOR / "intake_cutoff.py", f"{BASE}/intake_cutoff.py"
             )

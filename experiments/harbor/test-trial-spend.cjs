@@ -293,7 +293,12 @@ console.log(JSON.stringify({type:'turn.completed',usage:JSON.parse(process.env.S
   assert.equal(run(40757, 301, true).status, 0);
   assert.equal(run(38653, 15, true).status, 0);
   const receipts = () => readFileSync(usageFile, 'utf8').trim().split('\n').map(JSON.parse);
-  const settled = receipts().filter(r => !r.started);
+  const entries = receipts();
+  assert.deepEqual(
+    entries.filter(r => r.started).map(r => r.role),
+    ['retrospective', 'retrospective'],
+  );
+  const settled = entries.filter(r => !r.started);
   assert.deepEqual(
     settled.map(r => r.role),
     ['retrospective', 'retrospective'],

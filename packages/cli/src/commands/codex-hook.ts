@@ -19,6 +19,7 @@ import {
   parseFrontmatter,
   REQUIRED_INTAKE_FIELDS,
 } from '../../templates/hooks/lib/hierarchy.js';
+import { FEATURE_EDIT_DENIED_EXIT_CODE } from '../../templates/hooks/lib/quality-state.js';
 import { scenarioAction, type ScenarioEvent } from '../../templates/hooks/lib/scenario-handoff.js';
 import { legacyCodexEventIsViable } from '../codex-plugin/legacy-authority.js';
 import {
@@ -640,10 +641,11 @@ function denyForPackagedHookFailure(result: HookProcessResult): never {
   const detail = hookFailureDetail(result);
   if (
     process.env.SAFEWORD_CODEX_DENY_MODE === EXIT_CODE_DENY_MODE &&
-    result.status === INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE
+    (result.status === INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE ||
+      result.status === FEATURE_EDIT_DENIED_EXIT_CODE)
   ) {
     process.stderr.write(`${detail}\n`);
-    process.exit(INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE);
+    process.exit(result.status);
   }
   process.stderr.write(`Safeword packaged PreToolUse hook failed: ${detail}\n`);
   process.exit(2);
@@ -898,6 +900,11 @@ async function runPostToolUse(projectDirectory: string): Promise<void> {
 
   const additionalContext = readProjectTextFile(projectDirectory, POST_TOOL_GUIDANCE_PATH)?.trim();
   if (additionalContext) contexts.push(additionalContext);
+  if (handoff.status === 'withheld') {
+    // Replace the individual review verdict with the outcome of the final handoff check.
+    process.stdout.write(JSON.stringify({ continue: false, stopReason: handoff.context }));
+    return;
+  }
   if (contexts.length === 0) return;
 
   emitAdditionalContext({

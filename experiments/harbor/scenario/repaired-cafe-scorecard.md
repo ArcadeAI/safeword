@@ -11,6 +11,8 @@
 | New product questions                                  | 0                                                                |
 | Stopping point                                         | Scenario approval recorded, before implementation planning       |
 
+The later writable Claude trial on the same repair exhausted its review budget. The Codex result supports keeping the repaired fixture. Cross-host rollout remained on hold after the Claude trial. [Claude outcome](#writable-claude-trial-on-the-repaired-café-draft)
+
 ## The scenario repair
 
 The existing restart scenario became an outline with two examples. The first keeps the approved Ana-and-Ben demo, including the list showing only Ben after the first call. The second adds Cal, Ana and Ben in that order. After restarting, staff list the queue, call all three in order, and find the queue empty. A CLI that sorts names alphabetically would show Ana first on the post-restart list. The blind grader credited that exact distinction. Gherkin lint passed, and Cucumber expanded both rows with the intended names, sizes, order and final state.

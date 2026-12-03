@@ -48,6 +48,15 @@ def observer_baseline(ticket, logs):
     return apply_pending(ticket, logs, downstream)
 
 
+def native_review_status(runtime, review_id):
+    return subprocess.run(
+        ["bun", runtime, "--json", "review", "status", review_id],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
 def approval(ticket, runtime, author, reviewer, model):
     log = Path(".project/skill-invocations.log")
     if not log.exists():
@@ -80,12 +89,7 @@ def approval(ticket, runtime, author, reviewer, model):
             and features.items() <= targets.items()
         ):
             continue
-        result = subprocess.run(
-            ["bun", runtime, "--json", "review", "status", rid],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        result = native_review_status(runtime, rid)
         data = json.loads(result.stdout).get("data") or {}
         if (
             result.returncode == 0
@@ -120,16 +124,13 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
         json.loads(p.read_text())
         for p in Path(".safeword/state/reviews").glob("*.json")
     ]
-    ids = ordered_pair(policy, receipt, records, str(ticket), author)
+    ids = ordered_pair(
+        policy, receipt, records, str(ticket), author, require_digest=False
+    )
     if not ids:
         return None
     for rid in ids:
-        status = subprocess.run(
-            ["bun", runtime, "--json", "review", "status", rid],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
+        status = native_review_status(runtime, rid)
         data = json.loads(status.stdout).get("data") or {}
         if (
             status.returncode
@@ -137,11 +138,34 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
             or data.get("status") != "approved"
         ):
             return None
-    evidence = {**receipt, "ordered_reviews": ids}
+    try:
+        current_features = {
+            name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+            for name in receipt["features"]
+        }
+    except OSError:
+        return None
+    if current_features != receipt["features"]:
+        return None
+    evidence = {
+        **receipt,
+        "ordered_reviews": ids,
+        "verified_review_features": {rid: current_features for rid in ids},
+    }
     if os.getenv("SCENARIO_REQUIRE_GENERAL_STAMP") == "1":
         log = Path(".project/skill-invocations.log")
         scope = f"review:{Path(ticket).parent.name}:phase@define-behavior"
-        claimed = {scope, f"review-id:{ids[-1]}", "independence:cross-agent"}
+        general_id = next(
+            (
+                record["id"]
+                for record in records
+                if record.get("id") in ids and record.get("kind") == "quality-review"
+            ),
+            None,
+        )
+        if general_id is None:
+            return None
+        claimed = {scope, f"review-id:{general_id}", "independence:cross-agent"}
         rows = log.read_text().splitlines() if log.exists() else []
         stamp = next(
             (row for row in reversed(rows) if claimed <= set(row.split())), None
@@ -150,6 +174,44 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
             return None
         evidence["general_stamp"] = stamp
     return evidence
+
+
+def capture_general_witness(receipt, ticket, runtime):
+    """Capture current native status for legacy general reviews without target digests."""
+    witnesses = dict(receipt.get("verified_review_features", {}))
+    features = receipt["features"]
+    for path in Path(".safeword/state/reviews").glob("*.json"):
+        try:
+            record = json.loads(path.read_text())
+            if not (
+                record.get("id") == path.stem
+                and path.stem[0].isalnum()
+                and all(c.isalnum() or c == "-" for c in path.stem)
+                and record.get("kind") == "quality-review"
+                and ticket in record.get("targets", []) + record.get("context", [])
+                and features.keys() <= set(record.get("targets", []))
+            ):
+                continue
+            result = native_review_status(runtime, record["id"])
+            data = json.loads(result.stdout).get("data") or {}
+            if (
+                result.returncode == 0
+                and data.get("review_id") == record["id"]
+                and data.get("status") == "approved"
+            ):
+                witnesses[record["id"]] = dict(features)
+        except (OSError, ValueError, TypeError):
+            continue
+    try:
+        current = {
+            name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
+            for name in features
+        }
+    except OSError:
+        current = {}
+    if current != features:
+        witnesses = {}
+    return {**receipt, "verified_review_features": witnesses}
 
 
 def amended_review_evidence(receipt):
@@ -239,11 +301,12 @@ def main():
         changes = changed_paths(before, downstream(ticket))
         if changes:
             outcome = "downstream_edit"
-        if (
-            outcome == "passed"
-            and approval(ticket, runtime, author, reviewer, model) != receipt
-        ):
-            outcome = "stale_approval"
+        if outcome == "passed":
+            current = approval(ticket, runtime, author, reviewer, model)
+            if order:
+                current = ordered_approval(current, order, ticket, runtime, author)
+            if current != receipt:
+                outcome = "stale_approval"
         # Existing supervisor and Harbor verifier consume this shared stop envelope.
         (LOG / "intake-stop.json").write_text(
             json.dumps(
@@ -259,6 +322,8 @@ def main():
         )
         return 0
     if human_approval:
+        if receipt and not order:
+            receipt = capture_general_witness(receipt, str(ticket), runtime)
         (LOG / "scenario-checkpoint.json").write_text(
             json.dumps(
                 {

@@ -15,7 +15,7 @@
     },
     {
       "path": "hooks/hooks.json",
-      "sha256": "3014d14e2d22ef44a4774efc572bb02c92b0df34e06f91d1d8ef587083aefd34"
+      "sha256": "de30c0343f07a667729ff4c681a00f8c7b4d827957785330240ec0085a980310"
     },
     {
       "path": "package.json",
@@ -95,7 +95,7 @@
     },
     {
       "path": "resources/SAFEWORD.md",
-      "sha256": "cbb5c5c51206fca0660194154dd580b144ea6b8a6e5e20e1fa22cab77e80f63f"
+      "sha256": "8872f73730c3c489c96e318840a8e1a6b712aeba476341bfef312725305ba0ae"
     },
     {
       "path": "resources/scripts/bisect-test-pollution.sh",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "b73ff95ca1f07c831073b879fad58707c8e1e92f20e40e31a131eb1274843aff"
+      "sha256": "dff60cc2fd967ab1a5a39f6580be81db941fe294ad2f4a0ff3187f1fde7aa5d9"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "375b7da5a37df84226daa50d4a23d69eeee31de061a3fab5f4e9bddd2db61f5a"
+      "sha256": "15b6baab5983e8e724a01e04978c88f910851ea9fa7f7e7d099cbb756d101862"
     },
     {
       "path": "runtime/event-groups.json",
@@ -270,6 +270,10 @@
       "sha256": "7f343390b08c4aa042ca8cbd5fc04eae087e41c41d193e3267974d2b2d26df24"
     },
     {
+      "path": "runtime/hooks/lib/intake-write-targets.ts",
+      "sha256": "10b4f7591690e0f13799d42a326709aacfe7dfa14eff8824ebaff62fde20896e"
+    },
+    {
       "path": "runtime/hooks/lib/jsonl-spool.ts",
       "sha256": "491b371386824c2c46ba992f35c5016406630db58ec8a5e58ba66201c26abafe"
     },
@@ -351,7 +355,7 @@
     },
     {
       "path": "runtime/hooks/lib/quality-state.ts",
-      "sha256": "5a23012dbd1ff339e0f19d2edad4d50753b76cf2175a6ac64fd11a0ec93e9aa8"
+      "sha256": "164d4bb8eb5ebdc9af779ecb9ca6e21601c1ff0a13d693b3daa77a305accbbfb"
     },
     {
       "path": "runtime/hooks/lib/quality.ts",
@@ -439,7 +443,7 @@
     },
     {
       "path": "runtime/hooks/lib/scenario-handoff.ts",
-      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+      "sha256": "a52380c75bd2bc0df9f41618ed67296133f13e0be18354e428abacc2962eadd8"
     },
     {
       "path": "runtime/hooks/lib/self-report.ts",
@@ -499,7 +503,7 @@
     },
     {
       "path": "runtime/hooks/post-tool-quality.ts",
-      "sha256": "27162fc9d5b74d2f1964b83a50acd652f3a4689583ebaa514639a38d9ee46e40"
+      "sha256": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a"
     },
     {
       "path": "runtime/hooks/post-tool-skill-nudge.ts",
@@ -531,7 +535,7 @@
     },
     {
       "path": "runtime/hooks/pre-tool-quality.ts",
-      "sha256": "c2e556b03deefad7f21e39647e5063ff51e28d26b147124c1ad766b395bb8eca"
+      "sha256": "7da6e06bcb2a00d4e5778121c8eb722b868d45fcbede039dc8eea9ee9f510e2c"
     },
     {
       "path": "runtime/hooks/pre-tool-stale-main.ts",
@@ -571,7 +575,7 @@
     },
     {
       "path": "runtime/hooks/scenario-handoff.ts",
-      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+      "sha256": "78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719"
     },
     {
       "path": "runtime/hooks/session-architecture-heal.ts",
@@ -672,7 +676,7 @@
     },
     {
       "path": "skills/bdd/SCENARIO_GATE.md",
-      "sha256": "0b213ad3c29c6e1d65a51ec9464d40a02a51d17659650cd4a1b51aedfde5c2c1"
+      "sha256": "37637e13c51221de56ae9757fabf8a027e6c867faf8a85cf4c9d19ee6a918d7d"
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
@@ -1147,7 +1151,7 @@
     },
     {
       "path": "templates/hooks/codex/pre-tool-quality-helpers.ts",
-      "sha256": "e72c428d3e65058048ed78fabc6882c1c479873ea0d966678877fc2075b008a7"
+      "sha256": "f3552e7b11300b5054edc36bf834f45d259efcdc1d45e28ac219b927f24142f6"
     },
     {
       "path": "templates/hooks/codex/pre-tool-quality.ts",
@@ -1163,7 +1167,7 @@
     },
     {
       "path": "templates/hooks/cursor/before-shell-execution.ts",
-      "sha256": "90c954cdbb784cb3420eaa79934fd42b9af2c2f1f4465bc69ad2b09606883407"
+      "sha256": "18fc1565b53c6466beca5e318b8d558b67a2713fbf15be3dc95a31e45f27cfbe"
     },
     {
       "path": "templates/hooks/cursor/gate-adapter.ts",
@@ -1286,6 +1290,10 @@
       "sha256": "d727836bcaf58fe3652c1c399637376e6e9c5ff1af9862b0afd97cc8a03211ea"
     },
     {
+      "path": "templates/hooks/lib/intake-write-targets.ts",
+      "sha256": "10b4f7591690e0f13799d42a326709aacfe7dfa14eff8824ebaff62fde20896e"
+    },
+    {
       "path": "templates/hooks/lib/jsonl-spool.ts",
       "sha256": "491b371386824c2c46ba992f35c5016406630db58ec8a5e58ba66201c26abafe"
     },
@@ -1363,7 +1371,7 @@
     },
     {
       "path": "templates/hooks/lib/quality-state.ts",
-      "sha256": "5a23012dbd1ff339e0f19d2edad4d50753b76cf2175a6ac64fd11a0ec93e9aa8"
+      "sha256": "164d4bb8eb5ebdc9af779ecb9ca6e21601c1ff0a13d693b3daa77a305accbbfb"
     },
     {
       "path": "templates/hooks/lib/quality.ts",
@@ -1451,7 +1459,7 @@
     },
     {
       "path": "templates/hooks/lib/scenario-handoff.ts",
-      "sha256": "84e3973b61ad846322999c13f985fc842251c7efb6741b37253351b29aa4d835"
+      "sha256": "a52380c75bd2bc0df9f41618ed67296133f13e0be18354e428abacc2962eadd8"
     },
     {
       "path": "templates/hooks/lib/self-report.ts",
@@ -1511,7 +1519,7 @@
     },
     {
       "path": "templates/hooks/post-tool-quality.ts",
-      "sha256": "27162fc9d5b74d2f1964b83a50acd652f3a4689583ebaa514639a38d9ee46e40"
+      "sha256": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a"
     },
     {
       "path": "templates/hooks/post-tool-skill-nudge.ts",
@@ -1543,7 +1551,7 @@
     },
     {
       "path": "templates/hooks/pre-tool-quality.ts",
-      "sha256": "f464073ee704cf5a64f30fa13c4feec7a40f7b33913d433b6de35b637188ab6f"
+      "sha256": "ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62"
     },
     {
       "path": "templates/hooks/pre-tool-stale-main.ts",
@@ -1583,7 +1591,7 @@
     },
     {
       "path": "templates/hooks/scenario-handoff.ts",
-      "sha256": "b3940028565472eaae6d482dd1c5f6002a22beaaf42c2d4e050f9daa7d1ab652"
+      "sha256": "78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719"
     },
     {
       "path": "templates/hooks/session-architecture-heal.ts",
@@ -1675,7 +1683,7 @@
     },
     {
       "path": "templates/SAFEWORD.md",
-      "sha256": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7"
+      "sha256": "eb3232f02c324e2748bd73ef0052e29eaebe03099eaf6fdabd657656e427f3f7"
     },
     {
       "path": "templates/scripts/bisect-test-pollution.sh",
@@ -1715,7 +1723,7 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIO_GATE.md",
-      "sha256": "0b213ad3c29c6e1d65a51ec9464d40a02a51d17659650cd4a1b51aedfde5c2c1"
+      "sha256": "37637e13c51221de56ae9757fabf8a027e6c867faf8a85cf4c9d19ee6a918d7d"
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",

@@ -249,6 +249,22 @@ function fileFingerprint(file: ReviewPacketFile, content: string, domain: string
     : JSON.stringify({ path: file.path, content, representation: file.representation });
 }
 
+function packetWithTicketPreimage(
+  packet: ReviewPacket,
+  preimage: { readonly path: string; readonly content: string } | undefined,
+): ReviewPacket {
+  if (preimage === undefined) return packet;
+  return {
+    ...packet,
+    logical_files: packet.logical_files.map(file =>
+      file.path === preimage.path ? { ...file, content: preimage.content } : file,
+    ),
+    context_files: packet.context_files?.map(file =>
+      file.path === preimage.path ? { ...file, content: preimage.content } : file,
+    ),
+  };
+}
+
 function reviewIdentity(
   cwd: string,
   kind: ReviewKind,
@@ -257,6 +273,7 @@ function reviewIdentity(
   options: {
     readonly execution?: RedExecutionRequest;
     readonly planningContractUse: PlanningContractUse;
+    readonly ticketPreimage?: { readonly path: string; readonly content: string };
   },
 ): {
   fingerprint: string;
@@ -273,8 +290,9 @@ function reviewIdentity(
     planningContractUse,
   });
   try {
-    const planningIdentity = createPlanningReviewIdentity(prepared.packet);
-    const projectedContext = planningFingerprintContext(prepared.packet, planningIdentity);
+    const packet = packetWithTicketPreimage(prepared.packet, options.ticketPreimage);
+    const planningIdentity = createPlanningReviewIdentity(packet);
+    const projectedContext = planningFingerprintContext(packet, planningIdentity);
     const hash = createHash('sha256');
     const domain = representationDomain(prepared.packet);
     hash.update(domain);
@@ -293,8 +311,8 @@ function reviewIdentity(
         ? undefined
         : executionPlanReviewIdentity(executionPlanTarget.content, cwd);
     for (const [section, files] of [
-      ['targets', prepared.packet.logical_files],
-      ['context', prepared.packet.context_files ?? []],
+      ['targets', packet.logical_files],
+      ['context', packet.context_files ?? []],
     ] as const) {
       hash.update(`${section}\0${files.length}\0`);
       for (const file of files) {
@@ -938,6 +956,93 @@ function failExitedJob(cwd: string, record: ReviewJobRecord): CliResult {
   });
 }
 
+// A signed acceptance may append exactly one decision to its reviewed ticket.
+// Restore the authenticated preimage only while checking the reviews it names.
+interface ScenarioDecisionPreimage {
+  ticket: string;
+  stage: string;
+  logged?: string;
+  originalTicket?: string;
+  revision?: { ids?: string[]; files?: Record<string, string> };
+}
+
+function scenarioTicketDigest(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+function scenarioPreimageMatches(
+  decision: ScenarioDecisionPreimage,
+  ticket: string,
+  record: ReviewJobRecord,
+  current: string,
+): boolean {
+  if (decision.ticket !== ticket || !['recording', 'accepted'].includes(decision.stage))
+    return false;
+  if (!decision.revision?.ids?.includes(record.id) || typeof decision.originalTicket !== 'string')
+    return false;
+  return (
+    scenarioTicketDigest(decision.originalTicket) === decision.revision.files?.[ticket] &&
+    scenarioTicketDigest(current) === decision.logged
+  );
+}
+
+// A false result means the signed state is absent or invalid.
+// eslint-disable-next-line sonarjs/function-return-type -- false is the fail-closed sentinel.
+function ticketPreimageForReview(cwd: string, ticket: string, record: ReviewJobRecord) {
+  try {
+    const key = createHash('sha256').update(ticket).digest('hex');
+    const file = nodePath.join(cwd, '.safeword/state/scenario-handoff', key, 'decision.json');
+    const envelope = JSON.parse(readFileSync(file, 'utf8')) as { body: string; tag: string };
+    if (
+      typeof envelope.body !== 'string' ||
+      scenarioDecisionTag(cwd, envelope.body) !== envelope.tag
+    )
+      return false;
+    const decision = JSON.parse(envelope.body) as ScenarioDecisionPreimage;
+    const current = readFileSync(nodePath.join(cwd, ticket), 'utf8');
+    if (
+      !scenarioPreimageMatches(decision, ticket, record, current) ||
+      decision.originalTicket === undefined
+    )
+      return false;
+    return { path: toReviewPath(ticket), content: decision.originalTicket };
+  } catch {
+    return false;
+  }
+}
+
+// eslint-disable-next-line sonarjs/function-return-type -- false is the fail-closed sentinel.
+function acceptedScenarioTicketPreimage(cwd: string, record: ReviewJobRecord) {
+  if (record.kind !== 'quality-review' && record.kind !== 'scenario-gate') return false;
+  const inputs = [
+    ...record.targets,
+    ...(record.context ?? []),
+    ...(record.review_identity?.dependencies.map(source => source.path) ?? []),
+  ];
+  for (const input of inputs) {
+    if (nodePath.basename(input) !== 'ticket.md') continue;
+    const canonicalRoot = realpathSync.native(cwd);
+    const canonicalTicket = realpathSync.native(nodePath.resolve(cwd, input));
+    if (pathEscapes(canonicalRoot, canonicalTicket)) continue;
+    const ticket = nodePath.relative(canonicalRoot, canonicalTicket);
+    const preimage = ticketPreimageForReview(cwd, ticket, record);
+    if (preimage !== false) return preimage;
+  }
+  return false;
+}
+
+function acceptedScenarioResult(cwd: string, record: ReviewJobRecord): CliResult | undefined {
+  const ticketPreimage = acceptedScenarioTicketPreimage(cwd, record);
+  if (ticketPreimage === false || record.result === undefined) return;
+  const accepted = reviewIdentity(cwd, record.kind, record.targets, record.context ?? [], {
+    execution: record.execution,
+    planningContractUse: 'currency',
+    ticketPreimage,
+  });
+  if (accepted.fingerprint !== record.source_fingerprint) return;
+  return withReviewProvenance(cwd, record, record.result, accepted.excludedTargets);
+}
+
 function terminalResult(cwd: string, record: ReviewJobRecord): CliResult {
   if (!hasValidIntegrity(cwd, record)) return invalidJobResult(record.id);
   if (record.state === 'canceled') {
@@ -955,6 +1060,8 @@ function terminalResult(cwd: string, record: ReviewJobRecord): CliResult {
       planningContractUse: 'currency',
     });
     if (current.fingerprint !== record.source_fingerprint) {
+      const accepted = acceptedScenarioResult(cwd, record);
+      if (accepted !== undefined) return accepted;
       return staleResult(
         record,
         changedPlanningSources(record.review_identity, current.reviewIdentity),

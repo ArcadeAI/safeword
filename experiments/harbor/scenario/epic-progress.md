@@ -1,5 +1,9 @@
 # Scenario approval epic progress
 
+M1 subsequently demonstrated one request and one recorded acceptance for a cleared revision on both installed clients. Codex can still display a free-form question while the final check is held. The comparisons below record the decisions and open questions at the time of each trial. [Native handoff replay](csv-handoff-scorecard.md#native-plugin-handoff-on-claude-and-codex) · [Held and stale controls](../../../.project/tickets/E3QJ69-withhold-premature-scenario-signoff/evidence.md#visible-terminal-outcomes)
+
+## Earlier Harbor comparisons
+
 The Harbor eval is working. The user-facing promise is still open: a person should get one request to approve the current scenarios after independent review clears them. The evidence supports keeping both reviews, the existing general reviewer prompt, and the $3 comparison budget. No product candidate in these comparisons met its shipping threshold. [Epic and acceptance criteria](../../../.project/tickets/4C04D5-review-scenarios-before-user-approval/spec.md)
 
 The chosen default now runs the scenario specialist first and the general reviewer second. The equipment pilot found the re-lending bug earlier, but neither arm reached signoff before cutoff. The positive Claude handoff remains open. The tighter specialist prompt moved the known advisory to the summary in all four reviews. It caught the equipment overwrite and missed the café queue omission, matching the current prompt. Retain the current wording. [Specialist assessment](reviewer-feedback-audit.md#specialist-feedback-and-the-chosen-default)

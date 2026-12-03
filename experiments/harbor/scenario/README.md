@@ -4,6 +4,8 @@ Resume a native Safeword host at `define-behavior` using an independently approv
 
 The [paired scorecard](scorecard.md) records the measured revisions, outcomes and costs.
 
+The earlier scorecards link some raw receipts under `../jobs/scenario-gate/`. Those paths refer to the operator’s local trial output. A fresh checkout contains the scorecards and the evidence bundles under `controls/`. Each scorecard identifies the inputs and outcomes available for its trial.
+
 ## Freeze the case
 
 From `experiments/harbor`, choose a completed intake lane ending in a verified Product Plan handoff. Supply the project principles, personas and surfaces as they stood at that handoff in a context directory. Old intake archives omit these three files. Recover them from the project's template and the recorded author edits. Preparation checks their semantic identity against the archived review. The current comparison uses standalone shift and bookmark tickets with the shipped CLI image. Run the repository’s pinned dependency setup before freezing a seed so the native identity checker can load the product source. A child ticket would also need its inherited project evidence.
@@ -81,3 +83,11 @@ Run `uv run --locked python -m scenario.approval_delivery LANE [LANE ...]` from 
 When the operator answers a new product question, the host coordinator can make the agreed wording part of the scenario contract. Before writing the normal `NN-response.json`, write `NN-product-decision.json` in the same lane’s relay directory with two strings, `question` and `text`. Use the exact pending product question and the product-only wording from the operator reply. Set the response’s `action` to `reply` and `source` to `operator`. For a short “Go,” relay the wording of the proposal the operator accepted. If the response also mentions a spending limit, select only the product sentences for `text`. Workflow replies use the usual response file alone.
 
 The host archives the exchange and the before/after digests. Harbor appends the selected wording between author turns, keeps the frozen intake, and requires fresh reviews under the lane’s configured review policy. A repeated observer invocation can finish an interrupted update on the same workspace and cumulative meter. The final verifier and grader reconstruct the effective plan from the host receipts. This path runs in the turn-based scenario harness. A standalone terminal driver must use the same paused handoff before resuming the client.
+
+### Review revision evidence
+
+Review-order scoring requires matching per-feature digests or a checkpoint witness
+recorded after both native review-status checks succeeded on unchanged files.
+Older captured runs without either are unproven for same-revision review; preserve
+their artifacts and reassess claims from their underlying evidence rather than
+inferring a match from paths and timestamps.
