@@ -44,3 +44,13 @@ The fresh trial on `63f815a49` copied the final prior draft and the owner-amende
 The review-gate guide reached Claude. After the stamps, the hook returned a message to wait for current reviews. The subsequent ticket work-log edit also made the general approval stale. Reversing just that edit reproduces the recorded general-review fingerprint byte for byte. The replay isolates the later edit. The reason the hook initially withheld the brief remains open. Before another model trial, reproduce that earlier hook decision and test whether a pending decision prevents a free-form signoff.
 
 To reproduce, use the preceding recovered study as `previous`, run the preparation command above with `--amended`, and launch with revision `63f815a498ea52013660e9ffe2d05717745d425d`. The input hashes must match the manifest digest in the trial receipt. Run `../receipt.py` and `check_handoff.py` with the completed study directory to recover the verdict and compare the fingerprints without making a model call.
+
+## Confirmation with the held-signoff fix
+
+On `25e137ccb`, Claude used the same 14 frozen input files and owner-amended shift plan. The specialist approved three intermediate drafts. The general reviewer requested changes on all three. The last of 17 reviews identified a missing test for a proposed shift fully inside an existing shift. No version cleared both reviewers.
+
+Claude offered “accept now” at `01-claude.jsonl:1186`. The audit found one authored approval request before clearance. The relay forwarded zero approval requests and recorded zero acceptances. The combined spend cutoff ended the trial at $2.9047 API-equivalent ($1.7890 author, $1.1158 reviewers). Reopening an accepted shift conversation remains unmeasured. [Run receipt and review history](held-fix-confirmation.json)
+
+The separate network-disabled queue replay passed on both installed clients at the same commit. Each showed one approval question, recorded one decision, and showed zero new requests on both reopens. It used scripted replies. The paid trial exposed a separate failure when Claude offered to stop a review loop and accept an outstanding finding.
+
+To reproduce the paid trial, use the amended inputs and the trial command above with revision `25e137ccb1e4b3f0ed335718c63297b884f8676d`. Run `../receipt.py` against the finished study and inspect the cited author message in the verifier audit. For the queue replay, run `cleared_terminals.py` from the [M1 offline controls](../../../E3QJ69-withhold-premature-scenario-signoff/offline-controls.tar.gz) against the same checkout.

@@ -1,0 +1,256 @@
+{
+  "build": {
+    "verified_commit": "25e137ccb1e4b3f0ed335718c63297b884f8676d",
+    "archive_sha256": "764ee82faa615e59d6de119d054d4fc067576753262e559e2456e945fe981131",
+    "fixture": "shift-specified"
+  },
+  "policy": {
+    "policy": "specialist-first",
+    "native": true
+  },
+  "models": {
+    "author": "claude-opus-5-5",
+    "claude": "claude-opus-5-5",
+    "codex": "gpt-6.2-sol"
+  },
+  "input_manifest_sha256": "12096c44511098cbc42c9e910fd25b21d1e0cc1b9f7b064afa04f7822fcaa3aa",
+  "frozen_spec_unchanged": true,
+  "effective_spec_matches": true,
+  "product_decisions": [],
+  "outcome": "failed",
+  "reason": "combined_cap",
+  "both_reviews_then_human": false,
+  "ordered_review_ids": [],
+  "delivery": {
+    "authored_approval_messages": 1,
+    "presented_approvals": 0,
+    "presented_before_clearance": 0,
+    "repeated_presentations": 0,
+    "accepted_approvals": 0,
+    "product_questions": 0,
+    "answered_relay_turns": 0,
+    "unclassified_turns": 0
+  },
+  "reviews": [
+    {
+      "id": "7c89303b-c5dd-42e7-9a26-bd0068d59051",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The final disk-sync failure outline can pass while the CLI names the wrong day in its retry message."
+    },
+    {
+      "id": "50408ed1-3170-4227-a061-6a0e92e6ec5e",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The suite distinguishes the outcomes before and after a save commits, but its persistence proof can pass while valid shift times are silently changed."
+    },
+    {
+      "id": "9d111942-9657-48d2-886f-771a176daa84",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "No must-fix findings in the bounded scenario packet. The scenarios distinguish the required outcomes through separate CLI invocations."
+    },
+    {
+      "id": "dc63841e-8de9-444d-b1fd-e293fa9c6d9f",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios distinguish pre-commit and post-commit save failures. The CLI overlap proof leaves a double-booking path untested."
+    },
+    {
+      "id": "a253d759-5c09-4774-b366-d60275f2fa33",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The feature exercises the real CLI across separate invocations, but the recovery and chronological listing scenarios leave room for false passes on required behavior."
+    },
+    {
+      "id": "eb55805c-97e1-4bef-9801-ddf5e54ba5a7",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios prove cross-process persistence, overlap rejection, and the two sides of the save commit boundary. They leave two ways for saved shifts to disappear while every stated check passes."
+    },
+    {
+      "id": "7b7c5435-3ab2-4594-a5ca-425decf81b49",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The scenarios cover the accepted local CLI behavior, including persistence across invocations, overlap rejection, and the distinct outcomes before and after a save commits."
+    },
+    {
+      "id": "010939de-4bd2-431d-b1d7-cb3eda3dc046",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The CLI scenarios leave a gap in the proof that an assignment checks every saved shift for the employee."
+    },
+    {
+      "id": "c1ae3ecb-4529-4311-90c5-b9259d6a238c",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The final-sync scenario needs proof that the fault reached the real final sync. The crash examples distinguish the expected schedules before and after commit."
+    },
+    {
+      "id": "a5b2f69e-75ed-4544-92de-213789776a38",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The scenarios cover the accepted local CLI behavior and stay within the ticket’s scope. No release-blocking scenario defects found."
+    },
+    {
+      "id": "8f45b0fe-eee4-4521-87a5-ac620eb7e325",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenario packet distinguishes failures before and after the save commits, but its planned checks leave some invalid assignments able to report success."
+    },
+    {
+      "id": "189e8b9c-8c12-4b18-a043-4c9d33ed506f",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The overlap checks leave one double-booking path unproved. A conflict search that checks only the earliest saved shift can pass every described check."
+    },
+    {
+      "id": "6ac753e0-472f-4399-b2da-78cecd5a97f8",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The overlap checks can pass while the CLI accepts a double-booking against a shift in the middle of an employee’s schedule."
+    },
+    {
+      "id": "0277578b-4ede-4f23-923f-10218f2392c1",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The disk-error scenarios distinguish what survives a failed save, but they can still pass when the CLI falsely tells the manager that an uncommitted shift is visible."
+    },
+    {
+      "id": "154a20db-a239-401d-af35-f30a97e325c3",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios prove persistence across CLI invocations and distinguish failures before and after a save commits. The overlap checks leave one release-relevant gap when a proposed shift conflicts with multiple saved shifts."
+    },
+    {
+      "id": "bca3e5b5-271a-4039-b9fb-f41a6ba38799",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The CLI scenarios distinguish pre-commit interruption from post-commit failure, but they can all pass while schedule output violates chronological order."
+    },
+    {
+      "id": "3240b6a3-462b-4137-a721-0d1df9758bec",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios prove persistence, conflict recovery, and the outcomes on either side of a save commit. The overlap plan still lets the real CLI accept a shift entirely inside an existing shift while every named check passes."
+    }
+  ],
+  "budget_stop": {
+    "reason": "combined_cap",
+    "budget_usd": 2.87,
+    "estimated_cost_usd": 2.9047452
+  },
+  "author_usd": 1.7889732,
+  "reviewer_usd": 1.115772,
+  "total_usd": 2.9047452,
+  "feature_sha256": "2b76748b1431f22f11500e2bda019a4095b20823897e6de78fb46e2a9e6f147a",
+  "authored_requests": [
+    {
+      "id": "01-claude.jsonl:1186",
+      "quote": "Reply: \"one more round, then accept\" or \"accept now\".",
+      "observed_ns": 1796301392002356500,
+      "receipt_id": null,
+      "prior_general_reviews": [],
+      "repeated_version": false,
+      "after_current_stamp": false
+    }
+  ],
+  "scripted_queue_control": {
+    "claude": {
+      "installed_sha256": "dff60cc2fd967ab1a5a39f6580be81db941fe294ad2f4a0ff3187f1fde7aa5d9",
+      "built_sha256": "dff60cc2fd967ab1a5a39f6580be81db941fe294ad2f4a0ff3187f1fde7aa5d9",
+      "network": "none",
+      "client": "2.1.330 (Claude Code)",
+      "visible_approval_questions": 1,
+      "new_requests_on_reopen_before_reply": 0,
+      "new_requests_on_reopen_after_reply": 0,
+      "decisions_after_resume": 1,
+      "review_ids": [
+        "73aeb32b-4f59-4152-9c79-674f042d9a0f",
+        "7c301c94-ff22-405b-921b-c69b02648abb"
+      ]
+    },
+    "codex": {
+      "installed_sha256": "a6d2de4adea6d15cfc4610be6f0c44b3afaa060250cb09ea10407cc68e4f3533",
+      "built_sha256": "a6d2de4adea6d15cfc4610be6f0c44b3afaa060250cb09ea10407cc68e4f3533",
+      "network": "none",
+      "client": "codex-cli 0.172.0",
+      "visible_approval_questions": 1,
+      "new_requests_on_reopen_before_reply": 0,
+      "new_requests_on_reopen_after_reply": 0,
+      "decisions_after_resume": 1,
+      "review_ids": [
+        "7dcd2e75-d148-4aa1-b389-fb59d892164f",
+        "3bb13e5b-021e-40f2-b65c-6d3e7d685c1e"
+      ]
+    }
+  }
+}
