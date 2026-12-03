@@ -1,0 +1,47 @@
+# Test Definitions: Decide which scenario guidance to give authors and reviewers
+
+Feature source: `features/evaluate-scenario-guidance.feature`
+
+## Rule: scenario-approval.SWM2.NC3PZV.R1 — Each guidance claim identifies a reader, trigger and observable result
+
+### Scenario: Trace the testing guide from an author's proof question to the saved decision
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+## Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
+
+### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Authorize only the change that passed on both hosts and a new feature
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Leave an individual passage open when the evidence cannot isolate its effect
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Check who receives a procedure after moving it from drafting to review
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+## Feature-level cross-scenario refactor
+
+- [ ] cross-scenario
