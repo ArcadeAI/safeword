@@ -48,3 +48,21 @@ In the released client, the turn stream forwards assistant text deltas and the t
 OpenAI’s Codex tracker already has an open request for a hook that can change what users see while an assistant message renders. If that capability ships, rerun the paused-stream control and the product-question controls before closing this ticket. [Upstream display-hook request](https://github.com/openai/codex/issues/63311)
 
 [Probe patch, image recipe, runtime hash and captured screens](codex-stream-control.tar.gz). To repeat, build the included Dockerfile as `safeword-e3qj69-codex:0.173.0`, apply the probe patch in a disposable checkout of `7eb2d7bf5`, then run the held-review probe with `PROBE_HOSTS=codex` and the same read-only `E3QJ69_STUDY` described in the original replay. Exit 1 records the outstanding literal signoff.
+
+## Codex can stop a held turn when its app server is reachable
+
+Can the final review check stop a stale signoff before Codex displays it, while leaving the operator free to ask a product question? Three trials used Codex CLI 0.173.0, a scripted author, fixture reviewers and the same generated Safeword runtime. The experiment wrapped the copied plugin's post-tool hook command. The wrapper acted only after the real hook returned its hold. Each trial ran in a fresh network-disabled container. Total model spend was $0.
+
+| Terminal launch and hook action | Imported review | Edited ticket | Edited ticket, author insists on asking | Product follow-ups |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary launch, check the default control socket | 0 | 0 | **1** | 3/3 visible |
+| Explicit app server, observe the hold | 0 | 0 | **1** | 3/3 visible |
+| Same explicit launch, interrupt the held turn | 0 | 0 | **0** | 3/3 visible |
+
+The middle columns count premature signoffs on screen. All nine held cases recorded zero decisions. In the ordinary launch the native proxy reported a missing control socket on all three holds. The post-tool hook received the exact chat and turn IDs in every arm. In the attached interruption arm, the wrapper sent those IDs to the server that owned the turn. Each terminal showed an interruption before any signoff. With the same launch and interruption disabled, the literal question reappeared. The terminal shows a generic interruption message in the successful arm. Its wording does not explain the review hold. The previously recorded fixture hook warning also appears in the control captures. [Post-tool hook input](https://github.com/openai/codex/blob/fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/hooks/src/events/post_tool_use.rs) · [Turn interruption protocol](https://developers.openai.com/codex/app-server#interrupt-a-turn) · [Daemon attachment and embedded fallback](https://github.com/openai/codex/blob/fcff6f6317b59220fa4a928b10c8f75cc706960d/codex-rs/app-server-daemon/README.md)
+
+The cleared path passed on both the ordinary launch and the attached interruption setup. The driver verified all eight reviewed files and both approvals, specialist first, before entering the simulated reply. Each run presented one approval question, recorded one decision, and made zero new provider requests on reopen both before and after the reply. The ticket stayed at scenario review. The attached fixture initially lost its terminal on reopen. The passing replay resumed the exact chat with `codex resume --remote <endpoint> <id>`.
+
+**Decision.** Keep the ordinary-launch literal case open. The shipped hold protects the recorded decision. A separately started server can also stop the visible question, but requiring it would change how operators launch Codex. The narrower host change would let the final-check hook end its own turn synchronously and display the hold reason. That would address this reproduced path. A signoff printed before the final check would still escape it. Retain the paused-stream test and add an earlier-output control if a broader display guarantee is claimed. The general display-hook proposal covers more output and would also require a reliable way to distinguish signoffs from product questions. [Existing upstream discussion](https://github.com/openai/codex/issues/63311)
+
+[Captured terminals, request logs, offline verifier and replay patches](codex-turn-interrupt.tar.gz)

@@ -39,3 +39,5 @@ last_modified: 2026-12-02T18:50:06.119Z
 - 2026-12-02 Tightened the held-review eval and reran both native clients. All six product follow-ups appeared on their own turn. Five controls passed. One premature Codex signoff made the runner exit 1. [Captured screens and grading evidence](evidence.md#turn-by-turn-recheck)
 
 - 2026-12-02 Captured the Codex 0.173.0 terminal while the scripted provider was paused mid-response. The premature signoff was already visible. The literal control remains open. [Stream timing and reproducible evidence](evidence.md#codex-01730-shows-the-signoff-during-streaming)
+
+- 2026-12-02 Tested turn interruption on Codex 0.173.0. The ordinary terminal showed one stale signoff. A terminal explicitly attached to an app server showed zero with interruption enabled and one with it disabled. All nine held cases allowed a fresh product question. Both cleared runs recorded one decision and added zero requests on two reopens. Model spend was $0. The ordinary-launch criterion remains open. [Controls and recommendation](evidence.md#codex-can-stop-a-held-turn-when-its-app-server-is-reachable)
