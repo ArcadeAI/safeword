@@ -807,6 +807,11 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     );
     const turn = this.turn;
     assert.ok(turn);
+    const context = startupPopulation(turn, this.installed, [
+      this.markers.testing,
+      this.markers.guide,
+    ]);
+    writeFileSync(nodePath.join(this.artifacts, `startup-${this.sequence}.txt`), context);
     this.save('write-setup-reads', {
       skill: resourceLoad(turn, paths.skill, this.markers.testing),
       guide: resourceLoad(turn, paths.guide, this.markers.guide),
