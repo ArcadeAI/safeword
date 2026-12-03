@@ -3,6 +3,8 @@ id: NC3PZV
 slug: evaluate-scenario-guidance
 type: feature
 phase: define-behavior
+phase_anchors:
+  - 'define-behavior: .project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md'
 status: in_progress
 scope:
   - Map author, reviewer, user and evaluator instructions from the approved intake handoff through scenario acceptance on Claude Code and Codex.
