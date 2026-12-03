@@ -158,6 +158,13 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     expect(result.status, result.stdout).toBe(expectedStatus);
   }
 
+  function recordChatApproval(): void {
+    writeFileSync(
+      nodePath.join(pluginRoot, 'response-scenario-handoff.json'),
+      '{"status":"accepted"}',
+    );
+  }
+
   function writeConfig(reviewGate: boolean | string[]): void {
     mkdirSync(nodePath.join(projectRoot, '.safeword'), { recursive: true });
     writeFileSync(
@@ -196,7 +203,7 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
       [
         "import { readFileSync } from 'node:fs';",
         "import nodePath from 'node:path';",
-        'const id = process.argv[4];',
+        "const id = process.argv[2] === 'hook' ? process.argv[3] : process.argv[4];",
         "process.stdout.write(readFileSync(nodePath.join(import.meta.dirname, '..', `response-${id}.json`), 'utf8'));",
       ].join('\n'),
     );
@@ -258,6 +265,8 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
       stampVerifiedPhase('scenario-gate', author);
       expectHookDeny(runGateWrite('plan-implementation'), 'define-behavior');
       stampVerifiedPhase('define-behavior', author);
+      expectHookDeny(runGateEdit('scenario-gate', 'plan-implementation'), 'Scenario acceptance');
+      recordChatApproval();
       expectHookAllow(runGateEdit('scenario-gate', 'plan-implementation'));
       const file = nodePath.join(pluginRoot, 'response-b3f1c2d4-0000-4000-8000-000000000003.json');
       const response = JSON.parse(readFileSync(file, 'utf8'));
@@ -275,6 +284,10 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     writeConfig([phase]);
     expectHookDeny(runGateWrite('plan-implementation'), 'no independent review stamp');
     stampVerifiedPhase(phase);
+    if (phase === 'scenario-gate') {
+      expectHookDeny(runGateWrite('plan-implementation'), 'Scenario acceptance');
+      recordChatApproval();
+    }
     expectHookAllow(runGateWrite('plan-implementation'));
   });
 
@@ -464,6 +477,7 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     stampVerifiedPhase('scenario-gate');
     expectHookDeny(runGateWrite('plan-implementation'), 'define-behavior');
     stampVerifiedPhase('define-behavior');
+    recordChatApproval();
     expectHookAllow(runGateWrite('plan-implementation'));
   });
 
