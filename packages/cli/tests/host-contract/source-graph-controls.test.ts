@@ -3,6 +3,7 @@ import nodePath from 'node:path';
 
 import { afterEach, expect, it } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   createContractRepoFixture,
   runContractRepoCheck,
@@ -47,8 +48,8 @@ it('accounts for unregistered shared resources on every intended delivery lane',
         'cursor:2026.11.05-86047df:CLI:native',
         'cursor:3.29.9:IDE:native',
         'cursor:3.29.9:IDE:project-hooks',
-        'opencode:2.4.1:CLI:native',
-        'opencode:2.4.1:TUI:native',
+        `opencode:${hostReleases.opencode.version}:CLI:native`,
+        `opencode:${hostReleases.opencode.version}:TUI:native`,
       ].toSorted((a, b) => a.localeCompare(b)),
     );
     for (const lane of node.lanes) {

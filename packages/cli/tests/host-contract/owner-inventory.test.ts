@@ -17,6 +17,7 @@ import nodePath from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { readConformanceAttempts } from '../../src/host-contract/conformance-run.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import { CONFORMANCE_RUN_LAYOUT } from '../../src/schema.js';
 import {
   adapter,
@@ -227,8 +228,8 @@ describe('committed owner capture through required repository checker', () => {
         'cursor:2026.11.05-86047df:CLI:native',
         'cursor:3.29.9:IDE:native',
         'cursor:3.29.9:IDE:project-hooks',
-        'opencode:2.4.1:CLI:native',
-        'opencode:2.4.1:TUI:native',
+        `opencode:${hostReleases.opencode.version}:CLI:native`,
+        `opencode:${hostReleases.opencode.version}:TUI:native`,
       ].toSorted(compareOracle),
     );
     expect(new Set(graph.registrations.map((row: { identity: string }) => row.identity)).size).toBe(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   openCodeV2Cases,
   openCodeV2GuardCases,
@@ -33,22 +34,22 @@ describe('OpenCode V2 initial guard component population', () => {
   });
   it('keeps the two actual runtime rows separate', () => {
     expect(openCodeV2GuardCases().map(row => row.id)).toEqual([
-      'opencode-v2-2.4.1-cli-denied-write',
-      'opencode-v2-2.4.1-tui-denied-write',
+      `opencode-v2-${hostReleases.opencode.version}-cli-denied-write`,
+      `opencode-v2-${hostReleases.opencode.version}-tui-denied-write`,
     ]);
   });
   it('does not substitute an unsupported host or unlisted version for the current target', () => {
     const rows = [
       '      | Unselected host | unlisted | CLI |',
       '      | OpenCode V2 | unlisted | CLI |',
-      '      | OpenCode V2 | 2.4.1 | CLI |',
-      '      | OpenCode V2 | 2.4.1 | TUI |',
+      `      | OpenCode V2 | ${hostReleases.opencode.version} | CLI |`,
+      `      | OpenCode V2 | ${hostReleases.opencode.version} | TUI |`,
     ].join('\n');
     expect(openCodeV2GuardCases(feature(rows))).toHaveLength(2);
   });
   it('requires both runtimes and rejects duplicate rows', () => {
-    const cli = '      | OpenCode V2 | 2.4.1 | CLI |';
-    const tui = '      | OpenCode V2 | 2.4.1 | TUI |';
+    const cli = `      | OpenCode V2 | ${hostReleases.opencode.version} | CLI |`;
+    const tui = `      | OpenCode V2 | ${hostReleases.opencode.version} | TUI |`;
     expect(() => openCodeV2GuardCases(feature(cli))).toThrow('No contracted OpenCode V2 TUI cases');
     expect(() => openCodeV2GuardCases(feature(`${cli}\n${cli}\n${tui}`))).toThrow(
       'Duplicate OpenCode V2 CLI case identity',

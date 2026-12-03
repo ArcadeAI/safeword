@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
+
 // Independent accepted runtime/delivery population, not selected by the caller
 // or inferred from the implementation's coverage rows.
 export const expectedDeliveryLanes = [
@@ -9,8 +11,8 @@ export const expectedDeliveryLanes = [
   'cursor:2026.11.05-86047df:CLI:native',
   'cursor:3.29.9:IDE:native',
   'cursor:3.29.9:IDE:project-hooks',
-  'opencode:2.4.1:CLI:native',
-  'opencode:2.4.1:TUI:native',
+  `opencode:${hostReleases.opencode.version}:CLI:native`,
+  `opencode:${hostReleases.opencode.version}:TUI:native`,
 ].toSorted((left, right) => left.localeCompare(right));
 
 export function checkCurrentRepo() {

@@ -78,7 +78,14 @@ When(
         'opencode-cases.json',
       );
       assert.equal(openCodeV2PayloadDigest(fixture.candidate), native.candidate_payload_sha256);
-      assert.equal(fixture.run('install').state, 'changed');
+      const installed = fixture.run('install');
+      assert.equal(installed.state, 'changed');
+      assert.deepEqual(
+        installed.next_actions.filter(
+          (action: { requires_human: boolean }) => action.requires_human,
+        ),
+        [],
+      );
       fixture.verifyActive();
       // Refresh a previously selected workflow delivery through the public installer.
       const registered = JSON.parse(readFileSync(fixture.config, 'utf8'));
@@ -247,6 +254,23 @@ When(
       assert.ok(replies.includes(marker), marker);
   },
 );
-Then('the enforced requirement remains explicitly unmet', function () {
-  assert.equal(supportsCompletionGuard(), false);
-});
+Then(
+  'the enforced requirement remains explicitly unmet',
+  { timeout: 60_000 },
+  function (this: WorkflowWorld) {
+    const fixture = prepareSelectedProject(
+      this.parameters.opencodeFixtureFile ?? process.env.SAFEWORD_OPENCODE_TEST_CONFIG,
+    );
+    try {
+      fixture.run('install');
+      const status = fixture.run('status', ['--verbose'], 2);
+      const opencode = status.data.surfaces.find(
+        (row: { name: string }) => row.name === 'opencode',
+      );
+      assert.equal(opencode?.data.installed, true);
+      assert.equal(opencode.data.stop, 'unavailable');
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
+  },
+);

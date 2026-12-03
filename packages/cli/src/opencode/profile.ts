@@ -23,8 +23,15 @@ export interface ObserveOpenCodeProfileInput {
   readonly projectDirectory?: string;
 }
 
+const recoveryInstructions = {
+  OPENCODE_VERSION_UNSUPPORTED: `Use OpenCode ${hostReleases.opencode.version} and retry.`,
+  OPENCODE_V2_ENROLLMENT_REQUIRED: 'Run safeword install --agents=opencode in this project.',
+  OPENCODE_V2_ADMISSION_REQUIRED:
+    'Install a Safeword distribution that includes the OpenCode plugin.',
+};
+
 function unavailable(
-  code: string,
+  code: keyof typeof recoveryInstructions,
   message: string,
   selectedPackage?: { recovery: string | undefined },
 ): CliResult {
@@ -34,9 +41,7 @@ function unavailable(
     nextActions: [
       {
         kind: 'human',
-        instruction:
-          selectedPackage?.recovery ??
-          `Use OpenCode ${hostReleases.opencode.version} with an admitted V2 package and current local conformance/native activation. Normal customer admission is not yet available. Remove any old V1 installation manually; Safeword does not inspect or modify those external files.`,
+        instruction: selectedPackage?.recovery ?? recoveryInstructions[code],
         mutates: false,
         requiresHuman: true,
       },

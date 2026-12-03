@@ -49,6 +49,10 @@ last_modified: 2026-11-24T02:26:01.000Z
 
 See the [evidence index](./evidence-index.md) for the archive revision and recorded results.
 
+## Current OpenCode target — 2026-12-03
+
+Qualify the latest stable `@opencode/cli` on CLI and TUI. The current release pin is 2.4.4. Earlier results record the releases they exercised.
+
 ## OpenCode target amendment — 2026-11-23
 
 The user selected `@opencode/cli` 2.4.1 as the sole active OpenCode target.
