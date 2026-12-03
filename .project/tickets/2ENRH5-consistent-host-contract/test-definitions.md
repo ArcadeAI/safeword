@@ -170,13 +170,7 @@ still requires the previous-to-current transition on all five installations.
 
 ## Rule: consistent-host-contract.SWM1.R3 — Required checks prevent drift and policy bypasses
 
-### Scenario: A stale generated host output fails the required check
-
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
-
-### Scenario: Refreshing required outputs restores agreement
+### Scenario: A maintainer can detect and repair a stale generated skill
 
 - [ ] RED
 - [ ] GREEN

@@ -107,7 +107,7 @@ symlink resources and invocation flags. Caller controls reject old history,
 user/model/tool echoes, partial/marker-only, late/foreign-turn or unknown context.
 All historical outcomes retain their old predicates. The authorized paired public
 judgment case recorded 68 definitions, 104 expanded cases and 10 Rules at that
-historical checkpoint. The current feature has 70 definitions, 103 expanded
+historical checkpoint. The current feature has 69 definitions, 102 expanded
 cases and 10 Rules, including the unlisted OpenCode status scenario;
 other-host runtime and full-ticket migration remain unproved by this slice.
 

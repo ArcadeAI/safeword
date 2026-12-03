@@ -3,7 +3,7 @@
 # Older-host compatibility and binary fallback are outside the accepted scope.
 # Qualification ownership is split in the 2ENRH5 and XHMWSC test ledgers. Both retain this full executable contract.
 # Demo journey: the @demo propagation anchor plus "Coverage includes every supported host without an author checklist",
-# "A stale generated host output fails the required check", and "An impossible required guarantee produces actionable recovery".
+# "A maintainer can detect and repair a stale generated skill", and "An impossible required guarantee produces actionable recovery".
 @wip
 Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
@@ -106,13 +106,10 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   Rule: consistent-host-contract.SWM1.R3 — Required checks prevent drift and policy bypasses
 
     @rejection @headless-source-coverage
-    Scenario: A stale generated host output fails the required check
+    Scenario: A maintainer can detect and repair a stale generated skill
       Given one host requires generated content and its output predates a canonical skill change
       When the required generated-output check runs
       Then it fails and identifies the stale output and its repair
-    @headless-source-coverage
-    Scenario: Refreshing required outputs restores agreement
-      Given generated host outputs are stale after a canonical change
       When the normal derivation and generated-output validation entry point runs
       Then the check succeeds against reproducible current output
 

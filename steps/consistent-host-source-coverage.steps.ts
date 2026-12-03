@@ -260,14 +260,8 @@ function codexGenerator(checkout: string, check: boolean) {
   return result;
 }
 
-function assertStaleDebugSkill(result: ReturnType<typeof codexGenerator>) {
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /run generate:codex-plugin/u);
-  assert.ok(result.stderr.includes(`changed ${debugOutput}`), result.stderr);
-}
-
 Given(
-  /^(?:one host requires generated content and its output predates a canonical skill change|generated host outputs are stale after a canonical change)$/,
+  'one host requires generated content and its output predates a canonical skill change',
   { timeout: 60_000 },
   function (this: CoverageWorld) {
     this.checkout = createContractRepoFixture();
@@ -289,7 +283,12 @@ When(
 );
 Then('it fails and identifies the stale output and its repair', function (this: CoverageWorld) {
   assert.ok(this.generatedCheck);
-  assertStaleDebugSkill(this.generatedCheck);
+  assert.notEqual(this.generatedCheck.status, 0);
+  assert.match(this.generatedCheck.stderr, /run generate:codex-plugin/u);
+  assert.ok(
+    this.generatedCheck.stderr.includes(`changed ${debugOutput}`),
+    this.generatedCheck.stderr,
+  );
 });
 
 When(
@@ -297,7 +296,6 @@ When(
   { timeout: 120_000 },
   function (this: CoverageWorld) {
     assert.ok(this.checkout);
-    assertStaleDebugSkill(codexGenerator(this.checkout, true));
     const refresh = codexGenerator(this.checkout, false);
     assert.equal(refresh.status, 0, refresh.stderr);
     this.generatedCheck = codexGenerator(this.checkout, true);
