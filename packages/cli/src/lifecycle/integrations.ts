@@ -925,7 +925,7 @@ async function observeOpenCode(context: LifecycleContext): Promise<CliResult> {
   });
   return {
     ...result,
-    data: { ...result.data, stop: opencode.capabilities.lifecycle.stop },
+    data: { ...(result.data as object), stop: opencode.capabilities.lifecycle.stop },
   };
 }
 
