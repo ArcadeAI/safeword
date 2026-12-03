@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Given, When, Then } from '@cucumber/cucumber';
 import {
@@ -24,10 +24,12 @@ import {
   supportsBehaviorGuarantee,
 } from '../packages/cli/src/lifecycle/integrations.js';
 import { SHARED_BEHAVIOR_BINDINGS } from '../packages/cli/templates/hooks/lib/behavior-contract.js';
+import { prepareSelectedProject } from './support/selected-host-project.js';
+
 type Resource = ResourceObservation & { installation: string };
 interface WorkflowWorld {
   advisory: Resource & { raw: string };
-  parameters: { directory: string };
+  parameters: { directory: string; opencodeFixtureFile?: string };
   revisions: Resource['markers'][];
   observations: {
     baseline: Resource[];
@@ -35,6 +37,7 @@ interface WorkflowWorld {
     required: ReturnType<typeof propagationLanes>;
     exit: number;
   };
+  humanActions: { requires_human: boolean }[];
   grade: ReturnType<typeof resourceCompletion>;
   candidate: string;
   scratch: string;
@@ -64,7 +67,33 @@ Given(
 );
 When(
   'the builder requests that workflow change without naming agents or mechanisms',
+  { timeout: 180_000 },
   function (this: WorkflowWorld) {
+    const fixture = prepareSelectedProject(
+      this.parameters.opencodeFixtureFile ?? process.env.SAFEWORD_OPENCODE_TEST_CONFIG,
+    );
+    try {
+      const native = read<{ candidate_payload_sha256: string }>(
+        this.parameters.directory,
+        'opencode-cases.json',
+      );
+      assert.equal(openCodeV2PayloadDigest(fixture.candidate), native.candidate_payload_sha256);
+      assert.equal(fixture.run('install').state, 'changed');
+      fixture.verifyActive();
+      // Refresh a previously selected workflow delivery through the public installer.
+      const registered = JSON.parse(readFileSync(fixture.config, 'utf8'));
+      writeFileSync(fixture.config, JSON.stringify({ ...registered, plugins: ['unrelated'] }));
+      const refresh = fixture.run('install', [], 0, null);
+      this.humanActions = [...refresh.recovery, ...refresh.next_actions].filter(
+        action => action.requires_human,
+      );
+      assert.equal(refresh.state, 'changed');
+      assert.deepEqual(JSON.parse(readFileSync(fixture.config, 'utf8')), registered);
+      assert.equal(existsSync(fixture.probe), false);
+      fixture.verifyActive();
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
+    }
     const final = this.revisions.at(-1);
     assert.ok(final && this.revisions[0]?.workflowMarker !== final.workflowMarker);
     this.grade = resourceCompletion(
@@ -77,6 +106,7 @@ When(
 Then(
   'Safeword covers every supported host without requesting packaging, hook, or fallback choices',
   function (this: WorkflowWorld) {
+    assert.deepEqual(this.humanActions, [], 'Routine refresh requested a human decision');
     assert.deepEqual(this.grade, { exit: 0, failures: [] });
     for (const row of this.observations.repaired)
       assert.equal(
