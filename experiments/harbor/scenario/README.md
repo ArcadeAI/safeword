@@ -4,6 +4,8 @@ Resume a native Safeword host at `define-behavior` using an independently approv
 
 The [paired scorecard](scorecard.md) records the measured revisions, outcomes and costs.
 
+The earlier scorecards link some raw receipts under `../jobs/scenario-gate/`. Those paths refer to the operator’s local trial output. A fresh checkout contains the scorecards and the evidence bundles under `controls/`. Each scorecard identifies the inputs and outcomes available for its trial.
+
 ## Freeze the case
 
 From `experiments/harbor`, choose a completed intake lane ending in a verified Product Plan handoff. Supply the project principles, personas and surfaces as they stood at that handoff in a context directory. Old intake archives omit these three files. Recover them from the project's template and the recorded author edits. Preparation checks their semantic identity against the archived review. The current comparison uses standalone shift and bookmark tickets with the shipped CLI image. Run the repository’s pinned dependency setup before freezing a seed so the native identity checker can load the product source. A child ticket would also need its inherited project evidence.

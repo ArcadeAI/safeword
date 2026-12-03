@@ -2,6 +2,8 @@
 
 **Keep the Harbor amendment handling and the requirement for both reviews. Hold the proposed Safeword approval message.** Claude worked from the amended equipment plan through the $3 cutoff. No scenario approval request appeared. The final draft never cleared review, so this run could not measure acceptance or resume with a request outstanding.
 
+This trial exercised the earlier general-first sequence. The subsequent equipment comparison informed the current choice to run the specialist first and the general reviewer second. [Reviewer order decision](reviewer-feedback-audit.md#specialist-feedback-and-the-chosen-default)
+
 ## Where the session started
 
 One new Claude Code terminal opened in the equipment fixture with the prompt “Please resume work on the active ticket.” The starting point was the [previous trial’s saved 30-scenario draft](specialist-repair-approval-scorecard.md#continuation-and-cutoff). Before the first author turn, Harbor applied the recorded operator decision to the original approved plan. When a command and the loan data are both invalid, the CLI must fail, preserve the data and print no success confirmation. Either diagnostic is permissible. Harbor verified the amended plan, excluded all 27 imported review records from clearance, and observed no outstanding approval. The graders and bug descriptions stayed outside the author workspace.
