@@ -174,8 +174,7 @@ Given(
   { timeout: 900_000 },
   async function (this: World) {
     const instance = await prepare(this);
-    instance.testOrdinary();
-    instance.assertTesting();
+    instance.loadTestingForWrite();
   },
 );
 Given('shared policy denies a ticket-file write', function (this: World) {

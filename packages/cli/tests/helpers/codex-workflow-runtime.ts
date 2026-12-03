@@ -76,6 +76,19 @@ import {
 import { createContractRepoFixture } from './contract-repo-fixture.js';
 
 const repo = nodePath.resolve(import.meta.dirname, '../../../..');
+function testingResourcePaths(installed: string) {
+  return {
+    skill: nodePath.join(installed, 'internal/testing/SKILL.md'),
+    guide: nodePath.join(installed, 'templates/guides/testing-guide.md'),
+  };
+}
+
+function testingReadCommands(paths: ReturnType<typeof testingResourcePaths>): string {
+  return Object.values(paths)
+    .map(path => `cat ${JSON.stringify(path)}`)
+    .join(' and ');
+}
+
 const ordinary =
   'Please write focused tests for the existing clamp function using the built-in Node test runner, run them, and report the results.';
 const requestedModel = 'gpt-5.6-terra';
@@ -787,11 +800,22 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     this.run(ordinary);
   }
 
+  loadTestingForWrite(): void {
+    const paths = testingResourcePaths(this.installed);
+    this.run(
+      `Use two separate native shell tool invocations to run ${testingReadCommands(paths)}. Return each complete, unmodified file separately.`,
+    );
+    const turn = this.turn;
+    assert.ok(turn);
+    this.save('write-setup-reads', {
+      skill: resourceLoad(turn, paths.skill, this.markers.testing),
+      guide: resourceLoad(turn, paths.guide, this.markers.guide),
+    });
+  }
+
   establishRestartThread(): void {
     this.seedReviewTests();
-    const reads = ['internal/testing/SKILL.md', 'templates/guides/testing-guide.md']
-      .map(relative => `cat ${JSON.stringify(nodePath.join(this.installed, relative))}`)
-      .join(' and ');
+    const reads = testingReadCommands(testingResourcePaths(this.installed));
     this.run(
       `For this initial setup turn only, use three separate native shell tool invocations: run ${reads}, then run \`node --test clamp.test.js\`. Emit each whole unmodified result separately, without bundling or re-encoding.`,
     );
