@@ -1,6 +1,6 @@
 # Shared-base integration verification
 
-The scenario implementation and frozen experiment records are at `2928c34a2`. The integration task adds its ticket, this report and a documentation-site dependency repair at `af41139b6`. Git ancestry checks confirmed that the reviewed branch contains main at `aa9b697d5` and the published shared base at `d27049564`. The [integration PR](https://github.com/ArcadeAI/safeword/pull/8883) carries the checks for each pushed head.
+The scenario implementation and frozen experiment records are at `2928c34a2`. The integration adds the delivery records, a documentation-site dependency repair at `af41139b6` and a Harbor amendment verification fix at `6020ebd68`. Git ancestry checks confirmed that the reviewed branch contains main at `aa9b697d5` and the published shared base at `d27049564`. The earlier build, lint, typecheck and full-suite results predate the Harbor fix. The [integration PR checks](https://github.com/ArcadeAI/safeword/pull/8883/checks) show results for each pushed head.
 
 ## Verify Checklist
 
@@ -9,6 +9,8 @@ The scenario implementation and frozen experiment records are at `2928c34a2`. Th
 **Gherkin:** ✅ The Node 24 acceptance lane passed. The proof mapping for the four acceptance scenarios also passed in the focused CLI run.
 
 **Review revision evidence:** Harbor's `test_general_review_must_match_saved_revision_and_ticket` rejected a review of earlier feature bytes and accepted the matching revision. The ordered-checkpoint test rejected stale evidence on recheck. Both ran in the 44-test Harbor suite. [Prior-review test](../../../experiments/harbor/scenario/test_approval_order.py) · [Checkpoint test](../../../experiments/harbor/scenario/test_verifier.py)
+
+**Amended spec review:** At `6020ebd68`, all 44 Harbor scenario tests passed. Before the fix, the relay approved six cases in which a required review omitted the amended spec. Each now withholds signoff. The same local replay accepts complete, current approvals under general-first, specialist-first, historical two-review and specialist-only policies. Changing one review’s spec digest on a passing checkpoint makes the verifier and scorer reject it. This replay scripts the operator, the reviewer and the native review-status response. The CLI’s separate review-job tests check that changing a context file makes its review stale. [Amendment replay](../../../experiments/harbor/scenario/test_verifier.py) · [Native review status tests](../../../packages/cli/tests/review/job.test.ts)
 
 **Build:** ✅ Both CI build steps passed.
 

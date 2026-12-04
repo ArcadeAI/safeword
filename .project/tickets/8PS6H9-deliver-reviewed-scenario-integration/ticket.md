@@ -3,8 +3,8 @@ id: 8PS6H9
 slug: deliver-reviewed-scenario-integration
 type: task
 subtype: bug-investigated
-phase: verify
-status: in_progress
+phase: done
+status: done
 created: 2026-12-04T13:38:47.416Z
 last_modified: 2026-12-04T13:53:11.000Z
 ---
