@@ -3665,7 +3665,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/finish-review/SKILL.md": "003936abdb031d977fc46341e01135f0d63e953511874693f2dfcbab1c57d96f",
         ".claude/skills/lint/SKILL.md": "f8bc868fb10a06ca46a22236309b9f0c3ffbd70eecc024d3c79de8ef0e42fd14",
         ".claude/skills/pr-readiness/SKILL.md": "42fc32b8bef9a50d85c5d9ac81dcb3edab91f9d92c3e6bfe842fbabba2eed749",
-        ".claude/skills/quality-review/SKILL.md": "d13a1063287be5662aea2ba3883daab4af5a5887932a07852984f777efa29ba9",
+        ".claude/skills/quality-review/SKILL.md": "92b71b9aea6e3e588d25ab052ace14dfa5d8f41f6ba4a9a53f8a0fa94b5b1a8d",
         ".claude/skills/refactor/SKILL.md": "5f72899fba5ecc93dcaf5acb739f24a0fec72f5a246aa8d98a4413b1bf691a6a",
         ".claude/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
         ".claude/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
