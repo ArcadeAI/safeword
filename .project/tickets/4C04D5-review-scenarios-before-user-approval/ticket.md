@@ -14,7 +14,7 @@ done_when:
   - The first human scenario approval request follows independent approval of the exact saved scenarios.
   - With the scenario review gate enabled, entering planning requires the current signed human acceptance; existing review-gate opt-outs remain usable.
   - Harbor records human questions, approval order, quality, independent verdict, cost, tools, and skills.
-  - A paired comparison and unseen feature support a keep-or-revert recommendation for the preliminary review.
+  - Use the paired comparison to decide whether to retain both reviews. Test specialist-only on an unseen feature if it meets the preregistered equipment threshold on both hosts.
   - A scorecard by host, document and section shows expected use, observed use, outcome evidence and a keep, shorten, cut or test-again recommendation.
 product_plan_contract: v1
 children: ['ZVN5MQ', 'NC3PZV', 'E3QJ69']
@@ -29,6 +29,8 @@ last_modified: 2026-11-27T22:45:18.912Z
 **See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
 
 ## Current milestone status
+
+**M2 complete, December 4.** The owner accepted the preregistered stop and chose to keep both independent reviews. Removing general review saved Codex one call and $0.20. On Claude the saved draft lost the whitespace-only borrower case and the author exhausted the budget before signoff. The candidate therefore stopped on equipment. No unseen-feature workflow result is claimed. The default is specialist first, general second, then one human decision on the reviewed revision. [Frozen design](../../../experiments/harbor/jobs/scenario-gate/review-count/design.md) · [Results](../../../experiments/harbor/scenario/review-count-scorecard.md)
 
 On a held or stale final check, Codex can still display a signoff question if the responder supplies its own. The terminal control recorded zero decisions in those cases. [M1 follow-up results](../E3QJ69-withhold-premature-scenario-signoff/evidence.md#visible-terminal-outcomes)
 
