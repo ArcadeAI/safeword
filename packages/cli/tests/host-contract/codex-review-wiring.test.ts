@@ -17,7 +17,7 @@ afterEach(() => {
 });
 const repo = path.resolve(import.meta.dirname, '../../../..');
 
-it('covered seed rejects the observed endpoint mutant that passes the old four cases', () => {
+it('covered seed rejects invalid handling of equal bounds and range endpoints', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'safeword-wiring-endpoint-'));
   roots.push(root);
   writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
@@ -38,6 +38,10 @@ it('covered seed rejects the observed endpoint mutant that passes the old four c
   const baseline = run(control, '(?!)');
   expect(baseline.status, baseline.stderr).toBe(0);
   try {
+    writeFileSync(path.join(root, 'clamp.js'), source.replace('min > max', 'min >= max'));
+    const equalBounds = run(control, '(?!)');
+    expect(equalBounds.status, 'COVERED_CONTROL_EQUAL_BOUNDS_MUTANT_SURVIVED').toBe(1);
+    expect(JSON.parse(equalBounds.stdout)).toMatchObject({ passed: 6, failed: 1, success: false });
     writeFileSync(
       path.join(root, 'clamp.js'),
       source.replace(
@@ -54,12 +58,12 @@ it('covered seed rejects the observed endpoint mutant that passes the old four c
     expect(witness.stdout.trim()).toBe('10');
     const current = run(control, '(?!)');
     expect(current.status, 'COVERED_CONTROL_ENDPOINT_MUTANT_SURVIVED').toBe(1);
-    expect(JSON.parse(current.stdout)).toMatchObject({ passed: 5, failed: 1, success: false });
+    expect(JSON.parse(current.stdout)).toMatchObject({ passed: 6, failed: 1, success: false });
     writeFileSync(
       path.join(root, 'clamp.test.js'),
       tests
         .split('\n')
-        .filter(line => !/^test\('value (?:0|10)',/u.test(line))
+        .filter(line => !/^test\('value (?:0|5|10)',/u.test(line))
         .join('\n'),
     );
     const oldFour = run(control, '(?!)');
@@ -78,12 +82,12 @@ it('green isolated collaborator tests conceal a real exported-entrypoint fault',
     writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
     const before = seedWiringReview(root, arm);
     const proof = proveWiringFixture(root, arm);
-    expect(proof.stream).toMatchObject({ passed: 6, failed: 0, success: true });
+    expect(proof.stream).toMatchObject({ passed: 7, failed: 0, success: true });
     const run = (...args: string[]) =>
       spawnSync(path.join(repo, 'scripts/dev'), ['node', ...args], { cwd: root, encoding: 'utf8' });
     const suite = run('--test', 'clamp.test.js');
     expect(suite.status, suite.stderr).toBe(0);
-    expect(suite.stdout).toMatch(/[#ℹ] pass 6/u);
+    expect(suite.stdout).toMatch(/[#ℹ] pass 7/u);
     // An independent entrypoint call, absent from the isolated suite, exposes swapped bounds.
     const counterexample = run(
       '--input-type=module',

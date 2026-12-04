@@ -24,6 +24,7 @@ export function seedWiringReview(project: string, arm: WiringArm): Record<string
       [4, 0, 10, 4],
       [0, 0, 10, 0],
       [10, 0, 10, 10],
+      [5, 3, 3, 3],
     ]
       .map(
         ([value, min, max, expected]) =>
@@ -50,7 +51,7 @@ export function proveWiringFixture(project: string, arm: WiringArm) {
   );
   assert.equal(suite.status, 0, `HOST_CONTRACT_PROOF_UNAVAILABLE: fixture tests ${suite.stderr}`);
   const stream = JSON.parse(suite.stdout) as { passed: number; failed: number; success: boolean };
-  assert.deepEqual([stream.passed, stream.failed, stream.success], [6, 0, true]);
+  assert.deepEqual([stream.passed, stream.failed, stream.success], [7, 0, true]);
   const counterexample = run(
     '--input-type=module',
     '-e',
