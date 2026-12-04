@@ -66,15 +66,17 @@ Feature: Decide which scenario guidance to give authors and reviewers
       Given the four baseline traces show both hosts received the heading instruction on both features
       And matched trials change only the ledger heading instruction by <edit> with the same review order and approval timing
       And the candidate traces on both hosts and both features confirm <delivery>
-      And both hosts preserve exact heading text and the feature path on the original feature and on a previously unseen child feature with outline titles
+      And both hosts preserve exact headings and the feature path on the original feature
+      And on a previously unseen child feature with outline titles the saved ledgers show <transfer>
       When the maintainer decides what wording to deliver
       Then the scorecard records <decision> for that single change and links the four host and feature comparisons
       And the source and both host copies deliver <wording>
 
       Examples:
-        | edit                 | decision | wording                    | delivery                                                       |
-        | shortening it        | shorten  | the tested shorter wording | each author received the shorter heading instruction           |
-        | removing it entirely | cut      | no heading instruction     | the heading instruction was absent from the delivered guidance |
+        | edit                 | decision | wording                    | delivery                                                       | transfer |
+        | shortening it        | shorten  | the tested shorter wording | each author received the shorter heading instruction           | both hosts preserved the exact outline titles and feature path |
+        | removing it entirely | cut      | no heading instruction     | the heading instruction was absent from the delivered guidance | both hosts preserved the exact outline titles and feature path |
+        | removing it entirely | keep, citing the changed Claude outline title | the full heading instruction | the heading instruction was absent from the delivered guidance | both hosts preserved the path but Claude changed an outline title that its baseline preserved |
 
     @rejection
     Scenario Outline: Leave an individual passage open when the evidence cannot isolate its effect
