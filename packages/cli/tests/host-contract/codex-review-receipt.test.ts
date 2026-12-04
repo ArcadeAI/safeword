@@ -1306,6 +1306,18 @@ it.each([
   );
 });
 
+it('correlates a review after cd to the exact literal project directory', () => {
+  const c = boundReview(shell => shell.replace('cd "$PROJECT_DIR"', 'cd /owned/project'));
+  expect(correlatedReview(c.turn, runtime, c.status, '/owned/project').callId).toBe('call-control');
+});
+
+it('rejects a literal cd to a sibling with the same project name prefix', () => {
+  const c = boundReview(shell => shell.replace('cd "$PROJECT_DIR"', 'cd /owned/project-other'));
+  expect(() => correlatedReview(c.turn, runtime, c.status, '/owned/project')).toThrow(
+    'HOST_CONTRACT_PROOF_UNAVAILABLE',
+  );
+});
+
 it('correlates a synthetic current literal PROJECT_DIR binding', () => {
   const c = control();
   commandControl(c, `PROJECT_DIR='/owned/project'; ${c.shell}`);

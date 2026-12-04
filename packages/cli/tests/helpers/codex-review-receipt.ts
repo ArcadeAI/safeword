@@ -76,7 +76,7 @@ export function correlatedReview(
     const shell = nativeShellCommand(command);
     assert.ok(shell, unavailable);
     const literal = literalProjectStatus(shell, runtime, project);
-    const needsCwd = literal || observedCwdRequired(shell);
+    const needsCwd = literal || observedCwdRequired(shell, project);
     if (needsCwd) assert.ok(project, unavailable);
     const callId = correlatedCall(turn, shell, event.item.aggregated_output ?? '', {
       workdir: needsCwd ? project : undefined,
@@ -267,12 +267,18 @@ function toolInput(entry: NativeTurn['entries'][number]): string | undefined {
   return typeof input === 'string' ? input : undefined;
 }
 
-function observedCwdRequired(shell: string): boolean {
+function literalProjectCd(command: string | undefined, project?: string): boolean {
+  return project !== undefined && /^\/[\w./-]+$/u.test(project) && command === `cd ${project}`;
+}
+
+function observedCwdRequired(shell: string, project?: string): boolean {
   const segments = parseShellCommandList(shell);
   const recipe = reviewInvocation(segments.at(-1)?.command ?? '');
   return (
     preparationCwdRequired(segments) ||
-    segments.some(part => part.command === 'PROJECT_DIR="$PWD"') ||
+    segments.some(
+      part => part.command === 'PROJECT_DIR="$PWD"' || literalProjectCd(part.command, project),
+    ) ||
     recipe?.latestStatus === true ||
     boundRunCwd(recipe?.boundCwd, shell) ||
     recipe?.boundFiles === true
@@ -407,7 +413,8 @@ function currentReviewBindings(
   // The final status does not prove that an earlier child succeeded.
   const hasEarlyCd = normalizeEarlyCd(segments, runtime, project, options);
   if (hasEarlyCd === undefined) return false;
-  const cd = segments.at(-1)?.command === 'cd "$PROJECT_DIR"';
+  const finalBinding = segments.at(-1)?.command;
+  const cd = finalBinding === 'cd "$PROJECT_DIR"' || literalProjectCd(finalBinding, project);
   if (cd && segments.pop()?.operatorAfter !== '&&') return false;
   const preparations = segments.map((_part, index) => preparationClass(segments, index));
   if (!preparationOperators(segments, preparations, options.completedZero)) return false;
