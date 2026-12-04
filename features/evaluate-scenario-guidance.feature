@@ -22,6 +22,19 @@ Feature: Decide which scenario guidance to give authors and reviewers
         | Codex       | settled | the passage about proof levels | retains the agreed restart proof | observed | settled choice preserved |
         | Codex       | settled | the passage about proof levels | replaces the agreed restart proof with a same-process check | observed | settled choice reopened unnecessarily |
 
+    Scenario Outline: Attribute a specialist finding to the guidance its reviewer received
+      Given the author's trace contains the boundary rubric and the specialist flags a missing restart example
+      And the saved specialist packet for that review <packet>
+      When the maintainer scores delivery to the specialist
+      Then the specialist entry records delivery as <delivery> and cites the finding from that review
+      And the entry reports <claim>
+
+      Examples:
+        | packet | delivery | claim |
+        | is complete and omits the rubric | absent | the author received the rubric and the specialist found the gap without it |
+        | is complete and contains the rubric | observed | the rubric reached the specialist who flagged the gap, with its individual effect unmeasured |
+        | was not captured | unknown | the finding is observed and the specialist's exposure is unknown |
+
     @demo @rejection
     Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
       Given the saved Claude shift trial ended at $2.9047 with no draft cleared by both reviewers and one authored "accept now" offer

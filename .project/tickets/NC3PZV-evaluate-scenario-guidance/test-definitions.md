@@ -10,6 +10,12 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Attribute a specialist finding to the guidance its reviewer received
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
 
 - [ ] RED

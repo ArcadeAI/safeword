@@ -9,3 +9,5 @@
 | Interrupted or repeated trial | A budget cutoff can preserve a draft while later review or signoff remains unobserved. A fresh or resumed trial can produce different evidence. | Keep the original outcome and costs. Identify the input, revision and new observation before changing the recommendation. |
 
 The measurement ends at scenario acceptance. Later BDD phases, reviewer ordering and changes to approval timing belong outside this comparison.
+
+The lower-level receipt check varies host, recipient and evidence source. Match a returned passage, an injected prompt or a complete reviewer packet to the actual recipient and revision. A complete capture that omits the passage establishes absence. A missing capture leaves delivery unknown. Check both open and settled proof choices on both hosts, including a settled choice reopened after delivery. Keep each repeated trial's cost and result under its original input and revision so a later success preserves the earlier cutoff.
