@@ -69,14 +69,19 @@ class ScenarioAgent(IntakeAgent):
             raise ValueError("Checkpoint belongs to another ticket")
         cleared = bool(snapshot["approval"]) and not snapshot["changed"]
         order = self.env.get("SCENARIO_REVIEW_ORDER")
-        if order and cleared:
-            ids = snapshot["approval"].get("ordered_reviews", [])
-            cleared = len(ids) == 2 and not excluded.intersection(ids)
-        elif cleared and plan != spec.read_bytes():
-            receipt = snapshot["approval"]
+        if cleared and plan != spec.read_bytes():
             records = snapshot.get("amended_contract_reviews", {})
             current = {k: v for k, v in records.items() if k not in excluded}
-            cleared = amended_reviews_cleared(receipt, current, self.host, self.bundle)
+            setting = self.bundle / "review-policy.json"
+            policy = order or (
+                document(setting)["policy"] if setting.exists() else None
+            )
+            cleared = amended_reviews_cleared(
+                snapshot, current, self.host, policy, plan
+            )
+        elif order and cleared:
+            ids = snapshot["approval"].get("ordered_reviews", [])
+            cleared = len(ids) == 2 and not excluded.intersection(ids)
         action, reply = await route(
             directory,
             step,

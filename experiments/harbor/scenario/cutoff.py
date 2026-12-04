@@ -214,15 +214,28 @@ def capture_general_witness(receipt, ticket, runtime):
     return {**receipt, "verified_review_features": witnesses}
 
 
-def amended_review_evidence(receipt):
+def amended_review_evidence(receipt, ticket):
     if not receipt or not (LOG / "scenario-amendment.json").exists():
         return {}
+    spec = ticket.with_name("spec.md")
+    spec_digest = hashlib.sha256(spec.read_bytes()).hexdigest()
+    # Only these reviews passed a native currency check for this checkpoint.
+    verified = {receipt["id"], *receipt.get("verified_review_features", {})}
+    reviewed_specs = {}
     records = {}
     for path in Path(".safeword/state/reviews").glob("*.json"):
         record = json.loads(path.read_text())
         if path.stem != receipt["id"] and record.get("kind") != "quality-review":
             continue
         data = (record.get("result") or {}).get("data") or {}
+        if path.stem in verified and (
+            str(spec) in record.get("targets", []) + record.get("context", [])
+            or any(
+                d.get("path") == str(spec)
+                for d in (record.get("review_identity") or {}).get("dependencies", [])
+            )
+        ):
+            reviewed_specs[path.stem] = spec_digest
         # The host needs review identity and timing, never the full reviewer output.
         records[path.stem] = {
             key: record[key]
@@ -233,6 +246,7 @@ def amended_review_evidence(receipt):
                 "started_at",
                 "updated_at",
                 "targets",
+                "context",
                 "review_identity",
             )
             if key in record
@@ -251,7 +265,7 @@ def amended_review_evidence(receipt):
                 if key in data
             }
         }
-    return {"amended_contract_reviews": records}
+    return {"amended_contract_reviews": records, "reviewed_specs": reviewed_specs}
 
 
 def main():
@@ -331,7 +345,7 @@ def main():
                     "phase": phase,
                     "approval": receipt,
                     "changed": changes,
-                    **amended_review_evidence(receipt),
+                    **amended_review_evidence(receipt, ticket),
                     "observed_at_epoch_ns": time.time_ns(),
                 }
             )
