@@ -1,10 +1,10 @@
 # Shared-base integration verification
 
-The delivered code and frozen experiment records are at `2928c34a2`. The integration task adds its ticket and this report. Git ancestry checks confirmed that the reviewed branch contains main at `aa9b697d5` and the published shared base at `d27049564`. The [integration PR](https://github.com/ArcadeAI/safeword/pull/8883) carries the checks for each pushed head.
+The scenario implementation and frozen experiment records are at `2928c34a2`. The integration task adds its ticket, this report and a documentation-site dependency repair at `af41139b6`. Git ancestry checks confirmed that the reviewed branch contains main at `aa9b697d5` and the published shared base at `d27049564`. The [integration PR](https://github.com/ArcadeAI/safeword/pull/8883) carries the checks for each pushed head.
 
 ## Verify Checklist
 
-**Test Suite:** ✓ 202/202 focused CLI tests passed locally, plus 44 Harbor scenario tests and seven spend-meter tests. Both full Node test jobs passed on the delivered code. [CI run](https://github.com/ArcadeAI/safeword/actions/runs/47022095732)
+**Test Suite:** ✓ 202/202 focused CLI tests passed locally, plus 44 Harbor scenario tests and seven spend-meter tests. The build, full Node 22 and 24 suites, acceptance lane and lint results below were observed at `2928c34a2`, before the website dependency repair. The [PR checks](https://github.com/ArcadeAI/safeword/pull/8883/checks) track the final head. [Earlier CI run](https://github.com/ArcadeAI/safeword/actions/runs/47022095732)
 
 **Gherkin:** ✅ The Node 24 acceptance lane passed. The proof mapping for the four acceptance scenarios also passed in the focused CLI run.
 
@@ -20,15 +20,17 @@ The delivered code and frozen experiment records are at `2928c34a2`. The integra
 
 **Refactor:** ✅ `6c2de8ab5` shared the phase-gate test setup and `b7c751402` consolidated Harbor review-status calls.
 
-**PR Scope:** ✅ The integration preserves both histories, resolves the shared sources and verifies the shipped handoff and its observer. The task adds only delivery records. Four independent reviews covered the authored patch. The earlier audit and review dispositions are linked from the PR.
+**PR Scope:** ✅ The integration preserves both histories, resolves the shared sources and verifies the shipped handoff and its observer. The additional website dependency repair restores a required CI check. Four independent reviews covered the earlier authored patch. The [PR review dispositions](https://github.com/ArcadeAI/safeword/pull/8883) record their findings.
 
-**Dep Drift:** ✅ The CI dependency audit passed. The Git-index architecture check reported healthy with no change. All five generated surfaces matched, as did 280 mirror pairs and 11 parity contracts.
+**Dep Drift:** The [dependency audit at c28aabd66](https://github.com/ArcadeAI/safeword/actions/runs/47347204442/job/145089901203) flagged the website's Mermaid dependency on DOMPurify 3.4.17. Main and all 24 open PR heads still selected affected versions. The existing root override now selects 3.5.0, within Mermaid's declared range. A frozen install succeeded, the unchanged high-severity audit passed across 1,159 packages and the documentation website built all nine pages. [Upstream advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j)
+
+The Git-index architecture check reported healthy with no change. All five generated surfaces matched, as did 280 mirror pairs and 11 parity contracts.
 
 **Parent Epic:** The [scenario approval epic](../4C04D5-review-scenarios-before-user-approval/ticket.md) tracks the remaining milestones. This standalone task closes the shared-base delivery.
 
 **Reconcile:** ✅ Both installed bundles were checked against the same acceptance and resume behavior.
 
-**Experience and surface evidence:** Fresh Claude Code and Codex CLI installs each displayed one request for a cleared revision, reopened without a second request, recorded one acceptance and allowed planning through the installed phase hook. These were real terminal clients with scripted reviews and replies. The [positive handoff scorecard and archived terminal captures](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#native-plugin-handoff-on-claude-and-codex) document the underlying replay. Both clients passed the repeat on the integrated code.
+**Experience and surface evidence:** On `c28aabd66`, fresh Claude Code and Codex CLI installs each displayed one request, reopened while the request was pending, accepted one chat reply, and reopened again after acceptance. Neither client asked again. Both installed phase hooks allowed planning. These were real terminal clients with scripted reviews and replies. The repeat produced local capture set `safeword-8883-merged-replay-hkebpr7y`. The [positive handoff scorecard and archived terminal captures](../../../experiments/harbor/scenario/csv-handoff-scorecard.md#native-plugin-handoff-on-claude-and-codex) document the original replay.
 
 **Evidence limits:** One of six held-review controls still displayed a free-form Codex signoff question. All six recorded zero decisions. The ordinary planning path requires current acceptance. The [M1 child evidence](../E3QJ69-withhold-premature-scenario-signoff/evidence.md#visible-terminal-outcomes) retains this open criterion.
 

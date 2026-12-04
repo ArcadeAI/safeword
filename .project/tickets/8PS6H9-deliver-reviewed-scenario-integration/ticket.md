@@ -2,10 +2,10 @@
 id: 8PS6H9
 slug: deliver-reviewed-scenario-integration
 type: task
-phase: verify
-status: in_progress
+phase: done
+status: done
 created: 2026-12-04T13:38:47.416Z
-last_modified: 2026-12-04T13:42:00.000Z
+last_modified: 2026-12-04T13:53:11.000Z
 ---
 
 # Give reviewers a verified integration of scenario approval
@@ -30,3 +30,4 @@ This task covers the shared base published for the [scenario approval epic](../4
 
 - 2026-12-04T13:38:47.416Z Opened the integration task.
 - 2026-12-04 Verified the published ancestry, installed clients, Harbor revision checks, derived files and index architecture. The [verification report](verify.md) records the results. The [M1 follow-up](../E3QJ69-withhold-premature-scenario-signoff/ticket.md) retains its open criterion for an early visible Codex question.
+- 2026-12-04 Reopened verification after the newly published DOMPurify advisory failed CI. Updated the existing website override, reran the dependency audit and built the website with the patched library.
