@@ -25,14 +25,18 @@ import {
   assertClaudeNativeContinuation,
   observeClaudeNativeContinuation,
 } from './claude-native-continuation.js';
-import { ClaudeNativeContractActor, type ClaudeNativeFixture } from './claude-native-contract.js';
+import {
+  ClaudeNativeContractActor,
+  type ClaudeNativeEvent,
+  type ClaudeNativeFixture,
+} from './claude-native-contract.js';
 import { assertMatchingTree } from './codex-plugin-package.js';
 import {
   type CanonicalCatalogueInputs,
   catalogueSkill,
   createCanonicalCatalogueInputs,
   hasLoadedRule,
-  observedCatalogueMarkers,
+  observedCatalogueMarker,
 } from './native-catalogue-probe.js';
 import {
   assertArchitectureObservation,
@@ -42,6 +46,37 @@ import {
   type PropagationArchitectureCase,
 } from './propagation-policy-case.js';
 import { generatePropagationPackage, installedPropagationPaths } from './propagation-source.js';
+
+export function observedClaudeCatalogueMarkers(
+  events: ClaudeNativeEvent[],
+  skillDirectory: string,
+  guideIds: ReadonlySet<string>,
+  helperIds: ReadonlySet<string>,
+) {
+  const userEvents = events.filter(event => event.type === 'user');
+  const skillBodies = userEvents
+    .filter(event => event.isSynthetic)
+    .flatMap(event => event.message?.content ?? [])
+    .filter(
+      part =>
+        part.type === 'text' &&
+        part.text?.startsWith(`Base directory for this skill: ${skillDirectory}\n`),
+    )
+    .map(part => part.text);
+  const results = userEvents
+    .flatMap(event => event.message?.content ?? [])
+    .filter(part => part.type === 'tool_result' && !part.is_error);
+  const output = (ids: ReadonlySet<string>) =>
+    results
+      .filter(part => part.tool_use_id && ids.has(part.tool_use_id))
+      .map(part => part.content)
+      .join('\n');
+  return {
+    workflowMarker: observedCatalogueMarker(skillBodies.join('\n'), 'WORKFLOW'),
+    guideMarker: observedCatalogueMarker(output(guideIds), 'GUIDE'),
+    helperMarker: observedCatalogueMarker(output(helperIds), 'HELPER'),
+  };
+}
 
 /** Retain the registered native package and project across canonical revisions. */
 export class ClaudeNativeCatalogueActor {
@@ -639,22 +674,18 @@ export class ClaudeNativeCatalogueActor {
       catalogueSkill(inputs),
       'HOST_CONTRACT_GUIDE.md',
     );
-    assert.ok(
-      calls.some(
-        call =>
-          call.name === 'Read' &&
-          call.input?.file_path &&
-          realpathSync(call.input.file_path) === realpathSync(guide),
-      ),
-      'NATIVE_CLAUDE_CATALOGUE_MISSING: packaged guide was not read',
+    const guideIds = new Set(
+      calls
+        .filter(
+          call =>
+            call.name === 'Read' &&
+            call.input?.file_path &&
+            realpathSync(call.input.file_path) === realpathSync(guide),
+        )
+        .flatMap(call => call.id ?? []),
     );
+    assert.ok(guideIds.size, 'NATIVE_CLAUDE_CATALOGUE_MISSING: packaged guide was not read');
     const raw = readFileSync(nodePath.join(actor.directory, `${capture}-events.jsonl`), 'utf8');
-    const turnOutput = JSON.stringify(events);
-    for (const marker of [inputs.workflowMarker, inputs.guideMarker, inputs.helperMarker])
-      assert.ok(
-        turnOutput.includes(marker),
-        'NATIVE_CLAUDE_CATALOGUE_MISSING: canonical marker not observed',
-      );
     const result = JSON.parse(readFileSync(receipt, 'utf8')) as { marker: string; origin: string };
     assert.equal(result.marker, inputs.helperMarker, 'NATIVE_HELPER_ORIGIN_MISMATCH');
     assert.equal(
@@ -662,30 +693,35 @@ export class ClaudeNativeCatalogueActor {
       realpathSync(helper),
       'NATIVE_HELPER_ORIGIN_MISMATCH',
     );
-    const helperCall = calls.find(
-      call => call.name === 'Bash' && call.input?.command?.includes(helper),
+    const helperIds = new Set(
+      calls
+        .filter(call => call.name === 'Bash' && call.input?.command?.includes(helper))
+        .flatMap(call => call.id ?? []),
     );
     assert.ok(
-      helperCall?.id,
+      helperIds.size,
       'NATIVE_HELPER_ORIGIN_MISMATCH: native Bash did not invoke the packaged helper',
     );
-    const toolOutput = events
-      .flatMap(event => (event.type === 'user' ? (event.message?.content ?? []) : []))
-      .filter(
-        content =>
-          content.type === 'tool_result' &&
-          !content.is_error &&
-          content.tool_use_id === helperCall.id,
-      );
-    assert.ok(
-      toolOutput.some(content => content.content?.includes(inputs.helperMarker)),
-      'NATIVE_HELPER_ORIGIN_MISMATCH: helper output did not reach the native host',
+    const markers = observedClaudeCatalogueMarkers(
+      events,
+      nodePath.dirname(guide),
+      guideIds,
+      helperIds,
+    );
+    assert.deepEqual(
+      markers,
+      {
+        workflowMarker: inputs.workflowMarker,
+        guideMarker: inputs.guideMarker,
+        helperMarker: inputs.helperMarker,
+      },
+      'NATIVE_CLAUDE_CATALOGUE_MISSING: canonical marker not observed',
     );
     return {
       delivery: 'native',
       installation: JSON.stringify([this.fixture.runtimePath, actor.project]),
       raw,
-      markers: observedCatalogueMarkers(turnOutput),
+      markers,
     };
   }
 

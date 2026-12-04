@@ -50,6 +50,7 @@ function sessionArguments(sessionId?: string, resume = false): string[] {
 }
 
 export interface ClaudeNativeEvent {
+  isSynthetic?: boolean;
   type: string;
   subtype?: string;
   session_id?: string;
