@@ -35,18 +35,19 @@ Feature: Decide which scenario guidance to give authors and reviewers
   Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
     Scenario Outline: Reconcile inventory entries and proposed source edits with their evidence
-      Given both hosts deliver the owner's accepted wording and the scorecard already covers the other in-scope sections
+      Given the comparison starts from the owner's accepted wording and the scorecard already covers the other in-scope sections
       And the inventory, source diff and scorecard show <gap>
       When the maintainer reconciles the scorecard with the inventory and draft PR
       Then the report records <status> and identifies <outstanding>
-      And both hosts retain the accepted wording
+      And both hosts deliver the wording supported by each decision, retaining the owner's baseline for pending trials
 
       Examples:
         | gap                                                                                                                    | status                                 | outstanding                                                                                                                 |
         | the recovery instruction has no entry and neither run reached exhaustion                                               | incomplete                             | test again: observe reviewer receipt and recovery after exhaustion on both hosts and ordinary completion without exhaustion |
         | the recovery entry names its reviewer, exhaustion trigger, action and missing two-host evidence                        | inventory covered with a pending trial | the named recovery comparison, with no missing entry                                                                        |
         | a section has a keep entry but the PR introduces owner-requested wording whose only citation covers the old text       | incomplete                             | test again: compare this wording on both hosts and on a new feature needing the change                                      |
-        | every source edit links its own matched two-host comparison and relevant unseen feature and every section has an entry | complete                               | no unmatched edit or section                                                                                                |
+        | an unchanged section is marked keep but its citation names the guide and both runs skipped the passage | incomplete | test again: observe its contribution when the passage reaches each author or a regression when it is removed |
+        | each section cites evidence supporting its decision and each edit passes its own matched two-host comparison and relevant unseen feature | complete | no unsupported decision or unmatched edit |
 
     Scenario Outline: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
       Given matched equipment drafts catch a spaces-only borrower on both hosts with the full rubric and only on Codex with the shorter rubric
