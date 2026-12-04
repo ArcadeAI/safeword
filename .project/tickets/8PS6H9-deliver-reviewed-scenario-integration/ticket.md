@@ -2,8 +2,8 @@
 id: 8PS6H9
 slug: deliver-reviewed-scenario-integration
 type: task
-phase: done
-status: done
+phase: verify
+status: in_progress
 created: 2026-12-04T13:38:47.416Z
 last_modified: 2026-12-04T13:42:00.000Z
 ---
@@ -22,6 +22,7 @@ This task covers the shared base published for the [scenario approval epic](../4
 - The shipped Claude Code and Codex plugins each ask once for a cleared revision, record one chat acceptance and resume without asking again. The ordinary planning transition requires a current acceptance.
 - Harbor distinguishes earlier review from clearance of the final revision. The PR discloses the remaining early Codex question observed in the held-review control.
 - The reviewer can find the tests, installed-client results, review findings and limitations for the shared base.
+- The required dependency audit passes with its configured checks intact, and the documentation website builds with the resolved Mermaid dependency.
 
 ## Work Log
 
