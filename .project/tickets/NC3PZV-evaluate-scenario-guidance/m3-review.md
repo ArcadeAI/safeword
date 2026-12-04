@@ -61,4 +61,8 @@ The installed main-branch hook requires general review to exit Define Behavior. 
 
 - Review `a3eabcb7-ef33-44d7-b9ad-5ea59ed73947` identified an irrelevant transfer test. A new feature with ordinary headings cannot establish that deleting guidance for outline titles is safe. The added example retains the full instruction and names the missing child-feature comparison.
 
-The approved Rules and scope are unchanged. The last standalone verdict requested changes. Its final repair still needs independent review in the formal gate. The local Codex marketplace tracks main, and the [shared-base PR](https://github.com/ArcadeAI/safeword/pull/8883) contains the changed gate. Formal review and owner acceptance remain open.
+The [shared-base PR](https://github.com/ArcadeAI/safeword/pull/8883) merged and this ticket entered formal scenario review using Safeword 2.0.1.
+
+The specialist approved the first formal draft (`60d4e047-15ae-4a77-be96-0aff47c77cef`). The general reviewer found that an unchanged passage could earn “keep” from its filename alone (`17dde874-26a8-408c-95d1-4236db98fea0`). The reconciliation example now rejects this case and requires the citations and host wording to support each decision.
+
+The next specialist review found that a scorer could label every settled proof choice as preserved (`2a2fcecd-b9b7-42dc-beef-f2cf3e1ec310`). The revised example holds host, proof state and delivered passage fixed. Replacing the agreed restart test with a same-process check must record that the settled choice was reopened unnecessarily. These repairs affect the reconciliation and proof-choice examples under the existing Rules.

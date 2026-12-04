@@ -20,6 +20,7 @@ Feature: Decide which scenario guidance to give authors and reviewers
         | Codex       | open    | the passage about proof levels | proposes a real process restart  | observed | restart proof proposed   |
         | Claude Code | open    | the passage about proof levels | proposes a same-process check    | observed | restart proof missing    |
         | Codex       | settled | the passage about proof levels | retains the agreed restart proof | observed | settled choice preserved |
+        | Codex       | settled | the passage about proof levels | replaces the agreed restart proof with a same-process check | observed | settled choice reopened unnecessarily |
 
     @demo @rejection
     Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
