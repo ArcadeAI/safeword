@@ -13,7 +13,7 @@ const bddSkillCopies = [
 describe('executable feature-source TDD documentation (ZA0JQR)', () => {
   it.each(bddSkillCopies)('%s explains how feature scenarios become executable', skillDirectory => {
     const tdd = readFileSync(nodePath.join(skillDirectory, 'TDD.md'), 'utf8');
-    const scenarios = readFileSync(nodePath.join(skillDirectory, 'SCENARIOS.md'), 'utf8');
+    const scenarios = readFileSync(nodePath.join(skillDirectory, 'SCENARIO_GATE.md'), 'utf8');
 
     expect(tdd).toContain('Cucumber step definitions');
     expect(tdd).toContain('test:bdd');

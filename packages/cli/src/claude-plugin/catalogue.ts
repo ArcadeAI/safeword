@@ -115,6 +115,10 @@ function adaptClaudeSkill(content: string): string {
   // /quality-review), which Claude resolves within the active plugin catalogue.
   const adapted = stripTrailingWhitespace(
     adaptWorkflowReference(content)
+      .replaceAll(
+        '`safeword ticket split ',
+        () => '`bun "${CLAUDE_PLUGIN_ROOT}/runtime/cli.js" ticket split ',
+      )
       .replaceAll('`/verify`', '`/safeword:verify`')
       .replaceAll('`/retro-filer`', '`/safeword:retro-filer`')
       .replaceAll(

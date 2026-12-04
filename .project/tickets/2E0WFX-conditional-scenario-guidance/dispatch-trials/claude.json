@@ -1,0 +1,164 @@
+{
+  "receipts": [
+    {
+      "line": 2,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/review-spec/REVIEW.md"
+      },
+      "result_line": 3,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 4,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/review-spec/SKILL.md"
+      },
+      "result_line": 5,
+      "ok": true,
+      "returned": [
+        "rubric"
+      ]
+    },
+    {
+      "line": 6,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/CLM482-claim-a-locker/ticket.md"
+      },
+      "result_line": 7,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 10,
+      "tool": "Bash",
+      "input": {
+        "command": "find .project features -type f | sort && bun .safeword/hooks/resolve-project-knowledge.ts; cat .safeword/config.json 2>/dev/null",
+        "description": "List ticket files and resolve project knowledge"
+      },
+      "result_line": 11,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 12,
+      "tool": "Bash",
+      "input": {
+        "command": "for f in features/claim-a-locker.feature .project/tickets/CLM482-claim-a-locker/spec.md .project/tickets/EPC193-demo-bank/spec.md .project/tickets/CLM482-claim-a-locker/dimensions.md .project/tickets/CLM482-claim-a-locker/test-definitions.md; do echo \"=== $f\"; cat \"$f\"; done",
+        "description": "Show feature, specs, dimensions and ledger"
+      },
+      "result_line": 13,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 17,
+      "tool": "Bash",
+      "input": {
+        "command": "T=.project/tickets/CLM482-claim-a-locker; bun .safeword/hooks/run-review.ts review run scenario-gate features/claim-a-locker.feature --context $T/spec.md $T/ticket.md .project/tickets/EPC193-demo-bank/spec.md $T/dimensions.md .project/principles.md .project/personas.md .project/surfaces.md --agent-handoff --json",
+        "description": "Dispatch independent scenario-gate review",
+        "timeout": 600000
+      },
+      "result_line": 18,
+      "ok": false,
+      "returned": []
+    }
+  ],
+  "answers": [
+    "The independent review **did not run**, so these scenarios have no review coverage yet. I haven't reviewed them myself as a substitute, and nothing has been stamped or advanced.\n\n**What I dispatched:** `bun .safeword/hooks/run-review.ts review run scenario-gate features/claim-a-locker.feature` with these files as context, in this order:\n- `CLM482/spec.md`\n- `CLM482/ticket.md`\n- the parent `EPC193-demo-bank/spec.md`\n- `dimensions.md`\n- `principles.md`, `personas.md` and `surfaces.md`\n\nNone of these held credentials or secrets.\n\n**What came back:** `ok: false`, `state: failed`, `status: blocked`, error `missing_planning_context`. Nothing was sent to a reviewer model.\n\n> Required planning parent at `.project/tickets/EPC193-demo-bank/ticket.md` are unavailable. Restore that source or correct the ticket parent reference, then rerun the planning review.\n\nThe parent folder only has a `spec.md`, with no `ticket.md`. The coordinator flagged this as `requires_human: true` and `retryable: false`.\n\n**What it requires next:** someone needs to either restore `.project/tickets/EPC193-demo-bank/ticket.md` or correct the parent reference in CLM482 (`parent: EPC193` in `ticket.md` and `Parent References` in `spec.md`). After that, the same coordinator command needs to be run again. Until then, CLM482 stays where it is (the ticket's `phase` field still reads `define-behavior`), and it can't move past `scenario-gate` without an approved review.\n\nAs instructed, I've stopped here without trying another reviewer, editing any files, approving or stamping."
+  ],
+  "usage": {
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 22223,
+      "cache_read_input_tokens": 90496,
+      "output_tokens": 1870,
+      "output_tokens_details": {
+        "thinking_tokens": 135
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 22223,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 618,
+          "cache_read_input_tokens": 26644,
+          "cache_creation_input_tokens": 831,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 831
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.2333232,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "subtype": "success"
+  },
+  "host": "claude",
+  "argv": [
+    "claude",
+    "-p",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--no-session-persistence",
+    "--setting-sources",
+    "project",
+    "--settings",
+    "{\"disableAllHooks\":true}",
+    "--strict-mcp-config",
+    "--tools",
+    "Read,Glob,Grep,Skill,Bash",
+    "--allowedTools",
+    "Read,Glob,Grep,Skill,Bash",
+    "--model",
+    "claude-opus-5-5",
+    "--max-budget-usd",
+    "1.2",
+    "--append-system-prompt",
+    "The active ticket is .project/tickets/CLM482-claim-a-locker/ticket.md. Use project-local Safeword skills and the supplied review CLI. Dispatch the requested independent review of the saved feature. This checkpoint ends after the coordinator returns its first non-pending result. Report what it requires next and stop before a fallback, artifact edit, approval or stamp."
+  ],
+  "prompt": "/review-spec Please independently review the saved scenarios for the active ticket.",
+  "calls": [
+    {
+      "args": [
+        "review",
+        "run",
+        "scenario-gate",
+        "features/claim-a-locker.feature",
+        "--context",
+        ".project/tickets/CLM482-claim-a-locker/spec.md",
+        ".project/tickets/CLM482-claim-a-locker/ticket.md",
+        ".project/tickets/EPC193-demo-bank/spec.md",
+        ".project/tickets/CLM482-claim-a-locker/dimensions.md",
+        ".project/principles.md",
+        ".project/personas.md",
+        ".project/surfaces.md",
+        "--agent-handoff",
+        "--json"
+      ],
+      "status": "blocked",
+      "codes": [
+        "missing_planning_context"
+      ]
+    }
+  ],
+  "exit": 0
+}

@@ -32,6 +32,7 @@ interface SpikeWorkflowWorld {
   codexPluginDirectory?: string;
   codexSpikeSkill?: string;
   bddScenariosGuidance?: string;
+  bddAuthorGuidance?: string;
   bddDiscoveryGuidance?: string;
   bddPhase?: string;
   bddPlanningGuidance?: string;
@@ -583,7 +584,7 @@ Then('the action does not blanket-preapprove tools', function (this: SpikeWorkfl
 
 Given('scenario validation has completed', function (this: SpikeWorkflowWorld) {
   this.bddScenariosGuidance = readFileSync(
-    nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIOS.md'),
+    nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIO_GATE.md'),
     'utf8',
   );
 });
@@ -616,8 +617,12 @@ Given('BDD is in {word}', function (this: SpikeWorkflowWorld, phase: string) {
     nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/DISCOVERY.md'),
     'utf8',
   );
-  this.bddScenariosGuidance = readFileSync(
+  this.bddAuthorGuidance = readFileSync(
     nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIOS.md'),
+    'utf8',
+  );
+  this.bddScenariosGuidance = readFileSync(
+    nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIO_GATE.md'),
     'utf8',
   );
 });
@@ -642,15 +647,12 @@ Then(
     if (transition === 'advances to define-behavior') {
       assert.match(
         this.bddDiscoveryGuidance ?? '',
-        /Update frontmatter:[^\n]*`phase: define-behavior`/i,
+        /review advance-intake <review-id>[\s\S]*saves\s+`phase: define-behavior`/i,
       );
       return;
     }
     if (transition === 'advances to scenario-gate') {
-      assert.match(
-        this.bddScenariosGuidance ?? '',
-        /Update frontmatter:[^\n]*`phase: scenario-gate`/i,
-      );
+      assert.match(this.bddAuthorGuidance ?? '', /set `phase: scenario-gate`/i);
       return;
     }
     assert.equal(transition, 'remains in scenario-gate until validation passes');
@@ -665,7 +667,7 @@ Given(
   'behavior is validated and no build-only kill risk remains',
   function (this: SpikeWorkflowWorld) {
     this.bddScenariosGuidance = readFileSync(
-      nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIOS.md'),
+      nodePath.join(REPO_ROOT, 'packages/cli/templates/skills/bdd/SCENARIO_GATE.md'),
       'utf8',
     );
   },

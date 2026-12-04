@@ -63,7 +63,7 @@
     },
     {
       "path": "resources/guides/planning-guide.md",
-      "sha256": "1265e28a4be510ec4d94378dea8f5a8bd977aa7ccadeaa6731cdc048a43c9364"
+      "sha256": "18c09a0349612996e31d347aaa913ee07290d0abafc7896fd1e053c558557c3d"
     },
     {
       "path": "resources/guides/release-recovery-guide.md",
@@ -95,7 +95,7 @@
     },
     {
       "path": "resources/SAFEWORD.md",
-      "sha256": "73e3ea8016469dacc64a8599dbe209bd6e8105dd728de86b0eed616a5c80d893"
+      "sha256": "8872f73730c3c489c96e318840a8e1a6b712aeba476341bfef312725305ba0ae"
     },
     {
       "path": "resources/scripts/bisect-test-pollution.sh",
@@ -139,7 +139,7 @@
     },
     {
       "path": "resources/templates/test-definitions-feature.md",
-      "sha256": "ac6ae2b236a21ba4b1decbe9753700a071cf7382c060166e6945724435401b7c"
+      "sha256": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111"
     },
     {
       "path": "resources/templates/ticket-template.md",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "009f78315cbf0e4216231b962c20c5b1cdbb3af0a1ad41b4682ab00d1ebc88e8"
+      "sha256": "dff60cc2fd967ab1a5a39f6580be81db941fe294ad2f4a0ff3187f1fde7aa5d9"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "58bd55a5911ded8b81d99a5e4777c2d00144e8764d68133d1dca12ba22fcedca"
+      "sha256": "15b6baab5983e8e724a01e04978c88f910851ea9fa7f7e7d099cbb756d101862"
     },
     {
       "path": "runtime/event-groups.json",
@@ -359,7 +359,7 @@
     },
     {
       "path": "runtime/hooks/lib/quality.ts",
-      "sha256": "484fe276b0cfd095c9fed4f4d5ae63efdd95f9dc7f5848ba19467175cebe2fe9"
+      "sha256": "7b6e3e3afa204140c7e0e032c43f2ddb8dfb0ade1b0d74a258d37ac715b50064"
     },
     {
       "path": "runtime/hooks/lib/re-entry.ts",
@@ -675,17 +675,21 @@
       "sha256": "f3575bc1573d498b0d21927ae2c9229bbc72926fe7f56aa06194cac32d73d8e1"
     },
     {
+      "path": "skills/bdd/SCENARIO_GATE.md",
+      "sha256": "37637e13c51221de56ae9757fabf8a027e6c867faf8a85cf4c9d19ee6a918d7d"
+    },
+    {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
+      "sha256": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd"
     },
     {
       "path": "skills/bdd/SKILL.md",
-      "sha256": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
-      "skill_sha256": "e3e3fff9f58db18ecc4c9b96a2c108e66d588874925af5032f9223a3b352b701"
+      "sha256": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
+      "skill_sha256": "6304248bd292f67975871620e30dd4d7280d36ad1671f55db862edc3390addd8"
     },
     {
       "path": "skills/bdd/SPLITTING.md",
-      "sha256": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708"
+      "sha256": "1cb9cd8633bea4d88fda7c8507e82e6777c44a2b85748260267cbc6d66e2963f"
     },
     {
       "path": "skills/bdd/TDD.md",
@@ -775,9 +779,13 @@
       "skill_sha256": "7ca4e4b996f4c5a326b1c92f60768fc476b0fb6d09694e7221b9b4bf0a60e67d"
     },
     {
+      "path": "skills/review-spec/REVIEW.md",
+      "sha256": "17632d8d8c460318d64acdc695ff0d9d4fb2d52a5343d0118c1c246eeed05d40"
+    },
+    {
       "path": "skills/review-spec/SKILL.md",
-      "sha256": "e030a439a52dc516c64185d0db5e707d5eca3c826e46499448a02599545a5ca4",
-      "skill_sha256": "80daccb70dc6fcf65bebee14bc70dec8e28dc48847adfb09598e4a1aa07173d7"
+      "sha256": "52884b7d65b826cd80d528a01eea3deadcaed4c09ad6c75ee3cab6075d405d3d",
+      "skill_sha256": "d45315db3886566b3ce172f16f97785c2fc3016721df4fc7b0d24fdb68f00e62"
     },
     {
       "path": "skills/self-review/SKILL.md",
@@ -883,7 +891,7 @@
     },
     {
       "path": "templates/commands/review-spec.md",
-      "sha256": "424357ba49721ba858ac19a238269e505ea406a83f0f4bad040967093c92cf29"
+      "sha256": "7a52377d7ad0be1bb477213d34b3bcd608456f8de6e7e6ea75fa1308075dcadf"
     },
     {
       "path": "templates/commands/self-review.md",
@@ -939,7 +947,7 @@
     },
     {
       "path": "templates/cursor/rules/bdd-scenarios.mdc",
-      "sha256": "5a4aca7019436f33b273e4ac49d6338405dd1c18397cb963c32ed22f8b410fb7"
+      "sha256": "ae11756988357e31f5c38477a55506d05cd7468818d71b363940134592978bed"
     },
     {
       "path": "templates/cursor/rules/bdd-splitting.mdc",
@@ -1039,7 +1047,7 @@
     },
     {
       "path": "templates/doc-templates/test-definitions-feature.md",
-      "sha256": "ac6ae2b236a21ba4b1decbe9753700a071cf7382c060166e6945724435401b7c"
+      "sha256": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111"
     },
     {
       "path": "templates/doc-templates/ticket-template.md",
@@ -1099,7 +1107,7 @@
     },
     {
       "path": "templates/guides/planning-guide.md",
-      "sha256": "27ee51ee2f2512bd322c4da9316bbe1d3cd5ff301fb6993ef67c0f68833cb0d1"
+      "sha256": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891"
     },
     {
       "path": "templates/guides/release-recovery-guide.md",
@@ -1367,7 +1375,7 @@
     },
     {
       "path": "templates/hooks/lib/quality.ts",
-      "sha256": "484fe276b0cfd095c9fed4f4d5ae63efdd95f9dc7f5848ba19467175cebe2fe9"
+      "sha256": "7b6e3e3afa204140c7e0e032c43f2ddb8dfb0ade1b0d74a258d37ac715b50064"
     },
     {
       "path": "templates/hooks/lib/re-entry.ts",
@@ -1675,7 +1683,7 @@
     },
     {
       "path": "templates/SAFEWORD.md",
-      "sha256": "f4ff43592e3b3a74c03ebcc684eaf99b9c04489c74610fa1bd5f1b5b107d9318"
+      "sha256": "eb3232f02c324e2748bd73ef0052e29eaebe03099eaf6fdabd657656e427f3f7"
     },
     {
       "path": "templates/scripts/bisect-test-pollution.sh",
@@ -1714,16 +1722,20 @@
       "sha256": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b"
     },
     {
+      "path": "templates/skills/bdd/SCENARIO_GATE.md",
+      "sha256": "37637e13c51221de56ae9757fabf8a027e6c867faf8a85cf4c9d19ee6a918d7d"
+    },
+    {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
+      "sha256": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",
-      "sha256": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68"
+      "sha256": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
     },
     {
       "path": "templates/skills/bdd/SPLITTING.md",
-      "sha256": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708"
+      "sha256": "48f367dda86acfd1c287319336f7b80733889b002d4f9b2c5e175871bd96de78"
     },
     {
       "path": "templates/skills/bdd/TDD.md",
@@ -1798,8 +1810,12 @@
       "sha256": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb"
     },
     {
+      "path": "templates/skills/review-spec/REVIEW.md",
+      "sha256": "2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd"
+    },
+    {
       "path": "templates/skills/review-spec/SKILL.md",
-      "sha256": "a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006"
+      "sha256": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df"
     },
     {
       "path": "templates/skills/self-review/SKILL.md",

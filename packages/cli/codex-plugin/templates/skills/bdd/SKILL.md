@@ -35,13 +35,13 @@ phase: implement # intake | define-behavior | scenario-gate | plan-implementatio
 ---
 ```
 
-**Phase meanings:**
+**Open the file for the current saved phase.** Read the next phase file after updating the ticket.
 
 | Phase                 | What happens                    | Details                                          |
 | --------------------- | ------------------------------- | ------------------------------------------------ |
 | `intake`              | Context check, discovery        | [DISCOVERY.md](DISCOVERY.md)                     |
 | `define-behavior`     | Writing Given/When/Then         | [SCENARIOS.md](SCENARIOS.md)                     |
-| `scenario-gate`       | Validating scenarios            | [SCENARIOS.md](SCENARIOS.md)                     |
+| `scenario-gate`       | Validating scenarios            | [SCENARIO_GATE.md](SCENARIO_GATE.md)             |
 | `plan-implementation` | Implementation design record    | [PLAN_IMPLEMENTATION.md](PLAN_IMPLEMENTATION.md) |
 | `plan-execution`      | Startable work and proof order  | [PLAN_EXECUTION.md](PLAN_EXECUTION.md)           |
 | `implement`           | Outside-in TDD                  | [TDD.md](TDD.md)                                 |
@@ -61,7 +61,7 @@ phase: implement # intake | define-behavior | scenario-gate | plan-implementatio
 
 The **scenario-gate exit requires** `review-spec` in Review mode. That skill owns
 the scenario targets, project context, coordinator protocol, verdict, and review
-stamp. Run this specialist first, then the configured general review, then ask for human approval of the same revision as described in `SCENARIOS.md`. This orchestrator owns only routing and the phase transition; do not
+stamp. Run this specialist first, then the configured general review, then ask for human approval of the same revision as described in [SCENARIO_GATE.md](SCENARIO_GATE.md). This orchestrator owns only routing and the phase transition; do not
 restate or independently invoke the scenario-review protocol here.
 
 All BDD review exits share one lifecycle rule: `REVIEW_PENDING` is a live

@@ -231,6 +231,7 @@ const CURSOR_SHARED_SKILL_FILES = [
   'bdd/PLAN_IMPLEMENTATION.md',
   'bdd/PLAN_EXECUTION.md',
   'bdd/SCENARIOS.md',
+  'bdd/SCENARIO_GATE.md',
   'bdd/TDD.md',
   'bdd/DONE.md',
   'bdd/SPLITTING.md',
@@ -252,6 +253,7 @@ const CURSOR_SHARED_SKILL_FILES = [
   'retro/SKILL.md',
   'retro-filer/SKILL.md',
   'review-spec/SKILL.md',
+  'review-spec/REVIEW.md',
   'self-review/SKILL.md',
   'spike/SKILL.md',
   'tdd-review/SKILL.md',
@@ -1249,6 +1251,9 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.claude/skills/bdd/SCENARIOS.md': {
       template: 'skills/bdd/SCENARIOS.md',
     },
+    '.claude/skills/bdd/SCENARIO_GATE.md': {
+      template: 'skills/bdd/SCENARIO_GATE.md',
+    },
     '.claude/skills/bdd/TDD.md': {
       template: 'skills/bdd/TDD.md',
     },
@@ -1279,6 +1284,9 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.claude/skills/self-review/SKILL.md': { template: 'skills/self-review/SKILL.md' },
     '.claude/skills/review-spec/SKILL.md': {
       template: 'skills/review-spec/SKILL.md',
+    },
+    '.claude/skills/review-spec/REVIEW.md': {
+      template: 'skills/review-spec/REVIEW.md',
     },
     '.claude/skills/cleanup-zombies/SKILL.md': {
       template: 'skills/cleanup-zombies/SKILL.md',

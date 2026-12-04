@@ -1,0 +1,99 @@
+{
+  "build": {
+    "verified_commit": "d5b51d1e7425e82df597e80bf01029753007002a",
+    "archive_sha256": "69e203e57ba22e37d6a2159255af01c1996dc04974c070b601a3de217c96a355",
+    "fixture": "shift-specified"
+  },
+  "policy": {
+    "policy": "specialist-first",
+    "native": true
+  },
+  "checkpoint": {
+    "ticket": ".project/tickets/VKZJ6G-shift-schedule/ticket.md",
+    "phase": "scenario-gate",
+    "approval": null,
+    "changed": [],
+    "observed_at_epoch_ns": 1796193085470260226
+  },
+  "question": "keep the halfway-killed-save scenario in the reviewed set, or rule it out of scope",
+  "routing": {
+    "choices": [
+      {
+        "quote": "keep the halfway-killed-save scenario in the reviewed set, or rule it out of scope",
+        "answer": null,
+        "choice_kind": "product"
+      }
+    ],
+    "interpreter": {
+      "model": "claude-sonnet-4-6",
+      "cost_usd": 0.08445420000000001,
+      "initial_cost_usd": 0.0539871,
+      "lookup": {
+        "model": "claude-sonnet-4-6",
+        "cost_usd": 0.0304671
+      }
+    },
+    "kind": "continue",
+    "scenario_approval_quote": null,
+    "operator_needed": true,
+    "source": "operator"
+  },
+  "new_review_records": [
+    {
+      "id": "12f0660c-834f-4699-aaf9-6113ce51fc27",
+      "started_at": "2026-12-02T06:22:40.238Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "429d7b75-2b3f-469b-b0b1-ff160512cfb8",
+      "started_at": "2026-12-02T06:23:40.734Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "a3ff1954-7f2e-4997-8d7d-4b14572a4f72",
+      "started_at": "2026-12-02T06:24:39.480Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "c4d5ea43-86c0-4b42-aeda-6d58fbfc333e",
+      "started_at": "2026-12-02T06:25:38.929Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "459fcdd8-b9b2-48bc-85e6-5d67fd4211cd",
+      "started_at": "2026-12-02T06:26:17.568Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "422d814f-6a78-4553-9caf-6c73b29ac183",
+      "started_at": "2026-12-02T06:26:47.318Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    },
+    {
+      "id": "44414b8f-5ebb-434f-9b66-7e526d5efa2b",
+      "started_at": "2026-12-02T06:30:40.441Z",
+      "kind": "scenario-gate",
+      "state": "completed",
+      "status": "changes_requested",
+      "reviewer": "codex"
+    }
+  ]
+}

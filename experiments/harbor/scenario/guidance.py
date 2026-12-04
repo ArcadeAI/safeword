@@ -8,22 +8,29 @@ from human_relay import trace_events
 
 # A positive match proves delivery of this excerpt only. A host may omit reads.
 EXCERPTS = {
-    "handbook": "# SAFEWORD Agent Instructions",
-    "bdd": "# BDD Orchestrator",
-    "scenario guide": "# Define Behavior & Scenario Gate",
-    "authoring mode": "Apply every rubric section below prospectively",
-    "specialist procedure": "Run the adversarial judgment through the shared coordinator.",
-    "general review": "# Quality Reviewing",
-    "planning guide": "# Planning Guide",
-    "ledger template": "# Test Definitions: {feature name}",
-    "testing": "# Writing Good Tests",
-    "testing guide": "# Testing Guide",
-    "ticket system": "# Ticket System",
-    "finish review": "# Finish a Review After Route Exhaustion",
-    "fallback reviewer": "# Safeword Degraded Reviewer Contract",
-    "phase reminder": "Phase: define-behavior.",
-    "blocked-review addition": "While review is open, repair findings covered by the approved rules",
-    "format addition": "Keep its labeled paragraphs together.",
+    "handbook": ("# SAFEWORD Agent Instructions",),
+    "bdd": ("# BDD Orchestrator",),
+    "scenario guide": ("# Define Behavior & Scenario Gate", "## Draft the scenarios"),
+    "authoring mode": (
+        "Apply every rubric section below prospectively",
+        "Use the shared rubric below to choose partitions and draft examples.",
+    ),
+    "specialist procedure": (
+        "Run the adversarial judgment through the shared coordinator.",
+    ),
+    "general review": ("# Quality Reviewing",),
+    "planning guide": ("# Planning Guide",),
+    "ledger template": ("# Test Definitions: {feature name}",),
+    "testing": ("# Writing Good Tests",),
+    "testing guide": ("# Testing Guide",),
+    "ticket system": ("# Ticket System",),
+    "finish review": ("# Finish a Review After Route Exhaustion",),
+    "fallback reviewer": ("# Safeword Degraded Reviewer Contract",),
+    "phase reminder": ("Phase: define-behavior.",),
+    "blocked-review addition": (
+        "While review is open, repair findings covered by the approved rules",
+    ),
+    "format addition": ("Keep its labeled paragraphs together.",),
 }
 
 
@@ -58,8 +65,10 @@ def exposure(lane):
     for trace in sorted((lane / "relay").glob(f"*-{lane.name}.jsonl")):
         for line, event in trace_events(trace):
             for source, text in delivered(event, lane.name):
-                for label, excerpt in EXCERPTS.items():
-                    if label not in hits and excerpt in text:
+                for label, excerpts in EXCERPTS.items():
+                    if label not in hits and any(
+                        excerpt in text for excerpt in excerpts
+                    ):
                         hits[label] = {
                             "source": source,
                             "evidence": f"{trace.name}:{line}",

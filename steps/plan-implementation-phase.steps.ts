@@ -1881,7 +1881,7 @@ When('the resume table and phase-file table are read', function (this: PlanWorld
 });
 
 When('the scenario-gate exit checklist is read', function (this: PlanWorld) {
-  this.docs = readCopies('SCENARIOS.md');
+  this.docs = readCopies('SCENARIO_GATE.md');
 });
 
 When('the planning and TDD phase docs are read', function (this: PlanWorld) {
