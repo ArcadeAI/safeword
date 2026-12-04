@@ -19,6 +19,8 @@ export function publicFixtureEnvironment(
     CLAUDE_CONFIG_DIR: claudeConfigDirectory,
     CODEX_HOME: codexHome,
   };
+  // An exported plugin data directory takes precedence over the fixture's Claude profile.
+  delete environment.CLAUDE_PLUGIN_DATA;
   delete environment.NODE_OPTIONS;
   return environment;
 }
