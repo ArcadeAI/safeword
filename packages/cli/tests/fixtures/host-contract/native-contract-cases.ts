@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { AstBuilder, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
+import { AstBuilder, compile, GherkinClassicTokenMatcher, Parser } from '@cucumber/gherkin';
 import { IdGenerator } from '@cucumber/messages';
 
 import hostReleases from '../../../src/lifecycle/host-releases.json' with { type: 'json' };
@@ -181,6 +181,28 @@ export function cursorCliCases(source = readFileSync(hostContractFeature, 'utf8'
 
 export function cursorIdeCases(source = readFileSync(hostContractFeature, 'utf8')) {
   return nativeCases('Cursor', 'IDE', source);
+}
+
+/** Compile the accepted feature, leaving the native desktop examples to XHMWSC. */
+export function headlessFeatureCases(source = readFileSync(hostContractFeature, 'utf8')) {
+  const nextId = IdGenerator.incrementing();
+  const document = new Parser(new AstBuilder(nextId), new GherkinClassicTokenMatcher()).parse(
+    source,
+  );
+  const desktop = new Set(cursorIdeCases(source).map(row => row.line));
+  return compile(document, hostContractFeature, nextId).flatMap(row => {
+    assert.ok(row.location, 'Contract example must have a source location');
+    return desktop.has(row.location.line)
+      ? []
+      : [
+          {
+            line: row.location.line,
+            name: row.name,
+            steps: row.steps.map(step => step.text),
+            tags: row.tags.map(tag => tag.name),
+          },
+        ];
+  });
 }
 
 export function codexCases(source = readFileSync(hostContractFeature, 'utf8')) {

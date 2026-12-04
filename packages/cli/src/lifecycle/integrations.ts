@@ -919,10 +919,14 @@ async function observeOpenCode(context: LifecycleContext): Promise<CliResult> {
     import('../opencode/profile.js'),
     import('../opencode/conformance.js'),
   ]);
-  return observeOpenCodeProfile(root, {
+  const result = observeOpenCodeProfile(root, {
     projectDirectory: context.cwd,
     opencodeVersion: observeOpenCodeVersion(context.environment ?? process.env),
   });
+  return {
+    ...result,
+    data: { ...(result.data as object), stop: opencode.capabilities.lifecycle.stop },
+  };
 }
 
 const opencode = defineIntegrationAdapter({

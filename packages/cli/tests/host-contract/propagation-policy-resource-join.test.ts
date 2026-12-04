@@ -15,8 +15,9 @@ import { requirePropagationVerificationMarker } from '../helpers/propagation-sou
 
 // Orchestration doubles ONLY: no guard or native proof. Revisions are retained
 // state, so omitting refresh actually leaves a lane stale rather than faking a row.
-async function runUnitJoin(fault = 'none') {
+async function runUnitJoin(fault = 'none', sharedRule = false) {
   const before = {
+    ...(sharedRule && { ruleOwner: 'shared-core.ts' }),
     canonicalRoot: 'baseline',
     workflowMarker: 'A',
     guideMarker: 'A',
@@ -28,7 +29,7 @@ async function runUnitJoin(fault = 'none') {
     canonicalRoot: 'current',
     workflowMarker: 'B',
     guideMarker: 'B',
-    helperMarker: 'B',
+    helperMarker: sharedRule ? before.helperMarker : 'B',
   };
   const prepared: string[] = [];
   const seen: propagation.PolicyObservation[] = [];
@@ -110,6 +111,14 @@ it('runs policy and resource phases on the same seven retained actors', async ()
   );
 });
 
+it('requires the shared-rule refresh to preserve the installed helper bytes', async () => {
+  const preserved = await runUnitJoin('none', true);
+  expect(preserved.result.exit).toBe(0);
+  const drift = await runUnitJoin('helperDrift', true);
+  expect(drift.result.exit).toBe(2);
+  expect(drift.result.failures).toContain(`PROPAGATION_RESOURCE_BYTES_STALE:${drift.prepared[0]}`);
+});
+
 const policyPhases = ['baseline', 'changed', 'repaired', 'finalDenied', 'finalAllowed'] as const;
 it.each(
   policyPhases.flatMap(phase => (['wrong', 'missing'] as const).map(kind => ({ phase, kind }))),
@@ -171,8 +180,9 @@ function unitFingerprint(revision: CanonicalCatalogueInputs, fault: string) {
       break;
     }
   }
+  const helper = revision.ruleOwner && fault !== 'helperDrift' ? 'a' : resource;
   return {
-    resources: [partial ? 'a' : resource, resource, resource].map(value => value.repeat(64)),
+    resources: [partial ? 'a' : resource, resource, helper].map(value => value.repeat(64)),
     policy: policy.repeat(64),
   };
 }

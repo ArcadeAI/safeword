@@ -13,6 +13,7 @@ import nodePath from 'node:path';
 
 import { expect, it, vi } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import { OpenCodeNativeWriteActor } from '../helpers/opencode-native-write.js';
 
 it.each(['automatic', 'deferred'] as const)(
@@ -36,7 +37,7 @@ it.each(['automatic', 'deferred'] as const)(
       const launches = nodePath.join(root, 'unexpected-launches');
       writeFileSync(
         binary,
-        `#!/bin/sh\nif [ "$#" = 1 ] && [ "$1" = --version ]; then echo 2.4.1; else echo unexpected >> '${launches}'; exit 99; fi\n`,
+        `#!/bin/sh\nif [ "$#" = 1 ] && [ "$1" = --version ]; then echo ${hostReleases.opencode.version}; else echo unexpected >> '${launches}'; exit 99; fi\n`,
         { mode: 0o755 },
       );
       vi.stubEnv('PATH', `${root}:${process.env.PATH ?? ''}`);
@@ -47,7 +48,7 @@ it.each(['automatic', 'deferred'] as const)(
         runsDirectory: runs,
         v2CandidatePackage: candidate,
       });
-      await actor.prepare('OpenCode V2', '2.4.1', 'CLI', enrollment);
+      await actor.prepare('OpenCode V2', hostReleases.opencode.version, 'CLI', enrollment);
       const { readdirSync } = await import('node:fs');
       const directories = readdirSync(runs);
       expect(directories).toHaveLength(1);

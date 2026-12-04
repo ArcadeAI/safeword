@@ -1,16 +1,16 @@
 # Contract behavior source: implementation remains pending under @wip.
-# Targets bind the 2026-11-07 release snapshot as amended for OpenCode 2.4.1.
+# Targets bind the 2026-11-07 release snapshot as amended for OpenCode 2.4.4.
 # Older-host compatibility and binary fallback are outside the accepted scope.
 # Qualification ownership is split in the 2ENRH5 and XHMWSC test ledgers. Both retain this full executable contract.
 # Demo journey: the @demo propagation anchor plus "Coverage includes every supported host without an author checklist",
-# "A stale generated host output fails the required check", and "An impossible required guarantee produces actionable recovery".
+# "A maintainer can detect and repair a stale generated skill", and "An impossible required guarantee produces actionable recovery".
 @wip
 Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.SWM1.R1
   Rule: consistent-host-contract.SWM1.R1 — Shared behavior has one authoritative definition
 
-    @demo @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @surface.safeword-cli
+    @demo @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @surface.safeword-cli @headless-native-evidence
     Scenario: One shared policy change reaches every applicable agent
       Given each supported exact-version runtime lane currently accepts a ticket without the newly required verification marker
       And both CLI and TUI runtime lanes are included for OpenCode V2
@@ -18,7 +18,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the normal derivation and conformance entry point runs without a host list
       Then Claude Code, Codex, Cursor, and OpenCode V2 each reject that ticket through the shared verification decision
 
-    @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode
+    @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode @headless-native-evidence
     Scenario: One shared skill change reaches every applicable agent
       Given each supported exact-version installed runtime lane loads the previous revision of a canonical Safeword skill
       And both CLI and TUI runtime lanes are included for OpenCode V2
@@ -26,18 +26,18 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       When the normal delivery refresh is applied without a host list
       Then Claude Code, Codex, Cursor, and OpenCode V2 each load the revised skill including its current essential rules and resolve its revised optional guide without equivalent per-host authored edits
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A partially propagated revision cannot satisfy the shared change
       Given a shared policy revision has reached three supported agents while one still executes the previous rule
       When the change completion evidence is evaluated
       Then completion is rejected and identifies the agent still running the previous policy
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: An interface that leaves parallel policy ownership does not count as consolidation
       Given a refactoring introduces a shared interface but retains independently authored equivalent host policy
       When maintenance reduction evidence is evaluated
       Then the consolidation claim is rejected and identifies the remaining parallel authoring paths
-
+    @headless-source-coverage
     Scenario: Completed consolidation identifies removed maintenance paths
       Given shared behavior previously required equivalent edits in multiple host policy owners
       And consolidation has replaced those owners with one shared decision and necessary host translations
@@ -47,19 +47,19 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.SWM1.R2
   Rule: consistent-host-contract.SWM1.R2 — Every supported agent is accounted for automatically
 
-    @surface.safeword-cli
+    @surface.safeword-cli @headless-source-coverage
     Scenario: Coverage includes every supported host without an author checklist
       Given a shared behavior has a disposition for every supported host
       When the maintainer runs the required coverage check without selecting hosts
       Then the check passes with complete coverage for Claude Code, Codex, Cursor, and both supported OpenCode V2 runtime lanes
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: A missing host disposition prevents completion
       Given one supported host has no disposition for a shared behavior
       When the required coverage check runs
       Then it rejects the change and identifies the missing behavior and host
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario Outline: A newly shipped component cannot disappear from coverage
       Given a new canonical "<component>" is present but absent from the derived host coverage
       When the required coverage check runs
@@ -72,30 +72,30 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | native command wrapper |
         | helper-agent entrypoint |
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: The inventory includes handlers beyond the five common events
       Given shipped session-end, asynchronous, and shell handlers have no contract classification
       When the required inventory coverage check runs
       Then it rejects the incomplete inventory and names those handlers
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: An explicit limitation cannot replace proof of a required guarantee
       Given every host disposition is present but one required guarantee is recorded only as unavailable
       When the change completion evidence is evaluated
       Then the affected requirement remains unmet rather than counting as proved
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-protection-status
     Scenario: A proved OpenCode V2 CLI lane cannot cover an unproved TUI lane
       Given shared behavior has OpenCode V2 CLI conformance evidence but lacks the required TUI evidence
       When the required coverage check evaluates OpenCode support
       Then the TUI lane remains incomplete even though the CLI lane passes
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: New host capability cannot introduce a second shared policy owner
       Given a shared behavior needs a new host capability and its adapter implements the workflow policy independently
       When the required contract coverage and ownership checks run
       Then the change is rejected with the competing shared policy owner identified
-
+    @headless-source-coverage
     Scenario: New host capability extends mechanics while preserving shared policy
       Given a shared behavior needs a new host capability and its adapter adds only the required host mechanics
       And the workflow decision remains owned by the canonical shared policy
@@ -105,58 +105,55 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.SWM1.R3
   Rule: consistent-host-contract.SWM1.R3 — Required checks prevent drift and policy bypasses
 
-    @rejection
-    Scenario: A stale generated host output fails the required check
+    @rejection @headless-source-coverage
+    Scenario: A maintainer can detect and repair a stale generated skill
       Given one host requires generated content and its output predates a canonical skill change
       When the required generated-output check runs
       Then it fails and identifies the stale output and its repair
-
-    Scenario: Refreshing required outputs restores agreement
-      Given generated host outputs are stale after a canonical change
       When the normal derivation and generated-output validation entry point runs
       Then the check succeeds against reproducible current output
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A host route cannot evade a shared denial
       Given a host integration dispatches a protected action without consulting the shared decision boundary
       When the required policy-boundary checks exercise that route
       Then the checks reject the route because the denied action reaches the side-effect boundary
-
+    @headless-native-evidence
     Scenario: A route applying the shared decision passes boundary validation
       Given a host route uses the shared decision boundary and blocks its denied sentinel write while permitting its allowed sentinel write
       When the required policy-boundary checks exercise that route
       Then the checks accept the route with the denied sentinel absent and the allowed sentinel containing the expected content
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: Independent host policy cannot become another authority
       Given a host adapter introduces its own decision implementation for an existing shared rule
       When the required policy ownership checks run
       Then the change fails with the competing rule owner identified
 
-    @rejection
+    @rejection @headless-admission
     Scenario: A package declaration cannot substitute for runtime proof
       Given a package and capability declaration are structurally valid but installed-host conformance did not run
       When release evidence is evaluated for its claimed enforcement
       Then the claim is rejected as missing runtime proof
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Evidence from a different host version cannot satisfy the required target
       Given the required target is Cursor 3.29.9 but the stored native plugin conformance receipt names a different host version
       When required completion evidence is evaluated
       Then the plugin claim is rejected with missing Cursor 3.29.9 evidence identified
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Manual host observation cannot count as an automated check
       Given Cursor 3.29.9 IDE native plugin behavior has a successful manual observation with its tested boundary recorded
       When that observation is submitted as automated conformance evidence
       Then the automated claim is rejected and the observation remains labeled manual with its exact version and boundary
 
-    @rejection
+    @rejection @cursor-ide-qualification
     Scenario: Failed required target execution cannot be replaced silently
       Given required Cursor 3.29.9 native plugin conformance failed with its failed run recorded
       When Safeword evaluates required plugin completion evidence
       Then the Cursor 3.29.9 plugin claim remains unmet with its failed run identified and no substitute version selected
-
+    @cursor-ide-qualification
     Scenario: Applicable automated target evidence satisfies the plugin claim
       Given required Cursor 3.29.9 IDE native plugin conformance passed automatically through the installed package
       And its current package identity, trust configuration, registration, and claimed guard boundaries match that evidence
@@ -165,18 +162,18 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.TBU1.R1
   Rule: consistent-host-contract.TBU1.R1 — Host adaptation preserves the promised outcome
-
+    @headless-cursor-cli-support
     Scenario: The strongest verified satisfying mechanism is selected
       Given two available mechanisms satisfy a behavior and shared policy ranks the second-discovered mechanism above the first
       When Safeword adapts the behavior to the selected host
       Then it selects the higher-ranked verified mechanism without asking the user to choose
-
+    @headless-native-evidence
     Scenario: A permitted weaker alternative reports its actual guarantee
       Given the preferred mechanism is unavailable and shared policy permits an available weaker alternative
       When Safeword adapts the behavior
       Then the alternative is used with only its permitted guarantee reported
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: An adapter cannot invent a weaker fallback
       Given the required mechanism is unavailable and shared policy permits no weaker alternative
       And the host adapter offers advisory guidance instead
@@ -196,8 +193,8 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.1 | CLI |
-        | OpenCode V2 | 2.4.1 | TUI |
+        | OpenCode V2 | 2.4.4 | CLI |
+        | OpenCode V2 | 2.4.4 | TUI |
 
     @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode
     Scenario Outline: An allowed action reaches the side-effect boundary
@@ -212,16 +209,16 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.1 | CLI |
-        | OpenCode V2 | 2.4.1 | TUI |
+        | OpenCode V2 | 2.4.4 | CLI |
+        | OpenCode V2 | 2.4.4 | TUI |
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Ticket rejection cannot masquerade as conversation continuation
       Given a host can reject a ticket-close edit but exposes only observational conversation completion
       When missing verification evidence triggers the completion policy
       Then ticket closure is rejected while automatic conversation continuation remains unproved
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Conversation continuation cannot masquerade as ticket-transition enforcement
       Given a host has active proved conversation continuation but no proof that it rejects ticket-close edits
       When Safeword evaluates its completion protection
@@ -243,13 +240,13 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.TBU1.R2
   Rule: consistent-host-contract.TBU1.R2 — Active protection is distinguished from host potential
 
-    @surface.safeword-cli
+    @surface.safeword-cli @headless-protection-status
     Scenario: Applicable activation and conformance evidence reports protection active
       Given the selected host has active trusted hooks and applicable package and runtime proof
       When the builder requests Safeword status
       Then the contracted protection is reported active with its actual guarantee
 
-    @rejection
+    @rejection @headless-protection-status
     Scenario Outline: Unavailable activation cannot inherit a healthy claim
       Given the selected host has valid current applicable package and runtime conformance evidence and a supporting capability declaration, but its required integration has protection state "<state>"
       When the builder requests Safeword status
@@ -264,7 +261,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | unknown |
         | unsupported |
 
-    @rejection
+    @rejection @headless-protection-status
     Scenario Outline: Invalidated evidence cannot retain the previous protection claim
       Given protection was proved before its "<identity>" changed without renewed proof
       When the builder requests Safeword status
@@ -276,24 +273,24 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | package content |
         | trust configuration |
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A rejected required registration invalidates its guarantee
       Given an installed host rejects a required registration because its payload no longer matches the host schema
       When Safeword evaluates that integration's protection
       Then the affected guarantee is unavailable with the rejected registration identified
-
+    @headless-native-evidence
     Scenario: An optional registration failure does not conceal unrelated usable protection
       Given one optional skill registration fails while required guard registration and proof succeed
       When the builder requests Safeword status
       Then the optional skill is reported unavailable with its registration failure and the separately proved guard is reported active
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: Exhausted continuation cannot be advertised as unlimited enforcement
       Given a verified host continuation mechanism has reached its enforced continuation limit
       When Safeword evaluates the outstanding verification requirement
       Then verification remains unmet and another automatic continuation is not claimed
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-protection-status
     Scenario: OpenCode Desktop cannot inherit CLI or TUI enforcement proof
       Given OpenCode CLI and TUI have applicable proof but Desktop dispatch has not been proved
       When Safeword evaluates protection for OpenCode Desktop
@@ -301,23 +298,23 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.NTB1.R1
   Rule: consistent-host-contract.NTB1.R1 — Routine host differences need no user coordination
-
+    @headless-native-evidence
     Scenario: Routine adaptation needs no packaging or host checklist decisions
       Given each supported agent has a verified implementation of the requested shared workflow
       When the builder requests that workflow change without naming agents or mechanisms
       Then Safeword covers every supported host without requesting packaging, hook, or fallback choices
-
+    @headless-native-evidence
     Scenario: Routine reevaluation does not repeat limitation warnings
       Given a permitted host alternative is already active and needs no user action
       When the workflow is evaluated again without a relevant change
       Then it proceeds through that alternative without another warning or decision request
-
+    @headless-protection-status
     Scenario: Technical proof remains available on demand
       Given normal workflow execution required no host-specific coordination
       When the technical builder requests protection details
       Then the response identifies the chosen mechanism and the applicable evidence for each guarantee
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A repair requiring user trust does not silently bypass authorization
       Given a required host hook needs the user's trust decision before it can run
       When Safeword attempts automatic integration recovery
@@ -326,17 +323,17 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
   @consistent-host-contract.NTB1.R2
   Rule: consistent-host-contract.NTB1.R2 — An unmet guarantee has an honest recovery path
 
-    @rejection
+    @rejection @headless-admission
     Scenario: An impossible required guarantee produces actionable recovery
       Given no host mechanism or permitted alternative can enforce a required workflow guarantee
       When the builder requests that workflow
       Then Safeword names the unmet outcome, what remains usable, and a concrete recommended next action without claiming completion
-
+    @headless-admission @selected-repair
     Scenario: Recoverable integration failure is repaired without asking for design choices
       Given protection is unavailable because a selected host has safely repairable stale Safeword-owned delivery
       When the normal repair operation succeeds and protection is verified
       Then the workflow resumes with the restored guarantee without asking the user how to package or translate it
-
+    @headless-admission
     Scenario: An unlisted OpenCode version receives actionable recovery
       Given a project has a selected OpenCode package installed
       And the observed OpenCode version is outside the supported release inventory
@@ -344,7 +341,7 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
       Then Safeword reports the package as installed and the affected protection as unverified
       And Safeword recommends updating Safeword and restarting OpenCode
 
-    @rejection
+    @rejection @headless-native-evidence
     Scenario: A host limitation cannot lower a requirement silently
       Given a workflow requires an enforced guard and the host offers only advisory guidance
       When the builder continues using the supported advisory functionality
@@ -352,12 +349,12 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
 
   @consistent-host-contract.TBU2.R1
   Rule: consistent-host-contract.TBU2.R1 — Framework delivery derives from shared content
-
+    @headless-native-evidence
     Scenario: A host loads bundled content without an unnecessary generated copy
       Given a selected host can discover the canonical bundled skill and its resources directly
       When Safeword installs the native plugin
       Then the host loads that bundled revision without a second maintained or generated skill copy
-
+    @headless-native-evidence
     Scenario: Necessary format translation preserves canonical content
       Given a selected host requires a native wrapper to discover a shared workflow
       When Safeword derives and installs that wrapper
@@ -376,8 +373,8 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.1 | CLI |
-        | OpenCode V2 | 2.4.1 | TUI |
+        | OpenCode V2 | 2.4.4 | CLI |
+        | OpenCode V2 | 2.4.4 | TUI |
 
     @surface.agent-plugins-1-0
     Scenario Outline: Portable package loading proves only its portable components
@@ -391,19 +388,19 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Cursor | 2026.11.05-86047df   | CLI     |
         | Cursor | 3.29.9              | IDE     |
 
-    @rejection
+    @rejection @headless-source-coverage
     Scenario: Duplicate native and compatibility registration is rejected
       Given a native plugin already supplies a workflow and a compatibility bridge would register a second active copy
       When Safeword reconciles framework delivery
       Then it rejects competing activation and identifies the single intended delivery owner
 
-    @surface.opencode
+    @surface.opencode @headless-admission
     Scenario: Retired OpenCode V1 cannot remain an active delivery or proof lane
       Given OpenCode V2 is the sole supported OpenCode target
       When Safeword derives active delivery and the required OpenCode runtime population
       Then V1 has no active registration or generated delivery and no V1 runtime is selected or required while V2 CLI and TUI remain required
 
-    @rejection @surface.opencode
+    @rejection @surface.opencode @headless-admission
     Scenario Outline: Retiring V1 cannot silently activate unproved V2 protection
       Given the OpenCode target is "<target>"
       When the normal OpenCode "<entrypoint>" entrypoint evaluates that target

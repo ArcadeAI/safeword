@@ -5,6 +5,7 @@ import nodePath from 'node:path';
 import { expect, it } from 'vitest';
 
 import { runResourcePropagation } from '../../scripts/lib/resource-propagation.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import type { CanonicalCatalogueInputs } from '../helpers/native-catalogue-probe.js';
 
 // Controller control only: filesystem installations stand in for external native hosts.
@@ -61,7 +62,7 @@ it.each([false, true])('retains seven installations and rejects replacement=%s',
     const result = await pending;
     expect(result.rejected).toEqual({
       exit: 2,
-      failures: ['PROPAGATION_RESOURCE_STALE:opencode@2.4.1/TUI/native'],
+      failures: [`PROPAGATION_RESOURCE_STALE:opencode@${hostReleases.opencode.version}/TUI/native`],
     });
     expect(prepared, 'PROPAGATION_REPLACED_INSTALLATIONS_INSTEAD_OF_REFRESHING').toHaveLength(7);
     expect(new Set(prepared).size).toBe(7);

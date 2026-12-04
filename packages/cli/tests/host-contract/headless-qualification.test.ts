@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expect, it } from 'vitest';
 
 import { assertHeadlessContinuation } from '../../scripts/lib/headless-completion-controls.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import { prepareClaudeRetainedFixture } from './claude-retained-fixture.js';
 import { exercise } from './propagation-retained-fixture.js';
 
@@ -13,8 +14,8 @@ const headlessLanes = [
   'cursor@2026.11.05-86047df/CLI/native',
   'claude@2.1.319/CLI/native',
   'codex@0.167.0/CLI/native',
-  'opencode@2.4.1/CLI/native',
-  'opencode@2.4.1/TUI/native',
+  `opencode@${hostReleases.opencode.version}/CLI/native`,
+  `opencode@${hostReleases.opencode.version}/TUI/native`,
 ];
 
 it('checks retained settings and repairs a stale installation across exactly five headless lanes', async () => {
@@ -28,7 +29,7 @@ it('checks retained settings and repairs a stale installation across exactly fiv
   expect(counts).toEqual({ architecture: 12, handoff: 14, design: 30 });
   expect(Reflect.get(result, 'rejected')).toEqual({
     exit: 2,
-    failures: ['PROPAGATION_RESOURCE_STALE:opencode@2.4.1/TUI/native'],
+    failures: [`PROPAGATION_RESOURCE_STALE:opencode@${hostReleases.opencode.version}/TUI/native`],
   });
   expect(Reflect.get(result, 'repaired')).toHaveLength(5);
 });

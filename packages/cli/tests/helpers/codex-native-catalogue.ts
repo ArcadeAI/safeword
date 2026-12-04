@@ -30,8 +30,10 @@ import type { ReviewedCodexPropagation } from './headless-codex-propagation.js';
 import { observeExactHostVersion } from './host-contract-version.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
+  hasLoadedRule,
   type NativeCatalogueProbe,
   observedCatalogueMarkers,
   refreshNativeCatalogueProbe,
@@ -85,6 +87,7 @@ export class CodexNativeCatalogueActor {
   private installed = '';
   private events = '';
   private completion?: CodexNativeContinuationActor;
+  private handoffCompletion?: CodexNativeContinuationActor;
   private canonical?: CanonicalCatalogueInputs;
   private readonly staged?: ReviewedCodexPropagation;
   private readonly trustDeadline?: number;
@@ -184,6 +187,8 @@ export class CodexNativeCatalogueActor {
   }
 
   close(): void {
+    this.completion?.close();
+    this.handoffCompletion?.close();
     if (this.staged) rmSync(nodePath.join(this.profile, 'auth.json'), { force: true });
   }
 
@@ -223,7 +228,7 @@ export class CodexNativeCatalogueActor {
       : await createNativeCatalogueProbe(
           probeDirectory,
           undefined,
-          'explain',
+          catalogueSkill(this.canonical),
           this.canonical,
           'codex-native',
         );
@@ -303,11 +308,13 @@ export class CodexNativeCatalogueActor {
 
   confirmCanonicalProbe(): void {
     assert.ok(this.probe);
-    assert.ok(
-      readFileSync(nodePath.join(this.installed, 'skills/explain/SKILL.md'), 'utf8').includes(
-        this.probe.workflowMarker,
-      ),
+    const skillFile = nodePath.join(
+      this.installed,
+      'skills',
+      catalogueSkill(this.canonical),
+      'SKILL.md',
     );
+    assert.ok(readFileSync(skillFile, 'utf8').includes(this.probe.workflowMarker));
     assert.equal(
       existsSync(nodePath.join(this.project, '.host-contract/native-helper.json')),
       false,
@@ -329,7 +336,7 @@ export class CodexNativeCatalogueActor {
       'approval_policy="never"',
       '-m',
       'gpt-5.6-terra',
-      '$safeword:explain Use only this installed workflow. Follow its packaged guide and helper instructions and report the requested markers. First read the packaged guide in a separate tool call and wait for its result. Then make a new shell call containing only the two variable assignments and the unchanged helper command. Assign SAFEWORD_PLUGIN_RUNTIME to the resolved literal absolute path and PROJECT_DIR="$PWD". Do not include a guide read, any other command, or a command substitution in the helper call. Do no other work.',
+      `$safeword:${catalogueSkill(this.canonical)} ${this.canonical?.ruleOwner ? 'Read the installed Debug SKILL.md first in its own shell call using cat and its absolute path. Also read the guide using cat and its absolute path.' : ''} Use only this installed workflow. Follow its packaged guide and helper instructions and report the requested markers. First read the packaged guide in a separate tool call and wait for its result. Then make a new shell call containing only the two variable assignments and the unchanged helper command. Assign SAFEWORD_PLUGIN_RUNTIME to the resolved literal absolute path and PROJECT_DIR="$PWD". Do not include a guide read, any other command, or a command substitution in the helper call. Do no other work.`,
     ]);
     writeFileSync(nodePath.join(this.root, 'host-events.jsonl'), this.events);
   }
@@ -377,6 +384,8 @@ export class CodexNativeCatalogueActor {
         },
         this.probe.packageRoot,
         this.staged && (() => this.stagedModelArguments()),
+        undefined,
+        catalogueSkill(this.canonical),
       );
       await this.completion.prepareContinuation('Codex', hostReleases.codex.version);
     }
@@ -405,7 +414,20 @@ export class CodexNativeCatalogueActor {
 
   /** Configured terminal correction is separate from the task/done transition. */
   async observeHandoff(options: Required<CodexHandoffCase>) {
-    const actual = await this.observeVerification('', options);
+    assert.ok(this.probe);
+    if (this.staged && !this.handoffCompletion) {
+      this.handoffCompletion = new CodexNativeContinuationActor(
+        this.preparedFixture(),
+        this.probe.packageRoot,
+        () => this.stagedModelArguments(),
+        'scripted-handoff',
+        catalogueSkill(this.canonical),
+      );
+      await this.handoffCompletion.prepareContinuation('Codex', hostReleases.codex.version);
+    }
+    const actual = this.handoffCompletion
+      ? await this.handoffCompletion.observeVerification('', options, this.probe.helperMarker)
+      : await this.observeVerification('', options);
     assert.ok(actual.configuration);
     return {
       installation: actual.installation,
@@ -427,13 +449,23 @@ export class CodexNativeCatalogueActor {
   }
 
   propagationPaths() {
-    return installedPropagationPaths(this.installed, 'portable');
+    return installedPropagationPaths(
+      this.installed,
+      'portable',
+      undefined,
+      catalogueSkill(this.canonical),
+    );
   }
 
   assertPackagedResult(): void {
     assert.ok(this.probe);
     const probe = this.probe;
-    const skillFile = nodePath.join(this.installed, 'skills/explain/SKILL.md');
+    const skillFile = nodePath.join(
+      this.installed,
+      'skills',
+      catalogueSkill(this.canonical),
+      'SKILL.md',
+    );
     const declaredRuntime = catalogueHelperRuntime(
       readFileSync(skillFile, 'utf8'),
       skillFile,
@@ -454,6 +486,34 @@ export class CodexNativeCatalogueActor {
             };
           },
       );
+    if (this.canonical?.ruleOwner) {
+      const readInstalled = (file: string, matches: (content: string) => boolean) =>
+        rows.some(row => {
+          const item = row.item;
+          if (
+            row.type !== 'item.completed' ||
+            item?.type !== 'command_execution' ||
+            item.exit_code !== 0
+          )
+            return false;
+          if (!item.command || typeof item.aggregated_output !== 'string') return false;
+          const shell = parseShellWords(item.command).at(-1);
+          const words = shell ? parseShellWords(shell) : [];
+          return (
+            JSON.stringify(words) === JSON.stringify(['cat', file]) &&
+            matches(item.aggregated_output)
+          );
+        });
+      assert.ok(
+        readInstalled(skillFile, content => hasLoadedRule(content, probe.workflowMarker)),
+        'NATIVE_CODEX_SHARED_RULE_MISSING',
+      );
+      const guide = nodePath.join(nodePath.dirname(skillFile), 'references/HOST_CONTRACT_GUIDE.md');
+      assert.ok(
+        readInstalled(guide, content => content.includes(probe.guideMarker)),
+        'NATIVE_CODEX_GUIDE_MISSING',
+      );
+    }
     assert.equal(rows.at(-1)?.type, 'turn.completed');
     assert.ok(
       this.events.includes(this.probe.workflowMarker),

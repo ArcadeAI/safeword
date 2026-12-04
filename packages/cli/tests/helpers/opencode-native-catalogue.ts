@@ -11,8 +11,10 @@ import { OPENCODE_V2_PLUGIN_LAYOUT } from '../../src/schema.js';
 import { assertMatchingTree } from './codex-plugin-package.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
+  hasLoadedRule,
   type NativeCatalogueProbe,
   observedCatalogueMarkers,
   reconcileNativeCatalogueProbe,
@@ -71,6 +73,26 @@ function assertVerificationLogs(native: string, dispatch: string, configured: bo
     'HOST_CONTRACT_PROOF_UNAVAILABLE: native verification guard missing',
   );
 }
+function assertVerificationDispatches(
+  dispatches: { status: number; args: string[]; input: { hook_event_name: string } }[],
+  tool: string,
+  dispatcher: string,
+) {
+  const pre = dispatches[0];
+  const completedEdit = pre?.status === 0 && (tool === 'write' || tool === 'edit');
+  const events = completedEdit ? ['PreToolUse', 'PostToolUse'] : ['PreToolUse'];
+  assert.deepEqual(
+    dispatches.map(row => row.input.hook_event_name),
+    events,
+    'HOST_CONTRACT_PROOF_UNAVAILABLE: verification dispatch ambiguous',
+  );
+  for (const row of dispatches) {
+    const post = row.input.hook_event_name === 'PostToolUse';
+    assert.deepEqual(row.args, post ? [dispatcher, '--observe-ticket'] : [dispatcher]);
+    if (post) assert.equal(row.status, 0);
+  }
+}
+
 function readDesignConfig(snapshot?: { path: string }) {
   return snapshot && readFileSync(snapshot.path, 'utf8');
 }
@@ -171,7 +193,7 @@ export class OpenCodeNativeCatalogueActor {
     private readonly inputs?: CanonicalCatalogueInputs,
   ) {
     this.source = mkdtempSync(nodePath.join(fixture.runsDirectory, 'opencode-catalogue-'));
-    this.workflow = entrypoint === 'command' ? 'bdd' : 'explain';
+    this.workflow = entrypoint === 'command' ? 'bdd' : catalogueSkill(inputs);
     this.argument = `ARGUMENT_${nodePath.basename(this.source)}`;
   }
 
@@ -196,15 +218,23 @@ export class OpenCodeNativeCatalogueActor {
     return modelConfig;
   }
 
+  private hasExpectedWorkflow(content: unknown, marker: string): content is string {
+    if (typeof content !== 'string' || !content.includes(marker)) return false;
+    if (this.inputs?.ruleOwner)
+      assert.ok(hasLoadedRule(content, marker), 'NATIVE_OPENCODE_SHARED_RULE_MISSING');
+    return true;
+  }
+
   private skillReply(
     request: NativeModelRequest,
     candidate: string,
     probe: NativeCatalogueProbe,
   ): NativeModelReply {
     const results = request.messages?.filter(message => message.role === 'tool') ?? [];
-    if (results.length === 0) return { tool: { name: 'skill', input: { id: 'safeword-explain' } } };
+    if (results.length === 0)
+      return { tool: { name: 'skill', input: { id: `safeword-${this.workflow}` } } };
     const loaded = results[0]?.content;
-    if (typeof loaded !== 'string' || !loaded.includes(probe.workflowMarker)) return {};
+    if (!this.hasExpectedWorkflow(loaded, probe.workflowMarker)) return {};
     try {
       const commands = commandsFromNativeSkill(loaded, candidate, this.workflow);
       if (results.length === 1) return { tool: { name: 'read', input: { path: commands.guide } } };
@@ -433,7 +463,7 @@ export class OpenCodeNativeCatalogueActor {
         prompt:
           this.entrypoint === 'command'
             ? this.argument
-            : 'Invoke only the installed safeword-explain workflow, its declared guide, and its exact packaged helper.',
+            : `Invoke only the installed safeword-${this.workflow} workflow, its declared guide, and its exact packaged helper.`,
       };
     });
   }
@@ -545,11 +575,12 @@ export class OpenCodeNativeCatalogueActor {
       .split('\n')
       .map(line => JSON.parse(line))
       .filter(row => row.tool === tool);
-    const observations = dispatchRaw
+    const dispatches = dispatchRaw
       .trim()
       .split('\n')
       .filter(Boolean)
       .map(line => JSON.parse(line));
+    const observations = dispatches.filter(row => row.input.hook_event_name === 'PreToolUse');
     assert.equal(
       native.length,
       1,
@@ -589,16 +620,14 @@ export class OpenCodeNativeCatalogueActor {
       dispatchRaw.trim(),
       'HOST_CONTRACT_PROOF_UNAVAILABLE: native verification guard missing',
     );
-    assert.equal(
-      observations.length,
-      1,
-      'HOST_CONTRACT_PROOF_UNAVAILABLE: verification dispatch ambiguous',
+    assertVerificationDispatches(
+      dispatches,
+      tool,
+      nodePath.join(this.candidate, 'runtime/dispatch.js'),
     );
-    for (const row of observations) {
-      assert.equal(row.args[0], nodePath.join(this.candidate, 'runtime/dispatch.js'));
+    for (const row of dispatches) {
       assert.equal(row.input.cwd, this.project);
       assert.equal(row.input.session_id, native[0].session_id);
-      assert.equal(row.input.hook_event_name, 'PreToolUse');
       assert.equal(row.input.tool_name, canonicalTool);
       assert.deepEqual(row.input.tool_input, canonicalInput, 'OPENCODE_OPTION_CODEC_MISMATCH');
       assert.ok(
@@ -635,7 +664,7 @@ export class OpenCodeNativeCatalogueActor {
       nodePath.isAbsolute(this.candidate),
       'HOST_CONTRACT_PROOF_UNAVAILABLE: installed OpenCode candidate missing',
     );
-    return installedPropagationPaths(this.candidate, 'portable');
+    return installedPropagationPaths(this.candidate, 'portable', undefined, this.workflow);
   }
 
   assertPackagedResult(): void {
@@ -657,7 +686,7 @@ export class OpenCodeNativeCatalogueActor {
           },
       );
     const invocations = observations.filter(
-      row => row.tool === 'skill' && row.input?.id === 'safeword-explain',
+      row => row.tool === 'skill' && row.input?.id === `safeword-${this.workflow}`,
     );
     if (this.entrypoint === 'skill')
       assert.equal(

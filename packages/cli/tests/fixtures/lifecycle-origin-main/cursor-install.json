@@ -1,6 +1,6 @@
 {
   "integration": "cursor",
   "operation": "install",
-  "result_sha256": "83ff3366ab033710876e6b2911cc4864d61d006dcf31ec4b1a97092569bd963e",
-  "tree_sha256": "96e4f8af62a0248e378b7f2cb00d9428a006c46a4a2e5fe1b809e0f335358525"
+  "result_sha256": "06adf341966b95a6f576e1fe398da649ea62c9b94dcee492dacebfc1aa0f9355",
+  "tree_sha256": "0169c72c003244f43309d1a1eee30f5f88e3a6b74b1df42b2cf0d7d73effeccd"
 }

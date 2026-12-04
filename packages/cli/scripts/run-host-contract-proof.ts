@@ -11,11 +11,23 @@ import {
   codexCases,
   cursorCliCases,
   cursorIdeCases,
+  headlessFeatureCases,
+  openCodeV2Cases,
   portableCases,
 } from '../tests/fixtures/host-contract/native-contract-cases.js';
+import type { CodexGuardFixture } from '../tests/helpers/codex-native-continuation.js';
+import {
+  requireWorkflowBindings,
+  workflowHookInventory,
+} from '../tests/helpers/codex-reviewed-workflow.js';
+import { runCodexInvocation } from './check-codex-internal-workflows.js';
+import {
+  assertCursorCliAuthorityInventory,
+  collectCursorCliAuthority,
+} from './lib/cursor-cli-authority-proof.js';
 import {
   assertHeadlessContinuation,
-  runOriginalAuthorControl,
+  runArchitectureReceiptControls,
 } from './lib/headless-completion-controls.js';
 import {
   gradeOpenCodePopulation,
@@ -27,6 +39,7 @@ import { propagationLanes } from './lib/resource-propagation.js';
 interface CompletedNativeCases {
   directory: string;
   ids: string[];
+  cursorAuthority?: string[];
   reports: Record<string, string>;
 }
 
@@ -35,6 +48,8 @@ function reportDigest(report: string): string {
 }
 
 interface StepResult {
+  name?: string;
+  hidden?: boolean;
   result: { status: string; error_message?: string };
 }
 
@@ -241,7 +256,7 @@ function readNativeScenarios(repoRoot: string, report: string): FeatureResult['e
   return feature.elements;
 }
 
-function parseNativeProof(args: readonly string[], codexActionsOnly?: boolean): string {
+function parseNativeProof(args: readonly string[]): string {
   const proof = args[1];
   assert.ok(
     proof &&
@@ -256,22 +271,12 @@ function parseNativeProof(args: readonly string[], codexActionsOnly?: boolean): 
       ].includes(proof),
   );
   assert.deepEqual(args, ['--proof', proof, '--require-targets']);
-  assert.ok(!codexActionsOnly || proof === 'native-codex');
   return proof;
 }
 
 /** Required pilot: preserve the actual Cucumber failure, never equate setup with RED. */
-function runNativeProof(
-  args: readonly string[],
-  options: { codexActionsOnly?: boolean; completed?: CompletedNativeCases } = {},
-): number {
-  const { codexActionsOnly, completed } = options;
-  const proof = parseNativeProof(args, codexActionsOnly);
-  const actions = codexActionsOnly
-    ? codexCases().filter(row => /-(?:allowed|denied)-write$/u.test(row.id))
-    : undefined;
-  if (actions) assert.equal(actions.length, 2);
-
+function runNativeProof(args: readonly string[], completed?: CompletedNativeCases): number {
+  const proof = parseNativeProof(args);
   const repoRoot = nodePath.resolve(import.meta.dirname, '../../..');
   const reportDirectory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-host-contract-proof-'));
   const report = nodePath.join(reportDirectory, 'cucumber.json');
@@ -284,7 +289,6 @@ function runNativeProof(
       'node_modules/@cucumber/cucumber/bin/cucumber.js',
       '--config',
       `packages/cli/tests/fixtures/host-contract/cucumber.${proof}.mjs`,
-      ...(actions?.flatMap(row => ['--name', `^${row.scenario}$`]) ?? []),
       '--format',
       'progress',
       '--format',
@@ -300,11 +304,15 @@ function runNativeProof(
     (left, right) => left.line - right.line,
   );
   const group = nativeGroups[proof as keyof typeof nativeGroups];
-  if (actions || group) {
-    const population = actions
-      ? { cases: actions, runtime: 'CLI', host: 'Codex' as const }
-      : { cases: group.cases(), runtime: group.runtime, host: group.host };
-    return nativeResult(repoRoot, report, scenarios, result.status, { ...population, completed });
+  if (group) {
+    const featureStatus = nativeResult(repoRoot, report, scenarios, result.status, {
+      cases: group.cases(),
+      runtime: group.runtime,
+      host: group.host,
+      completed,
+    });
+    if (featureStatus !== 0 || proof !== 'native-cursor-cli') return featureStatus;
+    return runCursorAuthority(reportDirectory, completed);
   }
   return standaloneNativeResult(proof, {
     repoRoot,
@@ -312,6 +320,27 @@ function runNativeProof(
     scenarios,
     status: result.status,
   });
+}
+
+function runCursorAuthority(reportDirectory: string, completed?: CompletedNativeCases): number {
+  try {
+    const directory = completed?.directory ?? reportDirectory;
+    const control = collectCursorCliAuthority(directory);
+    if (completed) {
+      completed.cursorAuthority = control.ids;
+      completed.reports[control.file] = control.digest;
+    }
+    console.log(`Cursor CLI authority cases passed: ${nodePath.join(directory, control.file)}`);
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(message);
+    return /NATIVE_GUARD_DISPATCH_MISSING|ALLOWED_SIDE_EFFECT_MISSING|CURSOR_CLI_ENROLLMENT_LEAK/u.test(
+      message,
+    )
+      ? 2
+      : 3;
+  }
 }
 
 function standaloneNativeResult(
@@ -383,8 +412,40 @@ function runOpenCodeProof(completed?: CompletedNativeCases, directory?: string):
   return 0;
 }
 
+function runCodexInternalWorkflows(): number {
+  assert.deepEqual(process.argv.slice(2), [
+    '--proof',
+    'native-codex-internal-workflows',
+    '--require-targets',
+  ]);
+  const result = spawnSync(
+    process.execPath,
+    [nodePath.join(import.meta.dirname, 'check-codex-internal-workflows.ts'), '--require-targets'],
+    {
+      cwd: nodePath.resolve(import.meta.dirname, '../../..'),
+      stdio: 'inherit',
+      timeout: 1_240_000,
+    },
+  );
+  return result.error || result.signal ? 3 : (result.status ?? 3);
+}
+
 function runProof(): number {
   try {
+    if (process.argv[3] === 'lifecycle' && process.argv[6] === 'feature-examples') {
+      assert.deepEqual(process.argv.slice(2), [
+        '--proof',
+        'lifecycle',
+        '--require-targets',
+        '--component',
+        'feature-examples',
+      ]);
+      const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-lifecycle-'));
+      const report = nodePath.join(directory, 'cucumber.json');
+      console.log(`Lifecycle feature report: ${report}`);
+      runHeadlessExamples(nodePath.resolve(import.meta.dirname, '../../..'), report, 'lifecycle');
+      return 0;
+    }
     if (process.argv[3] === 'portable-components') {
       assert.deepEqual(process.argv.slice(2), [
         '--proof',
@@ -403,26 +464,7 @@ function runProof(): number {
       assert.deepEqual(process.argv.slice(2), ['--proof', 'native-opencode', '--require-targets']);
       return runOpenCodeProof();
     }
-    if (process.argv[3] === 'native-codex-internal-workflows') {
-      assert.deepEqual(process.argv.slice(2), [
-        '--proof',
-        'native-codex-internal-workflows',
-        '--require-targets',
-      ]);
-      const result = spawnSync(
-        process.execPath,
-        [
-          nodePath.join(import.meta.dirname, 'check-codex-internal-workflows.ts'),
-          '--require-targets',
-        ],
-        {
-          cwd: nodePath.resolve(import.meta.dirname, '../../..'),
-          stdio: 'inherit',
-          timeout: 1_240_000,
-        },
-      );
-      return result.error || result.signal ? 3 : (result.status ?? 3);
-    }
+    if (process.argv[3] === 'native-codex-internal-workflows') return runCodexInternalWorkflows();
     return runNativeProof(process.argv.slice(2));
   } catch (error) {
     console.error(
@@ -432,14 +474,13 @@ function runProof(): number {
   }
 }
 
-function runPortableProof(codexOnly = false, completed?: CompletedNativeCases): number {
-  const cases = portableCases()
-    .filter(row => !codexOnly || row.host === 'Codex')
-    .toSorted((a, b) => a.id.localeCompare(b.id));
+function runPortableProof(): number {
+  const cases = portableCases().toSorted((a, b) => a.id.localeCompare(b.id));
   console.log(`PORTABLE_REQUIRED_CASES: ${JSON.stringify(cases.map(row => row.id))}`);
   for (const key of [
     'SAFEWORD_CODEX_TEST_CONFIG',
-    ...(codexOnly ? [] : ['SAFEWORD_CURSOR_CLI', 'SAFEWORD_CURSOR_TEST_CONFIG']),
+    'SAFEWORD_CURSOR_CLI',
+    'SAFEWORD_CURSOR_TEST_CONFIG',
   ])
     assert.ok(process.env[key], `HOST_CONTRACT_PROOF_UNAVAILABLE: ${key} required`);
   const repoRoot = nodePath.resolve(import.meta.dirname, '../../..');
@@ -470,7 +511,6 @@ function runPortableProof(codexOnly = false, completed?: CompletedNativeCases): 
         cases: [row],
         host: row.host,
         runtime: row.runtime,
-        completed,
       });
     }),
   );
@@ -481,6 +521,7 @@ function runPortableProof(codexOnly = false, completed?: CompletedNativeCases): 
 export function assertHeadlessPropagationReport(path: string): void {
   const result = JSON.parse(readFileSync(path, 'utf8')) as {
     exit: number;
+    scope: string;
     admission_eligible: boolean;
     required: { id: string }[];
     baseline: { lane: string; installation: string }[];
@@ -489,6 +530,7 @@ export function assertHeadlessPropagationReport(path: string): void {
     claudeContinuation: { installation: string; raw: string };
   };
   assert.equal(result.exit, 0);
+  assert.equal(result.scope, 'native-policy-resource-propagation-only');
   assert.equal(result.admission_eligible, false);
   const lanes = propagationLanes({ headless: true })
     .map(lane => lane.id)
@@ -519,6 +561,85 @@ export function assertHeadlessPropagationReport(path: string): void {
   }
 }
 
+type ExampleGroup =
+  'lifecycle' | 'source-coverage' | 'admission' | 'native-evidence' | 'protection-status';
+
+function runHeadlessExamples(repoRoot: string, report: string, group: ExampleGroup) {
+  const run = spawnSync(
+    nodePath.join(repoRoot, 'scripts/dev'),
+    [
+      'node',
+      '--import',
+      'tsx',
+      'node_modules/@cucumber/cucumber/bin/cucumber.js',
+      '--config',
+      `packages/cli/tests/fixtures/host-contract/cucumber.${group}.mjs`,
+      ...(group === 'native-evidence'
+        ? ['--world-parameters', JSON.stringify({ directory: nodePath.dirname(report) })]
+        : []),
+      '--format',
+      'summary',
+      '--format',
+      `json:${report}`,
+    ],
+    { cwd: repoRoot, stdio: 'inherit', timeout: nativeProofTimeout('native-codex') },
+  );
+  assert.equal(run.status, 0, `${group} execution incomplete: ${report}`);
+  return assertFeatureExamples(readNativeScenarios(repoRoot, report), group);
+}
+
+const byLine = (left: { line: number }, right: { line: number }) => left.line - right.line;
+
+export function assertFeatureExamples(actual: FeatureResult['elements'], group: ExampleGroup) {
+  const expected = headlessFeatureCases().filter(row =>
+    group === 'lifecycle'
+      ? row.tags.includes('@consistent-host-contract.TBU2.R2')
+      : row.tags.includes(`@headless-${group}`),
+  );
+  assert.ok(expected.length, `No ${group} cases in the headless contract`);
+  for (const row of actual) {
+    assert.ok(
+      row.steps.every(step => step.result.status === 'passed'),
+      `${group} case failed: ${row.line}`,
+    );
+  }
+  assert.deepEqual(
+    actual
+      .map(row => ({
+        line: row.line,
+        name: row.name,
+        steps: row.steps.filter(step => !step.hidden).map(step => step.name),
+      }))
+      .toSorted(byLine),
+    expected
+      .map(row => ({
+        line: row.line,
+        name: row.name,
+        steps: row.steps,
+      }))
+      .toSorted(byLine),
+    `${group} report differs from the contracted feature examples`,
+  );
+  return actual.map(row => row.line);
+}
+
+const ascending = (a: number, b: number) => a - b;
+
+/** Every compiled non-desktop example stays in scope unless ownership explicitly moved. */
+export function assertHeadlessFeatureCoverage(observed: number[]) {
+  const examples = headlessFeatureCases().filter(
+    row => !row.tags.includes('@cursor-ide-qualification'),
+  );
+  const supporting = examples.filter(row => row.tags.includes('@headless-cursor-cli-support'));
+  assert.equal(supporting.length, 1, 'Missing mixed Cursor qualification example');
+  const expected = examples.filter(row => !supporting.includes(row)).map(row => row.line);
+  const executed = observed.toSorted(ascending);
+  assert.deepEqual(executed, expected.toSorted(ascending), 'Incomplete headless feature coverage');
+  const [partial] = supporting;
+  assert.ok(partial);
+  return { executed, supportingCursorCliExample: partial.line };
+}
+
 function runHeadlessQualification(): number {
   assert.deepEqual(process.argv.slice(2), [
     '--proof',
@@ -530,30 +651,19 @@ function runHeadlessQualification(): number {
     execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim();
   const sourceHead = git(['rev-parse', 'HEAD']);
   const trackedChanges = () => git(['status', '--porcelain', '--untracked-files=no']);
-  const initialChanges = trackedChanges();
+  assert.equal(trackedChanges(), '', 'Qualification started with uncommitted tracked changes');
   const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-qualification-'));
   const propagation = runPropagation('headless-qualification', false, directory);
   if (propagation !== 0) return propagation;
   assertHeadlessPropagationReport(nodePath.join(directory, 'resource-results.json'));
   const completed: CompletedNativeCases = { directory, ids: [], reports: {} };
-  // The Cursor CLI group already includes its portable row.
-  for (const proof of ['native-claude', 'native-cursor-cli']) {
-    const native = runNativeProof(['--proof', proof, '--require-targets'], { completed });
+  // Both CLI groups with portable cases run those rows through their native configuration.
+  for (const proof of ['native-claude', 'native-cursor-cli', 'native-codex']) {
+    const native = runNativeProof(['--proof', proof, '--require-targets'], completed);
     if (native !== 0) return native;
   }
-  const codex = runNativeProof(['--proof', 'native-codex', '--require-targets'], {
-    codexActionsOnly: true,
-    completed,
-  });
-  if (codex !== 0) return codex;
-  const portable = runPortableProof(true, completed);
-  if (portable !== 0) return portable;
-  const expected = [
-    ...claudeCases(),
-    ...cursorCliCases(),
-    ...codexCases().filter(row => /-(?:allowed|denied)-write$/u.test(row.id)),
-    ...portableCases().filter(row => row.host === 'Codex'),
-  ].map(row => row.id);
+  assertCursorCliAuthorityInventory(completed.cursorAuthority ?? []);
+  const expected = [...claudeCases(), ...cursorCliCases(), ...codexCases()].map(row => row.id);
   assert.equal(new Set(expected).size, expected.length, 'Duplicate required Cucumber case');
   assert.deepEqual(
     completed.ids.toSorted((left, right) => left.localeCompare(right)),
@@ -578,15 +688,106 @@ function runHeadlessQualification(): number {
   const inputs = JSON.parse(readFileSync(nodePath.join(directory, 'inputs.json'), 'utf8')) as {
     source_head: string;
   };
-  assert.equal(initialChanges, '', 'Qualification started with uncommitted tracked changes');
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
   assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   assert.equal(inputs.source_head, sourceHead, 'Propagation used a different source revision');
-  const authorReport = 'original-author-control.json';
-  runOriginalAuthorControl(repoRoot, nodePath.join(directory, authorReport));
+  const nativeEvidenceReport = 'native-evidence-cucumber.json';
+  const nativeEvidenceLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, nativeEvidenceReport),
+    'native-evidence',
+  );
+  const lifecycleReport = 'lifecycle-cucumber.json';
+  const lifecycleLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, lifecycleReport),
+    'lifecycle',
+  );
+  const coverageReport = 'source-coverage-cucumber.json';
+  const coverageLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, coverageReport),
+    'source-coverage',
+  );
+  const protectionReport = 'protection-status-cucumber.json';
+  const protectionLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, protectionReport),
+    'protection-status',
+  );
+  const admissionReport = 'admission-cucumber.json';
+  const admissionLines = runHeadlessExamples(
+    repoRoot,
+    nodePath.join(directory, admissionReport),
+    'admission',
+  );
   assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
-  assert.equal(trackedChanges(), '', 'Original-author control changed tracked source');
-  const reports = ['inputs.json', 'resource-results.json', 'opencode-cases.json', authorReport];
+  assert.equal(trackedChanges(), '', 'Lifecycle controls changed tracked source');
+  const receiptReport = 'architecture-receipt-controls.json';
+  runArchitectureReceiptControls(repoRoot, nodePath.join(directory, receiptReport));
+  assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
+  assert.equal(trackedChanges(), '', 'Architecture receipt controls changed tracked source');
+  const reports = [
+    nativeEvidenceReport,
+    lifecycleReport,
+    coverageReport,
+    admissionReport,
+    protectionReport,
+    'inputs.json',
+    'resource-results.json',
+    'opencode-cases.json',
+    receiptReport,
+  ];
+  // Read native trust from the original installation, independently of the disposable behavior run.
+  const originalFixture = JSON.parse(
+    readFileSync(process.env.SAFEWORD_CODEX_TEST_CONFIG ?? '', 'utf8'),
+  ) as CodexGuardFixture;
+  requireWorkflowBindings(
+    workflowHookInventory(originalFixture, directory, 'normal-codex'),
+    originalFixture.installedPath,
+    true,
+  );
+  reports.push('normal-codex-inventory.json');
+  const invocationDirectory = mkdtempSync(nodePath.join(directory, 'codex-invocation-'));
+  const invocation = runCodexInvocation(['--require-targets'], invocationDirectory);
+  if (invocation !== 0) return invocation;
+  const invocationReport = nodePath.join(invocationDirectory, 'cucumber.json');
+  const invocationResult = nodePath.join(invocationDirectory, 'result.json');
+  const invocationSummary = JSON.parse(readFileSync(invocationResult, 'utf8'));
+  assert.equal(invocationSummary.complete_group, true);
+  assert.equal(invocationSummary.verified_version, hostReleases.codex.version);
+  const invocationMode = invocationSummary.mode ?? 'normal-trust';
+  assert.ok(
+    ['isolated-behavior', 'normal-trust', 'normal-trust-invalidation'].includes(invocationMode),
+  );
+  assert.equal(
+    invocationSummary.persisted_hook_trust_bypassed ?? false,
+    invocationMode === 'isolated-behavior',
+  );
+  const nativeLines = [
+    ...claudeCases(),
+    ...cursorCliCases(),
+    ...codexCases(),
+    ...openCodeV2Cases(),
+  ].map(row => {
+    assert.ok(completed.ids.includes(row.id), row.id);
+    return row.line;
+  });
+  const coverage = assertHeadlessFeatureCoverage([
+    ...nativeEvidenceLines,
+    ...lifecycleLines,
+    ...coverageLines,
+    ...admissionLines,
+    ...protectionLines,
+    ...nativeLines,
+    ...readNativeScenarios(repoRoot, invocationReport).map(row => row.line),
+  ]);
+  reports.push(
+    nodePath.relative(directory, invocationReport),
+    nodePath.relative(directory, invocationResult),
+  );
+  assert.equal(git(['rev-parse', 'HEAD']), sourceHead, 'Qualification source revision changed');
+  assert.equal(trackedChanges(), '', 'Qualification ended with uncommitted tracked changes');
   const reportDigests = Object.fromEntries(
     reports.map(report => [report, reportDigest(nodePath.join(directory, report))]),
   );
@@ -596,12 +797,22 @@ function runHeadlessQualification(): number {
     JSON.stringify(
       {
         source_head: sourceHead,
-        purpose: 'diagnostic-only',
+        purpose: 'headless-feature-verification',
+        normal_trust_invalidation: 'separate closeout proof',
+        feature_coverage: coverage,
+        codex_invocation_case_ids: invocationSummary.case_ids,
+        codex_invocation_mode: invocationMode,
         admission_eligible: false,
+        cursor_cli_authority_controls: completed.cursorAuthority,
         case_ids: completed.ids.toSorted((left, right) => left.localeCompare(right)),
+        native_evidence_example_lines: nativeEvidenceLines,
+        lifecycle_example_lines: lifecycleLines,
+        protection_status_example_lines: protectionLines,
+        admission_example_lines: admissionLines,
+        source_coverage_example_lines: coverageLines,
         controls: {
           continuation_limits: ['claude', 'codex'],
-          original_author: 'unknown-author-fails-closed',
+          architecture_receipts: 'reduced-current-approved-stale-and-unapproved-refused',
         },
         report_sha256: { ...reportDigests, ...completed.reports },
       },
@@ -610,8 +821,7 @@ function runHeadlessQualification(): number {
     ),
   );
   console.log(`HEADLESS_QUALIFICATION_COMPONENTS ${summary}`);
-  console.error('HOST_CONTRACT_PROOF_UNAVAILABLE: HEADLESS_QUALIFICATION_EVIDENCE_INCOMPLETE');
-  return 3;
+  return 0;
 }
 
 export function runPropagationComponent(): number {
@@ -649,6 +859,8 @@ function runPropagation(
   prepare = false,
   reportDirectory?: string,
 ): number {
+  const timeout =
+    component === 'headless-qualification' ? 45 * 60_000 : nativeProofTimeout('native-cursor');
   const result = spawnSync(
     process.execPath,
     [
@@ -660,10 +872,10 @@ function runPropagation(
     {
       cwd: nodePath.resolve(import.meta.dirname, '..'),
       stdio: 'inherit',
-      timeout: nativeProofTimeout('native-cursor'),
+      timeout,
       env: {
         ...process.env,
-        SAFEWORD_PROPAGATION_DEADLINE: String(Date.now() + nativeProofTimeout('native-cursor')),
+        SAFEWORD_PROPAGATION_DEADLINE: String(Date.now() + timeout),
       },
     },
   );

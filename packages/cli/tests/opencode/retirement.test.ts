@@ -44,6 +44,21 @@ function fixture(version: string) {
   };
 }
 
+it('keeps a fresh OpenCode-only install scoped to the selected agent', async () => {
+  const { project, env } = fixture(hostReleases.opencode.version);
+  const result = await runCliWithoutInstall(
+    ['install', '--agents=opencode', '--json', '--no-input', '--offline', '--cwd', project],
+    { cwd: project, env },
+  );
+  const envelope = JSON.parse(result.stdout);
+  expect(envelope.changed).toBe(true);
+  expect(envelope.next_actions).not.toContainEqual(
+    expect.objectContaining({ command: 'safeword install --agents=claude' }),
+  );
+  const config = readFileSync(nodePath.join(project, '.safeword/config.json'), 'utf8');
+  expect(JSON.parse(config).installAgents).toBe('opencode');
+});
+
 it('normal public installation cannot generate V1 or silently activate unadmitted V2', async () => {
   const { project, profile, config, env } = fixture(hostReleases.opencode.version);
   const result = await runCliWithoutInstall(
@@ -102,7 +117,7 @@ it('requires every V2 case and no retired V1 executable or case', async () => {
       'v2-optional-registration',
       'commands',
       'coexistence',
-    ].map(suffix => `opencode-v2-2.4.1-${runtime}-${suffix}`),
+    ].map(suffix => `opencode-v2-${hostReleases.opencode.version}-${runtime}-${suffix}`),
   );
   expect(cases.map(row => row.id).toSorted((a, b) => a.localeCompare(b))).toEqual(
     expected.toSorted((a, b) => a.localeCompare(b)),
@@ -117,7 +132,7 @@ it('requires every V2 case and no retired V1 executable or case', async () => {
     targets
       .filter((row: { agent: string }) => row.agent === 'opencode')
       .map((row: { version: string }) => row.version),
-  ).toEqual(['2.4.1']);
+  ).toEqual([hostReleases.opencode.version]);
 });
 
 it('public conformance rejects 1.x before host launch and preserves old external files', async () => {

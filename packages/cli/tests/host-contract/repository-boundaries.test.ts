@@ -1,5 +1,5 @@
 /* eslint-disable unicorn/name-replacements -- Accepted execution-plan proof filename. */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -10,6 +10,12 @@ import {
   fixtureSource,
   runContractRepoCheck as runContractRepoCheck,
 } from '../helpers/contract-repo-fixture.js';
+import { restoreParallelIntakeOwner } from '../helpers/parallel-intake-owner.js';
+import { handlers, removeHandlerClassifications } from '../helpers/unclassified-handlers.js';
+import {
+  addUnregisteredComponent,
+  unregisteredComponents,
+} from '../helpers/unregistered-component.js';
 
 const fixtures: string[] = [];
 const intendedSources = JSON.parse(
@@ -242,16 +248,6 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
   it('names unclassified session-end, asynchronous and shell handlers from actual configuration', () => {
     const directory = createContractRepoFixture();
     fixtures.push(directory);
-    const handlers = [
-      'hooks/session-cleanup-quality.ts',
-      'hooks/session-auto-upgrade.ts',
-      'hooks/stop-retro.ts',
-      'hooks/pre-tool-git-bare-fix.sh',
-    ];
-    const bindingsPath = 'packages/cli/templates/hooks/lib/behavior-contract.ts';
-    const originalBindings = existsSync(nodePath.join(directory, bindingsPath))
-      ? fixtureSource(directory, bindingsPath)
-      : undefined;
     const baseline = JSON.parse(clean().output.trim()) as {
       findings: { code: string; metadata?: { handler_path?: string } }[];
     };
@@ -262,12 +258,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
           handlers.includes(finding.metadata?.handler_path ?? ''),
       ),
     ).toEqual([]);
-    if (originalBindings !== undefined) {
-      writeFileSync(
-        nodePath.join(directory, bindingsPath),
-        `${originalBindings}\nfor (let index = SHARED_BEHAVIOR_BINDINGS.length - 1; index >= 0; index -= 1) {\n  if (${JSON.stringify(handlers)}.includes(SHARED_BEHAVIOR_BINDINGS[index].owner) || SHARED_BEHAVIOR_BINDINGS[index].id === 'session.auto-upgrade') SHARED_BEHAVIOR_BINDINGS.splice(index, 1);\n}\n`,
-      );
-    }
+    const restore = removeHandlerClassifications(directory);
     const configured = fixtureSource(directory, 'packages/cli/src/templates/config.ts');
     expect(configured).toContain('SessionEnd:');
     expect(configured).toContain('asyncRewakeHook(');
@@ -307,8 +298,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
         }),
       );
     }
-    if (originalBindings === undefined) throw new Error('Canonical handler bindings are missing');
-    writeFileSync(nodePath.join(directory, bindingsPath), originalBindings);
+    restore();
     const repaired = JSON.parse(runContractRepoCheck(directory).output.trim()) as typeof baseline;
     expect(
       repaired.findings.filter(
@@ -343,23 +333,12 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
     );
   }, 60_000);
 
-  it.each([
-    ['skill', 'skills/unaccounted-contract/SKILL.md'],
-    ['guide', 'guides/unaccounted-contract.md'],
-    ['native command wrapper', 'commands/unaccounted-contract.md'],
-    ['helper-agent entrypoint', 'agents/unaccounted-contract.md'],
-  ])(
+  it.each(Object.entries(unregisteredComponents))(
     'names an unaccounted %s through the real check',
     (_kind, sourcePath) => {
       const directory = createContractRepoFixture();
       fixtures.push(directory);
-      const relativePath = `packages/cli/templates/${sourcePath}`;
-      const target = nodePath.join(directory, relativePath);
-      mkdirSync(nodePath.dirname(target), { recursive: true });
-      writeFileSync(
-        target,
-        '---\nname: unaccounted-contract\ndescription: An unaccounted canonical component.\n---\n\nFollow this canonical workflow.\n',
-      );
+      const relativePath = addUnregisteredComponent(directory, sourcePath);
       const result = runContractRepoCheck(directory);
       expect(result.status).toBe(2);
       const report = JSON.parse(result.output.trim()) as {
@@ -399,33 +378,7 @@ CURSOR_HOOKS.sessionStart.push({ command: 'bun ./.safeword/hooks/session-safewor
   it('rejects an interface that leaves the independent Codex intake predicate in place', () => {
     const directory = createContractRepoFixture();
     fixtures.push(directory);
-    const adapterPath = nodePath.join(directory, 'packages/cli/src/commands/codex-hook.ts');
-    let adapter = fixtureSource(directory, 'packages/cli/src/commands/codex-hook.ts');
-    if (!adapter.includes('function missingIntakeFields(')) {
-      const retired = readFileSync(
-        nodePath.resolve(
-          import.meta.dirname,
-          '../fixtures/host-contract/owners/codex-intake-predicate.txt',
-        ),
-        'utf8',
-      );
-      adapter += `\n${retired}`;
-      const start = adapter.indexOf('function runEnrolledPreToolUse(');
-      const anchor = '  if (!input) return;';
-      const insertion = adapter.indexOf(anchor, start) + anchor.length;
-      expect(start).toBeGreaterThan(-1);
-      expect(insertion).toBeGreaterThan(start);
-      adapter = `${adapter.slice(0, insertion)}\n  for (const targetPath of extractTargetPaths(input)) {\n    if (maybeDenyTestDefinitionsWrite(projectDirectory, targetPath)) return;\n  }${adapter.slice(insertion)}`;
-      writeFileSync(adapterPath, adapter);
-    }
-    const shared = fixtureSource(directory, 'packages/cli/templates/hooks/pre-tool-quality.ts');
-    // Both real implementations exist before the check. This is not a missing-import RED.
-    expect(adapter).toContain('function missingIntakeFields(');
-    expect(adapter).toContain('runEnrolledPreToolUse(');
-    expect(adapter).toContain(
-      'if (maybeDenyTestDefinitionsWrite(projectDirectory, targetPath)) return;',
-    );
-    expect(shared).toContain('test-definitions.md');
+    restoreParallelIntakeOwner(directory);
     const result = runContractRepoCheck(directory);
     expect(
       result.status,

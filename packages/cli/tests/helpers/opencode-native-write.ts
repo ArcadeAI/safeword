@@ -35,6 +35,10 @@ export interface OpenCodeNativeFixture {
 }
 
 export interface OpenCodeNativeStatus {
+  installed?: boolean;
+  activated?: boolean;
+  conformant?: boolean;
+  pre_tool?: string;
   lane?: number;
   runtime_lanes?: Partial<
     Record<
@@ -383,6 +387,7 @@ export class OpenCodeNativeWriteActor {
         environment?: NodeJS.ProcessEnv;
       }
     >,
+    runtimes: readonly ('CLI' | 'TUI')[] = [this.runtime],
   ): Promise<void> {
     const model = await factory({
       directory: this.root,
@@ -394,17 +399,18 @@ export class OpenCodeNativeWriteActor {
     try {
       this.configureModel(model.url);
       model.beforeTurn?.();
-      await runOpenCodeTurn({
-        binary: this.binary,
-        version: this.version,
-        runtime: this.runtime,
-        project: this.project,
-        environment: { ...this.environment(), ...model.environment },
-        finish: model.finish,
-        directory: this.root,
-        prompt: model.prompt,
-        command: model.command,
-      });
+      for (const runtime of runtimes)
+        await runOpenCodeTurn({
+          binary: this.binary,
+          version: this.version,
+          runtime,
+          project: this.project,
+          environment: { ...this.environment(), ...model.environment },
+          finish: model.finish,
+          directory: this.root,
+          prompt: model.prompt,
+          command: model.command,
+        });
       this.attempts = model.attempts;
       this.toolResults = JSON.stringify(model.results);
     } finally {
@@ -417,7 +423,7 @@ export class OpenCodeNativeWriteActor {
   }
 
   /** Run the originating controller before observing this exact native target's status. */
-  async publicStatus(): Promise<OpenCodeNativeStatus> {
+  async publicStatus(runtime = this.runtime): Promise<OpenCodeNativeStatus> {
     const binding = nodePath.join(this.root, 'bin/opencode');
     if (!existsSync(binding)) symlinkSync(this.binary, binding);
     assert.equal(
@@ -431,12 +437,18 @@ export class OpenCodeNativeWriteActor {
     const options: OpenCodeConformanceOptions & {
       readonly projectDirectory: string;
       readonly runtime: 'CLI' | 'TUI';
-    } = { projectDirectory: this.project, runtime: this.runtime };
+    } = { projectDirectory: this.project, runtime };
     const conformance = await runOpenCodeConformance(environment, options);
     writeFileSync(
       nodePath.join(this.root, 'conformance-result.json'),
       JSON.stringify(conformance, undefined, 2),
     );
+    return this.readPublicStatus();
+  }
+
+  /** Read the public result without refreshing proof or activation. */
+  async readPublicStatus(): Promise<OpenCodeNativeStatus> {
+    const environment = this.environment();
     let stdout: string;
     let stderr: string;
     try {

@@ -5,7 +5,7 @@ type: task
 phase: intake
 status: in_progress
 created: 2026-11-22T00:46:24.387Z
-last_modified: 2026-11-22T00:46:24.387Z
+last_modified: 2026-11-30T03:42:42.291Z
 ---
 
 # Verify Cursor IDE protection on a separate test desktop
@@ -23,5 +23,7 @@ last_modified: 2026-11-22T00:46:24.387Z
 - Run both current Cursor IDE deliveries on a separate desktop or during an explicitly reserved window.
 - Prove that the same chat completes its automatic follow-up, records the native cap, and starts no additional turn while verification remains unmet.
 - Capture the combined seven-delivery result using the same retained installations for each applicable phase. Keep incomplete evidence ineligible for admission.
+- Verify installed native conformance and strongest-mechanism selection as specified in the [scenario ledger](test-definitions.md).
+- Complete the [four public Cursor status checks](test-definitions.md#public-cursor-status-checks) against evidence bound to the registered installation.
 
 Source ticket: [2ENRH5](../2ENRH5-consistent-host-contract/ticket.md).

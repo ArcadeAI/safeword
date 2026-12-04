@@ -3665,7 +3665,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/finish-review/SKILL.md": "003936abdb031d977fc46341e01135f0d63e953511874693f2dfcbab1c57d96f",
         ".claude/skills/lint/SKILL.md": "f8bc868fb10a06ca46a22236309b9f0c3ffbd70eecc024d3c79de8ef0e42fd14",
         ".claude/skills/pr-readiness/SKILL.md": "42fc32b8bef9a50d85c5d9ac81dcb3edab91f9d92c3e6bfe842fbabba2eed749",
-        ".claude/skills/quality-review/SKILL.md": "d13a1063287be5662aea2ba3883daab4af5a5887932a07852984f777efa29ba9",
+        ".claude/skills/quality-review/SKILL.md": "92b71b9aea6e3e588d25ab052ace14dfa5d8f41f6ba4a9a53f8a0fa94b5b1a8d",
         ".claude/skills/refactor/SKILL.md": "5f72899fba5ecc93dcaf5acb739f24a0fec72f5a246aa8d98a4413b1bf691a6a",
         ".claude/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
         ".claude/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
@@ -79796,7 +79796,7 @@ var init_host_releases = __esm(() => {
     },
     opencode: {
       agent: "opencode",
-      version: "2.4.1",
+      version: "2.4.4",
       runtimes: ["CLI", "TUI"],
       delivery_variants: ["native"]
     }
@@ -82542,7 +82542,7 @@ function unavailable2(code, message, selectedPackage) {
     nextActions: [
       {
         kind: "human",
-        instruction: selectedPackage?.recovery ?? `Use OpenCode ${host_releases_default.opencode.version} with an admitted V2 package and current local conformance/native activation. Normal customer admission is not yet available. Remove any old V1 installation manually; Safeword does not inspect or modify those external files.`,
+        instruction: selectedPackage?.recovery ?? recoveryInstructions[code],
         mutates: false,
         requiresHuman: true
       }
@@ -82628,6 +82628,7 @@ function observeOpenCodeProfile(root, input = {}) {
   const enrollment = selectedOpenCodeV2Enrollment(root, input.projectDirectory, input.opencodeVersion);
   return enrollment ? observeV2Protection(enrollment, input) : unavailable2("OPENCODE_V2_ENROLLMENT_REQUIRED", "No current V2 enrollment selects this project and package.");
 }
+var recoveryInstructions;
 var init_profile2 = __esm(() => {
   init_result();
   init_host_releases();
@@ -82637,6 +82638,11 @@ var init_profile2 = __esm(() => {
   init_evidence();
   init_v2_profile();
   init_config_root();
+  recoveryInstructions = {
+    OPENCODE_VERSION_UNSUPPORTED: `Use OpenCode ${host_releases_default.opencode.version} and retry.`,
+    OPENCODE_V2_ENROLLMENT_REQUIRED: "Run safeword install --agents=opencode in this project.",
+    OPENCODE_V2_ADMISSION_REQUIRED: "Install a Safeword distribution that includes the OpenCode plugin."
+  };
 });
 
 // src/lifecycle/integrations.ts
@@ -82864,10 +82870,14 @@ async function observeOpenCode(context) {
     Promise.resolve().then(() => (init_profile2(), exports_profile)),
     Promise.resolve().then(() => (init_conformance(), exports_conformance))
   ]);
-  return observeOpenCodeProfile(root, {
+  const result = observeOpenCodeProfile(root, {
     projectDirectory: context.cwd,
     opencodeVersion: observeOpenCodeVersion(context.environment ?? process.env)
   });
+  return {
+    ...result,
+    data: { ...result.data, stop: opencode.capabilities.lifecycle.stop }
+  };
 }
 function cursorCommandRoutes(routes) {
   return routes.flatMap((input) => {
@@ -86951,7 +86961,7 @@ function normalizedProjectInstallAction(action, surface, surfaceByName) {
     return;
   const target = surfaceByName.get(unifiedInstall[1] ?? "");
   if (target === undefined)
-    return surface.result.changed ? [action] : [];
+    return surfaceByName.size === 1 && surface.result.changed ? [action] : [];
   if (target.result.state !== "failed")
     return [];
   return [{ ...action, command: retryInstallCommand(target.name, surface.result) }];

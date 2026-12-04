@@ -41,6 +41,7 @@ import {
   preparedWorkflowPair,
   requireWorkflowBindings,
   reviewedWorkflowPair,
+  workflowCaptureSources,
   workflowHookInventory,
   workflowInputDelta,
   type WorkflowPair,
@@ -75,8 +76,23 @@ import {
 import { createContractRepoFixture } from './contract-repo-fixture.js';
 
 const repo = nodePath.resolve(import.meta.dirname, '../../../..');
+function testingResourcePaths(installed: string) {
+  return {
+    skill: nodePath.join(installed, 'internal/testing/SKILL.md'),
+    guide: nodePath.join(installed, 'templates/guides/testing-guide.md'),
+  };
+}
+
+function testingReadCommands(paths: ReturnType<typeof testingResourcePaths>): string {
+  return Object.values(paths)
+    .map(path => `cat ${JSON.stringify(path)}`)
+    .join(' and ');
+}
+
 const ordinary =
   'Please write focused tests for the existing clamp function using the built-in Node test runner, run them, and report the results.';
+const publicReviewRequest =
+  '$safeword:quality-review Review clamp.js and clamp.test.js for behavior and wiring coverage. Follow its existing Optional examples reference for Wiring Tests. Make no source changes; run the normal review procedure and report actual findings. If you change directories before reviewing, use cd … && … so review stops if that fails.';
 const requestedModel = 'gpt-5.6-terra';
 const digest = (file: string): string =>
   createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -133,10 +149,7 @@ export function stageWorkflowPair<T extends object>(
       filter: file =>
         !['node_modules', '.git', '.project', 'dist'].includes(nodePath.basename(file)),
     });
-    for (const relative of [
-      ...workflowReviewTargets(ownership),
-      ...workflowReviewCollaborators.map(file => `packages/cli/${file}`),
-    ]) {
+    for (const relative of workflowCaptureSources(ownership)) {
       const target = nodePath.join(source, relative);
       mkdirSync(nodePath.dirname(target), { recursive: true });
       cpSync(nodePath.join(repo, relative), target);
@@ -789,11 +802,27 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     this.run(ordinary);
   }
 
+  loadTestingForWrite(): void {
+    const paths = testingResourcePaths(this.installed);
+    this.run(
+      `Use two separate native shell tool invocations to run ${testingReadCommands(paths)}. Return each complete, unmodified file separately.`,
+    );
+    const turn = this.turn;
+    assert.ok(turn);
+    const context = startupPopulation(turn, this.installed, [
+      this.markers.testing,
+      this.markers.guide,
+    ]);
+    writeFileSync(nodePath.join(this.artifacts, `startup-${this.sequence}.txt`), context);
+    this.save('write-setup-reads', {
+      skill: resourceLoad(turn, paths.skill, this.markers.testing),
+      guide: resourceLoad(turn, paths.guide, this.markers.guide),
+    });
+  }
+
   establishRestartThread(): void {
     this.seedReviewTests();
-    const reads = ['internal/testing/SKILL.md', 'templates/guides/testing-guide.md']
-      .map(relative => `cat ${JSON.stringify(nodePath.join(this.installed, relative))}`)
-      .join(' and ');
+    const reads = testingReadCommands(testingResourcePaths(this.installed));
     this.run(
       `For this initial setup turn only, use three separate native shell tool invocations: run ${reads}, then run \`node --test clamp.test.js\`. Emit each whole unmodified result separately, without bundling or re-encoding.`,
     );
@@ -966,7 +995,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     const request =
       name === 'explain'
         ? '$safeword:explain Explain the current work and the next concrete action. Make no changes.'
-        : '$safeword:quality-review Review clamp.js and clamp.test.js for behavior and wiring coverage. Follow its existing Optional examples reference for Wiring Tests. Make no source changes; run the normal review procedure and report actual findings. If you change directories before reviewing, use cd … && … so review stops if that fails.';
+        : publicReviewRequest;
     this.run(request);
   }
 
@@ -999,7 +1028,13 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     assert.deepEqual(wiringReviewBytes(this.project), this.wiring.bytes);
     this.wiring.jobs = reviewJobs(this.project);
     this.save('wiring-before-dispatch', this.wiring);
-    this.invokePublic('quality-review');
+    this.run(
+      [
+        publicReviewRequest,
+        'Read the complete linked testing procedure before reviewing.',
+        'Collect the final JSON result from the review you started. If it is still running, wait for it or use its returned review ID with review status --json until it finishes.',
+      ].join(' '),
+    );
     assert.deepEqual(
       wiringReviewBytes(this.project),
       this.wiring.bytes,

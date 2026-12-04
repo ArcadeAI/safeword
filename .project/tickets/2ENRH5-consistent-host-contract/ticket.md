@@ -49,6 +49,10 @@ last_modified: 2026-11-24T02:26:01.000Z
 
 See the [evidence index](./evidence-index.md) for the archive revision and recorded results.
 
+## Current OpenCode target — 2026-12-03
+
+Qualify the latest stable `@opencode/cli` on CLI and TUI. The current release pin is 2.4.4. Earlier results record the releases they exercised.
+
 ## OpenCode target amendment — 2026-11-23
 
 The user selected `@opencode/cli` 2.4.1 as the sole active OpenCode target.
@@ -532,3 +536,5 @@ proves Safeword will avoid those risks.
 ## Cursor IDE qualification follow-up — 2026-11-21
 
 The user approved deferring foreground Cursor IDE qualification from the headless closeout. [XHMWSC](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/ticket.md) owns the real native and project-hooks IDE runs, the combined seven-delivery evidence, and the Cursor IDE exhausted follow-up limit case. This ticket may reach done after every remaining non-IDE obligation passes. The full proof remains unavailable until XHMWSC supplies the evidence. This deferral does not enable or admit any unverified protection. Cursor CLI remains in this ticket.
+
+2026-11-29: The user selected [direct-load guard continuity](cursor-cli-continuity.md). Keep the existing guard serving while the engineering fixture qualifies enrollment independently.

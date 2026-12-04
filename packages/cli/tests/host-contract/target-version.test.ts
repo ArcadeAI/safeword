@@ -3,6 +3,7 @@ import nodePath from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   createContractRepoFixture,
   runContractRepoCheck,
@@ -31,8 +32,8 @@ describe('current-only required target selection', () => {
       'cursor:2026.11.05-86047df:CLI:native',
       'cursor:3.29.9:IDE:native',
       'cursor:3.29.9:IDE:project-hooks',
-      'opencode:2.4.1:CLI:native',
-      'opencode:2.4.1:TUI:native',
+      `opencode:${hostReleases.opencode.version}:CLI:native`,
+      `opencode:${hostReleases.opencode.version}:TUI:native`,
     ];
     const actual = report.data.ownership_graph.lanes
       .map(row => row.id)
@@ -54,7 +55,7 @@ describe('required host version observations', () => {
     ['2.1.319', '2.1.319 (Claude Code)\n'],
     ['0.167.0', 'codex-cli 0.167.0\n'],
     ['3.29.9', '3.29.9\n'],
-    ['2.4.1', 'opencode v2.4.1\n'],
+    [hostReleases.opencode.version, `opencode v${hostReleases.opencode.version}\n`],
   ])('recognizes the exact required version %s', (expectedVersion, output) => {
     expect(observeExactHostVersion(expectedVersion, output)).toEqual({
       state: 'verified',

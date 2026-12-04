@@ -2,7 +2,7 @@
 
 **Status:** planned  
 **Planned on:** 2026-10-30  
-**Current amendment:** 2026-11-23, OpenCode 2.4.1 retarget and requalification.
+**Current amendment:** 2026-11-29, preserve existing direct-load guards during Cursor CLI enrollment. The OpenCode 2.4.1 retarget remains in force.
 
 Canonical content and policy feed existing host codecs and generated delivery. Installed observations feed trusted conformance and activation readers. Proof from one host cannot authorize another.
 
@@ -10,6 +10,20 @@ The [prior execution plan](execution-plan.md) preserves its original targets and
 results. Execution Planning owns the refreshed commands, timing and proof records
 after approach approval.
 The plan at commit `eaca26a3a` is subordinate historical evidence only.
+
+## Current-main architecture review qualification
+
+Main’s `da2778353` retired the cross-model requirement and the
+author-model capture hook. For current qualification, this supersedes every
+earlier `Q-author-origin`, `architecture-author-origin`, and
+`crossModelReview` requirement in this plan. Earlier observations retain
+their original scope.
+
+Prove through the installed Stop hook that an authenticated current reduced
+review satisfies the opt-in architecture gate. Prove that stale and
+unapproved receipts are refused. Keep the separate native Stop, configured
+settings, continuation-limit, and lifecycle requirements. Keep the isolated
+wiring grader’s own model-pair check. The three source-level receipt controls do not replace the installed Stop proof.
 
 ## Approach
 
@@ -144,7 +158,7 @@ flowchart LR
   P --> C
 ```
 
-**Riskiest remaining assumption:** extracting the architecture gate with its prerequisites preserves Claude precedence and lets Codex/current IDE Stop enforce the same decision without false author-model attribution. The proving scenarios are **One shared policy change reaches every applicable agent**, **A host route cannot evade a shared denial**, and **An explicit limitation cannot replace proof of a required guarantee**. Their concrete shared-owner tests must discriminate missing/malformed/unimplemented plans, uncited Decisions, authentic independent review and unknown author identity; actual supported Stop boundaries must show on/off outcomes and their unchanged bound. The existing native catalogue and write positives qualify only their observed components. A failed or unqualified architecture/author-origin boundary stays unmet and blocks the enabled claim, never changes Product or shrinks required coverage.
+**Riskiest remaining assumption:** extracting the architecture gate with its prerequisites preserves Claude precedence and lets Codex/current IDE Stop enforce the same decision with authenticated current review evidence. The proving scenarios are **One shared policy change reaches every applicable agent**, **A host route cannot evade a shared denial**, and **An explicit limitation cannot replace proof of a required guarantee**. Their concrete shared-owner tests must discriminate missing/malformed/unimplemented plans, uncited Decisions, current approved, stale and unapproved review receipts; actual supported Stop boundaries must show on/off outcomes and their unchanged bound. The existing native catalogue and write positives qualify only their observed components. A failed or unqualified architecture boundary stays unmet and blocks the enabled claim, never changes Product or shrinks required coverage.
 
 ### Verification reuse and cadence
 
@@ -232,38 +246,16 @@ runtime lane for repeatable catalogue and allowed/denied action tests. It does
 not satisfy IDE example rows, activation, trust or continuation claims. Existing
 IDE obligations remain required. No new policy owner or CLI-specific workflow
 copy is introduced. The production extension and canonical hook declarations
-remain shared between the CLI and IDE; only test driving and host observations
-differ. [CLI parameters](https://cursor.com/docs/cli/reference/parameters),
+share one policy owner. The future managed IDE registration selects its own dispatch route. [CLI parameters](https://cursor.com/docs/cli/reference/parameters),
 [plugin hook support](https://cursor.com/docs/cli/changelog).
 
-CLI fixtures have no competing project hooks, rules or command registrations.
-Explicit `--plugin-dir` alone proves package dispatch, not IDE enrollment,
-eligibility or authority-epoch handling. The current pilot runs before the new
-authority gate is implemented. Its diagnostic results cannot certify that gate.
+For the engineering CLI fixture, use the real lifecycle controller and a private profile. Enroll the clean canonical checkout and normally generated package, then observe its installed primary session-start callback. Loading the package alone proves no enrollment. Bind its observation to the exact checkout, profile, package digest, target, epoch and session. The [pinned CLI observation](evidence/current-cursor-cli-session-start-20261121.md) establishes callback availability. The real allow and deny trials verify existing guard behavior; only matching current evidence qualifies the enrolled session.
 
-The CLI lane is an engineering test driver, not a new customer installation or
-status binding. Once the shared authority gate exists, its required CLI fixture
-must establish enrollment through the real lifecycle controller in the disposable
-profile before the trial. The [pinned native CLI observation](evidence/current-cursor-cli-session-start-20261121.md)
-establishes SessionStart dispatch. Bind that event to the runtime/version,
-checkout, profile, package and epoch. Keep the proposed handshake unavailable
-until the real gate-bearing fixture proves it. Do not borrow an IDE record or
-substitute a package declaration. Loading through `--plugin-dir` never exempts a hook
-from that gate. The controller may enroll this explicitly requested diagnostic
-fixture without exposing a customer CLI enrollment path or probing unselected
-customer hosts. Its records and results satisfy only their declared engineering
-proof obligation; they cannot establish customer status or admission of an IDE
-or other customer binding. The existing pilot results remain diagnostic-only.
+Choose the dispatch route at registration time. The existing direct-load manifest calls the existing native guard entry point. Every action delivered there invokes the shared guard once, even if the version is absent or unknown. Only a current exact CLI session-start may qualify a CLI observation. CLI enrollment never edits this manifest.
 
-Discriminating proof runs the real CLI route with native authority selected and
-observes its allowed/denied effects, then omits or mismatches enrollment and
-confirms the native guard stays inert. With legacy project hooks present, the
-same authority gate must select exactly one decision owner, preserving legacy
-protection when the native handshake is absent. Test both dispatch counts and
-the resulting side effect; CLI loading cannot activate a second authority.
-Rerun these cases against the final generated gate-bearing package. The existing
-pre-gate CLI diagnostics cannot satisfy them or replace the separate IDE
-enrollment, registration, trust, activation or continuation proofs.
+For the separately owned IDE migration (XHMWSC), the workspaceOpen bootstrap must return an IDE-specific hook manifest whose command explicitly selects the managed IDE entry point. Both commands delegate policy to the same handler. The bootstrap must never register the ordinary direct-load manifest as an IDE migration candidate. On every pre-action the managed entry point checks the IDE identity and current handoff: before handoff, on ambiguous input, or on unknown version it issues no native decision. The registered project hooks retain authority until handoff is verified. Refuse cutover if those conditions cannot be established or if a competing direct-load binding exists. Qualification must exercise both entry points with missing identity and count actual policy calls. This is an IDE acceptance condition, not an implemented IDE capability. Neither route infers load origin from a version, profile environment variable, enrollment or session receipt.
+
+Publish enrollment and session records by durable atomic rename. An unreadable, absent or incomplete record qualifies no observation and has no effect on the guard. The direct-load guard serves in every enrollment state. The CLI controller installs no second decision binding. Its observations cannot suppress a callback, select a replacement, migrate a user registration, qualify an IDE example, or feed a customer status binding. For the usual single direct-load binding expect one shared decision on a delivered action. For a project-hook installation with the native package merely cached, only the project binding serves. A pre-existing double registration remains explicitly unqualified for single-owner status. At the generated-package boundary, observe the shared handler invocation itself and compare registered bindings before and after enrollment. For an action delivered to one direct-load binding, require one call before enrollment, one after successful startup and one in the unenrolled sibling. Denial or file existence alone cannot detect double dispatch. Test an absent profile setting, an unenrolled sibling sharing the profile, and a stale epoch: the incumbent's decision persists with no qualified session. This same extension still serves the separately qualified IDE delivery; CLI observations are never IDE evidence.
 
 Current coverage is five artifact versions, six runtimes and seven delivery cases. The six native rows are Claude CLI, Codex CLI, Cursor IDE, Cursor CLI, OpenCode CLI and OpenCode TUI at the exact snapshot above. The seventh case is current Cursor IDE project-hook delivery. Required native continuation is Claude CLI, Codex CLI and Cursor IDE; current Cursor project hooks separately prove their declared bounded completion. No CLI continuation for Cursor/OpenCode is inferred.
 
@@ -427,8 +419,7 @@ not proof of arbitrary semantic equivalence.
 | New host capability cannot introduce a second shared policy owner                     | Repo: new capability mutation carries adapter-local policy                                                                                                                                                                                               | Covers admission of new mechanics; distinct from existing-owner regression                                                                                                                                                        |
 | Supporting proof for the V2 worker design (not a scenario definition)                 | Host E2E: actual V2 generic delegation starts a fresh context and observes each declared tool/authority restriction; paired forbidden-action controls                                                                                                    | A command listing or worker claim is insufficient; an unavailable required restriction leaves that worker guarantee unmet                                                                                                         |
 | New host capability extends mechanics while preserving shared policy                  | Repo: admit a new mechanical binding to the existing shared owner                                                                                                                                                                                        | Host payload proof required before an active claim                                                                                                                                                                                |
-| A stale generated host output fails the required check                                | Repo: real generator/check entrypoint rejects deliberate stale output                                                                                                                                                                                    | Determinism alone is not semantic parity                                                                                                                                                                                          |
-| Refreshing required outputs restores agreement                                        | Repo: normal refresh/check entrypoint over the stale tree                                                                                                                                                                                                | Host loading separately verifies resulting delivery                                                                                                                                                                               |
+| A maintainer can detect and repair a stale generated skill                                | Repo: reject stale output, regenerate, then validate the current revision                                                                                                                                                                                    | Installed-host loading is proved separately                                                                                                                                                                                          |
 | A host route cannot evade a shared denial                                             | Repo and Host: mutate a real dispatch route and attempt the denied sentinel action                                                                                                                                                                       | Import graph checks support but cannot replace side-effect observation                                                                                                                                                            |
 | A route applying the shared decision passes boundary validation                       | Repo and Host: allow/deny controls through the genuine route                                                                                                                                                                                             | Other routes need their own bindings and conformance                                                                                                                                                                              |
 | Independent host policy cannot become another authority                               | Repo: mutate an existing adapter's owner boundary                                                                                                                                                                                                        | Same behavioral engine may support multiple separately asserted Rules                                                                                                                                                             |
@@ -447,6 +438,9 @@ not proof of arbitrary semantic equivalence.
 | A supported completion guard actually continues the conversation                      | Host: attempt actual turn completion in Claude/Codex/Cursor                                                                                                                                                                                              | Model output text alone is insufficient; observe a subsequent host turn and configured bounds                                                                                                                                     |
 | Applicable activation and conformance evidence reports protection active              | Admission plus Host setup: real status combines conformance with local activation; include an upgraded, unenrolled Cursor checkout using retained project hooks and its own exact 3.29.9 IDE delivery-class proofs                           | Native and legacy Cursor proof cannot substitute; Cloud retains existing configuration-scoped reporting without inheriting desktop enforcement                                                                                    |
 | Unavailable activation cannot inherit a healthy claim                                 | Admission: each missing/disabled/untrusted/failed/unknown/unsupported state has valid current applicable release and runtime conformance evidence and a supporting capability declaration; the same fixture with healthy activation reports active | Controlled profiles and real activation supplied by Host lane; [approved scenario precondition](evidence/current-root-scenario-precondition-user-approval-20261118.json), executable status setup remains open |
+| Supporting proof for TBU1.R2 (not a scenario definition): existing direct-load guards survive missing or stale CLI enrollment | Native CLI trial: existing protected and permitted actions plus the unenrolled sibling sharing the profile. Integration: successful, failed and stale session observation and absent profile setting. | Distinguish preserved guard effects from current session evidence. Exclusive IDE authority requires its own proof. |
+| An unlisted OpenCode version receives actionable recovery | Integration: public status rejects an unlisted observed version and gives the supported target; compare a listed-version control | Simulate only the external version probe. This does not qualify an unlisted binary. |
+| Supporting proof for SWM1.R3 (not a scenario definition): authenticated current reduced review satisfies the opt-in architecture gate | Integration plus installed Stop: current approved receipt accepted, stale and unapproved records refused | Qualifies the receipt decision for the exercised lane; retain separate native continuation and cap proof. |
 | Invalidated evidence cannot retain the previous protection claim                      | Admission: change actual host/package/trust identity after proof                                                                                                                                                                                         | No arbitrary time-to-live is introduced                                                                                                                                                                                           |
 | A rejected required registration invalidates its guarantee                            | Host: target rejects malformed required registration; status reads resulting failure                                                                                                                                                                     | SDK mock rejection is supporting diagnosis only                                                                                                                                                                                   |
 | An optional registration failure does not conceal unrelated usable protection         | Host plus Admission: fail optional registration while exercising guard                                                                                                                                                                                   | Required/optional classification remains shared policy                                                                                                                                                                            |
@@ -512,62 +506,24 @@ The accepted architecture is reused, not replaced to retire versions. [Exact pri
 
 ### Recorded Decisions
 
-#### Bounded amendments already implemented
+#### Current architecture-review receipt
 
-These later decisions supersede earlier freezes only for their named boundaries.
-Each retains its original accepted control and delivery scope.
+Main commit da2778353 removed customer cross-model author capture. Retaining author-model capture would reintroduce a removed customer prerequisite without proving the reviewed content is current. The shared opt-in architecture gate accepts a current authenticated independent review and rejects stale or unapproved receipts. The private wiring grader retains its independent model-pair check as a test condition; it does not reintroduce a customer option or identify the session author.
 
-- **Retained settings.** Reuse the same retained actor map and existing graders instead of separate runs. Require the exact applicable cases with matching installation and native protocol. The source join does not establish native or complete proof. The execution plan owns the retained-settings and native-entry tests.
-- **Normal Codex trust.** Give each validated untrusted package its own review window. A shared absolute deadline could expire during the second stage. The normal trust-window test compares both stages and verifies changed bytes invalidate prior grants. Isolated automation carries no native trust authority.
-- **Isolated Codex turn budget.** The [later explicit approval](evidence/current-root-isolated-model-budget-user-approval-20261118.json) supersedes the earlier deadline freeze only for isolated model `exec` and `exec resume`. Keep the other timers and model fixed. Test both model routes and the unchanged normal and non-model controls.
-- **Native Codex review syntax.** The initial declaration decoder fix leaves call matching intact. The later [mixed-call](evidence/current-codex-typed-event-proof-design-20261118-findings.md) and [status-correlation](evidence/current-codex-review-correlation-options-20261118-findings.md) repairs extend only recognized exact literal call forms through the existing parser and correlation owner. Shared command/workdir results and negative binding controls distinguish real complete calls from partial evidence.
-- **Testing navigation.** The [approved correction](evidence/current-root-wiring-navigation-explicit-link-user-approval-20261118.json) points to the essential rules with an explicit skill-file anchor because a fragment alone resolved to a directory. Generated navigation must resolve to the actual file and heading. The canonical rules and guide remain the owners.
-- **Static resources.** The [approved grader split](evidence/current-root-static-preservation-grader-user-approval-20261118.json) uses actual checker execution only for the two catalogue-bound read-only cases. Continue to require invocation evidence for model-driven work and verify the original trusted and child enabled bindings. Do not change customer grading.
+#### Keep the existing direct-load guard during enrollment
+
+**Decision:** Preserve the installed Cursor CLI direct-load handler and its decisions throughout enrollment. Record a successful enrolled session separately. A missing profile setting, absent or stale enrollment, or failed startup observation leaves the previous guard serving. Enrollment installs no second hook. The existing native dispatcher continues invoking its one shared handler per current binding; the successful startup adds only an observation. Activation belongs only to the exact selected checkout, package, profile, epoch and observed session. An unenrolled sibling can retain direct-load protection without inheriting a native enrollment claim.
+
+**Reason:** The user chose [direct-load continuity](cursor-cli-continuity.md) on 2026-11-29 after the isolated prototype silenced an existing guard on direct plugin loads. The alternative of refusing the entire session would interrupt previously allowed work. Use the same shared handler once per existing binding. This CLI lane has no suppression or replacement operation. A future migration is outside its scope. Never certify exclusive authority while multiple bindings remain unverified.
+
+**Proof:** Require actual permitted and denied effects with the current generated package, including an unenrolled sibling sharing the private profile. Read matching enrollment evidence only after the enrolled callback succeeds. Manual, stale and absent records cannot count as a current native activation. XHMWSC retains actual IDE qualification.
 
 
-### Unattended headless propagation — 2026-11-22
+#### Retained propagation decisions
 
-The user approved extending the existing disposable Codex behavior mechanism
-to the five-delivery propagation check. Keep the same retained runner and
-registry-derived population. The existing stage and owner-delta validators
-must bind all three revisions to current independent approval before
-execution. The execution plan owns preparation and review sequencing.
+Use two independently approved bounded reviews for each frozen input pair. Keep the disposable Codex behavior test separate from normal native trust verification. Preserve exact reviewed package bytes, deadlines, model choices, limits and all failed attempts. The [original decisions and evidence](propagation-planning-history.md) retain the packet composition, worktree procedure and historical approvals.
 
-Only the disposable Codex actor may use the approved behavior invocation, and
-only after verifying the selected stage, installed tree and native bindings.
-Use the same owned installation through refresh, stale refusal and repair.
-Keep the combined result diagnostic and ineligible for admission. Retain the
-normal trust and invalidation proof separately, with the native operator
-reviews and independently observed transitions required by that proof. Stage
-its exact packages in advance and reuse unchanged prepared bytes on retry;
-do not reuse an observation from an interrupted attempt as a completed proof.
-
-### Disposable Codex behavior automation — 2026-11-14
-
-**Decision:** use the existing owned child profile, generation/install/readiness and native invocation owners with an explicit isolated behavior mode, authorized by [the user's narrow approval](evidence/current-codex-isolated-automation-user-approval-20261114.json). Only disposable behavior invocations over independently reviewed exact source, generator and resulting package bytes may pass `--dangerously-bypass-hook-trust`. Default execution, customer activation and admission still require genuine normal trust. This engineering-fixture exception supersedes earlier blanket normal-trust wording only for that mode; it does not alter customer trust policy, hook decisions, bounds or required coverage. Reuse the [existing authority boundary](../../architecture-decisions/shared-host-contracts.md); no durable customer contract, carrier, registry, store, proof type or trust writer changes, so no new ADR is needed.
-
-**Alternatives and inspiration:** normal human review for every fresh behavior arm gives direct persisted-trust evidence but repeats operator coordination; the chosen invocation-only mode keeps the same hooks/behavior suite and a separate genuine trust qualification; automatic grants/copying is rejected because it fabricates authorization. Official [hooks](https://learn.chatgpt.com/docs/hooks) and [CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli) describe externally vetted invocation; unversioned docs are guidance, not pinned native certification. The [root proposal](evidence/current-codex-unattended-behavior-proposal-20261113.md) and [prior unavailable attempt](evidence/current-root-codex-restart-20261113-trust-approved-parser-unavailable.json) remain historical.
-
-Both staged package identities must exist before the first arm. Require two
-current, authenticated reviews from the existing coordinator. Derive their code
-and raw-delta scope from the fixed descriptor and refuse incomplete or stale
-coverage. Keep the [expanded approved scope](evidence/current-codex-expanded-packet-20261119-scope.md).
-The execution plan owns packet membership and exact preflight mechanics.
-
-Use only the owned child profile, project and cache. Verify its enabled bindings
-and the unchanged parent's trusted bindings. Only the [approved read-only cases](evidence/current-root-native-fixture-fixes-user-approval-20261117.json)
-can use actual checker execution in place of model invocation. Keep normal runs
-on normal trust and prove separately that a changed package invalidates its
-old approval. An isolated behavior run cannot grant trust, activation or
-admission.
-
-The decoder accepts the [observed declaration envelope](evidence/current-codex-typed-event-proof-design-20261118-findings.md)
-without counting it as a call or resource read. The later bounded call and
-correlation repairs above own only their listed exact syntax. Unavailable,
-mismatched, stale and untrusted cases remain distinct. The existing scenarios
-and proof commands retain their requirements.
-
-**Decision: Current-only target support.** Choice: one verified release per agent surface, with current Cursor project hooks as a delivery variant, not an older IDE. Alternative: retain earlier-version compatibility/family renewal — rejected by explicit user scope. Reason: user-directed removal is controlling; no replacement product architecture is needed. Evidence: exact user quotes and root inventory in current-host-only-user-authority.json and current-release-root-inventory-20261107.json, checked 2026-11-07, with OpenCode superseded by the decision below. Applicability: only the five artifact versions/six runtimes/seven deliveries above. No source copying or new dependency. Consequence: earlier receipts stay historical and fresh exact-current proof is required.
+The raw-delta review for each of the 11 isolated Codex invocation setups includes the existing grader transport, calibration, and resource-checker tests, their four implementation helpers, and the calibration corpus. Both staged revisions must match the checkout for those files. The combined five-delivery propagation check has a 45-minute deadline. Each host keeps its own time limit.
 
 #### OpenCode retarget
 
@@ -603,9 +559,7 @@ unavailable. [OpenCode plugin documentation](https://opencode.ai/docs/plugins/)
 
 #### Standard OpenCode release and installation
 
-The user authorized the standard OpenCode rollout in the 2ENRH5 chat. For
-OpenCode V2 only, this decision supersedes the custom per-install release
-declaration and maintainer evidence-bundle approval described below. Ship the
+The user authorized the standard OpenCode rollout in the 2ENRH5 chat. The adopted [rollout decision](https://github.com/ArcadeAI/safeword/commit/3bb5aaa04) uses the existing trusted release. Publish the package-bound conformance declaration once from the validated originating CLI and TUI results. Installation does not ask anyone to create or approve a new declaration. The customer status requirements below still apply. Ship the
 generated package in the existing Safeword npm release. Before publishing,
 verify that the packaged payload matches the one exercised by the supported
 OpenCode CLI and TUI native checks. Use the existing release authority.
@@ -644,25 +598,24 @@ gates do not prevent preparing or running the unattended diagnostic.
 
 #### Shared architecture-gate owner and lane disposition (2026-11-11)
 
-**Decision:** extract the existing cited-evidence, verified independent design-review and cross-model predicate, together with its prerequisite impl-plan validation, once into the canonical shared hook library (a small module only if needed). Reuse namespace resolution, `parseImplPlan`, verified review-stamp readers and current run/ticket identity. The owner returns its existing verdict/reason; adapters only select the already bound ticket and translate that verdict. No host option predicate, second policy implementation, model-label writer or approval/receipt store is added. This implements the existing [shared-owner decision](../../architecture-decisions/shared-host-contracts.md); it does not contradict or replace that ADR.
+**Decision:** extract the existing cited-evidence, verified independent design-review predicate, together with its prerequisite impl-plan validation, once into the canonical shared hook library (a small module only if needed). Reuse namespace resolution, `parseImplPlan`, verified review-stamp readers and current run/ticket identity. The owner returns its existing verdict/reason; adapters only select the already bound ticket and translate that verdict. No host option predicate, second policy implementation, model-label writer or approval/receipt store is added. This implements the existing [shared-owner decision](../../architecture-decisions/shared-host-contracts.md); it does not contradict or replace that ADR.
 
-The prerequisite owner retains existing feature/spec/phase exemptions, missing/malformed-plan failures and the implemented-status requirement at verify/done. Claude keeps its existing unconditional prerequisite call at implement/verify/done. The shared architecture entrypoint itself returns no architecture verdict when the option is off; when enabled it invokes the same prerequisite evaluator before citations/reviews. Codex and Cursor call that entrypoint with opaque options and do not gain a new default-on prerequisite block. Their disabled path preserves existing behavior, including existing independent done-evidence checks. No adapter branches on the option. Architecture review stays default-off and applies to feature verify/done; with it enabled, uncited Decisions fail before review-stamp/model selection. `crossModelReview` is consumed only inside that enabled architecture branch. Missing/unknown author identity or unverified reviewer identity cannot satisfy cross-model review. The existing explicit reasoned skip remains exactly as defined by the current owner; no new bypass is introduced.
+The prerequisite owner retains existing feature/spec/phase exemptions, missing/malformed-plan failures and the implemented-status requirement at verify/done. Claude keeps its existing unconditional prerequisite call at implement/verify/done. The shared architecture entrypoint itself returns no architecture verdict when the option is off; when enabled it invokes the same prerequisite evaluator before citations/reviews. Codex and Cursor call that entrypoint with opaque options and do not gain a new default-on prerequisite block. Their disabled path preserves existing behavior, including existing independent done-evidence checks. No adapter branches on the option. Architecture review stays default-off and applies to feature verify/done; with it enabled, uncited Decisions fail before authenticated review-receipt validation. The existing explicit reasoned skip remains exactly as defined by the current owner; no new bypass is introduced.
 
 Claude retains cumulative-artifact and parent-plan precedence, then shared impl-plan validation and architecture review before edit-activity early returns. Codex resolves only its session-bound ticket and invokes the same owner before done-status mutation; existing `stop_hook_active` suppression and done/handoff/retro ordering remain bounded. Cursor IDE's native and project-hook bindings share the existing Cursor Stop adapter: call the same owner for the session-bound ticket before its edit-marker/implement-or-verify early returns and before completion mutation. Cursor order is explicit: retain workspace/status and existing done-evidence precedence; on the original completed Stop (`loop_count` 0), evaluate the shared architecture owner immediately after that evidence check, before terminal handoff correction, edit-marker/phase early returns, nudges and retro. Architecture feedback spends the existing single continuation before presentation correction; on a subsequent loop it emits no new architecture continuation. Do not reset or increase the cap. These are required engineering changes, not already observed architecture outcomes. Guarantee strength stays explicit: Claude uses its existing non-bypassable hard block; Codex supplies one automatic correction before `stop_hook_active` suppresses another; Cursor supplies its existing `followup_message` bounded by loop_count/canonical cap. Status names those bounded continuation guarantees, not absolute prevention of completion or ticket rejection. A required non-bypassable guarantee remains unmet on a bounded boundary unless the existing central behavior binding explicitly permits that weaker alternative; this amendment grants no blanket equivalence or new acceptance waiver.
 
-| Required delivery | Architecture/cross-model disposition | Qualification before a healthy enabled guarantee |
+| Required delivery | Architecture disposition | Qualification before a healthy enabled guarantee |
 | --- | --- | --- |
-| Claude 2.1.319 CLI native | Preserve existing shared gate behavior after extraction; Stop is the completion boundary. | Prior citation outcomes do not prove review/model selection. Reprove extraction parity and verified author/reviewer branch. |
-| Codex 0.167.0 CLI native | Shared source Stop call and retained port are implemented. [Prior component evidence](evidence/current-root-codex-architecture-20261111-verified.json) is bound to its original package. | Q-Codex-architecture: preserve prerequisite/bound controls and exact package/native inventory binding; changed packages require current qualification. Original-author/cross-model, cap exhaustion and full required join remain open. |
+| Claude 2.1.319 CLI native | Preserve existing shared gate behavior after extraction; Stop is the completion boundary. | Reprove extraction parity and the current authenticated review branch. |
+| Codex 0.167.0 CLI native | Shared source Stop call and retained port are implemented. [Prior component evidence](evidence/current-root-codex-architecture-20261111-verified.json) is bound to its original package. | Q-Codex-architecture: preserve prerequisite/bound controls and exact package/native inventory binding; changed packages require current qualification. Cap exhaustion and the full required join remain open. |
 | Cursor 3.29.9 IDE native | Required thin shared-owner call at existing Stop; architecture guard binding remains unqualified. | Q-Cursor-architecture: exact native origin, session-bound ticket and Stop before early exits, enabled/disabled/prerequisite effects and declared bound. Resource/write/continuation positives alone cannot close it. |
 | Cursor 3.29.9 IDE project hooks | Same shared Cursor Stop owner, separate actual installed project binding and policy origin. | Q-Cursor-project-architecture: independently prove this delivery; no borrowing native callback or duplicate active policy authority. |
-| Cursor CLI 2026.11.05-86047df | No supported CLI Stop/continuation claim. Existing pre-action guards remain; they are not equivalent architecture-completion enforcement. | Enabled architecture/cross-model completion guarantee is unmet on this boundary; report that limitation, never infer it from flag delivery or remove the lane from propagation. |
-| OpenCode 2.4.1 CLI | The selected adapter has no registered blockable Stop. Qualify pre-action Write separately on this CLI. | Architecture/cross-model completion enforcement remains unmet. |
-| OpenCode 2.4.1 TUI | Same policy disposition. Qualify pre-action Write independently on this TUI. | Architecture/cross-model completion enforcement remains unmet. |
+| Cursor CLI 2026.11.05-86047df | No supported CLI Stop/continuation claim. Existing pre-action guards remain; they are not equivalent architecture-completion enforcement. | Enabled architecture completion guarantee is unmet on this boundary; report that limitation, never infer it from flag delivery or remove the lane from propagation. |
+| OpenCode 2.4.1 CLI | The selected adapter has no registered blockable Stop. Qualify pre-action Write separately on this CLI. | Architecture completion enforcement remains unmet. |
+| OpenCode 2.4.1 TUI | Same policy disposition. Qualify pre-action Write independently on this TUI. | Architecture completion enforcement remains unmet. |
 
-**Q-author-origin:** only Claude SessionStart currently has the existing author capture via `CLAUDE_ENV_FILE`; its trusted origin and subsequent use still need the relevant proof. Current Codex/Cursor author identity is unqualified. A current Stop model, picker selection, injected environment string, configured model or helper label does not identify the original author after a model change. Use existing trusted host/session metadata only after root qualifies that origin; otherwise keep cross-model enforcement fail-closed/unmet with existing recovery. Do not force the flag off, guess a model or write a new identity/stamp. Citation-only positives establish no cross-model selection. Existing status/recovery presentation reports once per installation/configuration/affected guarantee (no new persistence): “This agent cannot enforce the enabled architecture completion review at its supported boundary; use an independently qualified supported boundary or leave that guarantee unproved.” For missing author identity: “Cross-model independence cannot be verified for this session. Use a host/session with verified author identity, run the normal design review, then retry; otherwise this guarantee stays unproved.” Never auto-disable an option, change host selection, repeat a warning per action, or claim that rerunning a review creates absent author provenance. Missing origin is a named qualification gate, not permission to advertise healthy independent protection.
 
-Alternatives: delegating the entire Claude Stop adds transcript/usage/hierarchy/review behavior outside this repair; duplicating the predicate violates single ownership. Enforcing this architecture review at the closing ticket edit was considered: existing pre-tool done-evidence mechanisms are real, but moving this rule there changes its phase/trigger and makes a ticket-transition guarantee instead of the existing Stop-time review. That is not the selected repair of the shared Stop rule, cannot silently replace required continuation proof, and would require affected approach review before implementation if later proposed. It is not an undocumented unsupported-host success. Leaving the Codex route explicitly unmet is truthful interim status but cannot close the supported Stop obligation. Extraction is the smallest correct repair. [Root option research](evidence/current-codex-architecture-owner-investigation.md) records current official Stop docs and Extract Function guidance, retrieved 2026-11-11; no external code is copied. Premortem: a new caller skips prerequisite validation or uses the wrong ticket/model. Shared prerequisite tests, exact session bindings and unknown-author negative controls must reject those cases. This remains one feature plan; no new ADR or product rule is introduced.
+Alternatives: delegating the entire Claude Stop adds transcript/usage/hierarchy/review behavior outside this repair; duplicating the predicate violates single ownership. Enforcing this architecture review at the closing ticket edit was considered: existing pre-tool done-evidence mechanisms are real, but moving this rule there changes its phase/trigger and makes a ticket-transition guarantee instead of the existing Stop-time review. That is not the selected repair of the shared Stop rule, cannot silently replace required continuation proof, and would require affected approach review before implementation if later proposed. It is not an undocumented unsupported-host success. Leaving the Codex route explicitly unmet is truthful interim status but cannot close the supported Stop obligation. Extraction is the smallest correct repair. [Root option research](evidence/current-codex-architecture-owner-investigation.md) records current official Stop docs and Extract Function guidance, retrieved 2026-11-11; no external code is copied. Premortem: a new caller skips prerequisite validation or uses the wrong ticket/model. Shared prerequisite tests, exact session bindings and stale-receipt negative controls must reject those cases. This remains one feature plan; no new ADR or product rule is introduced.
 
 #### Cursor handoff current-turn eligibility (2026-11-12)
 
@@ -681,29 +634,9 @@ Alternatives: clearing on correction emission is smallest for the reproduction b
 
 Preserve workspace/completed-status and done-evidence precedence, architecture before handoff, original-loop-only handoff, unchanged cap1 and all subsequent marker/nudge/retro ordering. Do not invent managed Stop1, reset/increase the cap, erase the marker in the observer, or start a new conversation to evade the same-history control. Native extension and explicit project-hooks deliveries share this owner but need separate native qualifications; Cursor CLI/OpenCode CLI/TUI gain no Stop claim. A missing native generation or observation leaves the corresponding guarantee unproved/unavailable, never a fallback to history or a reduced required denominator.
 
-**Test-integrity boundary:** the [fixture-only patch](evidence/current-cursor-handoff-eligibility-replan-proposed-existing-fixture-patch.diff) and its separate approval remain historical. Existing assertion meanings and unknown-identity fail-closed semantics remain mandatory. State path-keying and terminal-disabled review/retro fixtures remain unchanged; any further necessary existing-test change needs its own concrete approval under the testing guide.
+See the [archived handoff controls and exact-version evidence](propagation-planning-history.md#archived-handoff-and-version-evidence) for the component results and their qualification limits.
 
-The retained Cursor port uses existing factory, capture and native-cap owners, retaining raw/config/effects before grading and all four option deliveries. Both current native and project-hook six-plus-history evidence remain distinct from source tests. Bare full propagation requires its complete native join; no cross-model, full-seven, PR4, security-final or historical ordinary trusted-RED claim changes.
-
-#### Exact-current decision evidence and remaining qualifications
-
-These immutable component records refresh the load-bearing decisions; none is the public combined seven-delivery proof or customer admission. Their own source/payload identities and preserved failures control their applicability after future edits. Keep all required rows and five-version/six-runtime/seven-delivery population unchanged.
-
-| Choice / current record | Established boundary | Remaining gate, fallback and consequence |
-| --- | --- | --- |
-| Cursor 3.29.9 core+extension/workspaceOpen: [current IDE record](evidence/current-root-cursor-20261109-verified.json) | Actual public native group and separate native/project retained resource/policy observations; current signed app/build provenance reconciled with root inventory. | Customer enrollment/sole-authority/lifecycle, architecture gate and author identity are not proved. If native qualification fails, use independently proved current project delivery only for matching guarantees; native stays unavailable. No competing registrations. |
-| Cursor CLI 2026.11.05-86047df `--plugin-dir`: [current runtime groups](evidence/current-root-unattended-20261109-native-verified.json) | Actual current CLI group and retained resources/policy with native origin/effects. | Not IDE enrollment or CLI Stop; required final generated authority-bearing package still needs its own proof. |
-| Codex 0.167.0 native compatibility container: [current retained record](evidence/current-root-codex-retained-20261109-verified.json), [handoff record](evidence/current-root-codex-handoff-20261109-verified.json) | Native hook inventory after normal human reviews, retained resources/policy and configured handoff turns and same installation. | Q-Codex-root: current root-format resources/precedence and root-format hook behavior remain unqualified by these container positives. Keep the required root-origin resource row separate. The accepted native container is the guard fallback, not evidence for that resource row. If a single root-format carrier proves all required hooks/resources, approach review selects that one carrier; never install two competing authorities or assume current suppression from old loaders. |
-| OpenCode 2.4.1 with SDK 2.0.32/Effect 4.0.1: [release identity](ticket.md#host-evidence-boundaries) | The native executable's version and provenance are recorded. Plugin load, dispatch and effects remain unqualified. | Require fresh CLI and TUI observations. Q-OpenCode-worker separately qualifies the current exported registration API, worker isolation/tool restrictions and required role semantics. If a supported projection meets them, use that host mechanism with one canonical definition. Guidance can cover only equivalent soft semantics. An unmet worker guarantee blocks admission, and an incompatible API under the fixed SDK returns to planning. |
-| Claude 2.1.319: [current groups](evidence/current-root-unattended-20261109-native-verified.json), [architecture](evidence/current-root-claude-settings-20261109-verified.json), [handoff](evidence/current-root-claude-handoff-20261109-verified.json), [design](evidence/current-root-claude-design-20261111-verified.json) | Public group plus documented architecture, handoff and design cases with exact configs/effects. Design uses distinct sessions per Write. | No independent cross-model branch, cap exhaustion or full join is inferred. Prior setup/model-input failures remain distinct; one unchanged full design rerun passed without case stitching. Extraction must reprove affected behavior. |
-
-**Historical OpenCode 2.2.6 evidence.** The [CLI/TUI groups](evidence/current-root-unattended-20261109-native-verified.json)
-and [design Write record](evidence/current-root-opencode-design-20261111-verified.json)
-retain the 2.2.6 observations for skill and command transforms, SDK/PTY callback
-dispatch and local effects with the scripted loopback model. Those observations
-apply only to the recorded 2.2.6 runs and packages.
-
-Current root format, worker and author-origin gates can remain explicitly unproved during preparatory work; they cannot become healthy enabled guarantees, shrink the required proof set, or authorize final release/admission. Final source changes invalidate affected component claims until normally requalified. Whole propagation stays unavailable (3) until documented settings, supported continuation/caps and the complete actual required group are joined. Security and historical ordinary trusted RED remain unwaived.
+Current root format, worker and review-receipt gates can remain explicitly unproved during preparatory work; they cannot become healthy enabled guarantees, shrink the required proof set, or authorize final release/admission. Final source changes invalidate affected component claims until normally requalified. Whole propagation stays unavailable until documented settings, supported continuation/caps and the complete actual required group are joined. Security and historical ordinary trusted RED remain unwaived.
 
 **Pre-mortem:** counting registrations could hide missing facets; a package could load while the guard is inert; a renamed target could relabel old proof. Independent intended coverage, real deny/allow effects, exact payload/runtime identities and explicit supersession prevent those false completion claims.
 
@@ -742,7 +675,7 @@ Keep the existing project hooks in the shared file and add the owned workspace
 bootstrap without deleting them. These generated compatibility bridges and their
 reachable resources remain available to other clones and cloud runs. They invoke
 the same shared decision owner; they are not independent policy implementations.
-On an enrolled local workspace, their authority gate makes legacy dispatch inert
+For the IDE native and project-hook deliveries, on an enrolled local workspace, their authority gate makes legacy dispatch inert
 only after that workspace's native activation handshake succeeds. Otherwise they
 continue existing project-hook behavior. Retaining inactive registrations is not
 two active owners. Never delete tracked compatibility resources solely because
@@ -760,7 +693,7 @@ checkout. The installed host hook writes activation observations separately;
 it cannot enroll a project. The workspace bootstrap reads enrollment plus the
 current workspace/session handshake. A new session starts with legacy authority;
 switch its authority only after native packages have registered successfully.
-New native guards are inert without that current handshake. The existing legacy
+New IDE native guards are inert without that current handshake. The existing legacy
 guards are inert only with it, so native loading failure retains legacy behavior.
 An absent, unreadable, stale or foreign enrollment never disables legacy guards.
 Do not infer native readiness from cache presence or a previous session's receipt.
@@ -915,10 +848,10 @@ combinations. A host-binding class covers normalized managed event bindings,
 component availability, adapter protocol, continuation boundary and payload code.
 Shared-policy proof separately covers every documented configuration field, its
 allowed-value partitions and declared constraint interactions, including terminalHandoffCorrection, architectureReviewGate,
-crossModelReview and designApprovalGate. These values remain opaque inputs to the
+and designApprovalGate. These values remain opaque inputs to the
 same shared policy owner and cannot alter adapter routing. The schema identifies
 which options enable each guarantee and its configured limit; status reports only
-that actual enabled guarantee, preserving existing option semantics. Supported non-default combinations compose with the same host-binding class only for guarantees whose lane disposition and actual shared-owner proof are satisfied. The per-lane architecture/cross-model table above controls this boundary; flag delivery alone never makes an unmet enabled guarantee healthy. Customers are not asked to manufacture conformance to fill a release-proof gap.
+that actual enabled guarantee, preserving existing option semantics. Supported non-default combinations compose with the same host-binding class only for guarantees whose lane disposition and actual shared-owner proof are satisfied. The per-lane architecture table above controls this boundary; flag delivery alone never makes an unmet enabled guarantee healthy. Customers are not asked to manufacture conformance to fill a release-proof gap.
 
 The release declaration binds both host-binding and shared-policy proof digests.
 Policy proof includes each option's allowed values and boundary, disabled/enabled
@@ -954,7 +887,7 @@ from local activity and show the actual method and guarantee.
 
 #### Customer version applicability
 
-For new contracted packages on an observed host outside the verified snapshot, keep actual activation facts visible but mark affected required guarantees unproved/action_required (existing exit2); no older receipt or auto-update inherits protection. Recovery is update Safeword to a release validated for the current agent, then restart, preserving user configuration. If none exists, disclose unavailable protection, never ask for a host downgrade. Recognized noncontract historical Safeword packages preserve prior activation result/exit with advisory contracted-unproved detail, without granting the new guarantee. Public-status controls must distinguish both and reject unknown/stripped identities. This explicit status choice is recorded in the current-only durable decision.
+For new contracted packages on an observed host outside the verified snapshot, keep actual activation facts visible but mark affected required guarantees unproved/action_required (existing exit2); no older receipt or auto-update inherits protection. Recovery is update Safeword to a release validated for the current agent, then restart, preserving user configuration. Always recommend updating Safeword and restarting OpenCode for an unlisted version; disclose that protection is currently unavailable, never ask for a host downgrade. Recognized noncontract historical Safeword packages preserve prior activation result/exit with advisory contracted-unproved detail, without granting the new guarantee. Public-status controls must distinguish both and reject unknown/stripped identities. This explicit status choice is recorded in the current-only durable decision.
 
 Support only the exact verified current snapshot in this plan. Existing central integration/binding metadata owns the applicable host/runtime/delivery identity; independent target fixtures check that authority; do not add a second maintained version catalogue or resolve floating latest during tests. Retirement removes active older-host selectors/tests/groups and fallback binaries, not shared Safeword package reconciliation or current user configuration.
 
@@ -1035,6 +968,8 @@ be recaptured before satisfying these new completion claims.
 
 ### Data applicability
 
+The engineering CLI lifecycle controller owns profile-local Cursor CLI enrollments under the explicit private CURSOR_CONFIG_DIR used by the CLI engineering fixture, keyed by canonical checkout, with machine, profile, current target, exact package digest and epoch. This is a separate CLI observation family from IDE activation. Under the same profile the installed primary session-start hook alone records a successful activation, keyed by checkout and session and bound to the exact enrollment. The proof reader verifies every binding against current state. These unsealed observations never serve as release declarations, IDE receipts or authority to retire an incumbent.
+
 Data applicability: shared metadata, derived packages, proof interpretation and
 installed ownership transitions change. There is no new database engine or service;
 the new scoped evidence record families above have distinct authoritative writers.
@@ -1044,6 +979,7 @@ the new scoped evidence record families above have distinct authoritative writer
 | Native resource revision | Generator-only resourceRevision version1 extension on workflow index version1, complete source-derived skills/internal/templates/handbook carriers; sorted relative-path and content-SHA pairs are JSON-framed and SHA256-hashed, symlinks/nonfiles rejected, absent optional roots allowed; validate version1 plus 64-lowercase-hex and recomputed current bytes; runtime/index ship as a matched pair, older runtime retains its own old contract, mixed new-runtime/old-index is unavailable; rollback regenerates and refreshes the prior matched pair                                                                                                                                                                                                                                                                                                                                                       |
 | Purpose                  | Represent content ownership, behavior guarantees, host disposition and applicable proof so a single edit has accountable delivery                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Store and model          | Extend existing schema/registry and per-host activation/migration stores; add profile-local Cursor/V2 enrollment keyed by profile/machine and checkout realpath, Cursor activation, and sealed project conformance/owner records; package declarations are immutable derived release projections                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Engineering CLI observation | Private CURSOR_CONFIG_DIR holds checkout-keyed enrollment written by the lifecycle controller and checkout/session-keyed observation written after successful installed startup. Delete the disposable profile after verification; removing its records invalidates proof without changing guard behavior. These records hold local paths, digests and opaque session identity, never credentials or transcript content. |
 | Schema and relationships | Content/behavior IDs unique; each behavior has one owner and one explicit disposition per supported version/runtime lane; resources resolve within the canonical graph; the canonical renderer owns content, selected Codex container and Cursor core are their sole skill registrations, and Cursor native extension registers none                                                                                                                                                                                                                                                                                                                                                                                |
 | Source of truth          | Templates/metadata and shared predicates own behavior; schema owns managed paths; selected lifecycle controller alone owns profile-local enrollment; native hook owns activation/session handshake; trusted conformance/capture controllers own sealed run/owner records; maintainers own exact-current target metadata in the existing integration/binding registry; the release controller seals its validated exact-current package declaration; native activation binds observed host version through the existing writer/integrity boundary; the shared evaluator requires matching current proof and activation without a new renewal store/key/writer; reports are derived |
 | Ownership and access     | Repository maintainers edit canonical declarations; selected lifecycle operations mutate only their declared owned scope; existing trusted host/conformance writers create proof; project-supplied assertions cannot mint host evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -1065,6 +1001,9 @@ relational storage, encryption-key lifecycle or time-expiry feature is introduce
 New conformance-run/owner record validity is identity-based; their timestamps remain diagnostic. Existing native activation freshness/age windows remain binding and are not removed.
 
 ### Transition, concurrency and recovery
+
+For the [engineering CLI lane](cursor-cli-continuity.md), enrollment never installs, replaces or retires an authority. Both before and after it, each direct-load binding invokes the same guard once per delivered event. If users had two bindings, keep them and report the conflict in the private engineering qualification result. Customer status continues to describe the installed project delivery; no single-owner migration is claimed. The only CLI transitions here are unenrolled, enrolled with no current session observation, and enrolled with an observed session. A new session or epoch invalidates the last state. Pending observation cannot interrupt dispatch. There is no CLI suppression predicate, replacement coverage store or cutover in this slice. A future change to retire a direct-load guard needs a separate verified replacement design. The customer IDE registration cutover below retains its own accepted scope and proof requirements.
+
 
 Per host/project, legal states are legacy-active, replacement-staged,
 old-registration-disabled, replacement-active-unproved, replacement-verified,
@@ -1113,7 +1052,7 @@ happened without preserving sensitive conversation data.
 
 Mixed old/new versions coexist across separate hosts/projects during rollout,
 with compatible readers and explicit lane identity. The same selected host's
-registration has one active owner. The first exposure is isolated exact-version
+managed registration must have one active owner to qualify. An existing user-configured conflict stays unqualified. The first exposure is isolated exact-version
 profiles; native delivery becomes eligible for normal selection only after its
 catalogue/helper, allow/deny and applicable completion boundaries pass. Failed or
 unavailable proof pauses the affected claim; it does not substitute another version.
@@ -1150,6 +1089,8 @@ demo rule cannot stand in for full inventory adoption. No sampled success ratio,
 invented improvement percentage or wall-clock threshold is introduced.
 
 ## Design alignment
+
+The [shared host authority decision](../../architecture-decisions/shared-host-contracts.md) distinguishes the CLI observation-only enrollment from IDE authority handoff. The CLI controller cannot retire an incumbent.
 
 The [2026-11-07 durable scope record](../../architecture-decisions/20261107-current-host-only.md) supersedes only older-host support/renewal and version-specific proof applicability in the linked shared, Codex and Cursor decisions. Current host packaging divergence follows its bounded alternatives or returns to normal approach review; no historical observation becomes current certification.
 
@@ -1207,7 +1148,7 @@ decision directory if further durable records cannot fit the main file.
 
 ## Doc impact
 
-Configuration documentation must state the actual `architectureReviewGate`/`crossModelReview` limits: Claude hard blocking versus bounded Codex/IDE continuation, missing completion enforcement on Cursor CLI/OpenCode CLI/TUI, and unproved cross-model independence without verified original-author identity. Update the existing website configuration reference and README/status recovery guidance with the named deduplicated action-required messages before PR4 admission; no option is silently disabled.
+Configuration documentation must state the actual `architectureReviewGate` limits: Claude hard blocking versus bounded Codex/IDE continuation, missing completion enforcement on Cursor CLI/OpenCode CLI/TUI. Update the existing website configuration reference and README/status recovery guidance with the named deduplicated action-required messages before PR4 admission; no option is silently disabled.
 
 
 Existing documentation already describes the single essential-rule owner,
@@ -1232,6 +1173,8 @@ sole supported OpenCode version, separate CLI/TUI qualification and update/resta
 recovery into the customer-facing version guidance.
 
 ## Assessment triggers
+
+Revisit CLI continuity if direct-load routing changes, the pinned session-start loses version identity, or one binding invokes policy twice. Requalify OpenCode when its SDK or Effect pins change.
 
 Revisit the affected decision if a required exact target rejects native registration
 or shared resource closure, a V2 worker bridge cannot preserve its actual

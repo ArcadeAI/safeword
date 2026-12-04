@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
+import hostReleases from '../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   codexInternalCases,
   codexStaticResourceKind,
@@ -284,11 +285,41 @@ function invocationMode() {
   return {};
 }
 
-function main(): number {
-  const { expected, filtered } = selectedInvocationCases(process.argv.slice(2));
+function observedCodexVersion(scenarios: InvocationScenarioResult[], isolated: boolean): string {
+  const versions = new Set<string>();
+  for (const scenario of scenarios) {
+    for (const { artifacts, observation } of preservationReceipts(scenario)) {
+      assertInvocationTrustMode(observation, isolated);
+      versions.add(readFileSync(nodePath.join(artifacts, 'version.stdout'), 'utf8').trim());
+    }
+  }
+  assert.deepEqual([...versions], [`codex-cli ${hostReleases.codex.version}`]);
+  const [version] = versions;
+  assert.ok(version);
+  return version.slice('codex-cli '.length);
+}
+
+/** Read-only resource cases have no model turn or trust bypass in either mode. */
+export function assertInvocationTrustMode(
+  observation: Preservation['observation'],
+  isolated: boolean,
+): void {
+  assert.equal(observation.mode === 'isolated-behavior', isolated, 'Invocation trust mode differs');
+  const bypassed = isolated && observation.nativeModelInvocation !== 'not-applicable';
+  assert.equal(
+    observation.persistedHookTrustBypassed === true,
+    bypassed,
+    'Invocation trust bypass differs',
+  );
+}
+
+export function runCodexInvocation(
+  args: string[],
+  directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-codex-invocation-report-')),
+): number {
+  const { expected, filtered } = selectedInvocationCases(args);
   const first = expected[0];
   assert.ok(first);
-  const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-codex-invocation-report-'));
   const report = nodePath.join(directory, 'cucumber.json');
   console.log(`Native invocation report: ${directory}`);
   const result = executeCases(report, filtered ? first.id : undefined);
@@ -307,6 +338,10 @@ function main(): number {
         status: ({ 0: 'passed', 2: 'unmet', 3: 'unavailable' } as Record<number, string>)[code],
         code,
         complete_group: !filtered && code === 0,
+        verified_version:
+          code === 0
+            ? observedCodexVersion(scenarios, mode.mode === 'isolated-behavior')
+            : undefined,
         admission_eligible: false,
         method: 'native-installed-boundaries',
         ...mode,
@@ -317,20 +352,24 @@ function main(): number {
       2,
     )}\n`,
   );
+  reportInvocationFailure(code, filtered && first.scenario === menuScenario);
+  return code;
+}
+
+function reportInvocationFailure(code: number, menuOnly: boolean): void {
   if (code === 2)
     console.error(
-      filtered && expected[0]?.scenario === menuScenario
+      menuOnly
         ? 'INTERNAL_WORKFLOW_VISIBLE: actual native selector offers internal testing'
         : 'INTERNAL_WORKFLOW_UNMET: a completed native observation did not satisfy the required behavior',
     );
   else if (code === 3)
     console.error('HOST_CONTRACT_PROOF_UNAVAILABLE: native invocation proof incomplete');
-  return code;
 }
 
 function run(): number {
   try {
-    return main();
+    return runCodexInvocation(process.argv.slice(2));
   } catch (error) {
     console.error(`HOST_CONTRACT_PROOF_UNAVAILABLE: ${String(error)}`);
     return 3;

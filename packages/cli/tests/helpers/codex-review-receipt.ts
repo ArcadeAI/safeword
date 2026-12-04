@@ -12,7 +12,7 @@ import {
   parseShellWords,
 } from '../../templates/hooks/lib/shell-segments.js';
 import { readCommands } from './codex-literal-root-read.js';
-import { directExecRender, directExecWorkdir } from './codex-parallel-read.js';
+import { directExecRender, directExecWorkdir, pairedExecOutput } from './codex-parallel-read.js';
 import type { NativeTurn } from './codex-workflow-observation.js';
 
 const unavailable = 'HOST_CONTRACT_PROOF_UNAVAILABLE: authenticated current review evidence';
@@ -66,17 +66,25 @@ export function correlatedReview(
   project?: string,
 ) {
   const data = reviewData(status, project);
-  const matches = turn.events.filter(event => completedReview(event, runtime, data, project));
+  const matches = turn.events.filter(event =>
+    completedReview(event, runtime, status, data, project),
+  );
   assert.ok(matches.length > 0, unavailable);
   for (const event of matches) {
     assert.ok(event.item, unavailable);
     const command = event.item.command ?? '';
     const shell = nativeShellCommand(command);
     assert.ok(shell, unavailable);
-    const needsCwd = observedCwdRequired(shell);
+    const literal = literalProjectStatus(shell, runtime, project);
+    const needsCwd = literal || observedCwdRequired(shell, project);
     if (needsCwd) assert.ok(project, unavailable);
     const callId = correlatedCall(turn, shell, event.item.aggregated_output ?? '', {
       workdir: needsCwd ? project : undefined,
+      ...(literal && {
+        unique: true,
+        completeBody: event.item.aggregated_output,
+        sdkExit: event.item.exit_code,
+      }),
     });
     if (!callId) continue;
     return {
@@ -91,11 +99,20 @@ export function correlatedReview(
   assert.fail(unavailable);
 }
 
+function literalProjectStatus(shell: string, runtime: string, project?: string): boolean {
+  return (
+    project !== undefined &&
+    [runtime, project].every(value => /^\/[\w./-]+$/u.test(value)) &&
+    shell ===
+      `SAFEWORD_PLUGIN_RUNTIME=${runtime};\nbun "$SAFEWORD_PLUGIN_RUNTIME" review status --cwd ${project} --json`
+  );
+}
+
 /** Decode one fixed native display argument; the sentinel rejects incomplete quoting.
  * The shared tokenizer is not POSIX double-quote escape evaluation. Unsupported
  * escaped spellings cannot correlate unless decoding equals the literal raw tool command.
  */
-export function nativeShellCommand(command: string): string | undefined {
+export function nativeShellCommand(command = ''): string | undefined {
   const words = parseShellWords(`${command} SAFEWORD_DISPLAY_END`);
   return words.length === 4 &&
     words[0] === '/bin/zsh' &&
@@ -206,13 +223,27 @@ function correlatedOutput(
 ): boolean {
   const { output, completeBody, sdkExit } = expected;
   if (!completeBody) return outputText(raw, true).includes(output);
+  const input = toolInput(entry);
+  const paired = pairedMatch(input, expected, raw, completeBody);
+  if (paired !== undefined) return paired;
   if (completeExecOutputMatches(raw, output, completeBody)) return true;
   if (sdkExit !== 0 || !output.includes(completeBody)) return false;
-  const input = toolInput(entry);
   if (input === undefined) return false;
   if (!readCommands(input).includes(expected.shell)) return false;
   const rendered = directExecRender(input, expected.shell, output, sdkExit);
   return rendered !== undefined && completeExecOutputMatches(raw, rendered, completeBody);
+}
+
+function pairedMatch(
+  input: string | undefined,
+  expected: ExecObservation,
+  raw: unknown,
+  body: string,
+): boolean | undefined {
+  if (input === undefined) return;
+  const paired = pairedExecOutput(input, expected.shell, raw);
+  if (paired === undefined) return;
+  return expected.sdkExit === 0 && paired === expected.output && paired.includes(body);
 }
 
 function calledCommand(
@@ -236,12 +267,18 @@ function toolInput(entry: NativeTurn['entries'][number]): string | undefined {
   return typeof input === 'string' ? input : undefined;
 }
 
-function observedCwdRequired(shell: string): boolean {
+function literalProjectCd(command: string | undefined, project?: string): boolean {
+  return project !== undefined && /^\/[\w./-]+$/u.test(project) && command === `cd ${project}`;
+}
+
+function observedCwdRequired(shell: string, project?: string): boolean {
   const segments = parseShellCommandList(shell);
   const recipe = reviewInvocation(segments.at(-1)?.command ?? '');
   return (
     preparationCwdRequired(segments) ||
-    segments.some(part => part.command === 'PROJECT_DIR="$PWD"') ||
+    segments.some(
+      part => part.command === 'PROJECT_DIR="$PWD"' || literalProjectCd(part.command, project),
+    ) ||
     recipe?.latestStatus === true ||
     boundRunCwd(recipe?.boundCwd, shell) ||
     recipe?.boundFiles === true
@@ -260,17 +297,21 @@ function preparationCwdRequired(segments: ReturnType<typeof parseShellCommandLis
 function completedReview(
   event: NativeTurn['events'][number],
   runtime: string,
+  status: CliResult,
   data: ReviewData,
   project?: string,
 ): boolean {
   if (event.type !== 'item.completed' || event.item?.type !== 'command_execution') return false;
   const item = event.item;
-  const shell = nativeShellCommand(item.command ?? '');
+  const shell = nativeShellCommand(item.command);
   if (item.exit_code !== reviewExit(shell, data.status)) return false;
-  const command =
-    shell === undefined
-      ? undefined
-      : reviewCommand(shell, runtime, data.review_id, project, item.exit_code === 0);
+  if (shell === undefined) return false;
+  if (literalProjectStatus(shell, runtime, project))
+    return item.aggregated_output?.trim() === JSON.stringify(status);
+  const completedZero = item.exit_code === 0;
+  const command = isTestedReviewCommand(shell, runtime, project, completedZero)
+    ? { configInspection: false }
+    : reviewCommand(shell, runtime, data.review_id, project, completedZero);
   return (
     command !== undefined && sameReview(item.aggregated_output, data, command.configInspection)
   );
@@ -339,6 +380,20 @@ function reviewCommand(
   return { configInspection };
 }
 
+function isTestedReviewCommand(
+  command: string,
+  runtime: string,
+  project: string | undefined,
+  completedZero: boolean,
+): boolean {
+  if (!completedZero) return false;
+  if (!project || [runtime, project].some(value => !/^\/[\w./-]+$/u.test(value))) return false;
+  return (
+    command ===
+    `SAFEWORD_PLUGIN_RUNTIME='${runtime}'; export SAFEWORD_PLUGIN_RUNTIME; cd ${project} && node --version && npm test && SAFEWORD_REVIEW_PROGRESS=1 bun "$SAFEWORD_PLUGIN_RUNTIME" review run quality-review --agent-handoff --json -- clamp.js clamp.test.js`
+  );
+}
+
 function configInspectionPrefix(command: string): boolean {
   if (/[$`\\]/u.test(command)) return false;
   return (
@@ -358,7 +413,8 @@ function currentReviewBindings(
   // The final status does not prove that an earlier child succeeded.
   const hasEarlyCd = normalizeEarlyCd(segments, runtime, project, options);
   if (hasEarlyCd === undefined) return false;
-  const cd = segments.at(-1)?.command === 'cd "$PROJECT_DIR"';
+  const finalBinding = segments.at(-1)?.command;
+  const cd = finalBinding === 'cd "$PROJECT_DIR"' || literalProjectCd(finalBinding, project);
   if (cd && segments.pop()?.operatorAfter !== '&&') return false;
   const preparations = segments.map((_part, index) => preparationClass(segments, index));
   if (!preparationOperators(segments, preparations, options.completedZero)) return false;

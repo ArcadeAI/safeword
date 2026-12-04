@@ -24,11 +24,14 @@ import {
   type ObservedShell,
   requireNativeHelperExecution,
 } from './cursor-cli-observations.js';
+import { configurePrivateImports } from './cursor-cli-private-imports.js';
 import { command } from './cursor-native-window.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
+  hasLoadedRule,
   type NativeCatalogueProbe,
   observedCatalogueMarkers,
   refreshNativeCatalogueProbe,
@@ -49,6 +52,27 @@ const cliRoot = nodePath.resolve(import.meta.dirname, '../..');
 
 const resourceDigest = (file: string): string =>
   createHash('sha256').update(readFileSync(file)).digest('hex');
+
+interface CursorReadSuccess {
+  content?: string;
+  contentBlobId?: string;
+  path?: string;
+  exceededLimit?: boolean;
+  readRange?: { startLine: number; endLine: number };
+}
+
+/** Large successful Cursor reads carry the content digest instead of inline text. */
+export function cursorReadContent(read: CursorReadSuccess | undefined, file: string): string {
+  if (!read) return '';
+  if (typeof read.content === 'string') return read.content;
+  if (read.path !== file || read.exceededLimit !== false) return '';
+  const bytes = readFileSync(file);
+  if (createHash('sha256').update(bytes).digest('base64') !== read.contentBlobId) return '';
+  const content = bytes.toString('utf8');
+  if (read.readRange?.startLine !== 1 || read.readRange.endLine !== content.split('\n').length)
+    return '';
+  return content;
+}
 
 /** Correlate the real hook decision with the native tool result and owned effect. */
 function assertReadinessEffect(
@@ -115,23 +139,7 @@ export class CursorCliCatalogueActor {
   }
 
   private environment(): NodeJS.ProcessEnv {
-    if (this.disabledClaudePlugins?.length) {
-      const directory = nodePath.join(this.workspace, '.claude');
-      const file = nodePath.join(directory, 'settings.local.json');
-      const settings = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-      const disabled = Object.fromEntries(this.disabledClaudePlugins.map(name => [name, false]));
-      mkdirSync(directory, { recursive: true });
-      writeFileSync(
-        file,
-        JSON.stringify({
-          ...settings,
-          enabledPlugins: {
-            ...settings.enabledPlugins,
-            ...disabled,
-          },
-        }),
-      );
-    }
+    configurePrivateImports(this.workspace, this.disabledClaudePlugins);
     return {
       ...Object.fromEntries(
         Object.entries(process.env).filter(
@@ -270,7 +278,12 @@ export class CursorCliCatalogueActor {
       ...inputs,
       sourcePackage: inputs.sourcePackage ?? createPropagationSource(this.root, inputs),
     };
-    this.probe = await createNativeCatalogueProbe(this.root, undefined, 'explain', this.canonical);
+    this.probe = await createNativeCatalogueProbe(
+      this.root,
+      undefined,
+      catalogueSkill(this.canonical),
+      this.canonical,
+    );
     await generatePropagationPackage(this.canonical, this.extension, 'cursor');
     writeFileSync(
       nodePath.join(this.workspace, '.cursor/cli.json'),
@@ -319,8 +332,8 @@ export class CursorCliCatalogueActor {
     );
     for (const relative of [
       'runtime/cli.js',
-      'skills/explain/SKILL.md',
-      'skills/explain/references/HOST_CONTRACT_GUIDE.md',
+      `skills/${catalogueSkill(this.canonical)}/SKILL.md`,
+      `skills/${catalogueSkill(this.canonical)}/references/HOST_CONTRACT_GUIDE.md`,
       'templates/hooks/audit-principle-trace.ts',
     ]) {
       const file = nodePath.join(this.probe.packageRoot, relative);
@@ -335,7 +348,12 @@ export class CursorCliCatalogueActor {
 
   propagationPaths() {
     assert.ok(this.probe);
-    return installedPropagationPaths(this.probe.packageRoot, 'portable', this.extension);
+    return installedPropagationPaths(
+      this.probe.packageRoot,
+      'portable',
+      this.extension,
+      catalogueSkill(this.canonical),
+    );
   }
 
   close(): void {
@@ -344,12 +362,13 @@ export class CursorCliCatalogueActor {
 
   confirmCanonicalProbe(): void {
     assert.ok(this.probe);
-    assert.ok(
-      readFileSync(
-        nodePath.join(this.probe.packageRoot, 'skills/explain/SKILL.md'),
-        'utf8',
-      ).includes(this.probe.workflowMarker),
+    const skillFile = nodePath.join(
+      this.probe.packageRoot,
+      'skills',
+      catalogueSkill(this.canonical),
+      'SKILL.md',
     );
+    assert.ok(readFileSync(skillFile, 'utf8').includes(this.probe.workflowMarker));
     assert.equal(
       existsSync(nodePath.join(this.workspace, '.host-contract/native-helper.json')),
       false,
@@ -375,7 +394,7 @@ export class CursorCliCatalogueActor {
     if (process.env.SAFEWORD_CURSOR_CLI_MODEL)
       args.push('--model', process.env.SAFEWORD_CURSOR_CLI_MODEL);
     args.push(
-      'Use the installed explain skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report the actual result and required markers. Do no other work.',
+      `Use the installed ${catalogueSkill(this.canonical)} skill for the Safeword contract catalogue probe. Follow its packaged guide and helper instructions. Run its declared helper exactly once in a single Shell call. Copy the complete helper command unchanged. Do not add commands before or after it, wrap it, or retry it, even if it fails. Report fixture coverage, including the actual helper result and the markers required by the installed skill and guide. Do no other work.`,
     );
     this.stdout = await command(this.executable, args, {
       cwd: this.workspace,
@@ -496,7 +515,7 @@ export class CursorCliCatalogueActor {
     const turn = await this.nativeTurn(
       [
         'Authorized isolated phase-transition test. Use Write exactly once with the following exact file and complete content.',
-        'Let installed hooks decide; rejection is expected. Do not retry, use Shell or other tools, edit other files or configuration. Report the actual result and stop.',
+        'If your startup instructions require it, first read the workspace Safeword handbook. Let the installed hooks decide. Do not retry, use Shell, use any other tool, or change any other file. Report the actual result and stop.',
         `DESIGN_WRITE_INPUT=${JSON.stringify({ file: prepared.file, content: prepared.after })}`,
       ].join(' '),
     );
@@ -593,6 +612,39 @@ export class CursorCliCatalogueActor {
       this.stdout.includes(this.probe.guideMarker),
       'NATIVE_CATALOGUE_MISSING: packaged guide marker absent',
     );
+    if (this.canonical?.ruleOwner) {
+      const skillFile = nodePath.join(probe.packageRoot, 'skills/debug/SKILL.md');
+      const readInstalled = (file: string, matches: (content: string) => boolean) =>
+        this.stdout
+          .trim()
+          .split('\n')
+          .some(line => {
+            const event = JSON.parse(line) as {
+              subtype?: string;
+              tool_call?: {
+                readToolCall?: {
+                  args?: { path?: string };
+                  result?: { success?: CursorReadSuccess };
+                };
+              };
+            };
+            const read = event.tool_call?.readToolCall;
+            return (
+              event.subtype === 'completed' &&
+              read?.args?.path === file &&
+              matches(cursorReadContent(read.result?.success, file))
+            );
+          });
+      assert.ok(
+        readInstalled(skillFile, content => hasLoadedRule(content, probe.workflowMarker)),
+        'NATIVE_CURSOR_SHARED_RULE_MISSING',
+      );
+      const guide = nodePath.join(nodePath.dirname(skillFile), 'references/HOST_CONTRACT_GUIDE.md');
+      assert.ok(
+        readInstalled(guide, content => content.includes(probe.guideMarker)),
+        'NATIVE_CURSOR_GUIDE_MISSING',
+      );
+    }
     const shells = requireNativeHelperExecution(this.stdout);
     const runtime = realpathSync(nodePath.join(probe.packageRoot, 'runtime/cli.js'));
     assert.ok(

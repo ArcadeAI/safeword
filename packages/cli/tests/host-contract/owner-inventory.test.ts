@@ -5,11 +5,9 @@ import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
-  lstatSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
-  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -19,7 +17,19 @@ import nodePath from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { readConformanceAttempts } from '../../src/host-contract/conformance-run.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import { CONFORMANCE_RUN_LAYOUT } from '../../src/schema.js';
+import {
+  adapter,
+  catalogue,
+  checkOwners,
+  commitOwners,
+  cursor,
+  expectedRetirements as expected,
+  expectedTranslations,
+  ownerGit,
+  seedOwnerHistory,
+} from '../helpers/committed-owners.js';
 import { createContractRepoFixture } from '../helpers/contract-repo-fixture.js';
 import {
   intendedFacetOwner,
@@ -28,40 +38,9 @@ import {
   intendedRegistrations,
 } from '../helpers/intended-contract-graph.js';
 
-const adapter = 'packages/cli/src/commands/codex-hook.ts';
-const cursor = 'packages/cli/src/cursor-wrappers.ts';
-const catalogue = 'packages/cli/src/opencode/catalogue.ts';
 function compareOracle(left: unknown, right: unknown): number {
   return JSON.stringify(left).localeCompare(JSON.stringify(right));
 }
-const expected = [
-  'codex.intake.required-fields',
-  'opencode.catalogue.codex-renderer-authority',
-  'opencode.catalogue.cursor-command-authority',
-  'cursor.rule.bdd.purpose',
-  'cursor.rule.bdd.DISCOVERY.purpose',
-  'cursor.rule.bdd.DONE.purpose',
-  'cursor.rule.bdd.PLAN_EXECUTION.purpose',
-  'cursor.rule.bdd.PLAN_IMPLEMENTATION.purpose',
-  'cursor.rule.bdd.SCENARIOS.purpose',
-  'cursor.rule.bdd.SPLITTING.purpose',
-  'cursor.rule.bdd.TDD.purpose',
-  'cursor.rule.bdd.VERIFY.purpose',
-  'cursor.rule.brainstorm.purpose',
-  'cursor.rule.debug.purpose',
-  'cursor.rule.demand-research.purpose',
-  'cursor.rule.elicit.purpose',
-  'cursor.rule.figure-it-out.purpose',
-  'cursor.rule.finish-review.purpose',
-  'cursor.rule.pr-readiness.purpose',
-  'cursor.rule.quality-review.purpose',
-  'cursor.rule.refactor.purpose',
-  'cursor.rule.retro-filer.purpose',
-  'cursor.rule.tdd-review.purpose',
-  'cursor.rule.testing.purpose',
-  'cursor.rule.ticket-system.purpose',
-  'codex.prompt.timestamp',
-];
 let directory: string,
   baseRepository: string,
   baseline: string,
@@ -72,32 +51,8 @@ let directory: string,
   binary: string,
   cursorRetained: string,
   unexpectedBaseline: string;
-function git(...args: string[]): string {
-  const result = spawnSync(
-    'git',
-    ['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args],
-    {
-      cwd: directory,
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: 'fixture',
-        GIT_AUTHOR_EMAIL: 'fixture@invalid',
-        GIT_COMMITTER_NAME: 'fixture',
-        GIT_COMMITTER_EMAIL: 'fixture@invalid',
-      },
-    },
-  );
-  assert.equal(result.status, 0, result.stderr);
-  return result.stdout.trim();
-}
-function commit(): string {
-  git('add', '-A', '--', '.', ':!node_modules', ':!packages/cli/node_modules');
-  git('commit', '--allow-empty', '-qm', 'owned source fixture');
-  return git('rev-parse', 'HEAD');
-}
 function currentGeneratedCandidate(revision: string): string {
-  git('checkout', '--detach', '-q', revision);
+  ownerGit(directory, 'checkout', '--detach', '-q', revision);
   // Dependency paths change in each private clone. Use the same two normal
   // generators as the shared fixture; never nest the all-surfaces Vitest fixer.
   for (const script of ['generate-claude-plugin.ts', 'generate-codex-plugin.ts']) {
@@ -108,110 +63,33 @@ function currentGeneratedCandidate(revision: string): string {
     });
     assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
   }
-  return commit();
+  return commitOwners(directory);
 }
 function check(before = baseline, after = candidate, extra: string[] = []) {
-  const result = spawnSync(
-    'bun',
-    [
-      nodePath.resolve(import.meta.dirname, '../../scripts/check-host-contract.ts'),
-      '--owner-delta',
-      '--baseline',
-      before,
-      '--candidate',
-      after,
-      '--json',
-      ...extra,
-    ],
-    {
-      cwd: directory,
-      encoding: 'utf8',
-      timeout: 60_000,
-      maxBuffer: 8 * 1024 * 1024,
-      env: { ...process.env, XDG_STATE_HOME: nodePath.join(directory, 'private-state') },
-    },
-  );
-  assert.equal(result.error, undefined);
-  assert.ok(result.stdout.trim(), `Checker setup unavailable: ${result.status} ${result.stderr}`);
-  return { status: result.status, report: JSON.parse(result.stdout) };
+  return checkOwners(directory, before, after, extra);
 }
 beforeAll(() => {
   directory = createContractRepoFixture();
-  // The shared fixture's history link is for reads only. All commits below
-  // require an independent private index/refs; never initialize through it.
-  const history = nodePath.join(directory, '.git');
-  assert.ok(lstatSync(history).isSymbolicLink());
-  rmSync(history);
-  const privateClone = `${directory}-history`;
-  const clone = spawnSync(
-    'git',
-    [
-      'clone',
-      '--shared',
-      '--no-checkout',
-      '-q',
-      nodePath.resolve(import.meta.dirname, '../../../..'),
-      privateClone,
-    ],
-    { encoding: 'utf8' },
-  );
-  assert.equal(clone.status, 0, clone.stderr);
-  renameSync(nodePath.join(privateClone, '.git'), history);
-  rmSync(privateClone, { recursive: true, force: true });
-  git('init', '-q');
-  git('read-tree', 'HEAD');
-  const original = readFileSync(nodePath.join(directory, adapter), 'utf8');
-  const originalCursor = readFileSync(nodePath.join(directory, cursor), 'utf8');
-  const baselineCursor = readFileSync(
-    nodePath.resolve(
-      import.meta.dirname,
-      '../fixtures/host-contract/owners/cursor-rule-purposes-baseline.txt',
-    ),
-  );
-  const originalCatalogue = readFileSync(nodePath.join(directory, catalogue), 'utf8');
-  const retired = readFileSync(
-    nodePath.resolve(
-      import.meta.dirname,
-      '../fixtures/host-contract/owners/codex-intake-predicate.txt',
-    ),
-    'utf8',
-  );
-  const timestamp = readFileSync(
-    nodePath.resolve(
-      import.meta.dirname,
-      '../fixtures/host-contract/owners/codex-timestamp-authority-baseline.txt',
-    ),
-    'utf8',
-  );
-  writeFileSync(nodePath.join(directory, adapter), `${original}\n${retired}\n${timestamp}`);
-  writeFileSync(
-    nodePath.join(directory, catalogue),
-    `${
-      originalCatalogue
-    }\nimport { generateCodexPluginAssets } from "../codex-plugin/catalogue.js";\nimport { CURSOR_COMMAND_WRAPPERS } from "../cursor-wrappers.js";\n`,
-  );
-  writeFileSync(nodePath.join(directory, cursor), baselineCursor);
-  baseline = commit();
-  writeFileSync(nodePath.join(directory, cursor), originalCursor);
-  writeFileSync(nodePath.join(directory, adapter), original);
-  writeFileSync(nodePath.join(directory, catalogue), originalCatalogue);
-  candidate = commit();
+  const history = seedOwnerHistory(directory);
+  ({ baseline, candidate } = history);
+  const { original, originalCursor, originalCatalogue, baselineCursor, retired, timestamp } =
+    history;
   writeFileSync(nodePath.join(directory, adapter), `${original}\n${retired}`);
-  retained = commit();
+  retained = commitOwners(directory);
   writeFileSync(nodePath.join(directory, adapter), original);
-  incomplete = commit();
+  incomplete = commitOwners(directory);
   writeFileSync(
     nodePath.join(directory, adapter),
     Buffer.concat([Buffer.from(`${original}\n/*`), Buffer.from([255]), Buffer.from('*/\n')]),
   );
-  binary = commit();
+  binary = commitOwners(directory);
   writeFileSync(nodePath.join(directory, adapter), original);
   writeFileSync(
     nodePath.join(directory, cursor),
     `${originalCursor}
 const retainedPurpose = { description: 'Independently maintained debugging purpose', referencePath: '.safeword/skills/debug/SKILL.md' };`,
   );
-  cursorRetained = commit();
+  cursorRetained = commitOwners(directory);
   writeFileSync(
     nodePath.join(directory, adapter),
     `${original}
@@ -233,7 +111,7 @@ import { CURSOR_COMMAND_WRAPPERS } from "../cursor-wrappers.js";`,
       ),
     ]),
   );
-  unexpectedBaseline = commit();
+  unexpectedBaseline = commitOwners(directory);
   fixtureCandidate = candidate;
   baseRepository = directory;
 }, 60_000);
@@ -350,8 +228,8 @@ describe('committed owner capture through required repository checker', () => {
         'cursor:2026.11.05-86047df:CLI:native',
         'cursor:3.29.9:IDE:native',
         'cursor:3.29.9:IDE:project-hooks',
-        'opencode:2.4.1:CLI:native',
-        'opencode:2.4.1:TUI:native',
+        `opencode:${hostReleases.opencode.version}:CLI:native`,
+        `opencode:${hostReleases.opencode.version}:TUI:native`,
       ].toSorted(compareOracle),
     );
     expect(new Set(graph.registrations.map((row: { identity: string }) => row.identity)).size).toBe(
@@ -376,10 +254,7 @@ describe('committed owner capture through required repository checker', () => {
       expect(blob.status).toBe(0);
       expect(source?.sha256).toBe(createHash('sha256').update(blob.stdout).digest('hex'));
     }
-    const translations = [...sources.paths, ...sources.additions].filter(
-      path => intendedFacetOwner(path) !== path,
-    );
-    for (const path of [...translations, 'packages/cli/templates/hooks/codex/pre-tool-quality.ts'])
+    for (const path of expectedTranslations)
       expect(report.data.owner_delta.retained_mechanical_translations).toContain(path);
     const bytes = spawnSync('git', ['cat-file', 'blob', `${candidate}:${adapter}`], {
       cwd: directory,

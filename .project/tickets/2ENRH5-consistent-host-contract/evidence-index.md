@@ -24,6 +24,62 @@ These results apply to the source and package revisions in their records.
 Main removed the cross-model review requirement in `da2778353`. The shared
 architecture gate follows main’s current rule and still checks the plan and its
 receipt. The archival original-author control exercised the old requirement.
-That control needs reconciliation with the accepted qualification scope before a
-new headless qualification can complete. The wiring grader remains an isolated
+The integration tests run the installed project Stop hook with fixture review
+responses. They check current approval, a subsequent plan edit, and a review
+that requested changes. Native qualification still requires a current run. The wiring grader remains an isolated
 test and retains the existing model-pair check.
+
+The headless Codex handoff fixture drives the native app server and installed
+Stop hook with scripted model replies. It checks how the hook handles the
+handoff settings. Spontaneous model behavior requires separate evidence.
+
+The [archived historical RED disposition](https://github.com/ArcadeAI/safeword/blob/44cf8f2fae94ef6f25151255cad05ed28ac4006a/.project/tickets/2ENRH5-consistent-host-contract/evidence/ordinary-request-historical-red-disposition.md)
+records the approved exception for the ordinary-request scenario alone. Its
+historical RED receipt is missing. Current native verification remains required.
+
+## Final delivery review
+
+Five independent reviews covered all 193 tracked files in the final delivery review scope. File membership and SHA-256 digests were checked against verification revision `a0091bbc4`. Each receipt approved its assigned files with no exclusions. The receipts include advisory findings on host selection, workflow binding, hook handling, recovery and reviewer limits. The cross-check evaluates these findings across the shared implementation. Native behavior and ticket acceptance have separate verification requirements.
+
+| Batch | Files | Review receipt |
+| --- | --- | --- |
+| 1 | 33 | `0532a6ef-bc88-4707-b0bc-fe32236158b2` |
+| 2 | 48 | `2c181cbb-3b21-47f0-987f-7dce934b1a69` |
+| 3 | 46 | `793ec3d9-7514-4947-bc07-39bc0a85f03b` |
+| 4 | 48 | `4254d88b-fe55-4e7b-8702-bffacfe6b9b6` |
+| 5 | 18 | `24d63231-436f-49cd-9940-5b9df228672f` |
+
+## Headless component checks, November 29
+
+The Cursor CLI guard change is in `07cbd685a`. Regression tests through `ae46ed53d` exercise the generated hook commands and check the exact private profile inventory. A failed startup or replaced enrollment left one working guard. The same private profile did not grant enrollment to a sibling checkout. The live comparison in `08d63b8de` observed an allowed write and a denied ticket write through each of the two CLI setups. Both used the same policy bytes. The support catalogue still lists one official Cursor CLI delivery.
+
+| Headless check | Passed | Evidence boundary |
+| --- | ---: | --- |
+| OpenCode | 20 | Actual CLI and TUI runs with a freshly generated package |
+| Claude Code | 4 | Actual private CLI using the matching plugin identity |
+| Cursor CLI | 4 | Actual CLI using the generated plugin |
+| Codex | 4 | Actual private CLI. The separate catalogue hook approval is outstanding. |
+| Source coverage, admission, protection status and lifecycle | 46 | Current Cucumber runs, including public commands in disposable projects |
+| Native evidence reader | 17 | Current scenario code using preserved native inputs, with fresh controls where the scenario requires them |
+
+The component-report index SHA-256 is `d059df2c5138f75c92d4a74a27679b5e84553611e0da3ed9d7bd2ce5dee4d93e`. These counts describe individual runs. The combined headless qualification remains open. The CLI write comparison establishes behavior through each setup; customer-facing selection between two supported mechanisms requires its own proof.
+
+### Required Cursor CLI controls
+
+The native Cursor CLI command in `cb42cecdc` ran all four catalogue and behavior scenarios and all four additional guard controls. The controls observed five separate sessions. The enrolled checkout allowed an ordinary write and denied a protected write. The sibling checkout, the session whose enrollment changed while a write was pending, and the checkout using project hooks each denied the protected write. Each action executed the shared shell guard exactly once. The control report SHA-256 is `eb32e3e4aedc88b21cdda2f0bfb7d7fad030d1efcf02a211219cfd6bf3b38371`. The combined headless command now requires these four distinct controls separately from the accepted feature examples.
+
+### Delivery review refresh
+
+At `07ff5d806`, the five independent reviews covered all 196 files in scope. Batches 1, 3, 4 and 5 were approved. Batch 2 requested changes. Its blocking finding is reproducible on main and on this branch with identical source bytes. A child ticket with a title and no Contribution heading can pass the contribution check. A one-line repair passed the missing, empty, placeholder and authored-section controls in a disposable checkout. The repair is tracked separately in [PR #8675](https://github.com/ArcadeAI/safeword/pull/8675), commit `6def82c11`. Its independent review approved the fix, and its Linux checks passed. Final cross-batch approval remains outstanding.
+
+| Batch | Files | Review receipt |
+| --- | ---: | --- |
+| 1 | 34 | `86282386-23c3-43ba-ba86-62adadd4378c` |
+| 2 | 49 | `39964103-6042-4fa3-9a80-c290abbcfc37` |
+| 3 | 47 | `5ed04302-41ca-403b-9909-cc6eefc4b8ae` |
+| 4 | 48 | `45b936d2-4101-4782-87d5-31c6bac528f1` |
+| 5 | 18 | `e79f7431-f242-475b-bc04-6be00c5c936c` |
+
+### Five-delivery propagation diagnostic
+
+The run at `89b5dce42` exited 0 with no failures across Claude Code, Codex, Cursor CLI, OpenCode CLI and OpenCode TUI. Each delivery recorded baseline, changed and repaired policy, the final allowed and denied operations, and a settings observation. The summary SHA-256 is `530a9313bc5aa7a30a917f65ba5d0e5f84c506262f2696bc1e213d79e99c344b`. The run was recorded as diagnostic only. Combined qualification still requires its own result.

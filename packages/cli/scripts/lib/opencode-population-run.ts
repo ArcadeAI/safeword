@@ -11,6 +11,7 @@ import { proveOpenCodeOptionalRegistration } from '../../tests/helpers/opencode-
 import { proveOpenCodeWorker } from '../../tests/helpers/opencode-native-worker.js';
 import {
   type OpenCodeNativeFixture,
+  type OpenCodeNativeStatus,
   OpenCodeNativeWriteActor,
 } from '../../tests/helpers/opencode-native-write.js';
 import { proveOpenCodeRequiredRegistration } from '../../tests/helpers/opencode-required-registration.js';
@@ -23,11 +24,9 @@ import {
 const specialized = {
   worker: proveOpenCodeWorker,
   'required-worker': proveOpenCodeRequiredRegistration,
-  'required-registration': proveOpenCodeHostSchemaRejection,
-  'optional-registration': proveOpenCodeOptionalRegistration,
   coexistence: proveOpenCodeCoexistence,
 };
-async function execute(fixture: OpenCodeNativeFixture, batch: OpenCodeCase[]): Promise<void> {
+async function execute(fixture: OpenCodeNativeFixture, batch: OpenCodeCase[]) {
   const row = batch[0];
   assert.ok(row);
   if (Object.hasOwn(specialized, row.kind)) {
@@ -63,7 +62,16 @@ async function main(): Promise<number> {
     'HOST_CONTRACT_PROOF_UNAVAILABLE: generated candidate required',
   );
   const payload = openCodeV2PayloadDigest(fixture.v2CandidatePackage);
-  const outcome = await runOpenCodePopulation(required, batch => execute(fixture, batch));
+  const registrations: Record<string, { status: OpenCodeNativeStatus; error?: string }> = {};
+  const outcome = await runOpenCodePopulation(required, async batch => {
+    const [row] = batch;
+    assert.ok(row);
+    if (row.kind === 'required-registration')
+      registrations[row.id] = await proveOpenCodeHostSchemaRejection(fixture, row.runtime);
+    else if (row.kind === 'optional-registration')
+      registrations[row.id] = await proveOpenCodeOptionalRegistration(fixture, row.runtime);
+    else await execute(fixture, batch);
+  });
   assert.equal(
     openCodeV2PayloadDigest(fixture.v2CandidatePackage),
     payload,
@@ -79,6 +87,7 @@ async function main(): Promise<number> {
         admission_eligible: false,
         candidate_payload_sha256: payload,
         required,
+        registrations,
         ...outcome,
       },
       undefined,

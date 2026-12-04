@@ -1,5 +1,9 @@
 # Test Definitions: Reduce duplicated maintenance and agent drift
 
+## Current ownership of mechanism selection
+
+The existing scenario “The strongest verified satisfying mechanism is selected” belongs to XHMWSC. Cursor IDE is the supported runtime with both native and project-hook deliveries. XHMWSC must exercise the production choice in both discovery orders and verify fallback when native evidence is absent. The headless CLI comparison remains supporting engineering evidence. This amendment supersedes earlier instructions to qualify the customer-facing choice on Cursor CLI. The seven-delivery catalogue and the original feature scenario stay intact. XHMWSC also owns the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
+
 Feature source: `features/consistent-host-contract.feature`
 
 Current-host-only amendment, 2026-11-07: the feature now names the five verified
@@ -26,6 +30,11 @@ No desktop observation or full demo is inferred from a 2ENRH5 checkbox.
 
 | Scenario | 2ENRH5 proof | XHMWSC proof |
 | --- | --- | --- |
+| Evidence from a different host version cannot satisfy the required target | Transferred to XHMWSC | Public Cursor status check |
+| Manual host observation cannot count as an automated check | Transferred to XHMWSC | Public Cursor status check |
+| Failed required target execution cannot be replaced silently | Transferred to XHMWSC | Public Cursor status check |
+| Applicable automated target evidence satisfies the plugin claim | Transferred to XHMWSC | Public Cursor status check and installed native IDE evidence |
+| The strongest verified satisfying mechanism is selected | Supporting CLI write observations | Production selection in both orders and fallback |
 | One shared policy change reaches every applicable agent | Retained non-IDE policy observations and stale/repair controls | Both IDE deliveries and complete combined demo |
 | One shared skill change reaches every applicable agent | Retained non-IDE skill, guide and helper observations | Both IDE deliveries and complete combined resource proof |
 | A denied action has no side effect | All CLI/TUI rows | Cursor IDE native and project-hooks denial |
@@ -36,10 +45,46 @@ No desktop observation or full demo is inferred from a 2ENRH5 checkbox.
 | Portable package loading proves only its portable components | Codex and Cursor CLI observations where applicable | Cursor IDE observation |
 | Applicable activation and conformance evidence reports protection active | Real CLI reader with applicable headless proof | Native IDE activation and upgraded project-hooks observations |
 
-Proof-reader negatives, wrong-version and manual-evidence controls remain
-headless even when fixture data names Cursor IDE. No such control grants IDE
-activation. Shared source tests and generated checks continue to cover the full
-declared contract.
+XHMWSC can run its four reader cases headlessly. Shared source tests and generated checks continue to cover the full declared contract.
+
+## Headless closeout order — 2026-11-29
+
+1. Run the public `safeword status` command on a disposable installation with
+   current conformance proof and working native activation. Require the actual
+   guarantee and proof identity. Establish this positive control before testing
+   unavailable protection.
+2. Reuse that installation for the six activation examples. Vary one condition
+   per example and require the remaining conformance evidence to stay applicable.
+   Keep each example's result independent. Use the public command for the other
+   reporting cases, including changing the host version, package or trust after
+   a working baseline. Fix product code only for a reproduced wrong answer.
+3. For skill propagation, change a shared essential rule in a disposable copy of
+   its canonical source. Exercise a shipped skill that consumes the rule on all
+   five headless installations and check the loaded revision and optional guide.
+4. Run the combined headless qualification on the final commit before closing.
+   Keep the Cursor IDE observations in XHMWSC and the Explain improvements in
+   their follow-up.
+
+The first public-status run exposed a false active claim when the enrolled
+project marker disappeared. Product commit `91b382d80` makes activation depend
+on the same enrollment marker the plugin uses. The `@headless-protection-status`
+group now exercises the healthy installation, all six activation faults, and
+three changes that invalidate prior proof. It also checks the real interval
+between CLI and TUI conformance: CLI proof alone leaves TUI unproved.
+All eleven examples passed through
+the public CLI. Each control restored the same disposable installation.
+The combined runner records their exact feature lines and report digest.
+
+The admission group also runs the V2 package generator, checks the derived
+registrations and CLI/TUI population, and executes a public install without an
+admitted package. The latter must give OpenCode-specific recovery, preserve
+the profile, and report inactive on a subsequent status read.
+
+A separate revised-skill probe edited the existing quality-review workflow,
+shared testing-rule owner and referenced testing procedure in a disposable
+source tree. Claude, Cursor CLI, OpenCode CLI and OpenCode TUI loaded the revised
+material. This is evidence for the updated revision only. The full example
+still requires the previous-to-current transition on all five installations.
 
 ## Rule: consistent-host-contract.SWM1.R1 — Shared behavior has one authoritative definition
 
@@ -125,13 +170,7 @@ declared contract.
 
 ## Rule: consistent-host-contract.SWM1.R3 — Required checks prevent drift and policy bypasses
 
-### Scenario: A stale generated host output fails the required check
-
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
-
-### Scenario: Refreshing required outputs restores agreement
+### Scenario: A maintainer can detect and repair a stale generated skill
 
 - [ ] RED
 - [ ] GREEN
@@ -163,35 +202,25 @@ declared contract.
 
 ### Scenario: Evidence from a different host version cannot satisfy the required target
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Manual host observation cannot count as an automated check
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Failed required target execution cannot be replaced silently
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ### Scenario: Applicable automated target evidence satisfies the plugin claim
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Open in the [four public Cursor status checks](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md#public-cursor-status-checks).
 
 ## Rule: consistent-host-contract.TBU1.R1 — Host adaptation preserves the promised outcome
 
 ### Scenario: The strongest verified satisfying mechanism is selected
 
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
+Pending in the [XHMWSC scenario ledger](../XHMWSC-qualify-cursor-ide-on-isolated-desktop/test-definitions.md).
 
 ### Scenario: A permitted weaker alternative reports its actual guarantee
 
@@ -418,6 +447,16 @@ declared contract.
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
+
+Characterization on 2026-11-27. OpenCode 2.4.1 passed the four public CLI examples with a disposable project and profile. The cases exercise install, same-version upgrade, repair of a removed declaration, and confirmed uninstall. The public conformance command reported the selected delivery healthy after install, upgrade, and repair. The private Codex, Claude, and Cursor profile and project paths retained their original contents. No unselected probe executable ran. Two negative controls failed the final assertion as intended. One invoked the Codex probe with an empty environment. The other created an extra Codex hook file. Formal RED and GREEN remain open.
+
+Run the examples with a prepared `SAFEWORD_OPENCODE_TEST_CONFIG` whose candidate is in the built CLI distribution:
+
+```sh
+scripts/dev node --import tsx node_modules/@cucumber/cucumber/bin/cucumber.js \
+  --config packages/cli/tests/fixtures/host-contract/cucumber.lifecycle.mjs \
+  --name '^Unselected hosts are not probed or enrolled$'
+```
 
 ## Rule: consistent-host-contract.TBU2.R3 — Native Codex delivery preserves canonical workflow invocation intent
 
