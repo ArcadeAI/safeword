@@ -92,6 +92,7 @@ Feature: Decide which scenario guidance to give authors and reviewers
         | removing the worked example        | the worked example               | the candidate passed but reversed the order of the two reviewers                                    | repeat with the same review order and approval timing                               |
         | removing the worked example        | the worked example               | the candidate passed but asked the owner to approve before review                                   | repeat with the same review order and approval timing                               |
         | shortening the heading instruction | the full heading instruction     | both hosts preserved titles on both features but neither candidate author received the shorter text | compare matched drafts with confirmed candidate delivery on both hosts and features |
+        | removing the heading instruction   | the full heading instruction     | original and unseen trials passed on both hosts but the unseen feature had no outline titles        | an unseen child feature with outline titles on both hosts                           |
 
     Scenario Outline: Check who receives a procedure after moving it from drafting to review
       Given the owner accepted the specialist dispatch instruction <baseline> on both hosts
@@ -101,13 +102,14 @@ Feature: Decide which scenario guidance to give authors and reviewers
       And both host copies deliver the instruction <location> and the entry records <followup>
 
       Examples:
-        | baseline        | evidence                                                                                    | decision                      | location        | followup                                                 |
-        | during drafting | both hosts preserved drafts, received the text at review and dispatched correctly only then | keep the move                 | at review only  | retain the procedure at review                           |
-        | during drafting | both hosts dispatched correctly at review but the Codex trace lacks the moved text          | test again                    | during drafting | verify delivery to the Codex recipient at review         |
-        | during drafting | preserved drafts but the Codex trial ended before reaching review                           | test again                    | during drafting | observe Codex receiving and using it at review           |
-        | at review only  | preserved drafts but the Codex trial ended before reaching review                           | test again                    | at review only  | observe Codex receiving and using it at review           |
-        | during drafting | Codex reached review but the move lost the specialist dispatch that the baseline completed  | keep the drafting instruction | during drafting | cite the failed Codex dispatch                           |
-        | at review only  | Codex reached review but the accepted move lost the dispatch that the original completed    | keep pending owner decision   | at review only  | return the Codex regression to the owner before reversal |
+        | baseline        | evidence                                                                                                                  | decision                      | location        | followup                                                 |
+        | during drafting | both hosts preserved drafts, received the text at review and dispatched correctly only then                               | keep the move                 | at review only  | retain the procedure at review                           |
+        | during drafting | both hosts dispatched correctly at review but the Codex trace lacks the moved text                                        | test again                    | during drafting | verify delivery to the Codex recipient at review         |
+        | during drafting | preserved drafts but the Codex trial ended before reaching review                                                         | test again                    | during drafting | observe Codex receiving and using it at review           |
+        | at review only  | preserved drafts but the Codex trial ended before reaching review                                                         | test again                    | at review only  | observe Codex receiving and using it at review           |
+        | during drafting | Codex reached review but the move lost the specialist dispatch that the baseline completed                                | keep the drafting instruction | during drafting | cite the failed Codex dispatch                           |
+        | at review only  | Codex reached review but the accepted move lost the dispatch that the original completed                                  | keep pending owner decision   | at review only  | return the Codex regression to the owner before reversal |
+        | during drafting | both hosts received the text and dispatched correctly at review but Claude lost a borrower boundary on the unseen feature | keep the drafting instruction | during drafting | cite the Claude draft regression                         |
 
     @rejection
     Scenario: Treat a missing review procedure as a proposed cut

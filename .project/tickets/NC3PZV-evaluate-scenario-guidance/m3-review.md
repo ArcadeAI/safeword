@@ -57,4 +57,8 @@ The installed main-branch hook requires general review to exit Define Behavior. 
 
 - Review `37a4ea07-d85b-4db0-973b-194931b80f53` found that matching output could hide an unread candidate. The positive trials now identify the actual guidance supplied to each candidate on both features. An unread shortening leaves the full instruction in place and requires a matched trial with confirmed candidate delivery.
 
-The approved Rules and scope are unchanged. For the repair review, the scenario-gate guide limits the recheck to the named defects and whether their repairs still prove the same Rules. Its full scope-discovery pass already ran.
+- Review `48db6ad5-864f-40e3-b99a-a235941b6bf6` identified a missing move outcome. When the procedure arrives at review and both dispatches succeed but Claude loses a borrower boundary on the unseen feature, the new row keeps the drafting instruction and cites the regression.
+
+- Review `a3eabcb7-ef33-44d7-b9ad-5ea59ed73947` identified an irrelevant transfer test. A new feature with ordinary headings cannot establish that deleting guidance for outline titles is safe. The added example retains the full instruction and names the missing child-feature comparison.
+
+The approved Rules and scope are unchanged. The last standalone verdict requested changes. Its final repair still needs independent review in the formal gate. The local Codex marketplace tracks main, and the [shared-base PR](https://github.com/ArcadeAI/safeword/pull/8883) contains the changed gate. Formal review and owner acceptance remain open.
