@@ -935,9 +935,9 @@ const PHASE_EVIDENCE: Record<BddPhase, string> = {
   intake:
     'Phase: intake. CONFIDENT cites that scope/out_of_scope/done_when are bounded, failure modes were surfaced, and open questions are resolved (or explicitly deferred).',
   'define-behavior':
-    'Phase: define-behavior. CONFIDENT cites derived dimensions, N user-confirmed scenarios authored against review-spec in Authoring mode, AODI for each, happy/failure/edge coverage, that scenarios test behaviors not implementation, and that none asserts an outcome the scope edge excludes — out_of_scope plus the project and milestone non-goals, or a note that this child spec has none and out_of_scope is the whole edge.',
+    'Phase: define-behavior. CONFIDENT cites derived dimensions, N saved draft scenarios authored against review-spec in Authoring mode, AODI for each, happy/failure/edge coverage, that scenarios test behaviors not implementation, and that none asserts an outcome the scope edge excludes — out_of_scope plus the project and milestone non-goals, or a note that this child spec has none and out_of_scope is the whole edge.',
   'scenario-gate':
-    'Phase: scenario-gate. CONFIDENT cites a passing independent review-spec result, N validated scenarios, and either issues resolved or "No issues."',
+    'Phase: scenario-gate. CONFIDENT cites a passing independent review-spec result followed by the configured general approval of the same revision, N validated scenarios, and human acceptance of the reviewed set before advancing.',
   'plan-implementation':
     'Phase: plan-implementation. CONFIDENT cites a parse-valid impl-plan.md (five required sections content-or-skip, plus optional Doc impact, status planned), the riskiest assumption named with its proving scenario, and the independent review passed (or its pending state recorded).',
   'plan-execution':

@@ -167,6 +167,8 @@ class IntakeAgent(BaseAgent):
                     "executable": executable,
                     "provider": tool,
                     "defaultModel": self.snapshot["models"][tool],
+                    # Older frozen handoffs predate the separately priced retro worker.
+                    "retroRate": json.loads((HARBOR / "provider-rates.json").read_text())["models"]["gpt-6-luna"],
                     "comparisonFile": f"{LOG}/comparison.json",
                     "usageFile": f"{LOG}/review-usage.jsonl",
                     "spendModule": f"{LOG}/trial-spend.cjs",
@@ -230,6 +232,8 @@ class IntakeAgent(BaseAgent):
             f"{Q(self.snapshot['models'][reviewer])} {invocation}"
         )
 
+    route = staticmethod(request_action)
+
     async def run(self, instruction, environment, context):
         env = environment
         self.relay.mkdir(parents=True, exist_ok=True)
@@ -275,7 +279,7 @@ class IntakeAgent(BaseAgent):
                     "find .project/tickets -type f \\( -name ticket.md -o -name spec.md \\) "
                     f"2>/dev/null | tar -czf {LOG}/{step:02}-pre-reply-plans.tar.gz -T -",
                 )
-                action, reply = await request_action(self.relay, step, message)
+                action, reply = await self.route(self.relay, step, message)
                 if action == "finish":
                     return
                 instruction = reply or CONTINUE_PROMPT

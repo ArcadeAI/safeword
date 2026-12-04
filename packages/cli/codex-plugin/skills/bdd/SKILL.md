@@ -60,7 +60,7 @@ phase: implement # intake | define-behavior | scenario-gate | plan-implementatio
 
 The **scenario-gate exit requires** `review-spec` in Review mode. That skill owns
 the scenario targets, project context, coordinator protocol, verdict, and review
-stamp. This orchestrator owns only routing and the phase transition; do not
+stamp. Run this specialist first, then the configured general review, then ask for human approval of the same revision as described in `SCENARIOS.md`. This orchestrator owns only routing and the phase transition; do not
 restate or independently invoke the scenario-review protocol here.
 
 All BDD review exits share one lifecycle rule: `REVIEW_PENDING` is a live

@@ -18,9 +18,9 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/PLAN_IMPLEMENTATION.md':
         'da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b',
       '.claude/skills/bdd/SCENARIOS.md':
-        '1e89aa6a46895858cff252d642dd9f7b5853d0fd7dd314aaa75e2ee6046bcddb',
+        '8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5',
       '.claude/skills/bdd/SKILL.md':
-        'bb7d3fd97a247fd83874f2caf0fcd10d27d72229829e9a194b0bad4005065097',
+        'b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68',
       '.claude/skills/bdd/SPLITTING.md':
         'e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708',
       '.claude/skills/bdd/TDD.md':
@@ -60,7 +60,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/retro/SKILL.md':
         'da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb',
       '.claude/skills/review-spec/SKILL.md':
-        'e84a6da34e0adbc49446fc253bab119cb8ff1467db4628080e6f6a124bfd0380',
+        'a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006',
       '.claude/skills/self-review/SKILL.md':
         '7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc',
       '.claude/skills/spike/SKILL.md':
@@ -98,15 +98,17 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/pre-tool-git-bare-fix.sh':
         '0c75b7be01af1312cbbe86cf5964fb23520c8b9ef90f49075dd74e27ba58d414',
       '.safeword/hooks/pre-tool-quality.ts':
-        'd726ab5d407c40191d495e6a49de2e98979d0ec04e717259200704686661dd24',
+        'ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62',
       '.safeword/hooks/pre-tool-stale-main.ts':
         '6a7c2d75a9955f661f620ee20f4210bec09fa206625d84363cd0376fc56fdf5d',
       '.safeword/hooks/prompt-questions.ts':
-        'ac2f53a7c2e87cb4517b7a4c9d965bacdd262828aa28474d0441dc2edafc215d',
+        '377515c63dda0c4992fb0a51007c4db03c3233d4d47356e9bfa19798dc632f63',
       '.safeword/hooks/prompt-retro-nudge.ts':
         '78353d6f47adb0ed9969e83b40429d5792a98789dff67ec0bc4d5a024b1da457',
       '.safeword/hooks/prompt-timestamp.ts':
         'd7939e98528717fed556adf65dcb9fd3c24fac530ba76be2db9c5faebbac27f3',
+      '.safeword/hooks/scenario-handoff.ts':
+        '78e5f41d9e4d69802968b56c623cb4154e662ab532d8102c577538d2f6d0b719',
       '.safeword/hooks/session-architecture-heal.ts':
         '8eedd3ac81844dd2676505d313135c24c8d9ad0b7eec2f7f7734c0870cb7ae90',
       '.safeword/hooks/session-auto-upgrade.ts':
@@ -134,11 +136,11 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/stop-reentry.ts':
         'a84d34d0798c83177d6ccc733299e9632e8485b700ef92ec53f153d68a1cfba5',
       '.safeword/hooks/stop-retro-filing.ts':
-        'ae5693347a530547701c7fd9efd9d76ee4f690cd235b7e28b409d59d6090417d',
+        'e9c1d905b4f394d04a97e6892a8f8ecb9c44d067c31c86a39590c2e5b450c05a',
       '.safeword/hooks/stop-retro.ts':
         'ecdb55e277a4188e5daf1c9a9de3f5e28bed724a14064e374eb4db10a9d0921e',
       '.safeword/hooks/stop-self-report.ts':
-        '52817f62bf1873883933568fcf29e98be59069d838216db371bf9a5ce4ee5fad',
+        '44605d229bccef744cb585de3aa14cfec8265018d6b10ac4d649708150c876d3',
     },
     hooks: {
       SessionStart: [
@@ -154,6 +156,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         'd3086b18bd08c1fc5779951d6d2162bf15ca2ccfc9ac689b7f38007bf27a1bc8',
       ],
       UserPromptSubmit: [
+        'ad3bbc96e74029f7ad521b332396a3c5a36aea56de5dc2ace16e3d726a37fc55',
         'c35e7daf8dce6e9de2ed10cb1793bc88096b6da9625b5901f3a6e944b5337082',
         '6a8b982c578e094444df4106084135358672b402f3dbed42d0860cdff163cf0c',
         'da9392c2520f6de0f4f5a649a58b578b7115f3a06ae6fb161bc71da58913ec80',
@@ -166,6 +169,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         'fb64b381e9af34f6a19277b572e46f9069266073c12e93e6851893a6a34b5429',
       ],
       PreToolUse: [
+        'c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2',
         'ada31831d8fc49b5b33bf72a5f0d47d883ca142a6f522fa2bbfff347174c07f3',
         '921a0c53ce98ef7d84b1c6e4607f4703d1bda419fb6c813d0ed2925b0f16a9cc',
         'b999d2b8223d74226377cc18ba5ae8e166586195c72208758ff115b91e2dce20',
@@ -183,6 +187,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         '1161ed35ca2d43cccf62773b926add8982e4bc8d375412a8ba5e9ca99c34241e',
         '7a318d747884bb53ecc1d4578c79772ececfb786ae3c9cba823cafb3095a743c',
         'ebbc830c0c899a3ec0ab44564ae1db5e9566a2753b71e818bcd906c9bfdad823',
+        'c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2',
       ],
       SessionEnd: ['bdd68a3e1c4e47e615b9acd472a88bb884fdc38d85bd418e761b91682b339c7f'],
     },
@@ -1945,6 +1950,14 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
         },
       ],
     },
+    ad3bbc96e74029f7ad521b332396a3c5a36aea56de5dc2ace16e3d726a37fc55: {
+      hooks: [
+        {
+          command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/scenario-handoff.ts',
+          type: 'command',
+        },
+      ],
+    },
     ada31831d8fc49b5b33bf72a5f0d47d883ca142a6f522fa2bbfff347174c07f3: {
       hooks: [
         {
@@ -1995,6 +2008,15 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
           type: 'command',
         },
       ],
+    },
+    c5b322443827c00d41577ff322939ddcaf4c094a4f0279098d5a62dcafb9f4a2: {
+      hooks: [
+        {
+          command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/scenario-handoff.ts',
+          type: 'command',
+        },
+      ],
+      matcher: 'Bash',
     },
     cfbb47df37dd5dabe4c53b4ed922011b53f96310a3c7092f953bc34acae0cbd9: {
       hooks: [

@@ -605,8 +605,6 @@ Given("the reviewer agent's default model never answers", function (this: Safewo
 Given('the default Claude Opus model never answers', function (this: SafewordWorld) {
   const current = state(this);
   current.environment.SAFEWORD_AGENT_RUNTIME = 'codex';
-  current.environment.SAFEWORD_REVIEW_TIMEOUT_MS = '3000';
-  current.environment.SAFEWORD_REVIEW_RUN_BOUND_MS = '12000';
   installReviewer(current, 'claude', 'times out on opus and answers on sonnet');
 });
 

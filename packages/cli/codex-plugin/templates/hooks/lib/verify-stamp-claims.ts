@@ -25,9 +25,15 @@ import {
   claimFromScope,
   claimsCoordinatorVerdict,
   receiptGateVerdict,
+  type ReviewReceipt,
   type StampClaim,
 } from './review-receipt.js';
-import type { ReviewStamp } from './review-ledger.js';
+import {
+  isSatisfyingCoordinatorReviewStamp,
+  isSatisfyingSkipStamp,
+  reviewScope,
+  type ReviewStamp,
+} from './review-ledger.js';
 import { resolveNamespaceRoot } from './namespace-root.js';
 import { closestDefaultMergeBase } from './closest-base-ref.js';
 
@@ -202,8 +208,8 @@ export function verifiedStamps(
   stamps: readonly ReviewStamp[],
   projectDirectory: string,
   scope: string,
+  readReceipt = createReviewReceiptReader(projectDirectory),
 ): ReviewStamp[] {
-  const readReceipt = createReviewReceiptReader(projectDirectory);
   let claimContext: ReturnType<typeof reviewClaimContext> | undefined;
   // Spend the budget newest-first, then restore ledger order for callers.
   const verified = stamps
@@ -232,4 +238,41 @@ export function verifiedStamps(
       return receiptGateVerdict(claim, readReceipt(stamp.reviewId)).ok;
     });
   return verified.reverse();
+}
+
+/** Verify the first approval against today's files before crediting the general review. */
+export function specialistClearedBeforeGeneral(
+  stamps: readonly ReviewStamp[],
+  projectDirectory: string,
+  ticketFolder: string,
+  general: ReviewReceipt | undefined,
+  readReceipt = createReviewReceiptReader(projectDirectory),
+): boolean {
+  const scope = reviewScope(ticketFolder, 'phase', 'scenario-gate');
+  const first = verifiedStamps(stamps, projectDirectory, scope, readReceipt).findLast(
+    stamp =>
+      isSatisfyingCoordinatorReviewStamp(scope, stamp) || isSatisfyingSkipStamp(scope, stamp),
+  );
+  if (!first) return false;
+  if (first.skipReason !== undefined) return true;
+  const specialist = first.reviewId ? readReceipt(first.reviewId) : undefined;
+  if (!(Date.parse(specialist?.completedAt ?? '') <= Date.parse(general?.startedAt ?? '')))
+    return false;
+  const ticketDirectory = nodePath.join(
+    resolveNamespaceRoot(projectDirectory),
+    'tickets',
+    ticketFolder,
+  );
+  const ledger = nodePath.join(ticketDirectory, 'test-definitions.md');
+  const targets = new Set(
+    general?.targets?.map(target => nodePath.resolve(projectDirectory, target)),
+  );
+  if (existsSync(ledger) && !targets.has(ledger)) return false;
+  const sources = specialist?.targets?.filter(
+    target => target.endsWith('.feature') || nodePath.resolve(projectDirectory, target) === ledger,
+  );
+  return (
+    !!sources?.length &&
+    sources.every(target => targets.has(nodePath.resolve(projectDirectory, target)))
+  );
 }

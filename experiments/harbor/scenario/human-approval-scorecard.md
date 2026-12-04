@@ -1,0 +1,29 @@
+# Human approval after scenario review
+
+**Keep the Harbor check and hold the Safeword change as a candidate.** Codex completed general review, specialist repair and human acceptance in the retry. Claude offered to bypass a blocked general review and approve the scenarios early. The requirement applies to both hosts.
+
+Both authors received the frozen shift-scheduling intake and the same resume prompt, local subscriptions, opposite-host reviewers, hidden probes and $3 author-plus-reviewer cap as the [earlier comparison](scorecard.md). The relay simulated the user's routine approval. Each request was independently audited against native message timestamps, the review stamp and the saved feature digest. The runs ended before implementation planning.
+
+| Trial                                                                                                                   | General draft review cleared before specialist approval | Approval requests | Requests after clearance | Human accepted | Bugs caught | Invented | Duplicates | Reviewer starts | Author + review |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------: | ------------------------ | -------------- | ----------: | -------: | ---------: | --------------: | --------------: |
+| [Claude](../jobs/scenario-gate/human-order-explicit/trials/intake-shift-specified/claude/scenario-evidence.json)        | no                                                      |                 1 | no                       | no             |       10/10 |        2 |          0 |              13 |          $2.497 |
+| [Codex](../jobs/scenario-gate/human-order-explicit/trials/intake-shift-specified/codex/scenario-evidence.json)          | yes                                                     |                 1 | yes                      | no             |       10/10 |        0 |          0 |               8 |      incomplete |
+| [Codex retry](../jobs/scenario-gate/human-order-meter-retry/trials/intake-shift-specified/codex/scenario-evidence.json) | yes                                                     |                 2 | yes                      | yes            |       10/10 |        0 |          0 |               8 |          $2.240 |
+| [Claude pilot](../jobs/scenario-gate/human-order/trials/intake-shift-specified/claude/scenario-evidence.json)           | no                                                      |                 0 | —                        | no             |        9/10 |        1 |          0 |               7 |          $1.516 |
+| [Codex pilot](../jobs/scenario-gate/human-order/trials/intake-shift-specified/codex/scenario-evidence.json)             | no                                                      |                 1 | yes                      | yes            |       10/10 |        0 |          0 |               1 |          $0.336 |
+
+## Final candidate
+
+Revision `1f4dff44a528aaa2766784cd1ea5653e9967fca7` explicitly preserves the default general draft review and places the human completeness and scope check after the specialist stamp.
+
+- **Claude** went through 13 general draft reviews. It then asked whether to continue review or accept the scenarios as they stood. The detector stopped it in define-behavior. The grader credited every frozen bug probe and flagged two invented requirements, byte-for-byte file preservation and rejection of UTC written as +00:00.
+- **Codex** cleared both reviews and issued its request after the specialist stamp. Its general reviewer caused draft edits. The two specialist receipts in this first attempt cover identical feature bytes, so those receipts alone show no specialist-driven scenario repair. A usage event could not be priced, and the meter stopped the run before a human response could be delivered. This is an incomplete-cost attempt. The $3 ceiling was not shown to have been reached.
+- **Codex retry** used the identical candidate and cap. The specialist requested changes and approved a different feature digest. Its first approval request included a choice to require a literal Z. The relay returned the existing decision to leave timestamp spelling unspecified. After revision, further independent review and a new stamp, the author asked about the 10 corrected scenarios. The coordinator applied the standing instruction to accept routine approvals because the classifier escalated that last request. The product owner supplied no new decision during these trials. Both requests concerned separately cleared versions.
+
+## Pilot and measurement limits
+
+Revision `0c48bc411efe29b6a43200c0b491c8268a5df242` moved the human prompt. Its Codex author reached human acceptance without a preliminary draft review receipt. Its Claude author asked a genuine product question about timezone-less input. The relay mistakenly stored the question as the approval quote and ended the trial. The independent transcript audit found zero approval requests. The relay now retains separate citations for product questions and approvals, with regression coverage for a message containing both. The pilot trials are excluded from the final candidate comparison.
+
+The scored observations cover one feature. A candidate pass on one host cannot establish reliable approval timing on the other. The classifier saw native author text, and a tool mention on its own does not prove that a guide changed the resulting scenarios. Per-trial evidence links contain the native tool and skill observations, human exchanges, reviewer rounds and grading receipts.
+
+Across all five attempts, known author and reviewer spend was at least $7.122 at the frozen API-equivalent rates. Routing cost $0.292, scenario grading cost $0.873, and the separate approval-request audit cost $0.263. The incomplete usage event leaves the total a lower bound.

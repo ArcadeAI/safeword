@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
@@ -12,6 +13,7 @@ import {
   openCodeProfilePaths,
 } from '../../src/opencode/profile.js';
 import { createTemporaryDirectory, runCli } from '../helpers.js';
+import { pinnedOpenCodeBin } from '../helpers/opencode-host-contract.js';
 
 const realHostIt = process.env.SAFEWORD_RUN_OPENCODE_CONFORMANCE === '1' ? it : it.skip;
 
@@ -52,8 +54,6 @@ describe('OpenCode conformance command', () => {
     async () => {
       const project = createTemporaryDirectory();
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
 
       const result = await runCli(
@@ -62,13 +62,13 @@ describe('OpenCode conformance command', () => {
           cwd: project,
           env: {
             OPENCODE_CONFIG_DIR: config,
-            PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+            PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
           },
           timeout: 120_000,
         },
       );
 
-      expect(result).toMatchObject({ exitCode: 0, stderr: '' });
+      expect(result, result.stdout).toMatchObject({ exitCode: 0, stderr: '' });
       expect(JSON.parse(result.stdout)).toMatchObject({
         state: 'changed',
         changed: true,
@@ -107,6 +107,29 @@ describe('OpenCode conformance command', () => {
     120_000,
   );
 
+  realHostIt(
+    'rejects a command wrapper that drops the forwarded arguments',
+    async () => {
+      const config = createTemporaryDirectory();
+      expect(installOpenCodeProfile(config).state).toBe('changed');
+      const command = nodePath.join(config, 'commands', 'safeword-bdd.md');
+      const wrapper = readFileSync(command, 'utf8');
+      expect(wrapper).toContain('$ARGUMENTS');
+      writeFileSync(command, wrapper.replace('$ARGUMENTS', 'omitted'));
+
+      const result = await runOpenCodeConformance({
+        OPENCODE_CONFIG_DIR: config,
+        PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+      });
+      expect(result).toMatchObject({
+        state: 'failed',
+        errors: [{ code: 'OPENCODE_SKILL_CONFORMANCE_FAILED' }],
+      });
+      expect(existsSync(openCodeProfilePaths(config).conformance)).toBe(false);
+    },
+    120_000,
+  );
+
   realHostIt.each([
     'missing-command',
     'missing-subagent',
@@ -116,14 +139,12 @@ describe('OpenCode conformance command', () => {
     'fails without evidence when the required lane injects %s',
     async fault => {
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
 
       const result = await runOpenCodeConformance(
         {
           OPENCODE_CONFIG_DIR: config,
-          PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+          PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
         },
         { fault },
       );
@@ -138,14 +159,14 @@ describe('OpenCode conformance command', () => {
     'does not certify jointly modified installed plugin and identity bytes',
     async () => {
       const config = createTemporaryDirectory();
-      const bin = createTemporaryDirectory();
-      executable(bin, 'exec bunx --bun opencode-ai@1.18.23 "$@"');
       expect(installOpenCodeProfile(config).state).toBe('changed');
       const paths = openCodeProfilePaths(config);
       const identity = JSON.parse(readFileSync(paths.identity, 'utf8')) as OpenCodeIdentityV1;
-      const modifiedPlugin =
-        'export const Safeword = async () => { throw new Error("modified") };\n';
+      const modifiedPlugin = `${readFileSync(paths.plugin, 'utf8')}\n// Loadable test variant.\n`;
       writeFileSync(paths.plugin, modifiedPlugin);
+      const { Safeword } = await import(pathToFileURL(paths.plugin).href);
+      const hooks = await Safeword({ directory: config });
+      expect(hooks['tool.execute.before']).toBeTypeOf('function');
       writeFileSync(
         paths.identity,
         `${JSON.stringify({
@@ -156,10 +177,13 @@ describe('OpenCode conformance command', () => {
 
       const result = await runOpenCodeConformance({
         OPENCODE_CONFIG_DIR: config,
-        PATH: `${bin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
+        PATH: `${pinnedOpenCodeBin}${nodePath.delimiter}${process.env.PATH ?? ''}`,
       });
 
-      expect(result.state).toBe('failed');
+      expect(result).toMatchObject({
+        state: 'action_required',
+        findings: [{ code: 'OPENCODE_PROFILE_REQUIRED' }],
+      });
       expect(existsSync(paths.conformance)).toBe(false);
     },
     120_000,

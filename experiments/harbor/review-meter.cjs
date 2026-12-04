@@ -6,8 +6,16 @@ const { createInterface } = require('node:readline');
 const { randomUUID } = require('node:crypto');
 const { dirname } = require('node:path');
 
-const { executable, provider, usageFile, defaultModel, comparisonFile, budgetUsd, spendModule } =
-  JSON.parse(readFileSync(`${__filename}.json`, 'utf8'));
+const {
+  executable,
+  provider,
+  usageFile,
+  defaultModel,
+  comparisonFile,
+  budgetUsd,
+  spendModule,
+  retroRate,
+} = JSON.parse(readFileSync(`${__filename}.json`, 'utf8'));
 const args = process.argv.slice(2);
 // An intake comparison installs the frozen local Safeword marketplace. On
 // its explicit request, omit the unrelated remote catalog from plugin list.
@@ -37,6 +45,11 @@ const explicitModel =
 const pinModel = review && provider === 'codex' && !appServer && !explicitModel && defaultModel;
 if (pinModel) args.splice(1, 0, '--model', defaultModel);
 const requestedModel = explicitModel || (pinModel ? defaultModel : undefined);
+// The stop hook starts a separate, non-resumable retrospective. Its stdout
+// ledger bills the run once. Keep it out of the author's persistent sessions.
+const retro =
+  review && provider === 'codex' && args[0] === 'exec' && process.env.SAFEWORD_RETRO_CHILD === '1';
+if (retro && !args.includes('--ephemeral')) args.splice(1, 0, '--ephemeral');
 const threadModels = new Map();
 const threadSpend = new Map();
 const assistantModels = new Set();
@@ -51,24 +64,27 @@ if (review && comparison && budgetUsd && !(spend.trialSpend(dirname(usageFile)) 
 function record(data, cumulativeCost) {
   if (comparison && (data.usage || data.model_usage)) {
     const model = data.model ?? requestedModel;
+    const supplemental =
+      retro && model === 'gpt-6-luna' && !comparison.pricing.models[model] && retroRate;
+    const prices = supplemental ? { models: { [model]: supplemental } } : comparison.pricing;
     const cumulative = provider === 'claude' && data.model_usage?.[model];
     let cost = cumulativeCost;
     if (cost === undefined) {
       cost = cumulative
         ? spend.settleClaude(comparison.pricing, model, cumulative)
-        : spend.priceUsage(comparison.pricing, provider, model, data.usage);
+        : spend.priceUsage(prices, provider, model, data.usage);
       // Without per-request usage, a Codex thread above the threshold has
       // no single verifiable tier.
       if (
         provider === 'codex' &&
-        (data.usage?.input_tokens ?? data.usage?.inputTokens) >
-          comparison.pricing.models[model]?.above
+        (data.usage?.input_tokens ?? data.usage?.inputTokens) > prices.models[model]?.above
       )
         cost = null;
     }
-    if (cost !== null && model === defaultModel) {
+    if (cost !== null && (model === defaultModel || (retro && model === requestedModel))) {
       data.cost_usd = cost;
-      data.basis = `provider rates ${comparison.pricing.verified_on}`;
+      data.basis = `provider rates ${prices.models[model]?.verified_on ?? comparison.pricing.verified_on}`;
+      if (retro) data.rate = prices.models[model];
     } else {
       data.unpriced = true;
     }
@@ -81,6 +97,7 @@ function record(data, cumulativeCost) {
         observed_at_epoch_ms: Date.now(),
         provider,
         requested_model: requestedModel,
+        role: retro ? 'retrospective' : undefined,
         model_basis: pinModel ? 'Harbor reviewer default' : undefined,
         ...data,
       }) + '\n',

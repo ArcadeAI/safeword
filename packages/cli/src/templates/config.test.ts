@@ -223,9 +223,13 @@ describe('SETTINGS_HOOKS', () => {
     expect(regex.test('Grep')).toBe(false);
   });
 
-  it('should have PreToolUse hooks for dependency readiness, quality enforcement, config guard, git-bare-race fix, architecture staging, and stale-branch checkout', () => {
+  it('registers the scenario handoff on Bash alongside the existing pre-tool checks', () => {
     const preToolHooks = SETTINGS_HOOKS.PreToolUse;
-    expect(preToolHooks).toHaveLength(8);
+    expect(preToolHooks).toHaveLength(9);
+    expect(preToolHooks).toContainEqual({
+      matcher: 'Bash',
+      hooks: [{ type: 'command', command: expect.stringMatching(/\/scenario-handoff\.ts$/u) }],
+    });
 
     const commands = preToolHooks.flatMap((h: HookEntry) =>
       h.hooks

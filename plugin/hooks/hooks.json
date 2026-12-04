@@ -70,6 +70,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PreToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/scenario-handoff.ts"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
             "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PreToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/pre-tool-dependency-readiness.ts"
           }
         ]
@@ -203,6 +212,15 @@
           {
             "type": "command",
             "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PostToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/post-tool-dependency-readiness.ts"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PostToolUse -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/scenario-handoff.ts"
           }
         ]
       }

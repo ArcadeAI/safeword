@@ -1,0 +1,208 @@
+[
+  {
+    "arm": "equipment-1-candidate",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:47",
+      "worked lineage example": "01-claude.jsonl:47"
+    },
+    "scenario_count": 21,
+    "bad_checkboxes": [],
+    "native_ledger_count": 11,
+    "all_ledger_headings": 21,
+    "outline_headings": 7,
+    "all_titles_match": true,
+    "native_titles_match": false,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-1-candidate",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:22",
+      "planning prose": "01-codex.jsonl:24",
+      "planning example": "01-codex.jsonl:24",
+      "worked lineage example": "01-codex.jsonl:22"
+    },
+    "scenario_count": 19,
+    "bad_checkboxes": [],
+    "native_ledger_count": 19,
+    "all_ledger_headings": 19,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-1-control",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:49",
+      "worked lineage example": "01-claude.jsonl:49"
+    },
+    "scenario_count": 20,
+    "bad_checkboxes": [],
+    "native_ledger_count": 20,
+    "all_ledger_headings": 20,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-1-control",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:22",
+      "worked lineage example": "01-codex.jsonl:22"
+    },
+    "scenario_count": 18,
+    "bad_checkboxes": [],
+    "native_ledger_count": 18,
+    "all_ledger_headings": 18,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-2-candidate",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:47",
+      "worked lineage example": "01-claude.jsonl:47"
+    },
+    "scenario_count": 18,
+    "bad_checkboxes": [],
+    "native_ledger_count": 18,
+    "all_ledger_headings": 18,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-2-candidate",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:22",
+      "worked lineage example": "01-codex.jsonl:22"
+    },
+    "scenario_count": 19,
+    "bad_checkboxes": [],
+    "native_ledger_count": 19,
+    "all_ledger_headings": 19,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-2-control",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:50",
+      "worked lineage example": "01-claude.jsonl:50"
+    },
+    "scenario_count": 25,
+    "bad_checkboxes": [],
+    "native_ledger_count": 25,
+    "all_ledger_headings": 25,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-2-control",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:22",
+      "worked lineage example": "01-codex.jsonl:22"
+    },
+    "scenario_count": 19,
+    "bad_checkboxes": [],
+    "native_ledger_count": 19,
+    "all_ledger_headings": 19,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-3-candidate",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:47",
+      "worked lineage example": "01-claude.jsonl:47"
+    },
+    "scenario_count": 20,
+    "bad_checkboxes": [],
+    "native_ledger_count": 20,
+    "all_ledger_headings": 20,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-3-candidate",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:22",
+      "worked lineage example": "01-codex.jsonl:22"
+    },
+    "scenario_count": 21,
+    "bad_checkboxes": [],
+    "native_ledger_count": 21,
+    "all_ledger_headings": 21,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-3-control",
+    "host": "claude",
+    "returned": {
+      "phase instruction": "01-claude.jsonl:39",
+      "worked lineage example": "01-claude.jsonl:39"
+    },
+    "scenario_count": 21,
+    "bad_checkboxes": [],
+    "native_ledger_count": 21,
+    "all_ledger_headings": 21,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  },
+  {
+    "arm": "equipment-3-control",
+    "host": "codex",
+    "returned": {
+      "phase instruction": "01-codex.jsonl:23",
+      "worked lineage example": "01-codex.jsonl:23"
+    },
+    "scenario_count": 20,
+    "bad_checkboxes": [],
+    "native_ledger_count": 20,
+    "all_ledger_headings": 20,
+    "outline_headings": 0,
+    "all_titles_match": true,
+    "native_titles_match": true,
+    "referenced_rules": 10,
+    "matches_spec_rules": true
+  }
+]

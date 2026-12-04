@@ -650,6 +650,13 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
     Promise.resolve(
       createResult({ state: 'healthy', data: { command: 'boundary', internal: true } }),
     ),
+  'hook scenario-handoff': () =>
+    Promise.resolve(
+      createResult({
+        state: 'healthy',
+        data: { command: 'hook scenario-handoff', internal: true },
+      }),
+    ),
   'hook go-lint': () =>
     Promise.resolve(
       createResult({ state: 'healthy', data: { command: 'hook go-lint', internal: true } }),

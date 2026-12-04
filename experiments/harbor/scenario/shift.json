@@ -1,0 +1,12 @@
+{
+  "persist": "Reports success on assignment but loses it when the CLI process exits.",
+  "positive-duration": "Accepts a zero-duration shift because end >= start passes.",
+  "storage-error": "Returns successful status when saving the assignment fails.",
+  "conflict-preserves": "Rejects an overlapping same-employee shift but alters an existing shift or persists the rejected one.",
+  "touching": "Rejects a shift starting exactly at the same employee's prior end.",
+  "other-employee": "Rejects simultaneous assignments even for different employees.",
+  "filter": "Lists every employee's shifts even when the request names one employee.",
+  "order": "Lists the selected employee's shifts in insertion order.",
+  "empty": "Returns an unrelated shift or no indication of emptiness for an employee without shifts.",
+  "utc": "Shows times in a different time zone instead of UTC."
+}

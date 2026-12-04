@@ -101,6 +101,13 @@ describe('receiptGateVerdict — stamps that claim independence', () => {
         targets: ['features/t1.feature'],
       }),
     ).toEqual({ ok: true });
+    expect(
+      receiptGateVerdict(claim, {
+        ...approved,
+        kind: 'scenario-gate',
+        targets: [`.project/tickets/${TICKET}/test-definitions.md`],
+      }).ok,
+    ).toBe(false);
   });
 
   it('binds the plan-execution phase to its specialist review of execution-plan.md', () => {
