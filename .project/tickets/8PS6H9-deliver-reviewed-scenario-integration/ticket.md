@@ -3,8 +3,8 @@ id: 8PS6H9
 slug: deliver-reviewed-scenario-integration
 type: task
 subtype: bug-investigated
-phase: done
-status: done
+phase: verify
+status: in_progress
 created: 2026-12-04T13:38:47.416Z
 last_modified: 2026-12-04T13:53:11.000Z
 ---
@@ -36,3 +36,5 @@ This task covers the shared base published for the [scenario approval epic](../4
 ## Root Cause
 
 The Harbor checkpoint verified feature bytes and review order, but a reviewer could omit the operator’s amended spec. Six offline relay cases accepted signoff with the spec missing from a required review. The historical comparison intentionally runs the general review first. Each configured policy now requires evidence that its reviewers received the effective spec.
+
+The local Opus fallback scenario gave its compatibility check and review three seconds combined. A 3.5-second first probe reproduced the wrong failure classification even though Sonnet completed. With the suite’s standard budgets, the same probe finishes, Opus times out during review and Sonnet completes. All original assertions pass.
