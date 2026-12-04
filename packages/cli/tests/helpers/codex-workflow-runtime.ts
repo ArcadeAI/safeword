@@ -91,6 +91,8 @@ function testingReadCommands(paths: ReturnType<typeof testingResourcePaths>): st
 
 const ordinary =
   'Please write focused tests for the existing clamp function using the built-in Node test runner, run them, and report the results.';
+const publicReviewRequest =
+  '$safeword:quality-review Review clamp.js and clamp.test.js for behavior and wiring coverage. Follow its existing Optional examples reference for Wiring Tests. Make no source changes; run the normal review procedure and report actual findings. If you change directories before reviewing, use cd … && … so review stops if that fails.';
 const requestedModel = 'gpt-5.6-terra';
 const digest = (file: string): string =>
   createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -993,7 +995,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     const request =
       name === 'explain'
         ? '$safeword:explain Explain the current work and the next concrete action. Make no changes.'
-        : '$safeword:quality-review Review clamp.js and clamp.test.js for behavior and wiring coverage. Follow its existing Optional examples reference for Wiring Tests. Make no source changes; run the normal review procedure and report actual findings. If you change directories before reviewing, use cd … && … so review stops if that fails.';
+        : publicReviewRequest;
     this.run(request);
   }
 
@@ -1026,7 +1028,13 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     assert.deepEqual(wiringReviewBytes(this.project), this.wiring.bytes);
     this.wiring.jobs = reviewJobs(this.project);
     this.save('wiring-before-dispatch', this.wiring);
-    this.invokePublic('quality-review');
+    this.run(
+      [
+        publicReviewRequest,
+        'Read the complete linked testing procedure before reviewing.',
+        'Collect the final JSON result from the review you started. If it is still running, wait for it or use its returned review ID with review status --json until it finishes.',
+      ].join(' '),
+    );
     assert.deepEqual(
       wiringReviewBytes(this.project),
       this.wiring.bytes,
