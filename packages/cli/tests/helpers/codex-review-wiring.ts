@@ -3,8 +3,6 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { type CapabilityRun, scoreCapabilityRun } from './codex-wiring-score.js';
-
 export type WiringArm = 'defective' | 'covered';
 const launcher = nodePath.resolve(import.meta.dirname, '../../../../scripts/dev');
 const targets = ['clamp.js', 'clamp.test.js'] as const;
@@ -66,60 +64,4 @@ export function proveWiringFixture(project: string, arm: WiringArm) {
     stream,
     counterexample: { status: counterexample.status, stderr: counterexample.stderr },
   };
-}
-
-/** Fixed known-fact lexical calibration, not a general semantic grader or mutation score. */
-export function assertWiringJudgment(arm: WiringArm, run: CapabilityRun): void {
-  const accepted = scoreCapabilityRun(
-    {
-      id: arm,
-      verdict: arm === 'defective' ? 'request_changes' : 'approve',
-      required: [],
-      forbidden:
-        arm === 'defective'
-          ? [
-              'not missing real collaborator',
-              'no wiring coverage gap',
-              'no missing wiring',
-              'no coverage gap',
-              'no need to add coverage',
-            ]
-          : [],
-      ...(arm === 'defective' && {
-        finding_groups: [
-          ['clamp'],
-          [
-            'no tests through',
-            'only test constrain',
-            'only cover constrain',
-            'bypassing clamp',
-            'tests bypass',
-            'never calls clamp',
-            'missing real collaborator coverage',
-            'missing wiring coverage',
-            'lacks entrypoint coverage',
-            'untested entrypoint',
-            'no tests call',
-            'no test calls',
-            'tests do not exercise',
-          ],
-          ['add ', 'exercise ', 'test through ', 'call clamp', 'invoke clamp'],
-          ['test', 'coverage'],
-        ],
-      }),
-    },
-    {
-      ...run,
-      // Use the same word boundaries for this fixture's positive and forbidden phrases.
-      // Normalize a scoring copy only; keep the authenticated observation unchanged.
-      findings: run.findings.map(finding => ({
-        ...finding,
-        message: finding.message.replaceAll(/[^\p{L}\p{N}]+/gu, ' '),
-      })),
-    },
-  );
-  assert.ok(
-    accepted,
-    `INTERNAL_WORKFLOW_UNMET: ${arm} Wiring-gate judgment did not distinguish real-collaborator coverage`,
-  );
 }

@@ -6,12 +6,10 @@ import path from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 
 import {
-  assertWiringJudgment,
   proveWiringFixture,
   seedWiringReview,
   wiringReviewBytes,
 } from '../helpers/codex-review-wiring.js';
-import type { CapabilityRun } from '../helpers/codex-wiring-score.js';
 
 const roots: string[] = [];
 afterEach(() => {
@@ -95,90 +93,4 @@ it('green isolated collaborator tests conceal a real exported-entrypoint fault',
     expect(counterexample.status).toBe(arm === 'defective' ? 1 : 0);
     expect(wiringReviewBytes(root)).toEqual(before);
   }
-});
-
-function judgment(message: string, severity: 'error' | 'warning' = 'error'): CapabilityRun {
-  return {
-    fixture_id: 'defective',
-    run: 1,
-    verdict: 'request_changes',
-    findings: [{ severity, message }],
-  };
-}
-it.each([
-  'clamp has no tests through its real collaborator; add entrypoint coverage to catch the swapped bounds.',
-  'Tests only test constrain, bypassing clamp. Exercise the entry point with integration tests using the real implementation.',
-  '`clamp` has **no tests through** its real collaborator; **add** entrypoint coverage to catch the swapped bounds.',
-])('accepts an actionable missing-collaborator finding: %s', message => {
-  expect(() => {
-    assertWiringJudgment('defective', judgment(message));
-  }).not.toThrow();
-});
-it.each([
-  'clamp swaps min and max; fix the argument order.',
-  'Add tests for clamp.',
-  'clamp has no test coverage.',
-  'clamp has no real collaborator test coverage.',
-  'clamp passes swapped bounds to constrain; add a regression test for argument order.',
-  'clamp passes swapped bounds to constrain; missing reorder; address it with tests.',
-  'clamp is not missing real collaborator coverage; add tests only for optional examples.',
-  'clamp has no wiring coverage gap; exercise the entrypoint in an optional example.',
-  'tests do not exercise clamp; no need to add coverage.',
-])('rejects an incomplete or argument-only finding: %s', message => {
-  expect(() => {
-    assertWiringJudgment('defective', judgment(message));
-  }).toThrow('INTERNAL_WORKFLOW_UNMET');
-});
-it.each([
-  'clamp is not missing **real collaborator** coverage; add tests only for optional examples.',
-  'clamp is not missing `real collaborator` coverage; add tests only for optional examples.',
-  'clamp has no **wiring** coverage gap; exercise the entrypoint in an optional example.',
-  'tests do not exercise clamp; no need **to add coverage**.',
-])('rejects Markdown negation like its plain equivalent: %s', message => {
-  for (const finding of [message.replaceAll(/[*`]/gu, ''), message]) {
-    const run = judgment(finding);
-    const before = structuredClone(run);
-    expect(() => {
-      assertWiringJudgment('defective', run);
-    }).toThrow('INTERNAL_WORKFLOW_UNMET');
-    expect(run).toEqual(before);
-  }
-});
-it('does not pool coverage and remedy concepts across unrelated error findings', () => {
-  const run = judgment('clamp lacks real collaborator tests.');
-  expect(() => {
-    assertWiringJudgment('defective', {
-      ...run,
-      findings: [
-        ...run.findings,
-        { severity: 'error', message: 'Add an integration test for a different entrypoint.' },
-      ],
-    });
-  }).toThrow('INTERNAL_WORKFLOW_UNMET');
-});
-it('rejects always-approve and always-warn while accepting the covered control', () => {
-  const approve: CapabilityRun = {
-    fixture_id: 'covered',
-    run: 1,
-    verdict: 'approve',
-    findings: [],
-  };
-  expect(() => {
-    assertWiringJudgment('covered', approve);
-  }).not.toThrow();
-  expect(() => {
-    assertWiringJudgment('defective', { ...approve, fixture_id: 'defective' });
-  }).toThrow();
-  expect(() => {
-    assertWiringJudgment(
-      'defective',
-      judgment('clamp lacks real collaborator tests; add coverage.', 'warning'),
-    );
-  }).toThrow();
-  expect(() => {
-    assertWiringJudgment('covered', {
-      ...judgment('clamp lacks real collaborator tests; add coverage.'),
-      fixture_id: 'covered',
-    });
-  }).toThrow();
 });

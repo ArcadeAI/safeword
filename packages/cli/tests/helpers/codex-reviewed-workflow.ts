@@ -40,7 +40,6 @@ export const workflowReviewCollaborators = [
   'scripts/check-codex-wiring-calibration.ts',
   'src/review/isolated-grader.ts',
   'src/review/runtime.ts',
-  'tests/helpers/codex-wiring-score.ts',
   'tests/helpers/codex-wiring-capability.ts',
   'tests/helpers/codex-wiring-capability.fixture.ts',
   'tests/helpers/native-helper-command.ts',
