@@ -18,7 +18,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ## Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
-### Scenario: An unscored inventory entry keeps the scorecard incomplete
+### Scenario: Reconcile inventory entries and proposed source edits with their evidence
 
 - [ ] RED
 - [ ] GREEN

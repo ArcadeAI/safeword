@@ -34,13 +34,19 @@ Feature: Decide which scenario guidance to give authors and reviewers
   @scenario-approval.SWM2.NC3PZV.R2
   Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
-    Scenario: An unscored inventory entry keeps the scorecard incomplete
-      Given the inventory includes the recovery instruction for a reviewer who exhausts the ordinary review routes
-      And both host traces stop before recovery and the scorecard omits that instruction
-      When the maintainer checks coverage against the inventory
-      Then the coverage report names the missing recovery instruction and reports the scorecard incomplete
-      And its outstanding decision is "test again" with the reviewer, exhaustion trigger, expected recovery action and missing delivery evidence on both hosts
-      And the next comparison observes recovery after exhaustion and ordinary completion without exhaustion on both hosts
+    Scenario Outline: Reconcile inventory entries and proposed source edits with their evidence
+      Given both hosts deliver the owner's accepted wording and the scorecard already covers the other in-scope sections
+      And the inventory, source diff and scorecard show <gap>
+      When the maintainer reconciles the scorecard with the inventory and draft PR
+      Then the report records <status> and identifies <outstanding>
+      And both hosts retain the accepted wording
+
+      Examples:
+        | gap                                                                                                                    | status                                 | outstanding                                                                                                                 |
+        | the recovery instruction has no entry and neither run reached exhaustion                                               | incomplete                             | test again: observe reviewer receipt and recovery after exhaustion on both hosts and ordinary completion without exhaustion |
+        | the recovery entry names its reviewer, exhaustion trigger, action and missing two-host evidence                        | inventory covered with a pending trial | the named recovery comparison, with no missing entry                                                                        |
+        | a section has a keep entry but the PR introduces owner-requested wording whose only citation covers the old text       | incomplete                             | test again: compare this wording on both hosts and on a new feature needing the change                                      |
+        | every source edit links its own matched two-host comparison and relevant unseen feature and every section has an entry | complete                               | no unmatched edit or section                                                                                                |
 
     Scenario Outline: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
       Given matched equipment drafts catch a spaces-only borrower on both hosts with the full rubric and only on Codex with the shorter rubric
@@ -57,15 +63,16 @@ Feature: Decide which scenario guidance to give authors and reviewers
     Scenario Outline: Authorize only the change that passed on both hosts and a new feature
       Given the four baseline traces show both hosts received the heading instruction on both features
       And matched trials change only the ledger heading instruction by <edit> with the same review order and approval timing
+      And the candidate traces on both hosts and both features confirm <delivery>
       And both hosts preserve exact heading text and the feature path on the original feature and on a previously unseen child feature with outline titles
       When the maintainer decides what wording to deliver
       Then the scorecard records <decision> for that single change and links the four host and feature comparisons
       And the source and both host copies deliver <wording>
 
       Examples:
-        | edit                 | decision | wording                    |
-        | shortening it        | shorten  | the tested shorter wording |
-        | removing it entirely | cut      | no heading instruction     |
+        | edit                 | decision | wording                    | delivery                                                       |
+        | shortening it        | shorten  | the tested shorter wording | each author received the shorter heading instruction           |
+        | removing it entirely | cut      | no heading instruction     | the heading instruction was absent from the delivered guidance |
 
     @rejection
     Scenario Outline: Leave an individual passage open when the evidence cannot isolate its effect
@@ -76,12 +83,15 @@ Feature: Decide which scenario guidance to give authors and reviewers
       And both hosts still deliver <baseline>
 
       Examples:
-        | edit                               | baseline                         | evidence                                                     | next                                                        |
-        | removing the worked example        | the worked example               | both hosts tied on the original feature only                 | a relevant unseen feature on both hosts                     |
-        | shortening the heading instruction | the full heading instruction     | both hosts preserved the titles on the original feature only | an unseen child feature with outline titles on both hosts   |
-        | moving the dispatch procedure      | the procedure in the draft guide | both hosts drafted and dispatched correctly on one feature   | an unseen feature needing specialist dispatch on both hosts |
-        | removing the worked example        | the worked example               | neither baseline author read the example                     | a matched trial with confirmed baseline delivery            |
-        | removing the worked example        | the worked example               | two passages were removed together and both hosts passed     | a matched trial removing only the worked example            |
+        | edit                               | baseline                         | evidence                                                                                            | next                                                                                |
+        | removing the worked example        | the worked example               | both hosts tied on the original feature only                                                        | a relevant unseen feature on both hosts                                             |
+        | shortening the heading instruction | the full heading instruction     | both hosts preserved the titles on the original feature only                                        | an unseen child feature with outline titles on both hosts                           |
+        | moving the dispatch procedure      | the procedure in the draft guide | both hosts drafted and dispatched correctly on one feature                                          | an unseen feature needing specialist dispatch on both hosts                         |
+        | removing the worked example        | the worked example               | neither baseline author read the example                                                            | a matched trial with confirmed baseline delivery                                    |
+        | removing the worked example        | the worked example               | two passages were removed together and both hosts passed                                            | a matched trial removing only the worked example                                    |
+        | removing the worked example        | the worked example               | the candidate passed but reversed the order of the two reviewers                                    | repeat with the same review order and approval timing                               |
+        | removing the worked example        | the worked example               | the candidate passed but asked the owner to approve before review                                   | repeat with the same review order and approval timing                               |
+        | shortening the heading instruction | the full heading instruction     | both hosts preserved titles on both features but neither candidate author received the shorter text | compare matched drafts with confirmed candidate delivery on both hosts and features |
 
     Scenario Outline: Check who receives a procedure after moving it from drafting to review
       Given the owner accepted the specialist dispatch instruction <baseline> on both hosts

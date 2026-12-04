@@ -53,4 +53,8 @@ The installed main-branch hook requires general review to exit Define Behavior. 
 
 - Review `507f4747-cddd-4b87-a3d3-0acdc966e1ae` found two false passes. The revised examples require evidence of receipt at the destination even when dispatch succeeds. The inventory check catches an omitted recovery instruction and names the outstanding two-host comparison.
 
-The approved Rules and scope are unchanged. The repair review checks the named defects against the revised examples.
+- Review `9dca55bd-567d-46c2-9674-3b46b65a295d` found that a comparison could change the review order or approval timing, and an old “keep” could hide an untested wording edit. The revised evidence table rejects both confounded comparisons. The coverage example reconciles individual PR edits as well as inventoried sections.
+
+- Review `37a4ea07-d85b-4db0-973b-194931b80f53` found that matching output could hide an unread candidate. The positive trials now identify the actual guidance supplied to each candidate on both features. An unread shortening leaves the full instruction in place and requires a matched trial with confirmed candidate delivery.
+
+The approved Rules and scope are unchanged. For the repair review, the scenario-gate guide limits the recheck to the named defects and whether their repairs still prove the same Rules. Its full scope-discovery pass already ran.
