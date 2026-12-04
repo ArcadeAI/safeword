@@ -70,10 +70,10 @@ def score(inputs, arm, host):
         ids = ordered_pair(policy, receipt, current.values(), ticket, host)
         if not ids or ids != receipt.get("ordered_reviews"):
             raise ValueError("Gate pass lacks both ordered approvals")
-    elif (
+    if (
         outcome == "passed"
         and expected != frozen_spec
-        and not amended_reviews_cleared(receipt, current, host, arm)
+        and not amended_reviews_cleared(checkpoint, current, host, policy, expected)
     ):
         raise ValueError("Amended contract lacks current independent reviews")
     if outcome == "passed" and not (

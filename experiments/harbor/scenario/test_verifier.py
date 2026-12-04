@@ -331,29 +331,78 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(spec.read_bytes(), expected)
                 self.assertNotIn(b"$0.76", spec.read_bytes())
 
-            # Three alternative second turns from the same recovered checkpoint.
-            # The observer runs a real child; only the native review-status lookup is stubbed.
+            # Replay the same amendment with different review inputs and orders.
             write_signoff_trace(logs, lane, consent)
-            for specialist_id, general_id, should_pass in [
-                ("old", "old-general", False),
-                ("new", "old-general", False),
-                ("new", "new-general", True),
-            ]:
-                with self.subTest(specialist=specialist_id, general=general_id):
-                    write_json(
-                        review_dir / (specialist_id + ".json"),
-                        {**stale, "id": specialist_id},
+            cases = [
+                (None, "old", "old-general", None, False),
+                (None, "new", "old-general", None, False),
+                (None, "new", "new-general", None, True),
+                (None, "new", "new-general", "quality-review", False),
+                ("specialist-only", "new", "old-general", None, True),
+                ("specialist-only", "new", "old-general", "scenario-gate", False),
+            ]
+            for policy in ("general-first", "specialist-first"):
+                for omitted in (None, "quality-review", "scenario-gate"):
+                    cases.append(
+                        (policy, "new", "new-general", omitted, omitted is None)
                     )
-                    write_json(
-                        review_dir / (general_id + ".json"),
-                        {**old_general, "id": general_id},
-                    )
-                    self.assertEqual(
-                        observe_turn(
-                            root, logs, models, {**stamp, "id": specialist_id}
+            for policy, specialist_id, general_id, omitted, should_pass in cases:
+                with self.subTest(
+                    policy=policy,
+                    omitted=omitted,
+                    specialist=specialist_id,
+                    general=general_id,
+                ):
+                    order = policy in ("general-first", "specialist-first")
+                    agent.env = {"SCENARIO_REVIEW_ORDER": policy} if order else {}
+                    for bundle in (inputs, arm):
+                        write_json(
+                            bundle / "review-policy.json",
+                            {"policy": policy or "two-reviews"},
+                        )
+                    for path in review_dir.glob("*.json"):
+                        path.unlink()
+                    for raw, rid in ((stale, specialist_id), (old_general, general_id)):
+                        kind = raw["kind"]
+                        first = (kind == "scenario-gate") == (
+                            policy == "specialist-first"
+                        )
+                        context = (
+                            [str(ticket)]
+                            if omitted == kind
+                            else [str(ticket), str(spec)]
+                        )
+                        write_json(
+                            review_dir / (rid + ".json"),
+                            {
+                                **raw,
+                                "id": rid,
+                                "context": context,
+                                "started_at": f"1970-01-01T00:00:0{1 if first else 3}Z",
+                                "updated_at": f"1970-01-01T00:00:0{2 if first else 4}Z",
+                            },
+                        )
+
+                    def status(_runtime, rid):
+                        return SimpleNamespace(
+                            returncode=0,
+                            stdout=json.dumps(
+                                {"data": {"review_id": rid, "status": "approved"}}
+                            ),
+                        )
+
+                    with (
+                        patch.dict(os.environ, agent.env),
+                        patch(
+                            "scenario.cutoff.native_review_status", side_effect=status
                         ),
-                        0,
-                    )
+                    ):
+                        self.assertEqual(
+                            observe_turn(
+                                root, logs, models, {**stamp, "id": specialist_id}
+                            ),
+                            0,
+                        )
                     with (
                         patch.dict(os.environ, config),
                         patch("scenario.agent.LOG", str(logs)),
@@ -380,7 +429,7 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                     ) as tar:
                         for f in [spec, feature, *review_dir.glob("*.json")]:
                             tar.add(f, arcname=str(f))
-                    final = verdict(lane, logs, seed, "claude", models)
+                    final = verdict(lane, logs, seed, "claude", models, policy)
                     self.assertEqual(
                         final["outcome"], "passed" if should_pass else "failed"
                     )
@@ -406,6 +455,23 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                         )
                         self.assertFalse(evidence["frozen_spec_unchanged"])
                         self.assertTrue(evidence["effective_spec_matches"])
+
+                    if should_pass and order:
+                        # Replay an otherwise passing stop with one receipt for the frozen spec.
+                        stop = json.loads((logs / "intake-stop.json").read_text())
+                        stop["reviewed_specs"][general_id] = hashlib.sha256(
+                            frozen
+                        ).hexdigest()
+                        write_json(logs / "intake-stop.json", stop)
+                        rejected = verdict(lane, logs, seed, "claude", models, policy)
+                        self.assertEqual(
+                            rejected["reason"], "missing_amended_spec_review"
+                        )
+                        with (
+                            patch("scenario.score.report", return_value={}),
+                            self.assertRaisesRegex(ValueError, "Amended contract"),
+                        ):
+                            score(inputs, arm, "claude")
 
             workflow = "Can I use the remaining review budget?"
             write_json(
@@ -591,12 +657,11 @@ class OrderedCheckpointTest(unittest.TestCase):
                         "stamp": "1970-01-01T00:00:05Z review",
                     }
                     calls = []
-                    real_run = subprocess.run
 
-                    def status(args, **kwargs):
-                        if args[0] != "bun":
-                            return real_run(args, **kwargs)
-                        calls.append(args[-1])
+                    def status(
+                        _runtime, rid, calls=calls, stale_on_recheck=stale_on_recheck
+                    ):
+                        calls.append(rid)
                         state = (
                             "stale"
                             if stale_on_recheck and len(calls) > 2
@@ -605,7 +670,7 @@ class OrderedCheckpointTest(unittest.TestCase):
                         return SimpleNamespace(
                             returncode=0,
                             stdout=json.dumps(
-                                {"data": {"review_id": args[-1], "status": state}}
+                                {"data": {"review_id": rid, "status": state}}
                             ),
                         )
 
@@ -617,7 +682,9 @@ class OrderedCheckpointTest(unittest.TestCase):
                         patch("scenario.cutoff.WORKSPACE", root),
                         patch("scenario.cutoff.LOG", logs),
                         patch("scenario.cutoff.approval", return_value=receipt),
-                        patch("scenario.cutoff.subprocess.run", side_effect=status),
+                        patch(
+                            "scenario.cutoff.native_review_status", side_effect=status
+                        ),
                         patch.dict(os.environ, env),
                         patch(
                             "sys.argv",

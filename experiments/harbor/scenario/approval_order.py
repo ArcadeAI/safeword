@@ -7,6 +7,7 @@ from human_relay import trace_events
 from intake.decisions import interpret
 from intake.run import document, write_json
 
+from .amendment import digest
 from .approval_delivery import delivery_audit
 from .review_policy import ORDERS, matches_reviewed_features, ordered_pair
 
@@ -92,12 +93,23 @@ def prior_general_reviews(receipt, specialist, records, host):
     return matching
 
 
-def amended_reviews_cleared(receipt, current, host, arm):
+def amended_reviews_cleared(checkpoint, records, host, policy, plan):
+    receipt = checkpoint.get("approval") or {}
+    expected = digest(plan)
+    current = {
+        rid: records[rid]
+        for rid, reviewed in checkpoint.get("reviewed_specs", {}).items()
+        if reviewed == expected and rid in records
+    }
     specialist = current.get(receipt.get("id"))
     if not specialist:
         return False
-    policy = arm / "review-policy.json"
-    if policy.exists() and document(policy)["policy"] == "specialist-only":
+    if policy in ORDERS:
+        ids = ordered_pair(
+            policy, receipt, current.values(), checkpoint.get("ticket"), host
+        )
+        return bool(ids and ids == receipt.get("ordered_reviews"))
+    if policy == "specialist-only":
         return True
     return bool(prior_general_reviews(receipt, specialist, current, host))
 

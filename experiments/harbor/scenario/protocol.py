@@ -7,7 +7,7 @@ from intake.review_rounds import archived_reviews
 from report_trials import json_file
 
 from .amendment import effective_spec
-from .approval_order import audit_order
+from .approval_order import amended_reviews_cleared, audit_order
 from .review_policy import ORDERS
 
 
@@ -100,6 +100,10 @@ def verdict(lane, agent, seed, host, models, policy=None):
         or stop.get("outcome") in ("phase_without_approval", "downstream_edit")
     ):
         reason = "phase_or_frozen_contract_changed"
+    elif expected != spec.read_bytes() and not amended_reviews_cleared(
+        checkpoint, records, host, policy, expected
+    ):
+        reason = "missing_amended_spec_review"
     elif (
         order["configured_reviews_then_human"]
         and checkpoint.get("changed") == []
