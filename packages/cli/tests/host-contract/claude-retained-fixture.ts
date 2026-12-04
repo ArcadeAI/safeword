@@ -34,7 +34,7 @@ export async function prepareClaudeRetainedFixture(
   );
   writeFileSync(
     script,
-    `
+    String.raw`
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 if (process.argv.includes('--version')) { console.log('2.1.319 (Claude Code)'); process.exit(0); }
@@ -61,12 +61,15 @@ if (prompt.startsWith('Invoke /safeword:explain')) {
  console.log(JSON.stringify({type:'system',subtype:'hook_response',output:${JSON.stringify(previousHelperMarker)}}));
  event('assistant',[
   {type:'tool_use',name:'Skill',input:{skill:'safeword:explain'}},
-  {type:'tool_use',name:'Read',input:{file_path:guide}},
+  {type:'tool_use',name:'Read',id:'catalogue-guide',input:{file_path:guide}},
   {type:'tool_use',name:'Bash',id:'catalogue-helper',input:{command}}
  ]);
+ const base=runtime+'/skills/explain';
+ console.log(JSON.stringify({type:'user',isSynthetic:true,message:{content:[
+  {type:'text',text:'Base directory for this skill: '+base+'\n'+readFileSync(base+'/SKILL.md','utf8')}
+ ]}}));
  event('user',[
-  {type:'tool_result',content:readFileSync(runtime+'/skills/explain/SKILL.md','utf8')},
-  {type:'tool_result',content:readFileSync(guide,'utf8')},
+  {type:'tool_result',tool_use_id:'catalogue-guide',content:readFileSync(guide,'utf8')},
   {type:'tool_result',tool_use_id:'catalogue-helper',content:result.stdout}
  ]);
  emit(result.stdout.trim());
