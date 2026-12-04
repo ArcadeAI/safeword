@@ -42,3 +42,15 @@ The review noted that children inherit the parent’s dimensions and surfaces. T
 Recovery retains original content in the workspace-local split journal on a competing edit. Naming the journal in the error would help manual recovery. Journal contents rely on the workspace trust boundary. The child renderer assumes the shipped template has its Contribution heading. These are limits of the current split implementation. The coordinator confirmed that the packet check prepares the files for a reviewer and does not claim a reviewer has approved them.
 
 The [reconciled shift trial](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#reconciled-m1-and-m3-trial) exercised the author and two live reviews. It failed at the final approval question.
+
+## Independent review of M3's scorecard scenarios
+
+The installed main-branch hook requires general review to exit Define Behavior. The M3 branch enters scenario review first. These standalone specialist passes check the [draft examples](../../../features/evaluate-scenario-guidance.feature) while the ticket remains in Define Behavior.
+
+- The first pass found that the draft could report “test again” and still ship a removal. The revised move examples check the wording delivered on both hosts. A separate example covers a proposal that drops the procedure from the workflow entirely.
+- Review `869e2a39-7de2-4f80-a8d1-f5ec2879fb03` found that a shortening or move could ship on evidence from the original feature alone. Both cases now require keeping the owner's baseline until a relevant unseen feature exercises the change on both hosts.
+- Review `2629c09f-d558-4124-b688-f9636747bbb5` requested three repairs. The examples now distinguish a run that ended before review from a witnessed dispatch failure, a relay accepting an early request from an owner accepting the cleared revision, and receipt of a guide from choosing the right proof. The original shift run and the hypothetical transcript controls keep separate outcomes.
+
+- Review `507f4747-cddd-4b87-a3d3-0acdc966e1ae` found two false passes. The revised examples require evidence of receipt at the destination even when dispatch succeeds. The inventory check catches an omitted recovery instruction and names the outstanding two-host comparison.
+
+The approved Rules and scope are unchanged. The repair review checks the named defects against the revised examples.

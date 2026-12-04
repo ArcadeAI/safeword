@@ -18,6 +18,12 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ## Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
+### Scenario: An unscored inventory entry keeps the scorecard incomplete
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
 
 - [ ] RED
@@ -37,6 +43,12 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 - [ ] REFACTOR
 
 ### Scenario: Check who receives a procedure after moving it from drafting to review
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Treat a missing review procedure as a proposed cut
 
 - [ ] RED
 - [ ] GREEN
