@@ -46,7 +46,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 8549dd1d3
 - [x] GREEN bb1d299e6
-- [ ] REFACTOR
+- [x] REFACTOR skip: missing comparisons share the same per-cell validation
 
 ### Scenario: Check who receives a procedure after moving it from drafting to review
 
