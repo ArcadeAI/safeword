@@ -3,7 +3,9 @@
 **Status:** implemented
 **Planned on:** 2026-12-05
 
-## Approach agreed before the trials
+## Approach
+
+The following design was agreed before the trials. Known deviations below records the observed results and outstanding decision.
 
 The maintainer joins each passage in the [phase inventory](phase-map.md) and [guide map](guide-map.md) to the recipient, trigger, run, revision and resulting artifact. Harbor supplies missing observations; an evaluator checks the [scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) against those receipts and the source diff. Both hosts retain the owner's accepted wording until a specific change earns a different disposition.
 
