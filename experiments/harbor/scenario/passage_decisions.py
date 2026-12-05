@@ -95,3 +95,47 @@ def edit_report(packet):
         "reasons": regressions + gaps,
         "comparisons": links,
     }
+
+
+def reconcile(packet):
+    entries = packet["entries"]
+    required = {item["id"]: item for item in packet["inventory"]}
+    if len(required) != len(packet["inventory"]) or not required:
+        raise ValueError
+    missing = sorted(required.keys() - entries.keys())
+    unsupported = sorted(entries.keys() - required.keys())
+    outstanding, delivered = [], {}
+    for key, item in required.items():
+        if not all(item.get(k) for k in ("reader", "trigger", "action", "needed")):
+            raise ValueError
+        accepted = item["accepted"]
+        delivered[key] = dict.fromkeys(HOSTS, accepted)
+        entry = entries.get(key, {})
+        if not entry:
+            outstanding.append(item["needed"])
+        elif entry.get("decision") == "test again" and entry.get("needed"):
+            outstanding.append(entry["needed"])
+        else:
+            comparison = entry.get("comparison")
+            if not comparison:
+                need = "observe contribution on both hosts or a regression after removal"
+            elif comparison["passage"] != key or comparison["accepted"] != accepted:
+                need = "compare the accepted wording on both hosts and a relevant unseen feature"
+            else:
+                computed = edit_report(comparison)
+                if computed["decision"] == entry["decision"]:
+                    delivered[key] = computed["delivered"]
+                    continue
+                need = ", ".join(computed["reasons"]) or "match the proposed edit and evidence"
+            unsupported.append(key)
+            outstanding.append(f"{key}: {need}")
+    status = "incomplete" if missing or unsupported else "complete"
+    if status == "complete" and outstanding:
+        status = "inventory covered with a pending trial"
+    return {
+        "status": status,
+        "missing": missing,
+        "unsupported": unsupported,
+        "outstanding": outstanding,
+        "delivered": delivered,
+    }

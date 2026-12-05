@@ -33,19 +33,19 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
 
 - [x] RED 8549dd1d3
-- [ ] GREEN
+- [x] GREEN bb1d299e6
 - [ ] REFACTOR
 
 ### Scenario: Authorize only the change that passed on both hosts and a new feature
 
 - [x] RED 8549dd1d3
-- [ ] GREEN
+- [x] GREEN bb1d299e6
 - [ ] REFACTOR
 
 ### Scenario: Leave an individual passage open when the evidence cannot isolate its effect
 
 - [x] RED 8549dd1d3
-- [ ] GREEN
+- [x] GREEN bb1d299e6
 - [ ] REFACTOR
 
 ### Scenario: Check who receives a procedure after moving it from drafting to review

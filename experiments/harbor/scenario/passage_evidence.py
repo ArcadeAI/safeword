@@ -8,7 +8,7 @@ from itertools import product
 from pathlib import Path
 
 from scenario.archived_passages import BEGIN, END, HERE, report
-from scenario.passage_decisions import edit_report
+from scenario.passage_decisions import edit_report, reconcile
 
 HOSTS = ("claude", "codex")
 FEATURES = ("original", "unseen")
@@ -327,7 +327,7 @@ def main():
     try:
         if args.edit_control:
             packet = json.load(sys.stdin)
-            result = {"status": "unassessed"} if "inventory" in packet else edit_report(packet)
+            result = reconcile(packet) if "inventory" in packet else edit_report(packet)
         elif args.reader_control:
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:
