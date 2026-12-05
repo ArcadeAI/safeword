@@ -2,7 +2,7 @@
 id: NC3PZV
 slug: evaluate-scenario-guidance
 type: feature
-phase: plan-implementation
+phase: plan-execution
 phase_anchors:
   - 'define-behavior: .project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md'
   - scenario-gate: features/evaluate-scenario-guidance.feature
