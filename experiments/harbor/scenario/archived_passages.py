@@ -3,9 +3,11 @@
 import hashlib
 import json
 import tarfile
+import subprocess
 from pathlib import Path
 
 from scenario.native_transfer import placement_summary, transfer_results
+from scenario.passage_inventory import conditional_proof, inventory_report
 
 HERE = Path(__file__).resolve().parent
 CONTROLS = HERE / "controls"
@@ -96,9 +98,56 @@ def borrower_results():
     return rows
 
 
+def ledger_outcomes():
+    fixtures = []
+    with tarfile.open(CONTROLS / "ledger-template-comparison.tar.gz") as archive:
+        grade = {
+            f"{r['host']}-{r['fixture']}-{r['arm']}": r for r in member(archive, "grades.json")
+        }
+        for fixture, source, path in (
+            ("equipment", "loan-desk.feature", "features/loan-desk.feature"),
+            ("child", "reserve.feature", "packages/library/behavior/reserve.feature"),
+        ):
+            fixtures.append(
+                {
+                    "feature": archive.extractfile(source).read().decode(),
+                    "path": path,
+                    "ledgers": {
+                        lane: archive.extractfile(lane + "/ledger.md").read().decode()
+                        for lane in grade
+                        if grade[lane]["fixture"] == fixture
+                    },
+                }
+            )
+    root = HERE.parents[2]
+    run = subprocess.run(
+        [str(root / "scripts/dev"), "bun", str(HERE / "read-ledger-pairs.ts")],
+        input=json.dumps(fixtures),
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=root,
+    )
+    result = {}
+    for row in json.loads(run.stdout):
+        lane = row["lane"]
+        archived = grade[lane]
+        if (row["expected"], row["recognized"], row["exact"], row["exactPath"]) != (
+            archived["expected"],
+            archived["nativeEntries"],
+            archived["exactRuleTitlePairs"],
+            archived["okSource"],
+        ):
+            raise ValueError("Ledger replay disagrees with the archived parser grade")
+        result[lane] = row
+    return result
+
+
 def report():
     attempts = shift_attempts()
     borrower = borrower_results()
+    ledgers = ledger_outcomes()
+    inventory, proof = inventory_report(), conditional_proof()
     confirmation = json.loads(
         (
             TICKETS
@@ -158,14 +207,38 @@ def report():
         "[Borrower evidence](controls/freeform-author-rubric.tar.gz)",
         "",
     ]
+    checked = sum(len(v) for v in inventory["sections"].values())
+    removed = ledgers["codex-child-removed"]
+    base = ledgers["codex-child-baseline"]
+    lines.extend(
+        [
+            "### Other evidence checked offline",
+            "",
+            f"- The inventory covers {checked} passage, source-edit and workflow entries and {len(inventory['guides'])} shipped guides. The JSON report lists each guide trigger and each host’s filename and body receipts. Missing body receipts leave delivery unknown.",
+            f"- All {len(proof)} recorded answers chose the intended proof boundary. The extra cue showed no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)",
+            f"- The production readers reproduced all {len(ledgers)} archived ledger grades. On the child outline, Codex matched {base['exact']}/{base['expected']} literal Rule/title pairs with the baseline and {removed['exact']}/{removed['expected']} after removing the heading instruction. Retain that instruction. [Ledger comparison](ledger-template-scorecard.md)",
+            "",
+        ]
+    )
     if transfer:
-        lines.extend(["### Matched native placement results", "", *placement_summary(transfer), "",
-                      "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).", ""])
+        lines.extend(
+            [
+                "### Matched native placement results",
+                "",
+                *placement_summary(transfer),
+                "",
+                "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).",
+                "",
+            ]
+        )
     lines.append(END)
     return {
         "archived_shift": attempts,
         "native_transfer": transfer,
         "held_signoff": offer,
         "borrower": borrower,
+        "ledger_replay": ledgers,
+        "inventory": inventory,
+        "conditional_proof": proof,
         "rendered": "\n".join(lines),
     }

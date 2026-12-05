@@ -17,6 +17,12 @@ Spaces-only borrower detection with the full and shorter rubrics, respectively: 
 
 The offline report includes spend, review records, trace locations and cutoffs. [Shift evidence](controls/gate-procedure-split.tar.gz) · [Borrower evidence](controls/freeform-author-rubric.tar.gz)
 
+### Other evidence checked offline
+
+- The inventory covers 68 passage, source-edit and workflow entries and 18 shipped guides. The JSON report lists each guide trigger and each host’s filename and body receipts. Missing body receipts leave delivery unknown.
+- All 8 recorded answers chose the intended proof boundary. The extra cue showed no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)
+- The production readers reproduced all 20 archived ledger grades. On the child outline, Codex matched 3/3 literal Rule/title pairs with the baseline and 1/3 after removing the heading instruction. Retain that instruction. [Ledger comparison](ledger-template-scorecard.md)
+
 <!-- m3-passage-evidence:end -->
 
 ### Café evidence while the matched shift comparison is underway

@@ -38,3 +38,17 @@ class PublishedPassagesTests(unittest.TestCase):
         self.assertIn(
             report["rendered"], Path("scenario/guidance-section-scorecard.md").read_text()
         )
+
+    def test_omitted_recovery_entry_is_incomplete(self):
+        from unittest.mock import patch
+
+        from scenario.passage_inventory import inventory_report, required_sections
+
+        sections = required_sections()
+        recovery = next(
+            name for name in sections["conditional handoffs"] if "named continuation" in name
+        )
+        sections["conditional handoffs"].remove(recovery)
+        with patch("scenario.passage_inventory.required_sections", return_value=sections):
+            with self.assertRaisesRegex(ValueError, "inventory differs"):
+                inventory_report()
