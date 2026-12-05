@@ -126,31 +126,35 @@ def fixture_evidence(cells):
     return {"feature": next(iter(cells.values()))["feature"], "attempts": attempts, "hosts": hosts}
 
 
+def verify_saved_grades(lane, cell, row, read):
+    for stage in STAGES:
+        stats = row["artifacts"][stage]
+        if not stats:
+            continue
+        feature = read(f"{lane}/{stage}.feature")
+        if hashlib.sha256(feature).hexdigest() != stats["feature_sha256"]:
+            raise ValueError("Saved feature does not match the reported revision")
+        grade = json.loads(read(f"{lane}/{stage}-grade.json"))
+        caught = {key for key, probe in grade["result"]["probes"].items() if probe["killed"]}
+        missed = set(grade["result"]["probes"]) - caught
+        if (caught, missed) != grade_sets(cell, stage) or grade["input_sha256"] != stats[
+            "grade_digest"
+        ]:
+            raise ValueError("Reported score disagrees with the archived grade")
+        if (stats["invented"], stats["duplicates"]) != tuple(
+            len(grade["result"][k]) for k in ("invented", "duplicates")
+        ):
+            raise ValueError(
+                "Reported inventions or duplicates disagree with the archived grade"
+            )
+
+
 def verify_fixture(cells, read):
     """Cross-check the public summaries with the archived features, grades and timed reads."""
     result = fixture_evidence(cells)
     for lane, cell in cells.items():
         row = result["attempts"][lane]
-        for stage in STAGES:
-            stats = row["artifacts"][stage]
-            if not stats:
-                continue
-            feature = read(f"{lane}/{stage}.feature")
-            if hashlib.sha256(feature).hexdigest() != stats["feature_sha256"]:
-                raise ValueError("Saved feature does not match the reported revision")
-            grade = json.loads(read(f"{lane}/{stage}-grade.json"))
-            caught = {key for key, probe in grade["result"]["probes"].items() if probe["killed"]}
-            missed = set(grade["result"]["probes"]) - caught
-            if (caught, missed) != grade_sets(cell, stage) or grade["input_sha256"] != stats[
-                "grade_digest"
-            ]:
-                raise ValueError("Reported score disagrees with the archived grade")
-            if (stats["invented"], stats["duplicates"]) != tuple(
-                len(grade["result"][k]) for k in ("invented", "duplicates")
-            ):
-                raise ValueError(
-                    "Reported inventions or duplicates disagree with the archived grade"
-                )
+        verify_saved_grades(lane, cell, row, read)
         reviews = json.loads(read(lane + "/review-receipts.json"))
         specialists = sorted(
             (r for r in reviews if r["kind"] == "scenario-gate"), key=lambda r: r["started_at"]
