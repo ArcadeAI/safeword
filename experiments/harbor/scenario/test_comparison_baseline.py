@@ -4,6 +4,18 @@ from scenario.test_guidance_decisions import assess, comparison
 
 
 class HeadingBaselineTests(unittest.TestCase):
+    def test_removing_a_worked_example_must_preserve_ledger_titles(self):
+        packet = comparison("example", new="")
+        packet["cells"][0]["candidate"]["ledger"]["pairs"] = []
+        row = assess(packet)
+        self.assertEqual(row["decision"], "keep")
+        self.assertIn("claude/equipment: ledger title or path changed", row["reasons"])
+
+    def test_shortening_requires_capture_of_the_shorter_wording_alone(self):
+        packet = comparison()
+        packet["cells"][0]["candidate"]["capture"]["passages"].append(packet["accepted"])
+        self.assertEqual(assess(packet)["decision"], "test again")
+
     def test_two_identically_wrong_ledgers_cannot_authorize_a_cut(self):
         packet = comparison(new="")
         cell = packet["cells"][1]

@@ -21,17 +21,24 @@ def compare_cell(cell, old, new, heading, feature):
         return "baseline delivery unconfirmed", None
     capture = after["capture"]
     if (
-        new
-        and new not in capture["passages"]
-        or not new
-        and (not capture["complete"] or old in capture["passages"])
+        not capture["complete"]
+        or old in capture["passages"]
+        or (new and new not in capture["passages"])
     ):
         return "candidate delivery unconfirmed", None
-    if heading:
+    if (
+        heading
+        or feature.get("approved_ledger")
+        or before.get("ledger")
+        or after.get("ledger")
+    ):
         for name, arm in (("baseline", before), ("candidate", after)):
             if not arm.get("ledger"):
                 return f"{name} ledger missing", None
-        if not feature.get("approved_ledger") or before["ledger"] != feature["approved_ledger"]:
+        if (
+            not feature.get("approved_ledger")
+            or before["ledger"] != feature["approved_ledger"]
+        ):
             return "baseline ledger disagrees with approved feature", None
         if before["ledger"] != after["ledger"]:
             return None, "ledger title or path changed"
@@ -39,7 +46,8 @@ def compare_cell(cell, old, new, heading, feature):
         return "grade missing", None
     left, right = before["grade"], after["grade"]
     if set(left["caught"]) - set(right["caught"]) or any(
-        set(right[key]) - set(left[key]) for key in ("missing", "invented", "duplicates")
+        set(right[key]) - set(left[key])
+        for key in ("missing", "invented", "duplicates")
     ):
         return None, "lost graded boundary"
     return None, None
@@ -49,13 +57,19 @@ def edit_report(packet):
     passage, accepted = packet["passage"], packet["accepted"]
     before, after = packet["before"], packet["after"]
     old, new = before[passage], after.get(passage, "")
-    changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+    changed = {
+        key for key in before.keys() | after.keys() if before.get(key) != after.get(key)
+    }
     features = packet["features"]
     gaps = []
     regressions = []
     if changed != {passage}:
         gaps.append("several passages changed" if changed else "no passage treatment")
-    if len(features) != 2 or len({f["id"] for f in features}) != 2 or not features[1]["relevant"]:
+    if (
+        len(features) != 2
+        or len({f["id"] for f in features}) != 2
+        or not features[1]["relevant"]
+    ):
         gaps.append("relevant unseen feature missing")
     pairs, links, runs = {}, {}, set()
     for cell in packet["cells"]:
@@ -123,18 +137,26 @@ def reconcile(packet):
         else:
             comparison = entry.get("comparison")
             if not comparison:
-                need = "observe contribution on both hosts or a regression after removal"
+                need = (
+                    "observe contribution on both hosts or a regression after removal"
+                )
             elif comparison["passage"] != key or comparison["accepted"] != accepted:
                 need = "compare the accepted wording on both hosts and a relevant unseen feature"
             else:
                 computed = edit_report(comparison)
                 if computed["decision"] == entry["decision"]:
-                    if computed["decision"] in ("test again", "keep pending owner decision"):
+                    if computed["decision"] in (
+                        "test again",
+                        "keep pending owner decision",
+                    ):
                         reasons = computed["reasons"] or [item["needed"]]
                         outstanding.extend(f"{key}: {reason}" for reason in reasons)
                     delivered[key] = computed["delivered"]
                     continue
-                need = ", ".join(computed["reasons"]) or "match the proposed edit and evidence"
+                need = (
+                    ", ".join(computed["reasons"])
+                    or "match the proposed edit and evidence"
+                )
             unsupported.append(key)
             outstanding.append(f"{key}: {need}")
     status = "incomplete" if missing or unsupported else "complete"
