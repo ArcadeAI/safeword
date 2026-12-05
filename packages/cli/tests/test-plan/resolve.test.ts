@@ -162,6 +162,19 @@ describe('resolveTestPlan — the command reflects the detected runner', () => {
     expect(entryFor(plan, 'python')?.command).toBe('pytest');
   });
 
+  it('runs a project-declared unittest suite inside its locked environment', () => {
+    const root = makeRepo({
+      'pyproject.toml': '[tool.safeword]\ntest-runner = "unittest"\n',
+      'uv.lock': '',
+      'test_math.py': 'import unittest\n',
+    });
+    const plan = resolveTestPlan(root, { isToolAvailable: onlyTools('uv', 'pytest') });
+    expect(entryFor(plan, 'python')).toMatchObject({
+      command: 'uv run --locked python -m unittest discover',
+      available: true,
+    });
+  });
+
   it('a uv-locked python repo runs pytest through uv', () => {
     const root = makeRepo({
       'pyproject.toml': '[tool.pytest.ini_options]\n',

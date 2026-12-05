@@ -576,7 +576,27 @@ function resolvePythonBdd(
   return entry('python', cwd, command, runner, isAvailable(runner));
 }
 
-/** Python unit-test lane (kind: test | verify) — tox, then pytest, then unittest. */
+function declaresUnittest(index: ManifestIndex): boolean {
+  const directory = index.get('pyproject.toml');
+  if (!directory) return false;
+  try {
+    const config = parse(readFileSync(nodePath.join(directory, 'pyproject.toml'), 'utf8')) as {
+      tool?: { safeword?: { 'test-runner'?: unknown } };
+    };
+    return config.tool?.safeword?.['test-runner'] === 'unittest';
+  } catch {
+    return false;
+  }
+}
+
+function unittestEntry(index: ManifestIndex, cwd: string, isAvailable: ToolProbe): PlanEntry {
+  const managed = index.has('uv.lock') || index.has('poetry.lock');
+  const python = managed || !isAvailable('python3') ? 'python' : 'python3';
+  const { command, runner } = pythonInvocation(index, python, '-m unittest discover');
+  return entry('python', cwd, command, 'unittest', isAvailable(runner));
+}
+
+/** Use the declared Python suite before inferring a runner from the environment. */
 function resolvePythonTest(
   index: ManifestIndex,
   cwd: string,
@@ -584,6 +604,7 @@ function resolvePythonTest(
   nestedProjects: ReadonlySet<string>,
 ): PlanEntry | undefined {
   if (index.has('tox.ini')) return entry('python', cwd, 'tox', 'tox', isAvailable('tox'));
+  if (declaresUnittest(index)) return unittestEntry(index, cwd, isAvailable);
   const hasPythonTests =
     findFileMatchingInTree(cwd, isPythonTestFile, 10, nestedProjects) !== undefined;
   const projectManagedPytest = index.has('uv.lock') || index.has('poetry.lock');
@@ -594,16 +615,7 @@ function resolvePythonTest(
     const { command, runner } = pythonInvocation(index, 'pytest');
     return entry('python', cwd, command, runner, isAvailable(runner));
   }
-  if (!hasPythonTests) return undefined;
-  // Prefer python3 (the only `python` on macOS/modern distros), fall back to python.
-  const pythonBin = isAvailable('python3') ? 'python3' : 'python';
-  return entry(
-    'python',
-    cwd,
-    `${pythonBin} -m unittest discover`,
-    'unittest',
-    isAvailable(pythonBin),
-  );
+  return hasPythonTests ? unittestEntry(index, cwd, isAvailable) : undefined;
 }
 
 function resolvePython(

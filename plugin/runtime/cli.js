@@ -89628,19 +89628,35 @@ function resolvePythonBdd(index, cwd, isAvailable) {
   const { command, runner } = pythonInvocation(index, "behave");
   return entry("python", cwd, command, runner, isAvailable(runner));
 }
+function declaresUnittest(index) {
+  const directory = index.get("pyproject.toml");
+  if (!directory)
+    return false;
+  try {
+    const config = parse(readFileSync92(nodePath130.join(directory, "pyproject.toml"), "utf8"));
+    return config.tool?.safeword?.["test-runner"] === "unittest";
+  } catch {
+    return false;
+  }
+}
+function unittestEntry(index, cwd, isAvailable) {
+  const managed = index.has("uv.lock") || index.has("poetry.lock");
+  const python = managed || !isAvailable("python3") ? "python" : "python3";
+  const { command, runner } = pythonInvocation(index, python, "-m unittest discover");
+  return entry("python", cwd, command, "unittest", isAvailable(runner));
+}
 function resolvePythonTest(index, cwd, isAvailable, nestedProjects) {
   if (index.has("tox.ini"))
     return entry("python", cwd, "tox", "tox", isAvailable("tox"));
+  if (declaresUnittest(index))
+    return unittestEntry(index, cwd, isAvailable);
   const hasPythonTests = findFileMatchingInTree(cwd, isPythonTestFile, 10, nestedProjects) !== undefined;
   const projectManagedPytest = index.has("uv.lock") || index.has("poetry.lock");
   if (pytestConfigured(index) || hasPythonTests && (projectManagedPytest || isAvailable("pytest"))) {
     const { command, runner } = pythonInvocation(index, "pytest");
     return entry("python", cwd, command, runner, isAvailable(runner));
   }
-  if (!hasPythonTests)
-    return;
-  const pythonBin = isAvailable("python3") ? "python3" : "python";
-  return entry("python", cwd, `${pythonBin} -m unittest discover`, "unittest", isAvailable(pythonBin));
+  return hasPythonTests ? unittestEntry(index, cwd, isAvailable) : undefined;
 }
 function resolvePython(root, index, kind, isAvailable, nestedProjects = new Set) {
   if (!PYTHON_PLAN_KINDS.has(kind))
