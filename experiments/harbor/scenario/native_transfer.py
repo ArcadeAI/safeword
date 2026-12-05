@@ -117,7 +117,9 @@ def fixture_evidence(cells):
             if all(arms) and set.union(*arms[0]) != set.union(*arms[1]):
                 raise ValueError("Different probe inventory between placements")
         hosts[host] = {
-            "first_submissions_identical_scores": before[0] == before[1] if all(before) else None,
+            "first_submissions_identical_probe_results": before[0] == before[1]
+            if all(before)
+            else None,
             "final_delta": len(after[1][0]) - len(after[0][0]) if all(after) else None,
         }
     return {"feature": next(iter(cells.values()))["feature"], "attempts": attempts, "hosts": hosts}
@@ -233,14 +235,76 @@ def grade_count(row, stage):
 
 
 def placement_summary(results):
-    lines = []
+    lines = [
+        "| Feature and placement | First draft | First submitted | Final | Invented, first / final | Reviews, specialist / general | Relay acceptances | Outcome | Author + reviewer | Grading |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |",
+    ]
     for fixture, data in results.items():
         for name, row in data["attempts"].items():
+            grades = row["artifacts"]
+            invented = [
+                g["invented"] if g else "unknown"
+                for g in (grades["first-observed"], grades["final"])
+            ]
             lines.append(
-                f"- **{fixture}, {name}**. First draft {grade_count(row, 'first-observed')}, first submission "
-                f"{grade_count(row, 'first-submitted')}, final {grade_count(row, 'final')}. Review-time passage receipt "
-                f"{row['review_phase_read']}. {row['specialist_calls']} specialist and "
-                f"{row['general_calls']} general calls. Outcome `{row['reason']}`, "
-                f"${row['spend_usd']:.4f} author and reviewer spend."
+                f"| {fixture}, {name} | {grade_count(row, 'first-observed')} | "
+                f"{grade_count(row, 'first-submitted')} | {grade_count(row, 'final')} | "
+                f"{invented[0]} / {invented[1]} | {row['specialist_calls']} / {row['general_calls']} | "
+                f"{row['counts']['accepted_approvals']} | `{row['reason']}` | "
+                f"${row['spend_usd']:.4f} | ${row['grading_usd']:.4f} |"
             )
+    attempts = [row for data in results.values() for row in data["attempts"].values()]
+    lines.extend(
+        [
+            "",
+            f"All eight attempts are included. Author and reviewer spend was ${sum(r['spend_usd'] for r in attempts):.4f}; grading attempts cost ${sum(r['grading_usd'] for r in attempts):.4f}.",
+        ]
+    )
     return lines
+
+
+def placement_decision(results):
+    gaps = []
+    differences = []
+    for fixture in ("shift", "cafe"):
+        if fixture not in results:
+            gaps.append(f"{fixture}: matched native comparison missing")
+            continue
+        study = results[fixture]
+        for host in HOSTS:
+            inline, moved = (study["attempts"][f"{arm}-{host}"] for arm in PLACEMENTS)
+            if moved["review_phase_read"] != "observed":
+                gaps.append(f"{fixture}/{host}: no review-time passage receipt")
+            for row in (inline, moved):
+                if not row["first_specialist_matches_submission"]:
+                    gaps.append(f"{fixture}/{host}: missing specialist submission identity")
+            for stage in STAGES:
+                before, after = (r["artifacts"][stage] for r in (inline, moved))
+                if before is None or after is None:
+                    gaps.append(f"{fixture}/{host}: {stage} grade missing")
+                    continue
+                for metric in ("caught", "invented", "duplicates"):
+                    if before[metric] != after[metric]:
+                        differences.append(
+                            {
+                                "feature": fixture,
+                                "host": host,
+                                "stage": stage,
+                                "metric": metric,
+                                "inline": before[metric],
+                                "moved": after[metric],
+                            }
+                        )
+    if gaps:
+        decision = "test again"
+    elif differences:
+        decision = "keep pending owner decision"
+    else:
+        decision = "eligible for operator review"
+    return {
+        "decision": decision,
+        "accepted_location": "at review only",
+        "gaps": gaps,
+        "quality_differences": differences,
+        "causal_attribution": "unestablished",
+    }

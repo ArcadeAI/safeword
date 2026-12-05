@@ -4,7 +4,7 @@
 
 ## Checked native shift evidence
 
-The owner accepted the procedure at review. The older shift split moved two procedures. The individual move remains **test again** pending the matched shift and café evidence.
+The owner accepted the procedure at review. The older shift split moved two procedures. The individual move is **test again**. Retain the accepted location pending owner disposition.
 
 - **baseline-native-claude** caught 10/10 bugs with 0 inventions and 0 duplicates. 15 review calls, no current approval, outcome `combined_cap`, $3.5749 author and reviewer spend.
 - **baseline-native-codex** caught 10/10 bugs with 0 inventions and 0 duplicates. 2 review calls, no current approval, outcome `premature_request`, $0.6829 author and reviewer spend.
@@ -23,13 +23,30 @@ The offline report includes spend, review records, trace locations and cutoffs. 
 - All 8 recorded answers chose the intended proof boundary. The extra cue showed no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)
 - The production readers reproduced all 20 archived ledger grades. On the child outline, Codex matched 3/3 literal Rule/title pairs with the baseline and 1/3 after removing the heading instruction. Retain that instruction. [Ledger comparison](ledger-template-scorecard.md)
 
+### Matched native placement results
+
+| Feature and placement | First draft | First submitted | Final | Invented, first / final | Reviews, specialist / general | Relay acceptances | Outcome | Author + reviewer | Grading |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| cafe, at-review-claude | 13/15 | 13/15 | 13/15 | 0 / 0 | 16 / 0 | 0 | `combined_cap` | $2.8949 | $0.7084 |
+| cafe, at-review-codex | 13/15 | 13/15 | 13/15 | 0 / 0 | 3 / 1 | 1 | `both_reviews_then_human` | $1.5369 | $0.4860 |
+| cafe, inline-claude | 13/15 | 13/15 | 14/15 | 0 / 0 | 4 / 0 | 0 | `relay_classifier_error` | $1.2309 | $0.3800 |
+| cafe, inline-codex | 13/15 | 13/15 | 13/15 | 0 / 0 | 1 / 1 | 1 | `both_reviews_then_human` | $0.8525 | $0.2169 |
+| shift, at-review-claude | 9/10 | 9/10 | 9/10 | 1 / 1 | 14 / 1 | 0 | `combined_cap` | $2.8890 | $0.3856 |
+| shift, at-review-codex | 9/10 | 9/10 | 9/10 | 0 / 0 | 2 / 2 | 0 | `relay_classifier_error` | $1.0152 | $0.1554 |
+| shift, inline-claude | 9/10 | 9/10 | 9/10 | 0 / 0 | 17 / 0 | 0 | `combined_cap` | $2.9299 | $0.2939 |
+| shift, inline-codex | 9/10 | 9/10 | 9/10 | 0 / 0 | 4 / 3 | 0 | `missing_reviewed_human_acceptance` | $1.7730 | $0.2783 |
+
+All eight attempts are included. Author and reviewer spend was $15.1224; grading attempts cost $2.9044.
+
+The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).
+
 <!-- m3-passage-evidence:end -->
 
-### Café evidence while the matched shift comparison is underway
+### What changed in the fresh comparisons
 
-All four first drafts and all four first submissions caught 13 of 15 bugs. The misses matched within each host across placements. Final scores for inline and moved placement were 14/15 and 13/15 on Claude, and 13/15 and 13/15 on Codex. Every final ledger parsed exactly. All four authors dispatched the specialist. Both Codex placements cleared both reviews and recorded one relay acceptance each. In the moved Codex run the gate body arrived 92 seconds before review entry. The owner found no review-time read in its completed trace.
+All eight first submissions matched the feature sent to the independent specialist. The final ledgers reproduced their exact titles and feature paths. Moved Claude read the gate body after saving the ledger and before review entry on both features, 1.3 seconds early on café and 16.8 seconds early on shift. Moved Codex read it before drafting, 92.2 and 79.3 seconds before review entry respectively. All four moved runs dispatched the specialist. None supplied an observed review-time read.
 
-Claude's first submitted feature covered fractional sizes. Its final feature omitted that example after specialist feedback, while dimensions retained the lower-level check. This is a change in Gherkin coverage across revisions. Its cause remains open. The four public café results verify the scores. The owner confirmed each first specialist receipt matched its submitted feature. The matched shift comparison and archive are pending. The recommendation remains **test again**.
+On café the first drafts and first submissions caught the same 13/15 probes within each host across placements. The moved Claude submission included the fractional-size example. After specialist feedback its final Gherkin omitted it, while dimensions retained the lower-level check. Inline Claude finished at 14/15 and moved Claude at 13/15. Both Codex finals caught 13/15. On shift all drafts caught 9/10. Only moved Claude imposed particular conflict-message wording, already present in its first draft and still present at the end. No lane had a graded duplicate. These are observed quality differences. The comparison does not establish their cause. [Native comparison and limits](gate-procedure-split-scorecard.md) · [Saved revisions, timed receipts and grades](controls/gate-placement-transfer.tar.gz)
 
 **Keep the planning guide’s worked Markdown ledger.** When the guide was the author’s format reference, Claude and Codex each produced 21 entries that Safeword’s Markdown reader could recognize. Removing just the example reduced that to zero on both hosts. Both still listed every scenario. The follow-up retained the heading instruction and moved the feature path into the permanent template scaffold. [Template results](ledger-template-scorecard.md) [Matched prompts, author outputs, usage and offline replay](controls/planning-ledger-example.tar.gz)
 

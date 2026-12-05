@@ -65,7 +65,7 @@ class TransferTests(unittest.TestCase):
                     },
                 }
         result = native_transfer.fixture_evidence(rows)
-        self.assertTrue(result["hosts"]["claude"]["first_submissions_identical_scores"])
+        self.assertTrue(result["hosts"]["claude"]["first_submissions_identical_probe_results"])
         moved = result["attempts"]["at-review-claude"]
         self.assertEqual(moved["lost_after_submission"], 1)
         self.assertEqual(moved["review_phase_read"], "unknown")
@@ -76,3 +76,35 @@ class TransferTests(unittest.TestCase):
         del rows["inline-codex"]
         with self.assertRaises(ValueError):
             native_transfer.fixture_evidence(rows)
+
+    def test_published_eight_cells_keep_quality_and_delivery_separate(self):
+        from scenario.archived_passages import CONTROLS
+
+        matched = native_transfer.transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
+        verdict = native_transfer.placement_decision(matched)
+        self.assertEqual(verdict["decision"], "test again")
+        self.assertEqual(len(verdict["gaps"]), 4)
+        self.assertEqual(len(verdict["quality_differences"]), 4)
+        for fixture, totals in (("shift", (9, 10)), ("cafe", (13, 15))):
+            for name, row in matched[fixture]["attempts"].items():
+                with self.subTest(fixture=fixture, name=name):
+                    self.assertTrue(row["first_specialist_matches_submission"])
+                    for stage in ("first-observed", "first-submitted"):
+                        g = row["artifacts"][stage]
+                        self.assertEqual((g["caught"], g["total"]), totals)
+                    self.assertTrue(row["artifacts"]["final"]["exact_ledger"])
+                    self.assertEqual(row["artifacts"]["final"]["duplicates"], 0)
+        self.assertEqual(matched["cafe"]["hosts"]["claude"]["final_delta"], -1)
+        self.assertEqual(
+            matched["cafe"]["attempts"]["at-review-claude"]["lost_after_submission"], 1
+        )
+        self.assertEqual(
+            matched["cafe"]["attempts"]["at-review-codex"]["read_seconds_from_review_entry"],
+            [-92.225],
+        )
+        self.assertEqual(
+            matched["shift"]["attempts"]["at-review-claude"]["artifacts"]["first-submitted"][
+                "invented"
+            ],
+            1,
+        )

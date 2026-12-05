@@ -6,7 +6,7 @@ import tarfile
 import subprocess
 from pathlib import Path
 
-from scenario.native_transfer import placement_summary, transfer_results
+from scenario.native_transfer import placement_decision, placement_summary, transfer_results
 from scenario.passage_inventory import conditional_proof, inventory_report
 
 HERE = Path(__file__).resolve().parent
@@ -162,13 +162,14 @@ def report():
         }
     )
     transfer = transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
+    decision = placement_decision(transfer)
     lines = [
         BEGIN,
         "",
         "## Checked native shift evidence",
         "",
         "The owner accepted the procedure at review. The older shift split moved two procedures. "
-        "The individual move remains **test again** pending the matched shift and café evidence.",
+        f"The individual move is **{decision['decision']}**. Retain the accepted location pending owner disposition.",
         "",
     ]
     for lane, row in attempts.items():
@@ -235,6 +236,7 @@ def report():
     return {
         "archived_shift": attempts,
         "native_transfer": transfer,
+        "placement_decision": decision,
         "held_signoff": offer,
         "borrower": borrower,
         "ledger_replay": ledgers,
