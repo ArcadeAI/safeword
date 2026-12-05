@@ -51,7 +51,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Check who receives a procedure after moving it from drafting to review
 
 - [x] RED 4859dd06b
-- [ ] GREEN
+- [x] GREEN 7308ad682
 - [ ] REFACTOR
 
 ### Scenario: Treat a missing review procedure as a proposed cut

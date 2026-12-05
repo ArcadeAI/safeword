@@ -1,5 +1,24 @@
 # Which scenario guidance earns its place?
 
+<!-- m3-passage-evidence:start -->
+
+## Checked native shift evidence
+
+The owner accepted the procedure at review. The older shift split moved two procedures. The individual move remains **test again** pending the matched shift and café evidence.
+
+- **baseline-native-claude** caught 10/10 bugs with 0 inventions and 0 duplicates. 15 review calls, no current approval, outcome `combined_cap`, $3.5749 author and reviewer spend.
+- **baseline-native-codex** caught 10/10 bugs with 0 inventions and 0 duplicates. 2 review calls, no current approval, outcome `premature_request`, $0.6829 author and reviewer spend.
+- **candidate-native-claude** caught 10/10 bugs with 0 inventions and 0 duplicates. 19 review calls, no current approval, outcome `combined_cap`, $3.3320 author and reviewer spend.
+- **candidate-native-codex** caught 10/10 bugs with 0 inventions and 0 duplicates. 3 review calls, current approval, outcome `both_reviews_then_human`, $1.0270 author and reviewer spend.
+
+The later held-signoff Claude attempt stopped at $2.9047. It recorded 1 authored offer, 0 forwarded requests and 0 acceptances.
+
+Spaces-only borrower detection with the full and shorter rubrics, respectively: Claude caught / missed, Codex caught / caught.
+
+The offline report includes spend, review records, trace locations and cutoffs. [Shift evidence](controls/gate-procedure-split.tar.gz) · [Borrower evidence](controls/freeform-author-rubric.tar.gz)
+
+<!-- m3-passage-evidence:end -->
+
 **Keep the planning guide’s worked Markdown ledger.** When the guide was the author’s format reference, Claude and Codex each produced 21 entries that Safeword’s Markdown reader could recognize. Removing just the example reduced that to zero on both hosts. Both still listed every scenario. The follow-up retained the heading instruction and moved the feature path into the permanent template scaffold. [Template results](ledger-template-scorecard.md) [Matched prompts, author outputs, usage and offline replay](controls/planning-ledger-example.tar.gz)
 
 The [M3 child ticket](../../../.project/tickets/NC3PZV-evaluate-scenario-guidance/ticket.md) tracks this work. Its [phase map](../../../.project/tickets/NC3PZV-evaluate-scenario-guidance/phase-map.md) lists the files, prompts and skills for each participant.

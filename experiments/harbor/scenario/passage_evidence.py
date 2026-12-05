@@ -6,6 +6,8 @@ import sys
 from itertools import product
 from pathlib import Path
 
+from scenario.archived_passages import BEGIN, END, HERE, report
+
 HOSTS = ("claude", "codex")
 FEATURES = ("original", "unseen")
 ARMS = ("intact", "moved")
@@ -141,10 +143,23 @@ def move_report(packet):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--move-control", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--move-control", type=Path, help="Evaluate replay controls only")
+    mode.add_argument("--check", action="store_true", help="Verify the published scorecard")
     args = parser.parse_args()
     try:
-        result = move_report(json.loads(args.move_control.read_text()))
+        if args.move_control:
+            result = move_report(json.loads(args.move_control.read_text()))
+        else:
+            result = report()
+            if args.check:
+                saved = (HERE / "guidance-section-scorecard.md").read_text()
+                if (
+                    saved.count(BEGIN) != 1
+                    or saved.count(END) != 1
+                    or result["rendered"] not in saved
+                ):
+                    parser.exit(1, "The published passage scorecard is stale.\n")
     except (ValueError, KeyError, TypeError, OSError):
         parser.exit(2, "Invalid passage evidence input.\n")
     sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")

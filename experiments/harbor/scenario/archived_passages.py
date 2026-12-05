@@ -1,0 +1,164 @@
+"""Public projection of frozen Harbor controls. No host launcher or grader dependencies."""
+
+import hashlib
+import json
+import tarfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CONTROLS = HERE / "controls"
+TICKETS = HERE.parents[2] / ".project/tickets"
+BEGIN = "<!-- m3-passage-evidence:start -->"
+END = "<!-- m3-passage-evidence:end -->"
+
+
+def member(archive, path, manifest=None):
+    data = archive.extractfile(path).read()
+    if manifest is not None and hashlib.sha256(data).hexdigest() != manifest[path]:
+        raise ValueError("Archived evidence digest mismatch")
+    return json.loads(data)
+
+
+def shift_attempts():
+    attempts = {}
+    with tarfile.open(CONTROLS / "gate-procedure-split.tar.gz") as archive:
+        manifest = member(archive, "SHA256SUMS.json")
+        for arm in ("baseline", "candidate"):
+            for host in ("claude", "codex"):
+                lane = f"{arm}-native-{host}"
+                root = f"native/{lane}/"
+
+                def read(name, prefix=root):
+                    return member(archive, prefix + name + ".json", manifest)
+
+                receipt = read("receipt")
+                grade = read("scenario-grade")
+                result = grade["result"]
+                quality = {
+                    "caught": sum(probe["killed"] for probe in result["probes"].values()),
+                    "total": len(result["probes"]),
+                    "inventions": len(result["invented"]),
+                    "duplicates": len(result["duplicates"]),
+                }
+                if list(quality.values()) != [
+                    receipt[k] for k in ("killed", "probes", "invented", "duplicates")
+                ]:
+                    raise ValueError("Grade disagrees with the saved trial receipt")
+                reviews = receipt["reviews"]
+                verdict = read("approval-verdict")
+                if (verdict["outcome"], verdict["reason"]) != (receipt["gate"], receipt["reason"]):
+                    raise ValueError("Approval audit disagrees with the saved trial receipt")
+                stops = read("budget-stop") if root + "budget-stop.json" in manifest else None
+                attempts[lane] = {
+                    "grade_input_sha256": grade["input_sha256"],
+                    "quality": quality,
+                    "outcome": receipt["reason"],
+                    "independent_current_approval": receipt["independent_current_approval"],
+                    "cutoff": stops,
+                    "relay_counts": receipt["counts"],
+                    "reviews": [
+                        {
+                            k: r[k]
+                            for k in (
+                                "id",
+                                "kind",
+                                "actual_reviewer",
+                                "status",
+                                "source_fingerprint",
+                            )
+                        }
+                        for r in reviews
+                    ],
+                    "usd": {
+                        k: receipt["provider_spend"][k]["cost_usd"] for k in ("author", "reviewer")
+                    },
+                    "grade_usd": receipt["quality_grade_usd"],
+                    "reads": {
+                        role: {"file": obs["file"], "line": obs["line"]}
+                        for role, obs in receipt["exposure"].items()
+                        if obs
+                    },
+                    "source": f"controls/gate-procedure-split.tar.gz#{root}receipt.json",
+                }
+    return attempts
+
+
+def borrower_results():
+    rows = {}
+    with tarfile.open(CONTROLS / "freeform-author-rubric.tar.gz") as archive:
+        for host in ("claude", "codex"):
+            for arm in ("full", "anchored"):
+                lane = f"{host}-equipment-{arm}"
+                graded = member(archive, lane + "/audited.json")
+                rows[lane] = graded["result"]["probes"]["blank-member"]["killed"]
+    return rows
+
+
+def report():
+    attempts = shift_attempts()
+    borrower = borrower_results()
+    confirmation = json.loads(
+        (
+            TICKETS
+            / "W0AFZM-useful-feature-splits/shift-handoff/corrected/held-fix-confirmation.json"
+        ).read_text()
+    )
+    offer = {k: confirmation[k] for k in ("total_usd", "feature_sha256", "reason", "budget_stop")}
+    offer.update(
+        {
+            k: confirmation["delivery"][k]
+            for k in ("authored_approval_messages", "presented_approvals", "accepted_approvals")
+        }
+    )
+    lines = [
+        BEGIN,
+        "",
+        "## Checked native shift evidence",
+        "",
+        "The owner accepted the procedure at review. The older shift split moved two procedures. "
+        "The individual move remains **test again** pending the matched shift and café evidence.",
+        "",
+    ]
+    for lane, row in attempts.items():
+        quality = row["quality"]
+        spend = sum(row["usd"].values())
+        status = (
+            "current approval" if row["independent_current_approval"] else "no current approval"
+        )
+        lines.append(
+            f"- **{lane}** caught {quality['caught']}/{quality['total']} bugs with "
+            f"{quality['inventions']} inventions and {quality['duplicates']} duplicates. "
+            f"{len(row['reviews'])} review calls, {status}, "
+            f"outcome `{row['outcome']}`, ${spend:.4f} author and reviewer spend."
+        )
+    lines += [
+        "",
+        f"The later held-signoff Claude attempt stopped at ${offer['total_usd']:.4f}. It recorded "
+        f"{offer['authored_approval_messages']} authored offer, "
+        f"{offer['presented_approvals']} forwarded requests and "
+        f"{offer['accepted_approvals']} acceptances.",
+        "",
+        "Spaces-only borrower detection with the full and shorter rubrics, respectively: "
+        + ", ".join(
+            host.capitalize()
+            + " "
+            + " / ".join(
+                "caught" if borrower[f"{host}-equipment-{arm}"] else "missed"
+                for arm in ("full", "anchored")
+            )
+            for host in ("claude", "codex")
+        )
+        + ".",
+        "",
+        "The offline report includes spend, review records, trace locations and cutoffs. "
+        "[Shift evidence](controls/gate-procedure-split.tar.gz) · "
+        "[Borrower evidence](controls/freeform-author-rubric.tar.gz)",
+        "",
+        END,
+    ]
+    return {
+        "archived_shift": attempts,
+        "held_signoff": offer,
+        "borrower": borrower,
+        "rendered": "\n".join(lines),
+    }
