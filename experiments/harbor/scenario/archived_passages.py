@@ -231,6 +231,7 @@ def report():
             [
                 "### Matched native placement results",
                 "",
+                "<!-- prettier-ignore -->",
                 *placement_summary(transfer),
                 "",
                 "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).",
