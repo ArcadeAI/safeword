@@ -70,7 +70,7 @@ const inventory=[];
 for (const declaration of declarations) {
  const directory=typeof declaration==='string'?declaration:declaration.package;
  const plugin=(await import(pathToFileURL(path.join(directory,'index.'+(typeof declaration==='string'?'ts':'js'))).href)).default;
- const ctx={options:declaration.options??{},location:{directory:process.cwd()},app:{version:hostReleases.opencode.version},
+ const ctx={options:declaration.options??{},location:{directory:process.cwd()},app:{version:'${hostReleases.opencode.version}'},
   tool:{hook:async(event,fn)=>{if(event==='execute.before')before.push({fn,candidate:typeof declaration!=='string'});}},
   session:{get:async()=>({id:'source-session'}),hook:async(event,fn)=>{if(event==='prompt')prompt.push(fn);}},
   skill:{transform:async()=>({dispose:async()=>{}})},command:{transform:async()=>{}},
