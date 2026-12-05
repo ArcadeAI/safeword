@@ -34,7 +34,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 8549dd1d3
 - [x] GREEN bb1d299e6
-- [ ] REFACTOR
+- [x] REFACTOR skip: the two rubric baselines share the paired-edit classifier
 
 ### Scenario: Authorize only the change that passed on both hosts and a new feature
 
