@@ -50,6 +50,10 @@
 
 - Evidence for moving the gate procedure: unchanged. Preserve separate per-host evidence of the draft, destination receipt and actual dispatch.
 - Fixture and classification choices: unchanged. Use fresh café sessions from the approved intake and deterministic evidence eligibility with independent semantic judgments. Support a pending answer until complete evidence arrives.
+- Rollout, compatibility and rollback: unchanged. Preserve the accepted host copies pending the owner's disposition of a regression.
+- Other transfer fixtures: unchanged. Use the equipment and child-outline pair for ledger headings, retain OAuth pending a relevant child-lineage transfer, and require a removal-only comparison for full deletion.
+
+For cases 6–7, the published proof extracts the approved features and 20 ledgers from `controls/ledger-template-comparison.tar.gz` and pipes their JSON to `scripts/dev bun experiments/harbor/scenario/read-ledger-pairs.ts` from the repository root. It compares the production parsers' exact Rule/title pairs, recognized counts and literal feature paths to the independent archive grades. A mismatch raises an error and the published proof exits nonzero. The replay proof also checks that a changed title or path prevents a cut.
 
 The behavior proof uses the [offline controls](../../../experiments/harbor/scenario/acceptance_controls.py) for the seven reviewed placement examples and the borrower and ledger comparisons.
 
