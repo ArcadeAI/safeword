@@ -156,6 +156,7 @@ interface PlanWorld extends SafewordWorld {
   schemaSource?: string;
   cursorWrapperSource?: string;
   architectureRecord?: string;
+  planningDecisionPath?: string;
   architectureEditTarget?: string;
   stop?: { decision?: string; reason: string; exitCode: number };
   promptOutput?: string;
@@ -514,13 +515,13 @@ fi
 payload=$(/bin/cat)
 dispatch_id=$(printf '%s' "$payload" | /usr/bin/sed -n 's/.*"dispatch_id":"\\([^"]*\\)".*/\\1/p')
 if printf '%s' "$payload" | /usr/bin/grep -q 'REPAIR_COMPLETE'; then
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"Current exact bytes are complete.","findings":[]}\\n' "$dispatch_id"
+  printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"Current exact bytes are complete.","findings":[]}\\n' "$dispatch_id"
 elif printf '%s' "$payload" | /usr/bin/grep -q 'REPAIR_EXTERNAL'; then
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Plan is waiting on its behavior owner.","findings":[{"severity":"error","message":"Pending user decision: choose deny-by-default or cached access. Deny-by-default prevents exposure but reduces availability; cached access preserves availability but can serve stale authority. Resume: ask the user to choose one outcome, record it, then re-run plan review."}]}\\n' "$dispatch_id"
+  printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Plan is waiting on its behavior owner.","findings":[{"severity":"error","message":"Pending user decision: choose deny-by-default or cached access. Deny-by-default prevents exposure but reduces availability; cached access preserves availability but can serve stale authority. Resume: ask the user to choose one outcome, record it, then re-run plan review."}]}\\n' "$dispatch_id"
 elif printf '%s' "$payload" | /usr/bin/grep -q 'REPAIR_AUTH_MISSING'; then
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Authorization remains unresolved.","findings":[{"severity":"error","message":"Authorization boundary is still missing; return to repair and decide where every request is checked."}]}\\n' "$dispatch_id"
+  printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Authorization remains unresolved.","findings":[{"severity":"error","message":"Authorization boundary is still missing; return to repair and decide where every request is checked."}]}\\n' "$dispatch_id"
 else
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Three current design defects block approval.","findings":[{"severity":"error","message":"Authorization boundary is missing."},{"severity":"error","message":"Persisted resource owner conflicts with its policy-service source of truth."},{"severity":"error","message":"Rollback behavior is undecided."}]}\\n' "$dispatch_id"
+  printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Three current design defects block approval.","findings":[{"severity":"error","message":"Authorization boundary is missing."},{"severity":"error","message":"Persisted resource owner conflicts with its policy-service source of truth."},{"severity":"error","message":"Rollback behavior is undecided."}]}\\n' "$dispatch_id"
 fi
 `,
   );
@@ -588,7 +589,7 @@ function arrangeArchitectureReceipt(world: PlanWorld): void {
   const reviewer = nodePath.join(world.reviewerBinDirectory, 'claude');
   writeFileSync(
     reviewer,
-    `#!/bin/sh\nif printf '%s' "$*" | /usr/bin/grep -q -- '--help'; then\n  echo '${REVIEWER_CAPABILITIES.claude}'\n  exit 0\nfi\npayload=$(/bin/cat)\ndispatch_id=$(printf '%s' "$payload" | /usr/bin/sed -n 's/.*"dispatch_id":"\\([^"]*\\)".*/\\1/p')\nprintf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"The architecture decision needs attention.","findings":[{"severity":"error","message":"The shared-contract choice needs a resolvable durable architecture record; impl-plan.md has no configured architecture link."}]}\\n' "$dispatch_id"\n`,
+    `#!/bin/sh\nif printf '%s' "$*" | /usr/bin/grep -q -- '--help'; then\n  echo '${REVIEWER_CAPABILITIES.claude}'\n  exit 0\nfi\npayload=$(/bin/cat)\ndispatch_id=$(printf '%s' "$payload" | /usr/bin/sed -n 's/.*"dispatch_id":"\\([^"]*\\)".*/\\1/p')\nprintf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"The architecture decision needs attention.","findings":[{"severity":"error","message":"The shared-contract choice needs a resolvable durable architecture record; impl-plan.md has no configured architecture link."}]}\\n' "$dispatch_id"\n`,
   );
   chmodSync(reviewer, 0o755);
 }
@@ -886,7 +887,7 @@ Given(
     const reviewer = nodePath.join(this.reviewerBinDirectory, 'claude');
     writeFileSync(
       reviewer,
-      `#!/bin/sh\nif printf '%s' "$*" | /usr/bin/grep -q -- '--help'; then\n  echo '${REVIEWER_CAPABILITIES.claude}'\n  exit 0\nfi\nprintf 'invoked\\n' >> "$SAFEWORD_REVIEW_LAUNCH_LOG"\npayload=$(/bin/cat)\ndispatch_id=$(printf '%s' "$payload" | /usr/bin/sed -n 's/.*"dispatch_id":"\\([^"]*\\)".*/\\1/p')\nprintf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"The plan is otherwise reviewable.","findings":[]}\\n' "$dispatch_id"\n`,
+      `#!/bin/sh\nif printf '%s' "$*" | /usr/bin/grep -q -- '--help'; then\n  echo '${REVIEWER_CAPABILITIES.claude}'\n  exit 0\nfi\nprintf 'invoked\\n' >> "$SAFEWORD_REVIEW_LAUNCH_LOG"\npayload=$(/bin/cat)\ndispatch_id=$(printf '%s' "$payload" | /usr/bin/sed -n 's/.*"dispatch_id":"\\([^"]*\\)".*/\\1/p')\nprintf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]},"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"The plan is otherwise reviewable.","findings":[]}\\n' "$dispatch_id"\n`,
     );
     chmodSync(reviewer, 0o755);
   },
@@ -2995,16 +2996,43 @@ Then(
   },
 );
 
+function resolveDecisionLink(
+  markdown: string | undefined,
+  pattern: RegExp,
+  directory: string,
+  missingLinkMessage: string,
+): string {
+  const target = markdown?.match(pattern)?.[1];
+  assert.ok(target, missingLinkMessage);
+  return nodePath.resolve(directory, target);
+}
+
 Then('an accepted ADR records the plan-implementation phase', function (this: PlanWorld) {
-  const text = this.architectureRecord ?? '';
-  const headingIndex = text.indexOf('### plan-implementation: a gated planning phase');
-  assert.ok(headingIndex !== -1, 'ARCHITECTURE.md must record the plan-implementation ADR');
-  const section = text.slice(headingIndex, headingIndex + 400);
-  assert.match(section, /\*\*Status:\*\* Accepted/);
+  this.planningDecisionPath = resolveDecisionLink(
+    this.architectureRecord,
+    /\[plan-implementation: a gated planning phase[^\]]*\]\(([^)]+)\)/u,
+    PROJECT_ROOT,
+    'The overview must link to the planning-phase decision',
+  );
+  const decision = readFileSync(this.planningDecisionPath, 'utf8');
+  assert.match(decision, /^# plan-implementation: a gated planning phase/mu);
+  assert.match(decision, /^\*\*Status:\*\* Accepted\b/mu);
 });
 
 Then('the decomposition-retirement ADR is marked superseded by it', function (this: PlanWorld) {
-  const text = this.architectureRecord ?? '';
-  assert.match(text, /retire `decomposition` phase/);
-  assert.match(text, /superseded by "plan-implementation: a gated planning phase"/);
+  const olderPath = resolveDecisionLink(
+    this.architectureRecord,
+    /\[[^\]]*retire `decomposition` phase[^\]]*\]\(([^)]+)\)/u,
+    PROJECT_ROOT,
+    'The overview must link to the decomposition-retirement decision',
+  );
+  const olderDecision = readFileSync(olderPath, 'utf8');
+  assert.match(olderDecision, /^# .*retire `decomposition` phase/mu);
+  const replacementPath = resolveDecisionLink(
+    olderDecision,
+    /^\*\*Status:\*\* .*superseded by \[[^\]]+\]\(([^)]+)\)/mu,
+    nodePath.dirname(olderPath),
+    'The status must link to the superseding decision',
+  );
+  assert.equal(replacementPath, this.planningDecisionPath);
 });

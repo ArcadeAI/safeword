@@ -45,9 +45,8 @@ const EXEMPT_HOOKS: Record<string, string> = {
   'session-auto-upgrade.ts': SESSION_STARTUP,
   'session-cleanup-quality.ts': SESSION_STARTUP,
   'session-start-reentry.ts': SESSION_STARTUP,
-  'session-author-model.ts': SESSION_STARTUP,
   'session-architecture-heal.ts':
-    'session hook; shells to `safeword architecture` whose selfHeal is covered by tests/utils/architecture-document.test.ts and tests/commands/architecture.test.ts',
+    'session hook; shells to `safeword project architecture` whose selfHeal is covered by tests/utils/architecture-document.test.ts and tests/commands/architecture.test.ts',
   'session-dependency-readiness.ts':
     'session hook; deterministic temp-project coverage in tests/hooks/dependency-readiness.test.ts',
   'dependency-bootstrap.ts':
@@ -57,6 +56,8 @@ const EXEMPT_HOOKS: Record<string, string> = {
   'prompt-questions.ts': PROMPT_TURN,
   'prompt-retro-nudge.ts':
     'prompt hook, fires on user turn — not assertable in a tool-based live run; covered deterministically by tests/integration/prompt-retro-nudge.test.ts',
+  'scenario-handoff.ts':
+    'requires current independent reviews and a session-bound reply; covered by tests/review/scenario-handoff.test.ts and the two installed terminal replays',
   // Auxiliary / narrow scope
   'post-tool-sync-learnings.ts':
     'PostToolUse learning-sync hook — no agent-blocking deny path to assert in a live run',

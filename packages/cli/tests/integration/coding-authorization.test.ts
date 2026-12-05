@@ -27,9 +27,9 @@ import {
   TIMEOUT_ACCEPTANCE_LANE,
 } from '../helpers.js';
 import {
+  claudeReviewerShellPrelude,
   cleanupTrustedReviewerDirectories,
   createTrustedReviewerDirectory,
-  REVIEWER_CAPABILITIES,
 } from '../review-fixtures.js';
 
 const CATEGORIES = [
@@ -121,20 +121,12 @@ function installReviewer(): string {
   const executable = nodePath.join(bin, 'claude');
   writeFileSync(
     executable,
-    String.raw`#!/bin/sh
-set -eu
-if [ "${'$'}{1:-}" = "--version" ]; then printf 'claude 1.0.0\n'; exit 0; fi
-if printf '%s' "$*" | /usr/bin/grep -q -- '--help'; then
-  printf '%s\n' '${REVIEWER_CAPABILITIES.claude}'
-  exit 0
-fi
-payload=$(cat)
-dispatch_id=$(printf '%s' "$payload" | sed -n 's/.*"dispatch_id":"\([^"]*\)".*/\1/p')
+    String.raw`${claudeReviewerShellPrelude()}
 record=$(printenv SAFEWORD_REVIEW_FAKE_EXECUTION_PLAN_RECORD || true)
 if [ -n "$record" ]; then
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"approved fixture","findings":[],"planning_destination":"plan-execution","execution_plan_record":%s}\n' "$dispatch_id" "$record"
+  printf '{"schema_version":1,"dispatch_id":"%s","evidence_records":{"schema_version":1,"records":[]},"reviewer_agent":"claude","verdict":"approve","summary":"approved fixture","findings":[],"planning_destination":"plan-execution","execution_plan_record":%s}\n' "$dispatch_id" "$record"
 else
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"approved fixture","findings":[]}\n' "$dispatch_id"
+  printf '{"schema_version":1,"dispatch_id":"%s","evidence_records":{"schema_version":1,"records":[]},"reviewer_agent":"claude","verdict":"approve","summary":"approved fixture","findings":[]}\n' "$dispatch_id"
 fi
 `,
     { mode: 0o755 },
@@ -220,8 +212,8 @@ async function refreshReviews(
     readFileSync(nodePath.join(root, '.safeword', 'config.json'), 'utf8'),
   ) as { designApprovalGate?: unknown };
   const bin = installReviewer();
-  // The fixture's Codex author has no verified model, so these real reviews
-  // earn reduced assurance. Tampering tests below retain their exact refusals.
+  // A different agent (Claude) reviews the Codex author's plans, so these real
+  // reviews earn cross-agent assurance. Tampering tests below retain their exact refusals.
   const stamps: string[] = [];
   if (from === 'scenario') {
     const reviewId = await admitReview(
@@ -232,7 +224,7 @@ async function refreshReviews(
       { bin },
     );
     stamps.push(
-      `2026-09-18T00:01:01.000Z fixture review:${ticketFolder}:phase@scenario-gate author:codex reviewer:claude independence:reduced review-id:${reviewId}`,
+      `2026-09-18T00:01:01.000Z fixture review:${ticketFolder}:phase@scenario-gate author:codex reviewer:claude independence:cross-agent review-id:${reviewId}`,
     );
   }
   if (from === 'scenario' || from === 'implementation') {
@@ -248,7 +240,7 @@ async function refreshReviews(
       { bin },
     );
     stamps.push(
-      `2026-09-18T00:01:02.000Z fixture review:${ticketFolder}:phase@plan-implementation author:codex reviewer:claude independence:reduced review-id:${reviewId}`,
+      `2026-09-18T00:01:02.000Z fixture review:${ticketFolder}:phase@plan-implementation author:codex reviewer:claude independence:cross-agent review-id:${reviewId}`,
     );
   }
   const plan = readFileSync(nodePath.join(root, executionTarget), 'utf8');
@@ -268,7 +260,7 @@ async function refreshReviews(
     },
   );
   stamps.push(
-    `2026-09-18T00:01:03.000Z fixture review:${ticketFolder}:phase@plan-execution author:codex reviewer:claude independence:reduced review-id:${reviewId}`,
+    `2026-09-18T00:01:03.000Z fixture review:${ticketFolder}:phase@plan-execution author:codex reviewer:claude independence:cross-agent review-id:${reviewId}`,
   );
   const ledgerPath = nodePath.join(root, '.project', 'skill-invocations.log');
   writeFileSync(ledgerPath, `${readFileSync(ledgerPath, 'utf8')}${stamps.join('\n')}\n`);
@@ -317,7 +309,7 @@ async function featureFixture(
   writeFileSync(
     nodePath.join(root, '.safeword', 'config.json'),
     `${JSON.stringify({
-      crossAgentReviewRoutes: { codex: [{ reviewer: 'claude', model: 'opus' }] },
+      crossAgentReviewRoutes: { codex: [{ reviewer: 'claude', model: 'claude-opus-5' }] },
       ...(designApprovalGate && { designApprovalGate: true }),
     })}\n`,
   );
@@ -343,8 +335,8 @@ async function featureFixture(
     { bin },
   );
   const reviewStamps = [
-    `2026-09-18T00:00:02.000Z fixture review:${ticketFolder}:phase@scenario-gate author:codex reviewer:claude independence:reduced review-id:${scenarioReviewId}`,
-    `2026-09-18T00:00:03.000Z fixture review:${ticketFolder}:phase@plan-implementation author:codex reviewer:claude independence:reduced review-id:${implementationReviewId}`,
+    `2026-09-18T00:00:02.000Z fixture review:${ticketFolder}:phase@scenario-gate author:codex reviewer:claude independence:cross-agent review-id:${scenarioReviewId}`,
+    `2026-09-18T00:00:03.000Z fixture review:${ticketFolder}:phase@plan-implementation author:codex reviewer:claude independence:cross-agent review-id:${implementationReviewId}`,
   ];
   if (includeExecutionPlan) {
     const plan = executionContent;
@@ -361,7 +353,7 @@ async function featureFixture(
       { bin, executionPlanRecord: executionReviewRecord(plan, designApprovalGate) },
     );
     reviewStamps.push(
-      `2026-09-18T00:00:04.000Z fixture review:${ticketFolder}:phase@plan-execution author:codex reviewer:claude independence:reduced review-id:${executionReviewId}`,
+      `2026-09-18T00:00:04.000Z fixture review:${ticketFolder}:phase@plan-execution author:codex reviewer:claude independence:cross-agent review-id:${executionReviewId}`,
     );
   }
   writeFileSync(
@@ -514,19 +506,14 @@ describe('coding authorization', () => {
     });
   });
 
-  it('refuses previously admitted reduced reviews after policy changes to require', async () => {
+  it('treats the retired require policy like prefer for admitted reviews', async () => {
     const root = await featureFixture(true);
     const configPath = nodePath.join(root, '.safeword/config.json');
     const config = JSON.parse(readFileSync(configPath, 'utf8'));
     writeFileSync(configPath, JSON.stringify({ ...config, crossAgentReview: 'require' }));
     const result = await codingAuthorization(root);
-    expect(result.exitCode).toBe(2);
-    expect(result.data.coding_authorization).toBe('denied');
-    expect(result.findings.map(finding => finding.code)).toEqual([
-      'missing_accepted_scenarios',
-      'missing_accepted_approach',
-      'unearned_execution_plan_assurance',
-    ]);
+    expect(result.exitCode).toBe(0);
+    expect(result.data.coding_authorization).toBe('authorized');
   });
 
   it('limits an approved result to coding authorization without downstream authority', async () => {
@@ -537,7 +524,7 @@ describe('coding authorization', () => {
     expect(result.exitCode).toBe(0);
     expect(result.data).toMatchObject({
       coding_authorization: 'authorized',
-      achieved_independence: 'reduced',
+      achieved_independence: 'cross-agent',
       grants_authority: false,
     });
     expect(
@@ -699,7 +686,7 @@ describe('coding authorization', () => {
             }));
             rewriteExecutionReviewStamp(root, line =>
               line.replace(
-                'author:codex reviewer:claude independence:reduced',
+                'author:codex reviewer:claude independence:cross-agent',
                 'author:codex reviewer:codex independence:degraded',
               ),
             );
@@ -848,7 +835,7 @@ describe('coding authorization', () => {
     const reviewLedger = nodePath.join(root, '.project', 'skill-invocations.log');
     writeFileSync(
       reviewLedger,
-      `${readFileSync(reviewLedger, 'utf8')}2026-09-18T00:01:02.000Z fixture review:ABC123-feature:phase@plan-implementation author:codex reviewer:claude independence:reduced review-id:${implementationReviewId}\n`,
+      `${readFileSync(reviewLedger, 'utf8')}2026-09-18T00:01:02.000Z fixture review:ABC123-feature:phase@plan-implementation author:codex reviewer:claude independence:cross-agent review-id:${implementationReviewId}\n`,
     );
 
     const staleReceipt = await runCli(['review', 'status', originalExecutionReviewId ?? ''], {
@@ -891,7 +878,7 @@ describe('coding authorization', () => {
     const unchangedLedger = nodePath.join(unchangedRoot, '.project', 'skill-invocations.log');
     writeFileSync(
       unchangedLedger,
-      `${readFileSync(unchangedLedger, 'utf8')}2026-09-18T00:01:02.000Z fixture review:ABC123-feature:phase@plan-implementation author:codex reviewer:claude independence:reduced review-id:${unchangedImplementationReviewId}\n`,
+      `${readFileSync(unchangedLedger, 'utf8')}2026-09-18T00:01:02.000Z fixture review:ABC123-feature:phase@plan-implementation author:codex reviewer:claude independence:cross-agent review-id:${unchangedImplementationReviewId}\n`,
     );
     const contentIdenticalRereview = await codingAuthorization(unchangedRoot);
     expect(contentIdenticalRereview.exitCode).toBe(0);
@@ -1068,7 +1055,7 @@ describe('coding authorization', () => {
         );
       } else {
         rewriteExecutionReviewStamp(root, line =>
-          line.replace('independence:reduced', 'independence:degraded'),
+          line.replace('independence:cross-agent', 'independence:degraded'),
         );
       }
       const authorization = await codingAuthorization(root);
@@ -1142,7 +1129,7 @@ describe('coding authorization', () => {
     }));
     rewriteExecutionReviewStamp(root, line =>
       line.replace(
-        'author:codex reviewer:claude independence:reduced',
+        'author:codex reviewer:claude independence:cross-agent',
         'author:codex reviewer:codex independence:degraded',
       ),
     );

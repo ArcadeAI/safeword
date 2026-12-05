@@ -89,6 +89,8 @@ export function readReviewReceipt(
       continue;
     const receipt = {
       reviewId: id,
+      startedAt: text('review_started_at'),
+      completedAt: text('review_completed_at'),
       status: text('status'),
       kind: text('review_kind'),
       targets: Array.isArray(data.review_targets)

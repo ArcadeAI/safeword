@@ -12,7 +12,7 @@ export type ReviewKind =
   | 'executable-red'
   | 'retrospective-eligibility'
   | 'retrospective-proof';
-export type ReviewPolicy = 'prefer' | 'require' | 'off';
+export type ReviewPolicy = 'prefer' | 'off';
 export type RedEvidenceClass =
   'pure-contract' | 'simulated-host' | 'local-live-host' | 'external-live-host';
 
@@ -70,14 +70,31 @@ export type ReviewFailure =
   | 'process_failed'
   | 'timed_out'
   | 'invalid_output'
-  | 'reviewer_capability_unknown'
-  | 'reviewer_capability_weaker'
   | 'REVIEWER_PROVENANCE_MISSING'
   | 'REVIEWER_PROVENANCE_CONTRADICTORY';
 
 interface ReviewFinding {
   readonly severity: 'info' | 'warning' | 'error';
   readonly message: string;
+}
+
+export interface ReviewEvidenceRecordV1 {
+  readonly source_identity: string;
+  readonly checked_version: string;
+  readonly source_version: string;
+  readonly target_version: string;
+  readonly supported_claim: string;
+  readonly license_identifier: string;
+  readonly attribution_notice: string;
+  readonly redistribution_limit: string;
+  readonly security_limit: string;
+  readonly privacy_limit: string;
+  readonly reuse_limit: string;
+}
+
+export interface ReviewEvidenceRecordsV1 {
+  readonly schema_version: 1;
+  readonly records: readonly ReviewEvidenceRecordV1[];
 }
 
 export interface ExecutionPlanSlice {
@@ -152,6 +169,7 @@ export interface ReviewerOutput {
   readonly verdict: 'approve' | 'request_changes';
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly evidence_records?: ReviewEvidenceRecordsV1;
   readonly planning_destination?: 'plan-execution' | 'plan-implementation';
   readonly execution_plan_record?: ExecutionPlanRecord | null;
 }
@@ -163,6 +181,7 @@ export interface UnverifiedReviewerOutput {
   readonly verdict: 'approve' | 'request_changes';
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly evidence_records?: unknown;
   readonly planning_destination?: unknown;
   readonly execution_plan_record?: unknown;
 }

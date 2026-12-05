@@ -24,9 +24,12 @@ import {
   readSurfacedSignatures,
   signatureOf,
 } from './lib/self-report.ts';
+import { resolveSessionProjectDirectory } from './lib/project-directory.ts';
 
-interface HookInput {
+import { claudeScenarioEvent, type ScenarioEvent } from './lib/scenario-handoff.ts';
+interface HookInput extends ScenarioEvent {
   session_id?: string;
+  cwd?: string;
   stop_hook_active?: boolean;
 }
 
@@ -50,7 +53,8 @@ async function main(): Promise<void> {
   // stop-retro-filing.ts guards the same way.
   if (input.stop_hook_active === true) return;
 
-  const projectDirectory = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+  const projectDirectory = resolveSessionProjectDirectory({ sessionId, cwd: input.cwd });
+  if (claudeScenarioEvent({ ...input, hook_event_name: 'Stop' }).status === 'presented') return;
   const config = readSelfReportConfig(projectDirectory);
   if (!config.surface) return; // selfReport.surface = false → stay silent
 

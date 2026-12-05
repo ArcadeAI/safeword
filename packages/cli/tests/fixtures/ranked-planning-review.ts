@@ -26,7 +26,7 @@ const agent = ${JSON.stringify(agent)};
 if (process.argv.includes('--version')) { console.log(agent + ' 1.0.0'); process.exit(0); }
 if (process.argv.includes('--help')) { console.log(process.argv.includes('app-server') ? ${example === 'unsupported' ? "''" : "'--stdio --config'"} : ${JSON.stringify(help)}); process.exit(0); }
 function log(model, packet) { appendFileSync(${JSON.stringify(log)}, JSON.stringify({agent, model, packet}) + '\n'); }
-function output(packet) { return {schema_version:1, dispatch_id:packet.dispatch_id, reviewer_agent:agent, verdict:'approve', summary:'Qualified route completed.', findings:[]}; }
+function output(packet) { return {schema_version:1, dispatch_id:packet.dispatch_id, evidence_records: { schema_version: 1, records: [] }, reviewer_agent:agent, verdict:'approve', summary:'Qualified route completed.', findings:[]}; }
 if (agent === 'codex' && !process.argv.includes('app-server')) { log('default'); process.exit(7); }
 let buffer = '', model = '';
 process.stdin.setEncoding('utf8');
@@ -120,7 +120,6 @@ export async function rankedPlanningReview(project: string, bin: string, example
           ...process.env,
           PATH: `${bin}:/usr/bin:/bin`,
           SAFEWORD_AGENT_RUNTIME: 'claude',
-          SAFEWORD_AUTHOR_MODEL: 'claude-opus-5',
           SAFEWORD_REVIEW_KEY_ROOT: nodePath.join(bin, 'keys'),
           SAFEWORD_REVIEW_FOREGROUND_MS: '25000',
           SAFEWORD_REVIEW_TIMEOUT_MS: '3000',

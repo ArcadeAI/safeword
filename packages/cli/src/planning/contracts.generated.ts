@@ -8,10 +8,10 @@ export const PLANNING_CONTRACTS = {
     "entryCriteria": "Feature intake with the user's goal and current project context; a child also names its declared parent job and milestone.",
     "requiredContent": "The owning Product Plan or child Contribution, accepted Rules, scope and exclusions, observable done state, personas and affected surfaces. Keep supported facts, assumptions, and unresolved decisions distinct.",
     "prohibitedContent": "Implementation design, delivery task sequencing, or claims that scenarios, either downstream plan, or implementation are approved.",
-    "reviewQuestion": "Does this Product Plan completely and honestly define the accepted behavior within user-owned scope, including its consequential outcomes?",
+    "reviewQuestion": "Are the accepted behavior and its material boundaries clear enough to write scenarios?",
     "approvalMeaning": "The behavior is ready for scenario definition. This is not scenario acceptance, design approval, startable delivery, or completion.",
     "invalidation": "Changed Product Plan bytes or changed decision-bearing product boundaries require a current review of the changed decision.",
-    "returnPath": "Repair incomplete behavior or unresolved product choices in intake, then review the corrected Product Plan before scenario definition."
+    "returnPath": "Repair each blocking cause across all affected Rules and outcomes, then review the corrected Product Plan before scenario definition."
   },
   "plan-implementation": {
     "phase": "plan-implementation",
@@ -41,14 +41,14 @@ export const PLANNING_CONTRACTS = {
 export const PLANNING_AUTHOR_COPIES = {
   "product-plan": {
     "relativePath": "templates/skills/bdd/DISCOVERY.md",
-    "sha256": "981a3fb25926b8c298b1d5da3dac26d63f6c567406b4017abaa0d07f4e67dc87"
+    "sha256": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5"
   },
   "plan-implementation": {
     "relativePath": "templates/skills/bdd/PLAN_IMPLEMENTATION.md",
-    "sha256": "20f3b84735cc759680da9d94cbae6802cc95c9e6a16400ef9068b8b99b6900f8"
+    "sha256": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b"
   },
   "plan-execution": {
     "relativePath": "templates/skills/bdd/PLAN_EXECUTION.md",
-    "sha256": "6f031383103dfe880a9c4cd5f14b8e7cf95989bafd579a9ae8450bb1d8216b53"
+    "sha256": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d"
   }
 } as const satisfies Record<PlanningPhase, PlanningAuthorCopyIdentity>;

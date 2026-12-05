@@ -34,6 +34,7 @@ import {
 } from '../../src/review/job.js';
 import { prepareReviewPacket } from '../../src/review/packet.js';
 import { readReviewReceipt } from '../../templates/hooks/lib/read-receipt.js';
+import { hashArtifact, parseReviewStamps } from '../../templates/hooks/lib/review-ledger.js';
 import { receiptGateVerdict } from '../../templates/hooks/lib/review-receipt.js';
 import { runCli } from '../helpers.js';
 import { largeLockfileFixture } from '../helpers/large-lockfile.js';
@@ -65,7 +66,7 @@ record.result = {
     command: 'review run', status: 'approved', author_agent: 'claude',
     actual_reviewer: 'codex', independence: 'cross-agent',
     reviewer_output: {
-      schema_version: 1, dispatch_id: 'fixture-dispatch', reviewer_agent: 'codex',
+      schema_version: 1, dispatch_id: 'fixture-dispatch', evidence_records: { schema_version: 1, records: [] }, reviewer_agent: 'codex',
       verdict: 'approve', summary: 'Independent review complete.', findings: []
     }
   }
@@ -273,6 +274,7 @@ describe('durable review jobs', () => {
     const output = {
       schema_version: 1,
       dispatch_id: 'fixture-dispatch',
+      evidence_records: { schema_version: 1, records: [] },
       reviewer_agent: 'claude',
       verdict: 'approve',
       summary: 'Host review.',
@@ -300,7 +302,7 @@ describe('durable review jobs', () => {
     const script = `import { submitReviewContinuation } from ${JSON.stringify(source)};
       process.on('message', () => {
         const result = submitReviewContinuation(${JSON.stringify(cwd)}, ${JSON.stringify(id)}, 'fresh-context', {
-          schema_version: 1, dispatch_id: 'fixture-dispatch', reviewer_agent: 'claude', verdict: 'approve', summary: 'Winner ' + process.pid, findings: []
+          schema_version: 1, dispatch_id: 'fixture-dispatch', evidence_records: { schema_version: 1, records: [] }, reviewer_agent: 'claude', verdict: 'approve', summary: 'Winner ' + process.pid, findings: []
         }, {origin:'claude'});
         process.send(result, () => process.exit(0));
       });
@@ -369,6 +371,7 @@ describe('durable review jobs', () => {
     const output = {
       schema_version: 1,
       dispatch_id: firstId,
+      evidence_records: { schema_version: 1, records: [] },
       reviewer_agent: 'claude',
       verdict: 'approve',
       summary: 'Only the first sealed packet was reviewed.',
@@ -437,6 +440,7 @@ describe('durable review jobs', () => {
         {
           schema_version: 1,
           dispatch_id: 'fixture-dispatch',
+          evidence_records: { schema_version: 1, records: [] },
           reviewer_agent: 'claude',
           verdict: 'approve',
           summary: 'Stale approval',
@@ -460,6 +464,7 @@ describe('durable review jobs', () => {
     const baseOutput = {
       schema_version: 1 as const,
       dispatch_id: 'fixture-dispatch',
+      evidence_records: { schema_version: 1, records: [] },
       reviewer_agent: 'claude' as const,
       verdict: 'approve' as const,
       summary: 'The saved product decision is coherent.',
@@ -483,6 +488,7 @@ describe('durable review jobs', () => {
         {
           schema_version: 1,
           dispatch_id: 'fixture-dispatch',
+          evidence_records: { schema_version: 1, records: [] },
           reviewer_agent: 'claude',
           verdict: 'approve',
           summary: 'Replay',
@@ -554,14 +560,37 @@ describe('durable review jobs', () => {
       ],
       { cwd, env: { SAFEWORD_AGENT_RUNTIME: 'claude' } },
     );
-    expect(submitted.exitCode).toBe(0);
+    expect(submitted.exitCode).toBe(2);
     expect(JSON.parse(submitted.stdout)).toMatchObject({
+      state: 'action_required',
+      findings: expect.arrayContaining([
+        expect.objectContaining({ code: 'INTAKE_INDEPENDENT_REVIEW_REQUIRED' }),
+      ]),
       effects: { network: [] },
       data: { status: 'approved', review_id: publicId, independence: 'reduced' },
     });
     expect(reviewJobStatus(cwd, publicId).data).toMatchObject({
       status: 'approved',
       independence: 'reduced',
+    });
+
+    const missingEvidenceJob = await startReviewJob({
+      cwd,
+      kind: 'quality-review',
+      targets: [`${ticket}/spec.md`],
+    });
+    const missingEvidenceId = (missingEvidenceJob.data as { review_id: string }).review_id;
+    const { evidence_records: _omittedEvidence, ...withoutEvidence } = baseOutput;
+    const missingEvidence = submitReviewContinuation(
+      cwd,
+      missingEvidenceId,
+      'fresh-context',
+      withoutEvidence,
+      { origin: 'claude' },
+    );
+    expect(missingEvidence.data).toMatchObject({
+      status: 'continuation_required',
+      continuation: { tier: 'self-review' },
     });
 
     const unavailableJob = await startReviewJob({
@@ -628,6 +657,7 @@ describe('durable review jobs', () => {
       {
         schema_version: 1,
         dispatch_id: 'fixture-dispatch',
+        evidence_records: { schema_version: 1, records: [] },
         reviewer_agent: 'claude',
         verdict: 'approve',
         summary: 'Looks complete.',
@@ -772,7 +802,13 @@ describe('durable review jobs', () => {
 
     expect(completed.error).toBeUndefined();
     expect(completed.status).toBe(0);
-    expect(completed.stderr).toBe('Requesting an independent Codex review…\n');
+    // Each attempted Codex route (latest Sol, Terra retry, runtime default) announces itself.
+    expect(
+      completed.stderr
+        .trim()
+        .split('\n')
+        .every(line => line === 'Requesting an independent Codex review…'),
+    ).toBe(true);
     expect(completed.stderr).not.toContain('reviewed after caller exit');
     expect(JSON.parse(completed.stdout)).toMatchObject({
       state: 'healthy',
@@ -917,7 +953,7 @@ describe('durable review jobs', () => {
     const cwd = project();
     const misleadingWorker = COMPLETE_WORKER.replace(
       "command: 'review run', status: 'approved', author_agent: 'claude',",
-      "command: 'review run', status: 'approved', author_agent: 'claude', review_kind: 'wrong', review_targets: ['wrong.md'],",
+      "command: 'review run', status: 'approved', author_agent: 'claude', review_kind: 'wrong', review_targets: ['wrong.md'], review_started_at: 'wrong', review_completed_at: 'wrong',",
     );
     vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, misleadingWorker));
     vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
@@ -929,6 +965,8 @@ describe('durable review jobs', () => {
     });
 
     expect(result.data).toMatchObject({
+      review_started_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/u),
+      review_completed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/u),
       review_kind: 'quality-review',
       review_targets: ['input.md'],
     });
@@ -1597,6 +1635,23 @@ describe('durable review jobs', () => {
       state: 'healthy',
       data: { command: 'review gate executable-red', status: 'approved' },
     });
+    // The write-time gate requires the GREEN SHA to name a real commit (#6987).
+    spawnSync('git', ['init', '-q'], { cwd });
+    const greenSha = spawnSync(
+      'git',
+      ['commit-tree', '--no-gpg-sign', '4b825dc642cb6eb9a060e54bf8d69288fbee4904', '-m', 'green'],
+      {
+        cwd,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: 'T',
+          GIT_AUTHOR_EMAIL: 't@example.com',
+          GIT_COMMITTER_NAME: 'T',
+          GIT_COMMITTER_EMAIL: 't@example.com',
+        },
+      },
+    ).stdout.slice(0, 7);
     const hookResult = spawnSync('bun', [PRE_TOOL_QUALITY], {
       cwd,
       env: {
@@ -1621,7 +1676,7 @@ describe('durable review jobs', () => {
             '### Scenario: exact actor boundary',
             '',
             '- [x] RED abc1234',
-            '- [x] GREEN def5678',
+            `- [x] GREEN ${greenSha}`,
           ].join('\n'),
         },
       }),
@@ -2242,6 +2297,178 @@ describe('durable review jobs', () => {
       data: { status: 'approved' },
     });
   });
+
+  it('keeps intake open when an approved review groups the plan with other ticket files', async () => {
+    const cwd = project();
+    const directory = '.project/tickets/HND123-intake';
+    const ticket = nodePath.join(cwd, directory, 'ticket.md');
+    const original = '---\nid: HND123\ntype: feature\nstatus: in_progress\nphase: intake\n---\n';
+    mkdirSync(nodePath.dirname(ticket), { recursive: true });
+    writeFileSync(ticket, original);
+    writeFileSync(nodePath.join(cwd, directory, 'spec.md'), '# Product Plan\n');
+    writeFileSync(nodePath.join(cwd, directory, 'dimensions.md'), 'skip: One flow.\n');
+    vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, COMPLETE_WORKER));
+    vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
+    const approval = await startReviewJob({
+      cwd,
+      kind: 'quality-review',
+      targets: ['ticket.md', 'spec.md', 'dimensions.md'].map(file => `${directory}/${file}`),
+    });
+    expect(approval.data).toMatchObject({ status: 'approved' });
+    expect(approval.nextActions).toEqual([]);
+    const { review_id: id } = approval.data as { review_id: string };
+    const result = await runCli(['review', 'advance-intake', id, '--json', '--no-input'], { cwd });
+    expect(result.exitCode, result.stdout).toBe(2);
+    expect(result.stdout).toContain('exactly one feature ticket');
+    expect(readFileSync(ticket, 'utf8')).toBe(original);
+    expect(existsSync(nodePath.join(cwd, '.project/skill-invocations.log'))).toBe(false);
+  });
+
+  it.each(['reduced', 'degraded'] as const)(
+    'keeps intake open after %s review and resumes on independent approval',
+    async independence => {
+      const cwd = project();
+      const dir = '.project/tickets/RETRY1-intake';
+      const folder = nodePath.join(cwd, dir);
+      mkdirSync(folder, { recursive: true });
+      const initial =
+        '---\nid: RETRY1\ntype: feature\nstatus: in_progress\nphase: intake\nscope: CSV reports\nout_of_scope: spreadsheets\ndone_when: a report exists\n---\n';
+      const ticket = nodePath.join(folder, 'ticket.md');
+      writeFileSync(ticket, initial);
+      writeFileSync(
+        nodePath.join(folder, 'spec.md'),
+        '# Product Plan\n\n## Jobs To Be Done\n\nskip: One legacy job.\n',
+      );
+      writeFileSync(nodePath.join(folder, 'dimensions.md'), 'skip: One flow.\n');
+      const input = { cwd, kind: 'quality-review' as const, targets: [`${dir}/spec.md`] };
+      vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
+      vi.stubEnv(
+        'SAFEWORD_CLI_ENTRYPOINT',
+        worker(
+          cwd,
+          COMPLETE_WORKER.replaceAll("'codex'", "'claude'").replace(
+            "'cross-agent'",
+            () => `'${independence}'`,
+          ),
+        ),
+      );
+      const fallback = await startReviewJob(input);
+      expect(fallback.state).toBe('action_required');
+      expect(fallback.nextActions[0]).toMatchObject({
+        command: expect.stringContaining('review run quality-review'),
+      });
+      const { review_id: id } = fallback.data as { review_id: string };
+      const blocked = await runCli(['review', 'advance-intake', id, '--json'], { cwd });
+      expect(blocked.exitCode, blocked.stdout).toBe(2);
+      expect(readFileSync(ticket, 'utf8')).toBe(initial);
+      const config = nodePath.join(cwd, '.safeword/config.json');
+      const originalConfig = existsSync(config) ? readFileSync(config, 'utf8') : undefined;
+      writeFileSync(config, JSON.stringify({ reviewGate: ['scenario-gate'] }));
+      expect(reviewJobStatus(cwd, id).nextActions[0]).toMatchObject({
+        command: expect.stringContaining('review advance-intake'),
+      });
+      if (originalConfig === undefined) rmSync(config);
+      else writeFileSync(config, originalConfig);
+      expect(existsSync(nodePath.join(cwd, '.project/skill-invocations.log'))).toBe(false);
+      vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, COMPLETE_WORKER));
+      const fresh = await startReviewJob(input);
+      const { review_id: approved } = fresh.data as { review_id: string };
+      const resumed = await runCli(['review', 'advance-intake', approved, '--json'], { cwd });
+      expect(resumed.exitCode, resumed.stdout).toBe(0);
+      expect(readFileSync(ticket, 'utf8')).toContain('phase: define-behavior');
+    },
+  );
+
+  it.each(['current', 'stale', 'missing dimensions'] as const)(
+    'advances intake only with a current, ready approval (%s)',
+    async condition => {
+      const cwd = project();
+      const folder = 'HND123-intake';
+      const directory = `.project/tickets/${folder}`;
+      const ticket = nodePath.join(cwd, directory, 'ticket.md');
+      const spec = nodePath.join(cwd, directory, 'spec.md');
+      const ledger = nodePath.join(cwd, '.project/skill-invocations.log');
+      const plan =
+        '# Product Plan\n\n## Jobs To Be Done\n\nskip: This fixture represents a legacy plan.\n';
+      const initial = [
+        '---',
+        'id: HND123',
+        'type: feature',
+        'status: in_progress',
+        'phase: intake',
+        'scope: approved reservation flow',
+        'out_of_scope: refunds',
+        'done_when: reservations are visible',
+        '---',
+        '# Reservation flow',
+        '',
+      ].join('\n');
+      mkdirSync(nodePath.join(cwd, directory), { recursive: true });
+      writeFileSync(ticket, initial);
+      writeFileSync(spec, plan);
+      if (condition !== 'missing dimensions')
+        writeFileSync(
+          nodePath.join(cwd, directory, 'dimensions.md'),
+          'skip: The fixture has one flow.\n',
+        );
+      const modelWorker = COMPLETE_WORKER.replace(
+        "actual_reviewer: 'codex',",
+        "actual_reviewer: 'codex', confirmed_reviewer_model: { provider: 'openai', model: 'gpt-6.2-sol' },",
+      );
+      vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, modelWorker));
+      vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
+      const approval = await startReviewJob({
+        cwd,
+        kind: 'quality-review',
+        targets: [`${directory}/spec.md`],
+      });
+      const id = (approval.data as { review_id: string }).review_id;
+      expect(approval.data).toMatchObject({ status: 'approved' });
+      expect(approval.nextActions).toContainEqual({
+        command: expect.stringContaining(`review advance-intake ${id}`),
+        mutates: true,
+        requiresHuman: false,
+      });
+      if (condition === 'stale') writeFileSync(spec, `${plan}\nThe allowed behavior changed.\n`);
+      const args = ['review', 'advance-intake', id, '--json', '--no-input'];
+      const result = await runCli(args, { cwd });
+      if (condition !== 'current') {
+        expect(result.exitCode, result.stdout).toBe(2);
+        expect(result.stdout).toContain(
+          condition === 'stale' ? 'run a fresh review' : 'dimensions.md',
+        );
+        expect(readFileSync(ticket, 'utf8')).toBe(initial);
+        expect(existsSync(ledger)).toBe(false);
+        return;
+      }
+      expect(result.exitCode, result.stdout + result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout)).toMatchObject({
+        changed: true,
+        data: { ticket_id: 'HND123', phase: 'define-behavior', review_id: id },
+      });
+      expect(readFileSync(ticket, 'utf8')).toContain('phase: define-behavior');
+      expect(readFileSync(ticket, 'utf8')).toContain('Phase: intake → define-behavior');
+      const firstLog = readFileSync(ledger, 'utf8');
+      expect(parseReviewStamps(firstLog)).toEqual(
+        [`${folder}:spec@${hashArtifact(plan)}`, `${folder}:phase@intake`].map(scope => ({
+          scope,
+          author: 'claude',
+          reviewer: 'codex',
+          independence: 'cross-agent',
+          model: 'gpt-6.2-sol',
+          reviewId: id,
+        })),
+      );
+      expect(reviewJobStatus(cwd, id)).toMatchObject({
+        data: { status: 'approved' },
+        nextActions: [],
+      });
+      const retry = await runCli(args, { cwd });
+      expect(retry.exitCode, retry.stdout + retry.stderr).toBe(0);
+      expect(JSON.parse(retry.stdout)).toMatchObject({ changed: false });
+      expect(readFileSync(ledger, 'utf8')).toBe(firstLog);
+    },
+  );
 
   it('rejects a repo-local edit to a worker-produced completed result', async () => {
     const cwd = project();

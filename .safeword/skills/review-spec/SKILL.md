@@ -20,8 +20,7 @@ partitioning, and drafting scenarios. Do not copy or summarize the rubric into
 the BDD procedure; this skill is the single scenario-quality source.
 
 **Do not launch the independent review coordinator.** Authoring mode produces
-no review verdict or findings report. When the scenario set is ready for the
-user's completeness check, return control to the define-behavior procedure in
+no review verdict or findings report. When the draft is ready to save for independent review, return control to the define-behavior procedure in
 `bdd/SCENARIOS.md`.
 
 ## Review mode
@@ -115,11 +114,10 @@ and sealed packet; collect that same job's terminal result. A bare
 reviewer or hand-written independent evidence. Use the checks below as the
 scenario-gate rubric and to triage the returned findings.
 
-If a current approving result carries `independence: reduced` under
-`prefer`, name the actual reviewer and state before any finding that the
-review was not independent. Never describe it as cross-agent coverage. Under
-`require`, or for a stale, rejected, blocked, or unreceipted result, do not
-stamp or advance.
+If a current approving result carries `independence: reduced`, name the
+actual reviewer and state before any finding that the review was not
+independent. Never describe it as cross-agent coverage. For a stale,
+rejected, blocked, or unreceipted result, do not stamp or advance.
 
 Fail closed: missing or unreadable required feature/spec inputs, dispatch
 failure, timeout, a malformed result, `request_changes`, unsatisfied required independence,
@@ -311,4 +309,4 @@ Proposed: "Then later authentications use User Source B."
 
 ## After the review
 
-When invoked **auto-fire** from the bdd scenario-gate, hand control back to `bdd/SCENARIOS.md` for the Scenario Gate Exit (advance the phase to `plan-implementation` — the proof plan is recorded there per `bdd/PLAN_IMPLEMENTATION.md`; work-log). When invoked **manually**, stop after presenting findings — the driver decides what to fix and whether to re-run.
+When invoked **auto-fire** from the bdd scenario-gate, hand control back to `bdd/SCENARIOS.md` for the configured general review of the same revision, followed by human acceptance and the Scenario Gate Exit (advance the phase to `plan-implementation` — the proof plan is recorded there per `bdd/PLAN_IMPLEMENTATION.md`; work-log). When invoked **manually**, stop after presenting findings — the driver decides what to fix and whether to re-run.

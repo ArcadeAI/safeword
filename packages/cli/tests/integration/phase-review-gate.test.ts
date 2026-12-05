@@ -7,14 +7,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import {
-  appendFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
@@ -56,17 +49,12 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     newPhase: string,
     extraEnvironment: Record<string, string> = {},
   ): HookResult {
-    // Control the ambient author model: tests that exercise cross-model pass it
-    // explicitly; everything else runs with it unset so same-model defaults are
-    // deterministic regardless of the dev's SessionStart env.
     const childEnvironment: NodeJS.ProcessEnv = {
       ...process.env,
       CLAUDE_PROJECT_DIR: projectRoot,
       CLAUDE_PLUGIN_ROOT: pluginRoot,
       ...extraEnvironment,
     };
-    if (!('SAFEWORD_AUTHOR_MODEL' in extraEnvironment))
-      delete childEnvironment.SAFEWORD_AUTHOR_MODEL;
     const result = spawnSync('bun', [GATE_PATH], {
       input: JSON.stringify({
         tool_name: 'Write',
@@ -89,8 +77,6 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
       CLAUDE_PLUGIN_ROOT: pluginRoot,
       ...extraEnvironment,
     };
-    if (!('SAFEWORD_AUTHOR_MODEL' in extraEnvironment))
-      delete childEnvironment.SAFEWORD_AUTHOR_MODEL;
     const result = spawnSync('bun', [GATE_PATH], {
       input: JSON.stringify({
         tool_name: 'Edit',
@@ -115,16 +101,12 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     });
   }
 
-  function stampPhaseModel(phase: string, model: string): void {
-    stampVerifiedPhase(phase, model);
-  }
-
-  function stampVerifiedPhase(phase: string, model?: string): void {
+  function stampVerifiedPhase(phase: string, author = 'claude', expectedStatus = 0): void {
+    const reviewer = author === 'claude' ? 'codex' : 'claude';
     const reviewId =
-      {
-        'claude-opus-4-8': 'b3f1c2d4-0000-4000-8000-000000000001',
-        'claude-sonnet-4-6': 'b3f1c2d4-0000-4000-8000-000000000002',
-      }[model ?? ''] ?? 'b3f1c2d4-0000-4000-8000-000000000003';
+      phase === 'scenario-gate'
+        ? 'b3f1c2d4-0000-4000-8000-000000000004'
+        : 'b3f1c2d4-0000-4000-8000-000000000003';
     const target =
       phase === 'implement'
         ? 'packages/cli/src/feature.ts'
@@ -135,29 +117,30 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
         data: {
           review_id: reviewId,
           status: 'approved',
-          review_kind: 'quality-review',
+          review_kind: phase === 'scenario-gate' ? 'scenario-gate' : 'quality-review',
+          review_started_at:
+            phase === 'scenario-gate' ? '2026-06-03T01:00:00Z' : '2026-06-03T02:00:00Z',
+          review_completed_at:
+            phase === 'scenario-gate' ? '2026-06-03T01:30:00Z' : '2026-06-03T02:30:00Z',
           review_targets: phase === 'implement' ? [target, '.safeword/config.json'] : [target],
           independence: 'cross-agent',
-          author_agent: 'claude',
-          actual_reviewer: 'codex',
-          reviewer_model: model,
+          author_agent: author,
+          actual_reviewer: reviewer,
         },
       }),
     );
-    const modelArguments = model === undefined ? [] : ['--model', model];
     const result = spawnSync(
       'bun',
       [
         STAMP_PATH,
         '--author-agent',
-        'claude',
+        author,
         '--reviewer-agent',
-        'codex',
+        reviewer,
         '--independence',
         'cross-agent',
         '--review-id',
         reviewId,
-        ...modelArguments,
         '--phase',
         phase,
       ],
@@ -172,14 +155,21 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
         },
       },
     );
-    expect(result.status).toBe(0);
+    expect(result.status, result.stdout).toBe(expectedStatus);
   }
 
-  function writeConfig(reviewGate: boolean, crossModelReview = false): void {
+  function recordChatApproval(): void {
+    writeFileSync(
+      nodePath.join(pluginRoot, 'response-scenario-handoff.json'),
+      '{"status":"accepted"}',
+    );
+  }
+
+  function writeConfig(reviewGate: boolean | string[]): void {
     mkdirSync(nodePath.join(projectRoot, '.safeword'), { recursive: true });
     writeFileSync(
       nodePath.join(projectRoot, '.safeword', 'config.json'),
-      JSON.stringify({ reviewGate, crossModelReview }),
+      JSON.stringify({ reviewGate }),
     );
   }
 
@@ -213,7 +203,7 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
       [
         "import { readFileSync } from 'node:fs';",
         "import nodePath from 'node:path';",
-        'const id = process.argv[4];',
+        "const id = process.argv[2] === 'hook' ? process.argv[3] : process.argv[4];",
         "process.stdout.write(readFileSync(nodePath.join(import.meta.dirname, '..', `response-${id}.json`), 'utf8'));",
       ].join('\n'),
     );
@@ -260,17 +250,45 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
     rmSync(pluginRoot, { recursive: true, force: true });
   });
 
-  it('blocks a Write that advances the phase with no stamp (TB2.AC1)', () => {
-    expectHookDeny(runGateWrite('scenario-gate'), 'define-behavior');
-  });
-
-  it('blocks an Edit that advances the phase with no stamp', () => {
-    expectHookDeny(runGateEdit('define-behavior', 'scenario-gate'), 'no independent review stamp');
-  });
-
-  it('allows the advance once a phase-exit stamp exists', () => {
-    stampVerifiedPhase('define-behavior');
+  it('allows Write and Edit to enter scenario review without a general approval', () => {
     expectHookAllow(runGateWrite('scenario-gate'));
+    expectHookAllow(runGateEdit('define-behavior', 'scenario-gate'));
+  });
+
+  it.each(['claude', 'codex'])(
+    'requires specialist then general approval of the same revision for %s',
+    author => {
+      writeFileSync(ticketFile, ticketBody('scenario-gate'));
+      expectHookAllow(runGateEdit('scenario-gate', 'define-behavior'));
+      expectHookDeny(runGateWrite('plan-implementation'), 'scenario-gate');
+      stampVerifiedPhase('define-behavior', author, 1);
+      stampVerifiedPhase('scenario-gate', author);
+      expectHookDeny(runGateWrite('plan-implementation'), 'define-behavior');
+      stampVerifiedPhase('define-behavior', author);
+      expectHookDeny(runGateEdit('scenario-gate', 'plan-implementation'), 'Scenario acceptance');
+      recordChatApproval();
+      expectHookAllow(runGateEdit('scenario-gate', 'plan-implementation'));
+      const file = nodePath.join(pluginRoot, 'response-b3f1c2d4-0000-4000-8000-000000000003.json');
+      const response = JSON.parse(readFileSync(file, 'utf8'));
+      response.data.review_started_at = '2026-06-03T01:29:00Z';
+      writeFileSync(file, JSON.stringify(response));
+      expectHookDeny(runGateWrite('plan-implementation'), 'before general review');
+      response.data.status = 'stale';
+      writeFileSync(file, JSON.stringify(response));
+      expectHookDeny(runGateWrite('plan-implementation'), 'no independent review stamp');
+    },
+  );
+
+  it.each(['define-behavior', 'scenario-gate'])('honors a gate selecting only %s', phase => {
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
+    writeConfig([phase]);
+    expectHookDeny(runGateWrite('plan-implementation'), 'no independent review stamp');
+    stampVerifiedPhase(phase);
+    if (phase === 'scenario-gate') {
+      expectHookDeny(runGateWrite('plan-implementation'), 'Scenario acceptance');
+      recordChatApproval();
+    }
+    expectHookAllow(runGateWrite('plan-implementation'));
   });
 
   it.each(['local', 'remote'] as const)(
@@ -455,20 +473,25 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
       nodePath.join(ticketDirectory, 'spec.md'),
       '# Spec\n\n## Product Bet\n\n**Problem / Why now:** Demand: ABSENT. Validate with a manual pilot.\n\n**Success threshold:** Three teams complete the pilot.\n\n## Jobs To Be Done\n\nskip: phase-review fixture\n',
     );
-    expectHookDeny(runGateWrite('scenario-gate'), 'define-behavior');
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
+    stampVerifiedPhase('scenario-gate');
+    expectHookDeny(runGateWrite('plan-implementation'), 'define-behavior');
     stampVerifiedPhase('define-behavior');
-    expectHookAllow(runGateWrite('scenario-gate'));
+    recordChatApproval();
+    expectHookAllow(runGateWrite('plan-implementation'));
   });
 
   it('does not accept a claim-free stamp from write-review-stamp --phase', () => {
-    expectHookDeny(runGateWrite('scenario-gate'), 'define-behavior');
-    stampPhase('define-behavior');
-    expectHookDeny(runGateWrite('scenario-gate'), 'no independent review stamp');
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
+    stampPhase('scenario-gate');
+    expectHookDeny(runGateWrite('plan-implementation'), 'no independent review stamp');
   });
 
   it('a skip stamp clears the phase gate', () => {
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
+    stampPhase('scenario-gate', 'docs-only phase');
     stampPhase('define-behavior', 'docs-only phase');
-    expectHookAllow(runGateWrite('scenario-gate'));
+    expectHookAllow(runGateWrite('plan-implementation'));
   });
 
   it('allows a ticket.md edit that does not change the phase', () => {
@@ -476,106 +499,14 @@ describe('NMSD94 Tier 2 phase-advance gate (wired)', () => {
   });
 
   it('is inert when reviewGate is explicitly off', () => {
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
     writeConfig(false);
-    expectHookAllow(runGateWrite('scenario-gate'));
+    expectHookAllow(runGateWrite('plan-implementation'));
   });
 
   it('blocks by default when reviewGate is absent', () => {
+    writeFileSync(ticketFile, ticketBody('scenario-gate'));
     rmSync(nodePath.join(projectRoot, '.safeword', 'config.json'));
-    expectHookDeny(runGateWrite('scenario-gate'), 'no independent review stamp');
-  });
-
-  describe('cross-model (7A0B2K) — phase-exit review must be a different model', () => {
-    it('blocks when the phase stamp model equals the author model', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      expectHookDeny(
-        runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }),
-        'cross-model',
-      );
-    });
-
-    it('allows when the phase stamp model differs from the author model', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-sonnet-4-6');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('blocks when the phase stamp records no model (fails closed)', () => {
-      writeConfig(true, true);
-      stampVerifiedPhase('define-behavior');
-      expectHookDeny(
-        runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }),
-        'cross-model',
-      );
-    });
-
-    it('allows when crossModelReview is OFF even if stamp model equals author', () => {
-      writeConfig(true, false);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('a logged skip bypasses the cross-model requirement', () => {
-      writeConfig(true, true);
-      stampPhase('define-behavior', 'docs-only phase');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('a logged skip bypasses an earlier same-model review', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      stampPhase('define-behavior', 'review deliberately waived');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('passes when a different-model re-review follows a same-model stamp', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      stampPhaseModel('define-behavior', 'claude-sonnet-4-6');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('passes regardless of stamp order — cross-model first, same-model after', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-sonnet-4-6');
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      expectHookAllow(runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }));
-    });
-
-    it('ignores a forged model that disagrees with its coordinator receipt', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      appendFileSync(
-        nodePath.join(projectRoot, '.safeword-project', 'skill-invocations.log'),
-        '2026-06-03T00:00:00.000Z sess-1 review:ABC123:phase@define-behavior model:claude-sonnet-4-6 author:claude reviewer:codex independence:cross-agent review-id:b3f1c2d4-0000-4000-8000-000000000001\n',
-      );
-
-      expectHookDeny(
-        runGateWrite('scenario-gate', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }),
-        'cross-model',
-      );
-    });
-
-    it('blocks via the Edit path too when the stamp model equals the author', () => {
-      writeConfig(true, true);
-      stampPhaseModel('define-behavior', 'claude-opus-4-8');
-      expectHookDeny(
-        runGateEdit('define-behavior', 'scenario-gate', {
-          SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8',
-        }),
-        'cross-model',
-      );
-    });
-
-    it('blocks a backward phase move under cross-model with a same-model stamp', () => {
-      writeConfig(true, true);
-      writeFileSync(ticketFile, ticketBody('implement'));
-      stampPhaseModel('implement', 'claude-opus-4-8');
-      expectHookDeny(
-        runGateWrite('define-behavior', { SAFEWORD_AUTHOR_MODEL: 'claude-opus-4-8' }),
-        'cross-model',
-      );
-    });
+    expectHookDeny(runGateWrite('plan-implementation'), 'no independent review stamp');
   });
 });

@@ -72,26 +72,23 @@ writeFileSync(${JSON.stringify(marker)}, 'yes');
 ${agent === 'codex' && codexFails ? 'process.exit(7);' : ''}
 function reviewOutput(packet) {
   writeFileSync(${JSON.stringify(packetPath)}, JSON.stringify(packet));
-  return { schema_version: 1, dispatch_id: packet.dispatch_id, reviewer_agent: '${agent}', verdict: 'approve', summary: 'Review approved.', findings: [] };
+  return { schema_version: 1, dispatch_id: packet.dispatch_id, evidence_records: { schema_version: 1, records: [] }, reviewer_agent: '${agent}', verdict: 'approve', summary: 'Review approved.', findings: [] };
 }
 ${review}
 `;
 }
 
-async function assertQualifiedAdmission(
-  flags: { authorKnown: boolean; codexConfirmed: boolean; codexFails: boolean },
+async function assertCrossAgentAdmission(
   project: string,
   reviewer: string,
   reviewId: string,
 ): Promise<void> {
-  if (!flags.authorKnown || !flags.codexConfirmed || flags.codexFails) return;
   const bun = spawnSync('which', ['bun'], { encoding: 'utf8' });
   expect(bun.status).toBe(0);
   const environment = {
     ...process.env,
     SAFEWORD_AGENT_RUNTIME: 'claude',
     CLAUDE_SESSION_ID: 'qualified-route-order',
-    SAFEWORD_AUTHOR_MODEL: 'claude-opus-5',
     SAFEWORD_PLUGIN_CLI: testCliPath,
     SAFEWORD_REVIEW_KEY_ROOT: nodePath.join(reviewer, '.review-keys'),
   };
@@ -126,18 +123,14 @@ async function assertQualifiedAdmission(
 }
 
 it.each([
-  ['claude', 'codex', false, 'absent', false],
-  ['claude', 'codex', false, 'empty', false],
-  ['codex', 'claude', false, 'absent', false],
-  ['claude', 'codex', true, 'absent', false],
-  ['codex', 'claude', true, 'absent', false],
-  ['codex', 'claude', false, 'known', false],
-  ['codex', 'claude', false, 'known', true],
+  ['claude', 'codex', false, false],
+  ['codex', 'claude', false, false],
+  ['claude', 'codex', true, false],
+  ['codex', 'claude', true, false],
+  ['codex', 'claude', false, true],
 ] as const)(
-  'tries the independent reviewer before fallback when %s precedes %s, codex failure is %s, author model is %s, and model is confirmed %s',
-  // eslint-disable-next-line complexity -- The route-order matrix shares one real CLI fixture.
-  async (first, second, codexFails, authorModelState, codexConfirmed) => {
-    const authorKnown = authorModelState === 'known';
+  'tries the independent reviewer before fallback when %s precedes %s, codex failure is %s, and model is pinned %s',
+  async (first, second, codexFails, codexConfirmed) => {
     const project = createTemporaryDirectory();
     projects.push(project);
     await createConfiguredProject(project);
@@ -210,38 +203,20 @@ it.each([
           SAFEWORD_AGENT_RUNTIME: 'claude',
           SAFEWORD_NO_UPDATE_CHECK: '1',
           SAFEWORD_REVIEW_KEY_ROOT: nodePath.join(reviewer, '.review-keys'),
-          ...(authorKnown && { SAFEWORD_AUTHOR_MODEL: 'claude-opus-5' }),
-          ...(authorModelState === 'empty' && { SAFEWORD_AUTHOR_MODEL: '' }),
         },
       },
     );
     const output = JSON.parse(reviewed.stdout);
     expect(output.data).toMatchObject({
       status: 'approved',
-      actual_reviewer: codexFails || (authorKnown && !codexConfirmed) ? 'claude' : 'codex',
-      independence: codexConfirmed ? 'cross-agent' : 'reduced',
+      actual_reviewer: codexFails ? 'claude' : 'codex',
+      independence: codexFails ? 'reduced' : 'cross-agent',
     });
-    await assertQualifiedAdmission(
-      { authorKnown, codexConfirmed, codexFails },
-      project,
-      reviewer,
-      output.data.review_id,
-    );
+    expect(output.data.capability_failure).toBeUndefined();
+    if (!codexFails) await assertCrossAgentAdmission(project, reviewer, output.data.review_id);
     expect(existsSync(independentInvoked)).toBe(true);
-    expect(existsSync(sameAgentInvoked)).toBe(codexFails || (authorKnown && !codexConfirmed));
-    if (authorKnown && !codexConfirmed) {
-      expect(JSON.parse(readFileSync(packets.claude, 'utf8'))).toEqual(
-        JSON.parse(readFileSync(packets.codex, 'utf8')),
-      );
-      expect(output.data.review_routes).toContainEqual(
-        expect.objectContaining({
-          reviewer: 'codex',
-          failure: 'reviewer_capability_unknown',
-          status: 'attempted',
-        }),
-      );
-    }
-    if (codexFails || (authorKnown && !codexConfirmed)) {
+    expect(existsSync(sameAgentInvoked)).toBe(codexFails);
+    if (codexFails) {
       expect(output.findings).toContainEqual(
         expect.objectContaining({ code: 'REVIEW_INDEPENDENCE_REDUCED' }),
       );
@@ -252,8 +227,89 @@ it.each([
             /was not independent/iu.test(finding.message),
         ),
       ).toBe(false);
-    } else if (!codexConfirmed) {
-      expect(output.data.capability_failure).toBe('author_capability_unknown');
     }
+  },
+);
+
+it.each(['unrated-model', 'gpt-6-luna'])(
+  'launches explicit %s without a strength rating and records it as cross-agent',
+  async model => {
+    const project = createTemporaryDirectory();
+    projects.push(project);
+    await createConfiguredProject(project);
+    writePlanningInventories(project);
+    const configPath = nodePath.join(project, '.safeword/config.json');
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    writeFileSync(
+      configPath,
+      JSON.stringify({
+        ...config,
+        crossAgentReviewRoutes: {
+          claude: [{ reviewer: 'codex', model }, { reviewer: 'claude' }],
+        },
+      }),
+    );
+    const ticket = '.project/tickets/PRQ123-qualification';
+    mkdirSync(nodePath.join(project, ticket), { recursive: true });
+    writeFileSync(
+      nodePath.join(project, ticket, 'ticket.md'),
+      '---\nid: PRQ123\ntype: feature\nphase: plan-implementation\nstatus: in_progress\nproduct_plan_contract: v1\nscope: accepted behavior\nout_of_scope: new behavior\ndone_when: explicit reviewer runs\nphase_anchors:\n  - scenario-gate: features/qualification.feature\n---\n',
+    );
+    mkdirSync(nodePath.join(project, 'features'), { recursive: true });
+    writeFileSync(
+      nodePath.join(project, 'features/qualification.feature'),
+      '@independent-first.BU1.R1\nFeature: Qualification\n  Scenario: Run explicit model\n    Given a configured reviewer\n    When review runs\n    Then the explicit model reviews\n',
+    );
+    writeFileSync(
+      nodePath.join(project, ticket, 'impl-plan.md'),
+      '# Implementation Plan\n\n**Status:** planned\n\n## Approach\nPreserve review.\n\n## Decisions\nUse accepted behavior.\n\n## Design alignment\nPreserve scope.\n\n## Architecture applicability\nskip: no architecture changes\n\n## Data applicability\nskip: no data changes\n\n## Known deviations\nskip: none\n\n## Doc impact\nskip: no docs\n\n## Assessment triggers\nRevisit if review changes.\n',
+    );
+    writeFileSync(nodePath.join(project, ticket, 'spec.md'), PLANNING_ROLE_PRODUCT);
+    const reviewer = createTrustedReviewerDirectory('safeword-prequalification-');
+    const marker = nodePath.join(reviewer, 'independent-launched');
+    const fallback = nodePath.join(reviewer, 'fallback-launched');
+    for (const agent of ['claude', 'codex'] as const)
+      writeFileSync(
+        nodePath.join(reviewer, agent),
+        reviewerScript(
+          agent,
+          agent === 'codex' ? marker : fallback,
+          nodePath.join(reviewer, `${agent}-packet`),
+          false,
+          agent === 'codex',
+        ),
+        { mode: 0o755 },
+      );
+    const result = await runCli(
+      [
+        'review',
+        'run',
+        'plan-implementation',
+        `${ticket}/impl-plan.md`,
+        '--context',
+        `${ticket}/spec.md`,
+        '--cwd',
+        project,
+        '--json',
+        '--no-input',
+      ],
+      {
+        cwd: project,
+        env: {
+          PATH: `${reviewer}:${process.env.PATH ?? ''}`,
+          SAFEWORD_AGENT_RUNTIME: 'claude',
+        },
+      },
+    );
+    const output = JSON.parse(result.stdout);
+    expect(result.exitCode, result.stdout + result.stderr).toBe(0);
+    expect(existsSync(marker), result.stdout + result.stderr).toBe(true);
+    expect(existsSync(fallback), result.stdout + result.stderr).toBe(false);
+    expect(output.data).toMatchObject({
+      status: 'approved',
+      actual_reviewer: 'codex',
+      independence: 'cross-agent',
+    });
+    expect(output.data.capability_failure).toBeUndefined();
   },
 );

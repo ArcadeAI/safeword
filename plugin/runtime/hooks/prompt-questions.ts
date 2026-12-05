@@ -22,18 +22,12 @@ import {
   readCounters,
   writeCounters,
 } from './lib/quality-state.ts';
+import { resolveSessionProjectDirectory } from './lib/project-directory.ts';
 
 interface HookInput {
+  cwd?: string;
   session_id?: string;
   prompt?: string;
-}
-
-const projectDirectory = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const safewordDirectory = `${projectDirectory}/.safeword`;
-
-// Not a safeword project, skip silently
-if (!existsSync(safewordDirectory)) {
-  process.exit(0);
 }
 
 // Read hook input from stdin (same pattern as pre-tool and post-tool hooks)
@@ -42,6 +36,18 @@ try {
   input = await Bun.stdin.json();
 } catch {
   input = {};
+}
+
+// The session's project: where its last edit landed, else the host cwd's tree.
+const projectDirectory = resolveSessionProjectDirectory({
+  sessionId: input.session_id,
+  cwd: input.cwd,
+});
+const safewordDirectory = `${projectDirectory}/.safeword`;
+
+// Not a safeword project, skip silently
+if (!existsSync(safewordDirectory)) {
+  process.exit(0);
 }
 
 // Compact behavioral anchors; SAFEWORD.md carries the full methodology. These
@@ -105,9 +111,9 @@ if (existsSync(stateFile)) {
           intake:
             'Phase: understanding. Contribute a perspective, surface open questions. If sizing as feature, run `/bdd`.',
           'define-behavior':
-            'Phase: define-behavior. Load review-spec in Authoring mode before drafting scenarios. Present scenarios to user for review; do not save test-definitions.md until accepted.',
+            'Phase: define-behavior. Load review-spec in Authoring mode before drafting scenarios. Save the draft and ledger for independent review. Defer scenario approval until scenario-gate clears.',
           'scenario-gate':
-            'Phase: scenario-gate. Run review-spec as an independent review and require it to pass before exit. If new scenarios are found, loop back to define-behavior; else advance to plan-implementation.',
+            'Phase: scenario-gate. Run review-spec as an independent review and require it to pass before exit. After specialist approval, run the configured general review on the same scenarios and ledger. Ask the user to approve once both current reviews clear.',
           'plan-implementation':
             'Phase: plan-implementation. Author impl-plan.md (scaffold from "\${CLAUDE_PLUGIN_ROOT}"/resources/templates/impl-plan-template.md); map installed language/component skills to the scenarios; independent review before advancing to plan-execution.',
           'plan-execution':

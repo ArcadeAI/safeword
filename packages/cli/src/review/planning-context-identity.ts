@@ -12,9 +12,14 @@ import { parsePersonas, resolvePersonaCodes } from '../utils/personas.js';
 import { parseAffectedSurfaceReferences, surfaceSlug } from '../utils/scenario-coverage.js';
 import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 import type { ReviewPacket } from './contract.js';
+import {
+  EVIDENCE_RECORD_FIELDS,
+  isPlanEvidenceRecord,
+  type PlanEvidenceRecordV1,
+} from './evidence-record.js';
 import { ReviewPacketError } from './packet-error.js';
 import { PlanningContextError } from './planning-context-error.js';
-import type { PlanningReviewIdentity } from './planning-role-context.js';
+import type { PlanningContextDependency, PlanningReviewIdentity } from './planning-role-context.js';
 import { scenarioReviewRubric } from './review-rubric.js';
 
 interface MarkdownNode {
@@ -148,12 +153,85 @@ export function semanticMarkdownIdentity(content: string): string {
   return identity(normalizeNodes(nodes));
 }
 
+/** Ticket progress bookkeeping that never changes the accepted contract. */
+const TICKET_BOOKKEEPING_KEYS = new Set([
+  'phase',
+  'status',
+  'last_modified',
+  'review_dispositions',
+  'phase_anchors',
+]);
+
+/** Journal node types dropped from the Work Log; every other node type is retained. */
+const JOURNAL_NODE_TYPES = new Set(['list', 'paragraph', 'definition']);
+
+function nestedDefinitions(node: MarkdownNode): MarkdownNode[] {
+  if (node.type === 'definition') return [node];
+  return (node.children ?? []).flatMap(child => nestedDefinitions(child));
+}
+
+/** The exact line the work-log hook appends: `- <ISO time>Z Phase: <from> → <to>`. */
+const PHASE_STAMP_LINE =
+  /^- \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[.\d]{0,10}Z Phase: [\w-]+ → [\w-]+$/u;
+
+const HOOK_WORK_LOG_HEADING = '## Work Log';
+
+/**
+ * Removes the hook's trailing bookkeeping before parsing (#5766). The hook only
+ * ever appends whole stamp lines at end of file (creating a `## Work Log` first
+ * on a ticket without one), so stripping the trailing run of stamp lines, then
+ * a bare trailing heading, restores the prior text whatever Markdown surrounds
+ * it. A stamp-shaped line anywhere else is content and stays bound.
+ *
+ * Accepted limitation: a ticket whose final lines are stamp-shaped text inside
+ * an unclosed code fence loses those lines from its identity, so editing them
+ * does not stale approvals. No surveyed ticket has that shape, and a hook
+ * marker could not close it for tickets already holding unmarked stamps.
+ */
+function withoutPhaseStamps(body: string): string {
+  const lines = body.trimEnd().split('\n');
+  while (lines.length > 0 && PHASE_STAMP_LINE.test(lines.at(-1) ?? '')) {
+    lines.pop();
+    while (lines.length > 0 && (lines.at(-1) ?? '').trim() === '') lines.pop();
+  }
+  if (lines.at(-1) === HOOK_WORK_LOG_HEADING) lines.pop();
+  return `${lines.join('\n').trimEnd()}\n`;
+}
+
+function isWorkLogHeading(node: MarkdownNode): boolean {
+  return node.type === 'heading' && node.depth === 2 && normalizedText(node) === 'Work Log';
+}
+
+/**
+ * Drops the Work Log heading and its journal entries (top-level lists, paragraphs
+ * and definitions) while keeping every other node in it — headings, blockquotes
+ * such as the execution-discovery notice, and any unknown type — plus each
+ * definition that retained text references, wherever it is nested.
+ */
+function withoutJournal(nodes: readonly MarkdownNode[]): MarkdownNode[] {
+  let inWorkLog = false;
+  const retained = nodes.filter(node => {
+    if (node.type === 'heading' && (node.depth ?? 0) <= 2) {
+      inWorkLog = isWorkLogHeading(node);
+      // The hook creates the heading on a ticket's first entry; it carries no contract.
+      if (inWorkLog) return false;
+    }
+    return !inWorkLog || !JOURNAL_NODE_TYPES.has(node.type);
+  });
+  // Contract references keep their destinations even when defined in history,
+  // nested or not; tickets follow Markdown, so the first definition wins.
+  const definitions = referencedDefinitions(
+    nodes.flatMap(node => nestedDefinitions(node)),
+    retained,
+    false,
+  ).filter(node => !retained.includes(node));
+  return [...retained, ...definitions];
+}
+
 export function semanticTicketIdentity(content: string, reviewKind?: string): string {
   const { metadata, body } = parseTicketMetadata(content);
   const retained = Object.fromEntries(
-    Object.entries(metadata).filter(
-      ([key]) => !['phase', 'status', 'last_modified', 'review_dispositions'].includes(key),
-    ),
+    Object.entries(metadata).filter(([key]) => !TICKET_BOOKKEEPING_KEYS.has(key)),
   );
   if (reviewKind !== undefined && Array.isArray(metadata.review_dispositions)) {
     const matching = metadata.review_dispositions.filter(
@@ -165,12 +243,19 @@ export function semanticTicketIdentity(content: string, reviewKind?: string): st
     );
     if (matching.length > 0) retained.review_dispositions = matching;
   }
-  const nodes = parseMarkdown(body);
+  const nodes = withoutJournal(parseMarkdown(withoutPhaseStamps(`${body}\n`)));
   return identity({ version: 1, metadata: retained, body: normalizeNodes(nodes) });
 }
 
 function headingText(node: MarkdownNode): string {
   return node.value ?? node.children?.map(child => headingText(child)).join('') ?? '';
+}
+
+/** A heading's or paragraph's text after whitespace normalization. */
+function normalizedText(node: MarkdownNode): string {
+  return normalizeChildren(node)
+    .map(child => headingText(child))
+    .join('');
 }
 
 function requiredSection(
@@ -181,8 +266,7 @@ function requiredSection(
 ): readonly MarkdownNode[] {
   const matches = nodes.flatMap((node, index) => {
     if (node.type !== 'heading' || node.depth !== depth) return [];
-    const children = normalizeChildren(node);
-    const text = children.map(child => headingText(child)).join('');
+    const text = normalizedText(node);
     const label = identifier ? text.split(/\s+/u, 1)[0] : text;
     return label === key ? [index] : [];
   });
@@ -247,7 +331,11 @@ function capturedParent(
   return { ticket, parentTicket, parent, relationship };
 }
 
-function referencedDefinitions(nodes: readonly MarkdownNode[], retained: readonly MarkdownNode[]) {
+function referencedDefinitions(
+  nodes: readonly MarkdownNode[],
+  retained: readonly MarkdownNode[],
+  requireUnique = true,
+) {
   const references = new Set<string>();
   const visit = (node: MarkdownNode): void => {
     if (
@@ -265,6 +353,12 @@ function referencedDefinitions(nodes: readonly MarkdownNode[], retained: readonl
       typeof node.identifier === 'string' &&
       references.has(node.identifier),
   );
+  // Tickets follow Markdown: undefined brackets are literal; the first definition wins.
+  if (!requireUnique)
+    return definitions.filter(
+      (node, index) =>
+        definitions.findIndex(first => first.identifier === node.identifier) === index,
+    );
   if (
     [...references].some(
       reference => definitions.filter(node => node.identifier === reference).length !== 1,
@@ -341,9 +435,7 @@ export function validatePlanningProductFrame(content: string): void {
   const counts = new Map<string, number>();
   const visit = (node: MarkdownNode, parent?: MarkdownNode): void => {
     if (node.type === 'paragraph') {
-      const text = normalizeChildren(node)
-        .map(child => headingText(child))
-        .join('');
+      const text = normalizedText(node);
       const colon = text.indexOf(':');
       const label = text.slice(0, colon);
       if (productFrameFields.includes(label)) {
@@ -425,6 +517,49 @@ export function planningEvidenceReferences(content: string): string[] {
     for (const child of section) visit(child);
   }
   return references;
+}
+
+function parsePlanEvidenceRecord(node: MarkdownNode | undefined): PlanEvidenceRecordV1 {
+  if (node?.type !== 'code' || node.lang !== 'json')
+    throw new ReviewPacketError(
+      'PlanEvidenceRecordV1 requires an immediately following JSON block.',
+    );
+  let candidate: unknown;
+  try {
+    candidate = JSON.parse(node.value ?? '') as unknown;
+  } catch {
+    throw new ReviewPacketError('PlanEvidenceRecordV1 contains invalid JSON.');
+  }
+  if (!isPlanEvidenceRecord(candidate)) {
+    const record =
+      candidate !== null && typeof candidate === 'object'
+        ? (candidate as Record<string, unknown>)
+        : {};
+    const missing = EVIDENCE_RECORD_FIELDS.filter(
+      field => typeof record[field] !== 'string' || record[field].trim() === '',
+    );
+    throw new ReviewPacketError(
+      `PlanEvidenceRecordV1 is invalid; ${
+        missing.length > 0
+          ? `missing nonblank fields: ${missing.join(', ')}`
+          : 'requires schema_version 1 and exactly the declared evidence fields'
+      }.`,
+    );
+  }
+  return candidate;
+}
+
+export function planningEvidenceRecords(content: string): PlanEvidenceRecordV1[] {
+  const nodes = parseMarkdown(content);
+  const records: PlanEvidenceRecordV1[] = [];
+  let inDecisions = false;
+  for (const [index, node] of nodes.entries()) {
+    if (node.type !== 'heading') continue;
+    if ((node.depth ?? 0) <= 2) inDecisions = node.depth === 2 && headingText(node) === 'Decisions';
+    if (!inDecisions || headingText(node) !== 'PlanEvidenceRecordV1') continue;
+    records.push(parsePlanEvidenceRecord(nodes[index + 1]));
+  }
+  return records;
 }
 
 function gherkinIdentity(value: unknown): unknown {
@@ -530,17 +665,19 @@ function planningPersonaIdentity(packet: ReviewPacket, content: string): string 
   return identity({ version: 1, selected });
 }
 
-function planningSurfaceIdentity(packet: ReviewPacket, content: string): string {
+function planningSurfaceIdentity(packet: ReviewPacket, content: string, path: string): string {
   const spec = planningRoleContent(packet, 'rules');
   const feature = planningRoleContent(packet, 'scenarios');
-  const references = new Set([
-    ...parseAffectedSurfaceReferences(spec)
-      .filter(surface => !surface.skipped)
-      .map(surface => surface.slug),
-    ...parseFeatureScenarios(feature).flatMap(scenario =>
-      scenario.tags.flatMap(tag => (tag.startsWith('@surface.') ? [tag.slice(9)] : [])),
-    ),
-  ]);
+  const references = new Map<string, string>();
+  for (const surface of parseAffectedSurfaceReferences(spec)) {
+    if (!surface.skipped) references.set(surface.slug, surface.name);
+  }
+  for (const { tags } of parseFeatureScenarios(feature)) {
+    for (const tag of tags) {
+      if (tag.startsWith('@surface.') && !references.has(tag.slice(9)))
+        references.set(tag.slice(9), tag);
+    }
+  }
   if (references.size === 0) return artifactIdentity(content);
   const nodes = parseMarkdown(content);
   const headings = nodes.flatMap((node, index) =>
@@ -548,15 +685,26 @@ function planningSurfaceIdentity(packet: ReviewPacket, content: string): string 
       ? [{ index, slug: surfaceSlug(headingText(node)) }]
       : [],
   );
+  const matched = new Set<string>();
   const selected = headings.flatMap((heading, index) => {
-    if (!references.has(heading.slug)) return [];
+    const name = references.get(heading.slug);
+    if (name === undefined) return [];
+    if (matched.has(heading.slug))
+      throw new PlanningContextError('surfaces', path, {
+        message: `Ambiguous surface "${name}" matches multiple headings in ${path}. Give each surface a unique name.`,
+      });
+    matched.add(heading.slug);
     const end = headings[index + 1]?.index ?? nodes.length;
     return [
       { slug: heading.slug, content: identity(normalizeNodes(nodes.slice(heading.index, end))) },
     ];
   });
-  if (selected.length !== references.size)
-    throw new Error('Scenario references missing or ambiguous surface inventory entries.');
+  for (const [slug, name] of references) {
+    if (!matched.has(slug))
+      throw new PlanningContextError('surfaces', path, {
+        message: `Unknown surface "${name}". Use a heading from ${path} or add the missing surface there.`,
+      });
+  }
   return identity({ version: 1, selected });
 }
 
@@ -566,13 +714,13 @@ function sha256(content: string): string {
 
 function semanticRoleIdentity(
   packet: ReviewPacket,
-  role: PlanningReviewIdentity['dependencies'][number]['role'],
+  { role, path }: PlanningContextDependency,
   content: string,
 ): string {
   if (role === 'ticket') return semanticTicketIdentity(content);
   if (role === 'scenarios') return identity(gherkinIdentity(parseFeature(content)));
   if (role === 'personas') return planningPersonaIdentity(packet, content);
-  if (role === 'surfaces') return planningSurfaceIdentity(packet, content);
+  if (role === 'surfaces') return planningSurfaceIdentity(packet, content, path);
   if (role === 'accepted-upstream-plan') {
     if (packet.upstream_plan_contract === undefined) {
       throw new ReviewPacketError('Execution review requires its canonical upstream contract.');
@@ -610,7 +758,7 @@ export function createPlanningReviewIdentity(
     if (file === undefined) throw new PlanningContextError(dependency.role, dependency.path);
     try {
       const semantic =
-        selected?.get(file.path) || semanticRoleIdentity(packet, dependency.role, file.content);
+        selected?.get(file.path) || semanticRoleIdentity(packet, dependency, file.content);
       return { ...dependency, semantic_digest: sha256(semantic) };
     } catch (error) {
       if (error instanceof PlanningContextError) throw error;

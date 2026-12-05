@@ -11,11 +11,12 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
+import { inspect } from 'node:util';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { EXECUTION_PLAN_CONFORMANCE_CASES } from '../../src/review/execution-plan-conformance.js';
 import { VERSION } from '../../src/version.js';
+import { EXECUTION_PLAN_SAMPLES } from '../fixtures/execution-plan-samples.js';
 import { realBunExecutable } from '../helpers.js';
 import { writePlanningInventories } from '../planning-fixtures.js';
 import { PLANNING_ROLE_PRODUCT } from '../planning-role-fixtures.js';
@@ -27,6 +28,10 @@ import {
 
 const packageRoot = nodePath.resolve(import.meta.dirname, '../..');
 const roots: string[] = [];
+
+function isNonzeroExit(status: number | null): boolean {
+  return typeof status === 'number' && status !== 0;
+}
 
 function generatedSourceSnapshot() {
   return ['review', 'planning'].flatMap(directory => {
@@ -64,7 +69,7 @@ process.stdin.on('end', () => {
   const packet = JSON.parse(input.slice(input.lastIndexOf('\n{"schema_version":1') + 1));
   require('node:fs').appendFileSync(${JSON.stringify(calls)}, 'review' + String.fromCharCode(10));
   const result = {
-    schema_version: 1, dispatch_id: packet.dispatch_id, reviewer_agent: agent,
+    schema_version: 1, dispatch_id: packet.dispatch_id, evidence_records: { schema_version: 1, records: [] }, reviewer_agent: agent,
     verdict: 'approve', summary: 'Native copy fixture approval.', findings: [],
     ...(packet.kind === 'plan-execution' ? {
       planning_destination: 'plan-execution',
@@ -115,7 +120,7 @@ function writePhaseTicket(ticket: string, phase: NativePlanningPhase): void {
     '# Implementation Plan\n\nPreserve the accepted scope and implement its reviewed approach.\n',
   );
   if (phase !== 'plan-execution') return;
-  const executionCase = EXECUTION_PLAN_CONFORMANCE_CASES.find(
+  const executionCase = EXECUTION_PLAN_SAMPLES.find(
     candidate => candidate.id === 'one-coherent-change',
   );
   if (executionCase === undefined) throw new Error('Missing canonical Execution Plan fixture');
@@ -169,7 +174,9 @@ describe('Complete native planning author-copy dispatch', () => {
           },
         },
       );
-      expect(generation.status, `${generation.stdout}\n${generation.stderr}`).toBe(0);
+      expect(generation.status, inspect(generation, { depth: 2, maxStringLength: Infinity })).toBe(
+        0,
+      );
       expect(
         generatedSourceSnapshot(),
         'native generation must not rewrite source contracts',
@@ -221,15 +228,15 @@ describe('Complete native planning author-copy dispatch', () => {
           },
         );
       const canonical = run();
-      expect(canonical.status, `${canonical.stdout}\n${canonical.stderr}`).toBe(0);
+      expect(canonical.status, inspect(canonical, { depth: 2, maxStringLength: Infinity })).toBe(0);
       expect(JSON.parse(canonical.stdout)).toMatchObject({
         data: {
           status: 'approved',
           review_kind: kind,
           author_agent: author,
           actual_reviewer: reviewerAgent,
-          // These reviewer fakes provide no confirmed model provenance.
-          independence: 'reduced',
+          // A different agent reviewed, so the review is independent.
+          independence: 'cross-agent',
         },
       });
       expect(readFileSync(reviewer.calls, 'utf8')).toBe('review\n');
@@ -249,7 +256,10 @@ describe('Complete native planning author-copy dispatch', () => {
         `<!-- Native copy drift outside the rubric -->\n${original.toString('utf8')}`,
       );
       const edited = run();
-      expect(edited.status, `${edited.stdout}\n${edited.stderr}`).not.toBe(0);
+      expect(
+        isNonzeroExit(edited.status),
+        inspect(edited, { depth: 2, maxStringLength: Infinity }),
+      ).toBe(true);
       expect(JSON.parse(edited.stdout)).toMatchObject({
         data: { status: 'blocked' },
         findings: expect.arrayContaining([
@@ -265,7 +275,10 @@ describe('Complete native planning author-copy dispatch', () => {
       ).toBe('review\n');
       rmSync(asset);
       const missing = run();
-      expect(missing.status, `${missing.stdout}\n${missing.stderr}`).not.toBe(0);
+      expect(
+        isNonzeroExit(missing.status),
+        inspect(missing, { depth: 2, maxStringLength: Infinity }),
+      ).toBe(true);
       expect(JSON.parse(missing.stdout).data.status).toBe('blocked');
       expect(JSON.parse(missing.stdout).findings).toContainEqual(
         expect.objectContaining({
@@ -276,7 +289,7 @@ describe('Complete native planning author-copy dispatch', () => {
       expect(readFileSync(reviewer.calls, 'utf8')).toBe('review\n');
       writeFileSync(asset, original);
       const restored = run();
-      expect(restored.status, `${restored.stdout}\n${restored.stderr}`).toBe(0);
+      expect(restored.status, inspect(restored, { depth: 2, maxStringLength: Infinity })).toBe(0);
       expect(JSON.parse(restored.stdout).data.status).toBe('approved');
       expect(readFileSync(reviewer.calls, 'utf8')).toBe('review\nreview\n');
     },

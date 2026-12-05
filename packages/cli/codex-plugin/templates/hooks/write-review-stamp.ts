@@ -35,23 +35,27 @@ import {
   readFreshCursorReviewStampIdentity,
 } from './lib/cursor-run-identity.ts';
 import { readSessionState } from './lib/quality-state.ts';
-import { formatReviewStamp, hashArtifact, reviewScope } from './lib/review-ledger.ts';
+import {
+  formatReviewStamp,
+  hashArtifact,
+  parseReviewStamps,
+  reviewGateAppliesToPhase,
+  reviewScope,
+} from './lib/review-ledger.ts';
 import { readReviewReceipt } from './lib/read-receipt.ts';
 import {
   claimsCoordinatorVerdict,
   receiptGateVerdict,
   type StampClaim,
 } from './lib/review-receipt.ts';
-import { reviewClaimContext } from './lib/verify-stamp-claims.ts';
-import { resolveNamespaceRoot, resolveWorkingProjectDirectory } from './lib/namespace-root.ts';
+import { reviewClaimContext, specialistClearedBeforeGeneral } from './lib/verify-stamp-claims.ts';
+import { resolveNamespaceRoot } from './lib/namespace-root.ts';
+import { resolveProjectDirectory } from './lib/project-directory.ts';
 import { resolveRunIdentity, type RunIdentity } from './lib/run-identity.ts';
 
 // A worktree session keeps CLAUDE_PROJECT_DIR at the launch checkout; the ticket
 // being stamped lives in the worktree the helper runs from (#5361).
-const projectDirectory = resolveWorkingProjectDirectory(
-  process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
-  process.cwd(),
-);
+const projectDirectory = resolveProjectDirectory({ cwd: process.cwd() });
 const ticketsDirectory = nodePath.join(resolveNamespaceRoot(projectDirectory), 'tickets');
 
 function fail(message: string): never {
@@ -359,6 +363,8 @@ function resolveScope(ticketFolder: string): {
   };
 }
 
+const logDirectory = nodePath.join(resolveNamespaceRoot(projectDirectory));
+const logFile = nodePath.join(logDirectory, 'skill-invocations.log');
 const { scope, label, claim } = resolveScope(resolveTicketFolder());
 
 if (reviewId !== undefined) {
@@ -369,13 +375,28 @@ if (reviewId !== undefined) {
     );
   const receiptVerdict = receiptGateVerdict(claim, receipt);
   if (!receiptVerdict.ok) fail(receiptVerdict.reason);
+  if (claim.phase === 'define-behavior' && !claim.skip) {
+    const ticket = getTicketInfo(projectDirectory, claim.ticketFolder);
+    const configPath = nodePath.join(projectDirectory, '.safeword', 'config.json');
+    const config = existsSync(configPath) ? readFileSync(configPath, 'utf8') : undefined;
+    if (
+      ticket.type === 'feature' &&
+      ticket.phase === 'scenario-gate' &&
+      reviewGateAppliesToPhase(config, 'scenario-gate') &&
+      reviewGateAppliesToPhase(config, 'define-behavior')
+    ) {
+      const stamps = existsSync(logFile) ? parseReviewStamps(readFileSync(logFile, 'utf8')) : [];
+      if (!specialistClearedBeforeGeneral(stamps, projectDirectory, claim.ticketFolder, receipt))
+        fail(
+          'Scenario review must clear before general review of the same saved scenarios and ledger.',
+        );
+    }
+  }
 } else {
   const receiptVerdict = receiptGateVerdict(claim);
   if (!receiptVerdict.ok) fail(receiptVerdict.reason);
 }
 
-const logDirectory = nodePath.join(resolveNamespaceRoot(projectDirectory));
-const logFile = nodePath.join(logDirectory, 'skill-invocations.log');
 mkdirSync(logDirectory, { recursive: true });
 appendFileSync(
   logFile,

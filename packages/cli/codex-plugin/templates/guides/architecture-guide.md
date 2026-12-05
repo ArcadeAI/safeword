@@ -7,6 +7,15 @@ behavior-shaping choice and consequence there. Give a significant choice a
 resolvable link to the configured durable architecture record; a routine,
 reversible feature-local choice stays in the plan.
 
+## Make a significant implementation decision
+
+Use the following sequence for a significant implementation decision.
+
+1. **Frame** the problem and its hard constraints: prior tickets, the data model, non-negotiable framework idioms. Don't read the soft conventions yet.
+2. **Design the ideal.** Run `/figure-it-out` to weigh 2-3 options on correctness, simplicity, and no-bloat, and pick the best architecture _as if the codebase didn't exist_. Computing this first gives the next step a yardstick.
+3. **Survey the existing patterns** in the area you're about to touch — now, not before. Surveying earlier anchors the design to the status quo and quietly shrinks it to match.
+4. **Reconcile.** Conform to the existing pattern by default — deviate only when the ideal is a real improvement, not taste. When your ideal diverges from what exists, record the call: to deviate, name a concrete defect of the existing pattern the ideal fixes, the call-site count you're splitting, a one-line pre-mortem ("assume this was wrong — what broke?"), and the follow-up ticket to uplevel the rest. Reversible and local → a few lines in the ticket; irreversible or cross-cutting (data model, public API) → promote to an ADR.
+
 ## Read state and decisions separately
 
 `<namespace-root>/architecture.generated.md` describes what the codebase is
@@ -38,6 +47,33 @@ is yes, record the choice, rejected credible alternative, rationale, tradeoff,
 affected consumers, and reversal condition in the plan. Record the lasting
 shared constraint in the configured durable record, and resolve its link before
 requesting plan review. Do not maintain two competing versions of the rule.
+
+## When to split a decision into its own record
+
+Give a lasting choice its own architecture decision record (ADR) when a
+maintainer might cite, reverse, or replace it independently. Keep the rationale
+and tradeoffs for that choice together. Update the overview when a system
+relationship changes or readers need a new entry point. When moving detail,
+preserve headings that existing links use.
+
+## Cite a record in a ticket-owned plan
+
+In an implementation or execution plan, put the link under a Markdown heading
+named `Architecture applicability`. An inline label does not open that section.
+For example, a plan in `.project/tickets/ABC123-change/` can cite an existing
+record in `.project/architecture/` like this:
+
+```markdown
+## Architecture applicability
+
+Follow the [retention decision](../../architecture/retention.md).
+```
+
+Use a relative link to a Markdown (`.md`) file. A cited file that is missing
+or resolves outside the project blocks the review. With a configured overview file, a citation elsewhere
+in the plan also qualifies if the overview links directly to that same record.
+With a configured directory, review already includes its top-level `.md` files
+except `README.md`; use the heading to cite an additional nested record.
 
 ## Compare the ideal with the existing system
 

@@ -81,7 +81,7 @@ function claim(project: Fixture, ids: readonly string[]): void {
   // Ledger position owns precedence; these timestamps intentionally disagree.
   const stamps = ids.map(
     (id, index) =>
-      `2026-10-${index === 0 ? '22' : '21'}T00:00:00.000Z fixture review:ABC123-feature:phase@plan-execution author:codex reviewer:claude independence:reduced review-id:${id}`,
+      `2026-10-${index === 0 ? '22' : '21'}T00:00:00.000Z fixture review:ABC123-feature:phase@plan-execution author:codex reviewer:claude independence:cross-agent review-id:${id}`,
   );
   writeFileSync(project.ledgerPath, `${project.upstream}${stamps.join('\n')}\n`);
 }

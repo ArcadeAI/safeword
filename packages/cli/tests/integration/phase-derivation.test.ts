@@ -262,7 +262,7 @@ describe('Phase Derivation (#124)', () => {
       const output = runPromptHook(projectDirectory);
 
       const readinessIndex = output.indexOf('Feature ticket is not ready for define-behavior');
-      const scenarioIndex = output.indexOf('Present scenarios to user for review');
+      const scenarioIndex = output.indexOf('Save the draft and ledger for independent review');
       expect(readinessIndex).toBeGreaterThan(-1);
       expect(scenarioIndex).toBeGreaterThan(-1);
       expect(readinessIndex).toBeLessThan(scenarioIndex);
@@ -305,7 +305,7 @@ describe('Phase Derivation (#124)', () => {
 
       const output = runPromptHook(projectDirectory);
 
-      expect(output).toContain('Present scenarios to user for review');
+      expect(output).toContain('Save the draft and ledger for independent review');
       expect(output).not.toContain('Feature ticket is not ready for define-behavior');
     });
   });
@@ -573,7 +573,7 @@ describe('Phase Derivation (#124)', () => {
       expect(output).toContain('impl-plan.md');
     });
 
-    it('1.4: scenario-gate reminder routes to plan-implementation, not proof planning (TXRHMD)', () => {
+    it('1.4: scenario-gate reminder requests human acceptance after the independent stamp', () => {
       createTicket(projectDirectory, '099', 'test-ticket', { phase: 'scenario-gate' });
       writeState(projectDirectory, baseState({ activeTicket: '099' }));
 
@@ -582,7 +582,7 @@ describe('Phase Derivation (#124)', () => {
       expect(output).toContain('scenario-gate');
       expect(output).toContain('Run review-spec as an independent review');
       expect(output).not.toContain('proof plan');
-      expect(output).toContain('plan-implementation');
+      expect(output).toContain('After specialist approval, run the configured general review');
     });
 
     it('1.2: done phase shows simplified reminder', () => {

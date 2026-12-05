@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import {
   chmodSync,
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -17,15 +17,11 @@ import nodePath from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ReviewPacket, UnverifiedReviewerOutput } from '../../src/review/contract.js';
-import {
-  EXECUTION_PLAN_CONFORMANCE_CASES,
-  executionPlanConformanceDigests,
-} from '../../src/review/execution-plan-conformance.js';
 import { EXECUTION_PLAN_REVIEW_RUBRIC } from '../../src/review/execution-plan-rubric.generated.js';
 import { extractExecutionPlanReviewRubric } from '../../src/review/execution-plan-rubric.js';
 import { assemblePlanContract } from '../../src/review/packet.js';
-import { reviewPromptContract } from '../../src/review/review-rubric.js';
 import { reconcilePlanContract } from '../../src/review/runtime.js';
+import { EXECUTION_PLAN_SAMPLES } from '../fixtures/execution-plan-samples.js';
 import {
   cleanupTrustedReviewerDirectories,
   createTrustedReviewerDirectory,
@@ -42,6 +38,7 @@ const temporaryDirectories: string[] = [];
 const approved: UnverifiedReviewerOutput = {
   schema_version: 1,
   dispatch_id: 'dispatch-1',
+  evidence_records: { schema_version: 1, records: [] },
   reviewer_agent: 'claude',
   verdict: 'approve',
   planning_destination: 'plan-execution',
@@ -129,29 +126,6 @@ function patchInstalledDeliveryTaxonomy(distribution: string): void {
   writeFileSync(module, patched);
 }
 
-function retainInstalledRouteAdmission(distribution: string, rubric: string): void {
-  const currentDigest = executionPlanConformanceDigests().contract_sha256;
-  const contract = reviewPromptContract('plan-execution').replace(
-    EXECUTION_PLAN_REVIEW_RUBRIC,
-    () => rubric,
-  );
-  const fixtureDigest = createHash('sha256').update(contract).digest('hex');
-  let replacements = 0;
-  const entries = readdirSync(nodePath.join(distribution, 'dist'));
-  for (const entry of entries) {
-    if (!entry.endsWith('.js')) continue;
-    const path = nodePath.join(distribution, 'dist', entry);
-    const source = readFileSync(path, 'utf8');
-    if (!source.includes(currentDigest)) continue;
-    writeFileSync(
-      path,
-      source.replaceAll(currentDigest, () => fixtureDigest),
-    );
-    replacements += 1;
-  }
-  if (replacements !== 1) throw new Error('Installed reviewer admission identity was not unique');
-}
-
 function installApprovingReviewer(): string {
   const root = createTrustedReviewerDirectory('safeword-contract-identity-');
   const executable = nodePath.join(root, 'claude');
@@ -165,12 +139,13 @@ let input = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', chunk => { input += chunk; });
 process.stdin.on('end', () => {
+  require('node:fs').appendFileSync(process.env.SAFEWORD_REVIEW_LOG, 'dispatch\n');
   const start = input.lastIndexOf('\n{"schema_version":1');
   const packet = JSON.parse(input.slice(start + 1));
   const output = {
     schema_version: 1,
     dispatch_id: packet.dispatch_id,
-    reviewer_agent: 'claude',
+    evidence_records: { schema_version: 1, records: [] }, reviewer_agent: 'claude',
     verdict: 'approve',
     planning_destination: 'plan-execution',
     summary: 'approved',
@@ -238,20 +213,17 @@ function runInstalledReview(state: InstalledContractState) {
     }
     case 'missing-reviewer': {
       patchInstalledReviewerRubric(distribution, '');
-      retainInstalledRouteAdmission(distribution, '');
       break;
     }
     case 'stale-reviewer': {
       const stale = `${canonicalRubric}\nStale reviewer-only text.`;
       patchInstalledReviewerRubric(distribution, stale);
-      retainInstalledRouteAdmission(distribution, stale);
 
       break;
     }
     case 'stale-slicing-contract': {
       const stale = withDriftedSlicingContract(canonicalRubric);
       patchInstalledReviewerRubric(distribution, stale);
-      retainInstalledRouteAdmission(distribution, stale);
       break;
     }
     case 'incomplete-pair': {
@@ -261,7 +233,6 @@ function runInstalledReview(state: InstalledContractState) {
         canonicalReference.replace(canonicalRubric, () => incomplete),
       );
       patchInstalledReviewerRubric(distribution, incomplete);
-      retainInstalledRouteAdmission(distribution, incomplete);
 
       break;
     }
@@ -274,17 +245,16 @@ function runInstalledReview(state: InstalledContractState) {
   const project = temporaryDirectory('safeword-contract-project-');
   const ticket = nodePath.join(project, '.project/tickets/T1-feature');
   mkdirSync(ticket, { recursive: true });
-  const testCase = EXECUTION_PLAN_CONFORMANCE_CASES.find(
-    candidate => candidate.id === 'one-coherent-change',
-  );
+  const testCase = EXECUTION_PLAN_SAMPLES.find(candidate => candidate.id === 'one-coherent-change');
   if (testCase === undefined) throw new Error('Missing canonical Execution Plan fixture');
   writeFileSync(nodePath.join(ticket, 'ticket.md'), '---\nid: T1\ntype: feature\n---\n');
   writeFileSync(nodePath.join(ticket, 'execution-plan.md'), testCase.execution_plan);
   writeFileSync(nodePath.join(ticket, 'impl-plan.md'), testCase.implementation_plan);
   writeFileSync(nodePath.join(ticket, 'behavior.feature'), testCase.scenario);
   const reviewer = installApprovingReviewer();
+  const dispatchLog = nodePath.join(project, 'reviewer-dispatch.log');
 
-  return spawnSync(
+  const result = spawnSync(
     process.execPath,
     [
       nodePath.join(distribution, 'dist/cli.js'),
@@ -310,12 +280,44 @@ function runInstalledReview(state: InstalledContractState) {
         PATH: `${reviewer}:/usr/bin:/bin`,
         SAFEWORD_AGENT_RUNTIME: 'codex',
         SAFEWORD_NO_UPDATE_CHECK: '1',
+        SAFEWORD_REVIEW_LOG: dispatchLog,
       },
     },
   );
+  return { ...result, reviewerDispatched: existsSync(dispatchLog) };
 }
 
 describe('Execution Plan review-contract identity', () => {
+  it.each(['stale-reviewer', 'stale-slicing-contract'] as const)(
+    'names the phase and repair action for %s',
+    state => {
+      const result = runInstalledReview(state);
+      const output = JSON.parse(result.stdout) as {
+        errors?: { message: string }[];
+        findings?: { message: string }[];
+      };
+
+      expect(result.status).not.toBe(0);
+      expect(
+        [...(output.errors ?? []), ...(output.findings ?? [])].some(
+          entry =>
+            entry.message.includes('plan-execution') &&
+            entry.message.includes('Reinstall or reconcile'),
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it.each(['stale-reviewer', 'stale-slicing-contract'] as const)(
+    'refuses %s before dispatching its plan to a reviewer',
+    state => {
+      const result = runInstalledReview(state);
+
+      expect(result.status).not.toBe(0);
+      expect(result.reviewerDispatched).toBe(false);
+    },
+  );
+
   it.each([
     ['authoring', undefined, EXECUTION_PLAN_REVIEW_RUBRIC, 'authoring contract copy'],
     ['reviewer', canonicalRubric, undefined, 'generated reviewer contract copy'],
@@ -404,6 +406,7 @@ describe('Execution Plan review-contract identity', () => {
     const result = runInstalledReview('canonical');
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+    expect(result.reviewerDispatched).toBe(true);
     expect(JSON.parse(result.stdout)).toMatchObject({
       state: 'healthy',
       data: { status: 'approved', review_kind: 'plan-execution' },
