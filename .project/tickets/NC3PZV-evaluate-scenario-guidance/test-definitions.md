@@ -62,4 +62,4 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ## Feature-level cross-scenario refactor
 
-- [ ] cross-scenario
+- [x] cross-scenario 85ba00123
