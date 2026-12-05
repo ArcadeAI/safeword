@@ -28,7 +28,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED e76741308
 - [x] GREEN 29e1d32bf
-- [ ] REFACTOR
+- [x] REFACTOR skip: inventory reconciliation owns its distinct missing and pending states
 
 ### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
 
