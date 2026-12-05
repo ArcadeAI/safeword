@@ -143,11 +143,7 @@ def ledger_outcomes():
     return result
 
 
-def report():
-    attempts = shift_attempts()
-    borrower = borrower_results()
-    ledgers = ledger_outcomes()
-    inventory, proof = inventory_report(), conditional_proof()
+def held_signoff():
     confirmation = json.loads(
         (
             TICKETS
@@ -161,6 +157,15 @@ def report():
             for k in ("authored_approval_messages", "presented_approvals", "accepted_approvals")
         }
     )
+    return offer
+
+
+def report():
+    attempts = shift_attempts()
+    borrower = borrower_results()
+    ledgers = ledger_outcomes()
+    inventory, proof = inventory_report(), conditional_proof()
+    offer = held_signoff()
     transfer = transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
     decision = placement_decision(transfer)
     lines = [

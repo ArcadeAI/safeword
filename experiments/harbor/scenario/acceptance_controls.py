@@ -4,7 +4,7 @@ import json
 import re
 import sys
 
-from scenario.archived_passages import borrower_results, report
+from scenario.archived_passages import borrower_results, held_signoff
 from scenario.passage_decisions import edit_report, reconcile
 from scenario.passage_evidence import handoff, move_report, reader_report
 from scenario.test_guidance_decisions import comparison
@@ -75,7 +75,7 @@ def exchanges():
     ]
     approvals = [review(kind, "approved", "corrected") for kind in ("specialist", "general")]
     return {
-        "shift": report()["held_signoff"],
+        "shift": held_signoff(),
         "repaired": handoff(
             [review("specialist", "changes_requested", "first"), *approvals, *actions]
         ),

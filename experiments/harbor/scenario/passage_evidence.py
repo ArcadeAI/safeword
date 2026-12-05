@@ -7,7 +7,7 @@ import sys
 from itertools import product
 from pathlib import Path
 
-from scenario.archived_passages import BEGIN, END, HERE, report
+from scenario.archived_passages import BEGIN, END, HERE, held_signoff, report
 from scenario.passage_decisions import edit_report, reconcile
 
 HOSTS = ("claude", "codex")
@@ -29,9 +29,16 @@ def delivery(events, stage):
 def observations(cell):
     events = cell["events"]
     review = [e for e in events if e["stage"] == "review"]
-    dispatched = any(
-        e["kind"] == "specialist-dispatch" and e.get("revision") == cell["revision"] for e in review
+    first_dispatch = next(
+        (
+            i
+            for i, e in enumerate(review)
+            if e["kind"] == "specialist-dispatch" and e.get("revision") == cell["revision"]
+        ),
+        None,
     )
+    dispatched = first_dispatch is not None
+    read_before_dispatch = dispatched and delivery(review[:first_dispatch], "review") == "observed"
     ended = any(e["kind"] == "end" and e.get("complete") is True for e in review)
     grade = cell.get("grade")
     counts = None
@@ -55,6 +62,7 @@ def observations(cell):
     return {
         "draft_read": delivery(events, "draft"),
         "destination_read": delivery(events, "review"),
+        "read_before_dispatch": read_before_dispatch,
         "dispatch": True if dispatched else False if ended else None,
         "quality": counts,
         "draft_history": history,
@@ -85,6 +93,8 @@ def compare_pair(pair, views):
         return "failed dispatch"
     if after["dispatch"] is None:
         return "review dispatch receipt missing"
+    if not after["read_before_dispatch"]:
+        return "specialist dispatched before the review passage arrived"
     if before["quality"] is None or after["quality"] is None:
         return "matching grade missing"
     return None
@@ -191,19 +201,34 @@ def assess_guide_edit(packet, location):
         return None
     removed = not any(placements)
     ref = packet["comparison_ref"]
-    if ref != "controls/gate-procedure-split.tar.gz":
+    if (
+        not isinstance(ref, str)
+        or not re.fullmatch(r"controls/[a-z0-9][a-z0-9-]*\.tar\.gz", ref)
+        or not (HERE / ref).is_file()
+    ):
         raise ValueError
+    if removed:
+        edit, followup = (
+            "cut",
+            "compare full removal on both hosts on the original and a relevant unseen feature",
+        )
+    elif placements[0] != placements[1]:
+        edit, followup = (
+            "unmatched host placement",
+            "verify the same candidate placement on both hosts",
+        )
+    else:
+        edit, followup = (
+            "other placement",
+            "compare the proposed placement on both hosts and features",
+        )
     return {
         "decision": "test again",
-        "edit": "cut" if removed else "unmatched host placement",
+        "edit": edit,
         "location": location,
         "delivered": dict.fromkeys(HOSTS, location),
         "comparison_ref": ref,
-        "followup": (
-            "compare full removal on both hosts on the original and a relevant unseen feature"
-            if removed
-            else "verify the same candidate placement on both hosts"
-        ),
+        "followup": followup,
     }
 
 
@@ -333,7 +358,7 @@ def main():
         elif args.handoff_control:
             trials = json.load(sys.stdin)
             result = {identifier(k): handoff(events) for k, events in trials.items()}
-            result["held_signoff"] = report()["held_signoff"]
+            result["held_signoff"] = held_signoff()
         elif args.move_control:
             result = move_report(json.loads(args.move_control.read_text()))
         else:

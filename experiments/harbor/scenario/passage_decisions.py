@@ -129,6 +129,9 @@ def reconcile(packet):
             else:
                 computed = edit_report(comparison)
                 if computed["decision"] == entry["decision"]:
+                    if computed["decision"] in ("test again", "keep pending owner decision"):
+                        reasons = computed["reasons"] or [item["needed"]]
+                        outstanding.extend(f"{key}: {reason}" for reason in reasons)
                     delivered[key] = computed["delivered"]
                     continue
                 need = ", ".join(computed["reasons"]) or "match the proposed edit and evidence"

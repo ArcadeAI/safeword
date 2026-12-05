@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import tarfile
+from datetime import datetime
 from itertools import product
 
 HOSTS = ("claude", "codex")
@@ -206,6 +207,14 @@ def verify_fixture(cells, read):
             if stage_start and any(r["time_ns"] >= stage_start for r in timed)
             else "unknown"
         )
+        row["review_read_before_dispatch"] = False
+        if specialists and stage_start:
+            dispatch_ns = int(
+                datetime.fromisoformat(specialists[0]["started_at"]).timestamp() * 1e9
+            )
+            row["review_read_before_dispatch"] = any(
+                stage_start <= r["time_ns"] <= dispatch_ns for r in timed
+            )
     return result
 
 
@@ -275,6 +284,8 @@ def placement_decision(results):
             inline, moved = (study["attempts"][f"{arm}-{host}"] for arm in PLACEMENTS)
             if moved["review_phase_read"] != "observed":
                 gaps.append(f"{fixture}/{host}: no review-time passage receipt")
+            elif not moved["review_read_before_dispatch"]:
+                gaps.append(f"{fixture}/{host}: review passage not confirmed before dispatch")
             for row in (inline, moved):
                 if not row["first_specialist_matches_submission"]:
                     gaps.append(f"{fixture}/{host}: missing specialist submission identity")
