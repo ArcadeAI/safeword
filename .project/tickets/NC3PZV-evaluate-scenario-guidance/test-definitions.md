@@ -8,7 +8,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 512141d49
 - [x] GREEN 8549dd1d3
-- [ ] REFACTOR
+- [x] REFACTOR skip: author attribution already separates the capture and judged response
 
 ### Scenario: Attribute a specialist finding to the guidance its reviewer received
 
