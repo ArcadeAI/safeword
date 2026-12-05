@@ -6,13 +6,13 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ### Scenario: Trace the testing guide from an author's proof question to the saved decision
 
-- [ ] RED
+- [x] RED 512141d49
 - [ ] GREEN
 - [ ] REFACTOR
 
 ### Scenario: Attribute a specialist finding to the guidance its reviewer received
 
-- [ ] RED
+- [x] RED 512141d49
 - [ ] GREEN
 - [ ] REFACTOR
 

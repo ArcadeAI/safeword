@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from itertools import product
 from pathlib import Path
@@ -178,17 +179,62 @@ def assess_guide_edit(packet, location):
     }
 
 
+def identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value):
+        raise ValueError
+    return value
+
+
+def reader_report(packet):
+    if packet["reader"] != "specialist":
+        return {"outcome": "unassessed"}
+    review = identifier(packet["review"])
+    finding = packet["judgment"]
+    if finding["review"] != review:
+        raise ValueError
+    packets = [
+        capture
+        for capture in packet["captures"]
+        if capture.get("recipient") == "specialist" and capture.get("review") == review
+    ]
+    if len(packets) > 1:
+        raise ValueError
+    captured = packets[0] if packets else {}
+    if "boundary rubric" in captured.get("passages", []):
+        received, claim = "observed", "rubric delivered; individual effect unmeasured"
+    elif captured.get("complete") is True:
+        received, claim = "absent", "found the gap without the rubric"
+    else:
+        received, claim = "unknown", "specialist exposure unknown"
+    return {
+        "delivery": received,
+        "claim": claim,
+        "finding_ref": identifier(finding["finding_id"]),
+        "packet_ref": identifier(captured["id"]) if captured else None,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--move-control", type=Path, help="Evaluate replay controls only")
-    mode.add_argument("--reader-control", action="store_true", help="Evaluate a sanitized reader capture on stdin")
+    mode.add_argument(
+        "--reader-control", action="store_true", help="Evaluate a sanitized reader capture on stdin"
+    )
+    mode.add_argument(
+        "--handoff-control",
+        action="store_true",
+        help="Audit sanitized reviewer and relay events on stdin",
+    )
     mode.add_argument("--check", action="store_true", help="Verify the published scorecard")
     args = parser.parse_args()
     try:
         if args.reader_control:
-            packet = json.load(sys.stdin)
-            result = {"outcome": "unassessed", "claim": "unassessed"}
+            result = reader_report(json.load(sys.stdin))
+        elif args.handoff_control:
+            trials = json.load(sys.stdin)
+            result = {k: {} for k in trials}
+            result["held_signoff"] = report()["held_signoff"]
         elif args.move_control:
             result = move_report(json.loads(args.move_control.read_text()))
         else:
