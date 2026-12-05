@@ -265,7 +265,7 @@ def main():
     try:
         if args.edit_control:
             json.load(sys.stdin)
-            result = {"decision": "unassessed", "reasons": []}
+            result = {"decision": "unassessed", "status": "unassessed", "reasons": []}
         elif args.reader_control:
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:

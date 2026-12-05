@@ -7,7 +7,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Trace the testing guide from an author's proof question to the saved decision
 
 - [x] RED 512141d49
-- [ ] GREEN
+- [x] GREEN 8549dd1d3
 - [ ] REFACTOR
 
 ### Scenario: Attribute a specialist finding to the guidance its reviewer received
@@ -32,19 +32,19 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary
 
-- [ ] RED
+- [x] RED 8549dd1d3
 - [ ] GREEN
 - [ ] REFACTOR
 
 ### Scenario: Authorize only the change that passed on both hosts and a new feature
 
-- [ ] RED
+- [x] RED 8549dd1d3
 - [ ] GREEN
 - [ ] REFACTOR
 
 ### Scenario: Leave an individual passage open when the evidence cannot isolate its effect
 
-- [ ] RED
+- [x] RED 8549dd1d3
 - [ ] GREEN
 - [ ] REFACTOR
 
