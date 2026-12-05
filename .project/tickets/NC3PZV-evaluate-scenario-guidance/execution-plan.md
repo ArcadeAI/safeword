@@ -66,14 +66,14 @@
 
 | ID | Category | Obligation | Owner | Required proof | Disposition | Evidence class | Revision | Evidence, reason, or dependency |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| outcome-scope | outcome and scope | Reconcile both Rules through nine approved examples | contributor | behavior | open | missing | | |
-| resolved-decisions | resolved decisions | Enforce owner baseline and evidence dispositions | contributor | replay | open | missing | | |
-| pr-decomposition | dependency and pull-request decomposition | Ship evaluator and consumer together even with pending external trials | contributor | published | open | missing | | |
-| testing | testing | Positive and deliberately defective controls plus Harbor regression suite | contributor | harbor | open | missing | | |
-| data-compatibility | data and compatibility | Read archived native records and retain incomplete trial history | contributor | replay | open | missing | | |
-| monitoring | monitoring and failure signals | Expose missing or misleading evidence, costs and cutoff stage | contributor | replay | open | missing | | |
-| security-privacy | security and privacy | Consume sanitized public evidence only; do not leak grader-only data to authors | contributor | replay | open | missing | | |
-| rollout-rollback | rollout and rollback | Publish supported dispositions, preserve baseline, report pending promotions | contributor | published | open | missing | | |
-| documentation | documentation | Keep operator scorecard in sync with computed outcomes | contributor | published | open | missing | | |
-| completion-evidence | completion evidence | Retain exact revision, results and confidence limits in report | contributor | published | open | missing | | |
+| outcome-scope | outcome and scope | Reconcile both Rules through nine approved examples | contributor | behavior | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:6aee2671-8796-436f-a9ae-22083fb12e1f |
+| resolved-decisions | resolved decisions | Enforce owner baseline and evidence dispositions | contributor | replay | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:896e7855-3f86-40e2-833a-15281bbc21ee |
+| pr-decomposition | dependency and pull-request decomposition | Ship evaluator and consumer together even with pending external trials | contributor | published | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:0e02df0d-6419-4a05-8199-3ebf76a42d3c |
+| testing | testing | Positive and deliberately defective controls plus Harbor regression suite | contributor | harbor | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:282a870e-0735-419f-898f-db0b1d51b305 |
+| data-compatibility | data and compatibility | Read archived native records and retain incomplete trial history | contributor | replay | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:70625080-fef9-4ba8-95b4-85cd3df485bf |
+| monitoring | monitoring and failure signals | Expose missing or misleading evidence, costs and cutoff stage | contributor | replay | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:4797006c-8c8b-4d5d-a7f2-0a4caa8b67b7 |
+| security-privacy | security and privacy | Consume sanitized public evidence only; do not leak grader-only data to authors | contributor | replay | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:8020dc68-00fe-4483-942c-50e8eac8d876 |
+| rollout-rollback | rollout and rollback | Publish supported dispositions, preserve baseline, report pending promotions | contributor | published | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:a2d8eea5-9408-4cb9-98e6-513f6f3ae5e9 |
+| documentation | documentation | Keep operator scorecard in sync with computed outcomes | contributor | published | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:39ee21cd-7ffc-4468-84aa-e7a060fedc73 |
+| completion-evidence | completion evidence | Retain exact revision, results and confidence limits in report | contributor | published | complete | current_revision_real_boundary | a83ae99d83945dc4c339e5b69fe19d3dfd7b594c | receipt:ba22557b-14fd-4f8a-b893-eeec3a00a056 |
 | ownership-dependencies | ownership and human dependencies | Decide whether to reverse the accepted guide placement | human | | pending_human | missing | | The owner delivered the café and shift evidence. The accepted placement remains in effect pending the owner's disposition. |
