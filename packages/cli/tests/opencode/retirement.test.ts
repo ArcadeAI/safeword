@@ -102,7 +102,7 @@ it('requires every V2 case and no retired V1 executable or case', async () => {
       'v2-optional-registration',
       'commands',
       'coexistence',
-    ].map(suffix => `opencode-v2-2.4.1-${runtime}-${suffix}`),
+    ].map(suffix => `opencode-v2-${hostReleases.opencode.version}-${runtime}-${suffix}`),
   );
   expect(cases.map(row => row.id).toSorted((a, b) => a.localeCompare(b))).toEqual(
     expected.toSorted((a, b) => a.localeCompare(b)),
@@ -117,7 +117,7 @@ it('requires every V2 case and no retired V1 executable or case', async () => {
     targets
       .filter((row: { agent: string }) => row.agent === 'opencode')
       .map((row: { version: string }) => row.version),
-  ).toEqual(['2.4.1']);
+  ).toEqual([hostReleases.opencode.version]);
 });
 
 it('public conformance rejects 1.x before host launch and preserves old external files', async () => {

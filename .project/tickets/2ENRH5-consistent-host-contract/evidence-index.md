@@ -27,3 +27,22 @@ receipt. The archival original-author control exercised the old requirement.
 That control needs reconciliation with the accepted qualification scope before a
 new headless qualification can complete. The wiring grader remains an isolated
 test and retains the existing model-pair check.
+
+## OpenCode 2.4.5 and the December 5 integration with main
+
+The installed CLI from the packed release candidate passed conformance in both
+the CLI and TUI on OpenCode 2.4.5. Each run delivered the literal command
+argument, including quotes and repeated spaces, to the local model endpoint.
+The unpacked plugin matched the release digest `829f02f3c922b474629de324011d8c561874bb754a628b8e12c263cd0399b6fc`.
+The test used source tree `6e9c2c51bdb425fcfb37846e56a4966d352477d3` and private profiles.
+
+Two separate controls exercised the refusal paths. A loadable package with a
+locally changed entry was refused after fresh enrollment. A disposable build
+whose command intentionally omitted its argument passed the package identity
+check and failed the forwarding check.
+
+Main's scenario-review handoff adds two managed hook files to Cursor install
+and uninstall results. Removing just those file effects from each normalized
+result reproduced both previous result hashes. The shared checker accounts for
+the handoff on Claude and Codex. The upstream scenario specification keeps
+Cursor and OpenCode on their existing phase-exit behavior.

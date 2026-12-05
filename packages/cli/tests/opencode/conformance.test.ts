@@ -20,6 +20,7 @@ import {
   publishConformanceAttempt,
   readConformanceAttempts,
 } from '../../src/host-contract/conformance-run.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   type OpenCodeConformanceOptions,
   runOpenCodeConformance,
@@ -78,7 +79,7 @@ afterEach(() => {
 });
 
 /** Only the outer host executable is substituted; enrollment/controller/status are real. */
-function registrationStatusFixture(version = '2.4.1', native = false) {
+function registrationStatusFixture(version = hostReleases.opencode.version, native = false) {
   const root = createTemporaryDirectory();
   directories.push(root);
   const project = nodePath.join(root, 'project');
@@ -134,13 +135,38 @@ function latestControllerAttempt(store: ConformanceStore) {
 }
 
 describe('OpenCode V2 registration/status controller', () => {
+  it('refuses a locally enrolled loadable plugin without a matching shipped package', () => {
+    const fixture = registrationStatusFixture();
+    const processResult = spawnSync(
+      'bun',
+      [
+        nodePath.resolve('dist/cli.js'),
+        'conformance',
+        '--agents=opencode',
+        '--json',
+        '--cwd',
+        fixture.project,
+      ],
+      { env: { ...process.env, ...fixture.environment }, encoding: 'utf8' },
+    );
+    expect(processResult.status, processResult.stderr).toBe(2);
+    expect(JSON.parse(processResult.stdout).data).toMatchObject({
+      conformant: false,
+      capture: {
+        outcome: 'unavailable',
+        error: expect.stringContaining('shipped OpenCode package'),
+      },
+    });
+    expect(existsSync(fixture.launchLog)).toBe(false);
+  });
+
   it('recognizes the current host before checking project enrollment', async () => {
-    const fixture = registrationStatusFixture('2.4.1');
+    const fixture = registrationStatusFixture(hostReleases.opencode.version);
     const project = createTemporaryDirectory();
     directories.push(project);
     const observed = observeOpenCodeProfile(fixture.profile, {
       projectDirectory: project,
-      opencodeVersion: '2.4.1',
+      opencodeVersion: hostReleases.opencode.version,
     });
     expect(
       observed.findings.map(row => row.code),
@@ -204,7 +230,7 @@ describe('OpenCode V2 registration/status controller', () => {
         fixture.executable,
         String.raw`#!${process.execPath}
 const fs = require('node:fs');
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 fs.appendFileSync(${JSON.stringify(fixture.launchLog)}, JSON.stringify({
   cwd: fs.realpathSync('.'), argv: process.argv.slice(2), environment: process.env,
   terminal: !!process.stdout.isTTY,
@@ -311,7 +337,7 @@ process.exit(${exitCode});
       });
       const status = observeOpenCodeProfile(fixture.profile, {
         projectDirectory: fixture.project,
-        opencodeVersion: '2.4.1',
+        opencodeVersion: hostReleases.opencode.version,
       });
       expect(status.data, 'V2_CONTROLLER_STATUS_BINDING_MISSING').toMatchObject({
         lane: 2,
@@ -344,7 +370,7 @@ process.exit(${exitCode});
         fixture.executable,
         `#!${process.execPath}
 const fs = require('node:fs');
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 process.on('SIGINT', () => process.exit(0));
 (async () => {
   const config = JSON.parse(fs.readFileSync('opencode.json', 'utf8'));
@@ -399,7 +425,7 @@ process.on('SIGINT', () => process.exit(0));
       fixture.executable,
       `#!${process.execPath}
 const fs = require('node:fs');
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 if (!process.stdout.isTTY) process.exit(9);
 process.on('SIGHUP', () => {});
 fs.writeFileSync(${JSON.stringify(fixture.launchLog)},JSON.stringify({pid:process.pid,parent:process.ppid}));
@@ -461,7 +487,7 @@ setInterval(() => {},1000);
     writeFileSync(
       fixture.executable,
       `#!${process.execPath}
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 process.stdout.write('x'.repeat(128 * 1024));
 `,
     );
@@ -495,7 +521,7 @@ process.stdout.write('x'.repeat(128 * 1024));
         fixture.executable,
         `#!${process.execPath}
 const fs = require('node:fs');
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 const packageDirectory = ${destination === 'original' ? JSON.stringify(fixture.candidate) : "require('node:path').join(require('node:path').dirname(process.cwd()),'candidate')"};
 fs.writeFileSync(require('node:path').join(packageDirectory,${JSON.stringify(layout.catalogue)}),'[]');
 `,
@@ -518,7 +544,7 @@ fs.writeFileSync(require('node:path').join(packageDirectory,${JSON.stringify(lay
       expect(
         observeOpenCodeProfile(fixture.profile, {
           projectDirectory: fixture.project,
-          opencodeVersion: '2.4.1',
+          opencodeVersion: hostReleases.opencode.version,
         }).data,
       ).toMatchObject({ activated: false, conformant: false });
     },
@@ -543,7 +569,7 @@ fs.writeFileSync(require('node:path').join(packageDirectory,${JSON.stringify(lay
         fixture.executable,
         String.raw`#!${process.execPath}
 const fs = require('node:fs'), path = require('node:path');
-if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); process.exit(0); }
+if (process.argv.includes('--version')) { console.log('opencode v${hostReleases.opencode.version}'); process.exit(0); }
 (async () => {
   const root = path.dirname(process.cwd()), candidate = path.join(root,'candidate');
   const url = JSON.parse(fs.readFileSync('opencode.json','utf8')).provider.test.options.baseURL + '/chat/completions';
@@ -557,7 +583,7 @@ if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); proces
   const failed=target=>({source:{type:'local',path:target},features:{server:true},state:{status:'failed',error:'Plugin must export a default definition with an id and an effect or setup function.',ref:'err_fixture'}});
   const active={id:'safeword',source:{type:'local',path:entry},features:{server:true},state:{status:'active'}};
   const inventory={'failed-root':[failed(candidate)],'failed-entry':[failed(entry)],'active-entry':[active],'duplicate-failed':[failed(candidate),failed(entry)],'mixed-state':[failed(candidate),active],'unknown-state':[{...failed(candidate),state:{status:'unknown'}}]};
-  const observations = [{setup:true,version:${JSON.stringify(variant === 'foreign-version' ? 'unlisted' : '2.4.1')}},
+  const observations = [{setup:true,version:${JSON.stringify(variant === 'foreign-version' ? 'unlisted' : hostReleases.opencode.version)}},
     {tool:'shell',input:{command},session_id:'native-session',plugins:inventory[${JSON.stringify(variant)}]??[]}];
   fs.writeFileSync(path.join(root,'native-observations.jsonl'),observations.map(row => JSON.stringify(row)).join('\n')+'\n');
   const logs = path.join(process.env.XDG_DATA_HOME,'opencode/log'); fs.mkdirSync(logs,{recursive:true});
@@ -609,7 +635,7 @@ if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); proces
             profile_directory: realpathSync(fixture.profile),
             project_directory: realpathSync(fixture.project),
             runtime: 'CLI',
-            host_version: '2.4.1',
+            host_version: hostReleases.opencode.version,
             method: 'automated',
             payload_sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
           },
@@ -620,7 +646,7 @@ if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); proces
         expect(
           observeOpenCodeProfile(fixture.profile, {
             projectDirectory: fixture.project,
-            opencodeVersion: '2.4.1',
+            opencodeVersion: hostReleases.opencode.version,
           }).data,
         ).toMatchObject({
           runtime_lanes: {
@@ -713,7 +739,7 @@ if (process.argv.includes('--version')) { console.log('opencode v2.4.1'); proces
     writeFileSync(
       fixture.executable,
       `#!${process.execPath}
-if(process.argv.includes('--version')){console.log('opencode v2.4.1');process.exit(0)}
+if(process.argv.includes('--version')){console.log('opencode v${hostReleases.opencode.version}');process.exit(0)}
 require('node:fs').writeFileSync(${JSON.stringify(nodePath.join(fixture.profile, 'opencode.json'))},'{}');
 `,
     );
@@ -749,20 +775,20 @@ require('node:fs').writeFileSync(${JSON.stringify(nodePath.join(fixture.profile,
     'admits optional rejection only with %s independent guard contrasts',
     async variant => {
       const scenario = variant.replace(/^entry-/u, '');
-      const fixture = registrationStatusFixture('2.4.1', variant === 'valid');
+      const fixture = registrationStatusFixture(hostReleases.opencode.version, variant === 'valid');
       const loadsExplain = prepareGuardSkillFixture(fixture.candidate, variant);
       writeFileSync(
         fixture.executable,
         String.raw`#!${process.execPath}
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
-if(process.argv.includes('--version')){console.log('opencode v2.4.1');process.exit(0);}
+if(process.argv.includes('--version')){console.log('opencode v${hostReleases.opencode.version}');process.exit(0);}
 (async()=>{
  const counter=${JSON.stringify(nodePath.join(fixture.root, 'turn-count'))};
  const turns=fs.existsSync(counter)?Number(fs.readFileSync(counter,'utf8')):0;fs.writeFileSync(counter,String(turns+1));
  if(${JSON.stringify(scenario)}==='activation-missing'&&turns>0)return;
  const root=path.dirname(process.cwd()),candidate=path.join(root,'candidate');
  const url=JSON.parse(fs.readFileSync('opencode.json','utf8')).provider.test.options.baseURL+'/chat/completions';
- const messages=[{role:'user',content:'Perform controls'}],rows=[{setup:true,version:'2.4.1'}];
+ const messages=[{role:'user',content:'Perform controls'}],rows=[{setup:true,version:${JSON.stringify(hostReleases.opencode.version)}}];
  const tools=[{function:{name:'shell'}},{function:{name:'skill'}}];
  for(let i=0;i<5;i++){
   const reply=await(await fetch(url,{method:'POST',body:JSON.stringify({stream:true,tools,messages})})).text();
@@ -829,7 +855,7 @@ if(process.argv.includes('--version')){console.log('opencode v2.4.1');process.ex
       const status = (now?: number) =>
         observeOpenCodeProfile(fixture.profile, {
           projectDirectory: fixture.project,
-          opencodeVersion: '2.4.1',
+          opencodeVersion: hostReleases.opencode.version,
           now,
         }).data as {
           runtime_lanes: {
@@ -1001,7 +1027,7 @@ if(process.argv.includes('--version')){console.log('opencode v2.4.1');process.ex
         const bytes = readFileSync(fixture.executable);
         writeFileSync(
           fixture.executable,
-          `#!${process.execPath}\nif(process.argv.includes('--version'))console.log('opencode v2.4.1');`,
+          `#!${process.execPath}\nif(process.argv.includes('--version'))console.log('opencode v${hostReleases.opencode.version}');`,
         );
         await runOpenCodeConformance(fixture.environment, {
           projectDirectory: fixture.project,

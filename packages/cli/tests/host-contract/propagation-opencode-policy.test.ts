@@ -24,6 +24,7 @@ import {
   captureNativePropagationActor,
   prepareNativeResourceActor,
 } from '../../scripts/lib/resource-propagation-run.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import combinations from '../fixtures/host-contract/documented-option-composition.json';
 import { createCanonicalCatalogueInputs } from '../helpers/native-catalogue-probe.js';
 import { OpenCodeNativeCatalogueActor } from '../helpers/opencode-native-catalogue.js';
@@ -49,7 +50,7 @@ it('observes installed verification decisions across the retained SDK candidate 
     const bun = realpathSync(execFileSync('which', ['bun'], { encoding: 'utf8' }).trim());
     writeFileSync(
       binary,
-      `#!/bin/sh\nif [ "$1" = --version ]; then echo 'opencode v2.4.1'; exit; fi\nexec ${JSON.stringify(bun)} ${JSON.stringify(nodePath.join(root, 'host.mjs'))} "$@"\n`,
+      `#!/bin/sh\nif [ "$1" = --version ]; then echo 'opencode v${hostReleases.opencode.version}'; exit; fi\nexec ${JSON.stringify(bun)} ${JSON.stringify(nodePath.join(root, 'host.mjs'))} "$@"\n`,
       { mode: 0o755 },
     );
     writeFileSync(
@@ -69,7 +70,7 @@ const inventory=[];
 for (const declaration of declarations) {
  const directory=typeof declaration==='string'?declaration:declaration.package;
  const plugin=(await import(pathToFileURL(path.join(directory,'index.'+(typeof declaration==='string'?'ts':'js'))).href)).default;
- const ctx={options:declaration.options??{},location:{directory:process.cwd()},app:{version:'2.4.1'},
+ const ctx={options:declaration.options??{},location:{directory:process.cwd()},app:{version:hostReleases.opencode.version},
   tool:{hook:async(event,fn)=>{if(event==='execute.before')before.push({fn,candidate:typeof declaration!=='string'});}},
   session:{get:async()=>({id:'source-session'}),hook:async(event,fn)=>{if(event==='prompt')prompt.push(fn);}},
   skill:{transform:async()=>({dispose:async()=>{}})},command:{transform:async()=>{}},
@@ -117,7 +118,7 @@ console.log('SAFEWORD_NATIVE_TURN_COMPLETE');
       'skill',
       current,
     );
-    await actor.prepare('OpenCode V2', '2.4.1', 'CLI');
+    await actor.prepare('OpenCode V2', hostReleases.opencode.version, 'CLI');
     const scope = '**PR Scope:** ✅ Synthetic fixture matches its scope\n';
     const baseline = await actor.observeVerification(scope, scope);
     expect(baseline.observations[0].status).toBe(0);

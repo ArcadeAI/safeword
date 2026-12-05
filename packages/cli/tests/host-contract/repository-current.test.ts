@@ -5,6 +5,7 @@ import nodePath from 'node:path';
 
 import { expect, it } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   intendedFacetOwner,
   intendedRegistrationIdentity,
@@ -36,8 +37,8 @@ const lanes = [
   'cursor:2026.11.05-86047df:CLI:native',
   'cursor:3.29.9:IDE:native',
   'cursor:3.29.9:IDE:project-hooks',
-  'opencode:2.4.1:CLI:native',
-  'opencode:2.4.1:TUI:native',
+  `opencode:${hostReleases.opencode.version}:CLI:native`,
+  `opencode:${hostReleases.opencode.version}:TUI:native`,
 ].toSorted((left, right) => left.localeCompare(right));
 
 function expectLaneDispositions(label: string, rows: LaneDisposition[], implemented = false): void {

@@ -153,18 +153,16 @@ describe('scenario scope boundary', () => {
     const content = read(relative);
 
     expect(content).toContain(
-      'a new conflict warning goes past the agreed behavior, so I dropped it',
+      'new conflict warning goes past the agreed behavior, so I dropped it',
     );
     expect(content).toContain('Does any scenario go past what we agreed not to build?');
-    expect(content).toContain('nothing is missing and no scenario crosses the agreed scope edge');
+    expect(content).toContain('present the saved scenarios once and wait');
   });
 
   it.each(authoringSurfaces)('%s does not reconfirm unchanged reviewed scenarios', relative => {
     const content = read(relative);
 
-    expect(content).toContain(
-      "If review is clean and the scenarios are unchanged, keep the user's earlier confirmation; do not ask again",
-    );
+    expect(content).toContain('On resume, reuse acceptance of that same reviewed set');
   });
 
   it('ships the scope-boundary lens to the headless reviewer', () => {

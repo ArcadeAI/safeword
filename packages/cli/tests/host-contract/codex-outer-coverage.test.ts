@@ -50,6 +50,7 @@ it('accounts actual Codex outer calls while retaining incomplete semantic and na
   expect([...kinds].toSorted(([left], [right]) => left.localeCompare(right))).toEqual([
     ['augmentSessionStart', 'transport'],
     ['classifyPackagedStopOutput', 'host_policy'],
+    ['codexScenarioEvent', 'shared_delegate'],
     ['collectPostToolLintContexts', 'shared_delegate'],
     ['emitAdditionalContext', 'transport'],
     ['emitStopContinuation', 'transport'],

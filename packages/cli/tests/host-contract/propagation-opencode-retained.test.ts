@@ -4,6 +4,7 @@ import nodePath from 'node:path';
 
 import { afterEach, expect, it, vi } from 'vitest';
 
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import { OpenCodeNativeCatalogueActor } from '../helpers/opencode-native-catalogue.js';
 import type * as NativeDriver from '../helpers/opencode-native-driver.js';
 
@@ -36,11 +37,11 @@ async function prepared() {
   const binary = nodePath.join(root, 'external-process');
   writeFileSync(
     binary,
-    '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "opencode v2.4.1"; else echo SOURCE_PROCESS_STUB_FINISH; fi\n',
+    `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "opencode v${hostReleases.opencode.version}"; else echo SOURCE_PROCESS_STUB_FINISH; fi\n`,
     { mode: 0o755 },
   );
   const actor = new OpenCodeNativeCatalogueActor({ runsDirectory: root, v2Binary: binary });
-  await actor.prepare('OpenCode V2', '2.4.1', 'CLI');
+  await actor.prepare('OpenCode V2', hostReleases.opencode.version, 'CLI');
   const directory = readdirSync(root).find(name => name.startsWith('opencode-native-'));
   expect(directory).toBeDefined();
   const config = nodePath.join(root, directory ?? '', 'project/opencode.json');

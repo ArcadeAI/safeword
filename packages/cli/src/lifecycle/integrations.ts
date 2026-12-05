@@ -498,6 +498,13 @@ const claude = defineIntegrationAdapter({
     ...claudeCommandRoutes(
       (
         [
+          [
+            'scenario.accept-review-reply',
+            'UserPromptSubmit',
+            'prompt_submit',
+            'observe',
+            'synchronous',
+          ],
           ['prompt.timestamp', 'UserPromptSubmit', 'prompt_submit', 'observe', 'synchronous'],
           ['prompt.work-reminders', 'UserPromptSubmit', 'prompt_submit', 'observe', 'synchronous'],
           [
@@ -522,6 +529,20 @@ const claude = defineIntegrationAdapter({
       })),
     ),
     ...claudeCommandRoutes([
+      {
+        behavior: 'scenario.check-review-status',
+        event: 'PreToolUse',
+        trigger: 'pre_tool',
+        matcher: 'Bash',
+        guarantees: ['reject_action'],
+      },
+      {
+        behavior: 'scenario.prepare-review-handoff',
+        event: 'PostToolUse',
+        trigger: 'post_tool',
+        matcher: 'Bash',
+        guarantees: ['observe'],
+      },
       {
         behavior: 'session.auto-upgrade',
         delegate: 'hooks/session-auto-upgrade.ts',
@@ -682,6 +703,7 @@ const codex = defineIntegrationAdapter({
       ['readProjectTextFile', 'host_policy', ['PostToolUse', 'UserPromptSubmit', 'Stop']],
       ['classifyPackagedStopOutput', 'host_policy', ['Stop']],
       ['runPackagedHook', 'shared_delegate', undefined],
+      ['codexScenarioEvent', 'shared_delegate', ['PostToolUse', 'UserPromptSubmit', 'Stop']],
       ['collectPostToolLintContexts', 'shared_delegate', ['PostToolUse']],
       ['recordCodexHookProof', 'evidence', undefined],
     ] as const

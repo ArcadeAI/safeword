@@ -51,6 +51,17 @@ class ModelSpendTests(unittest.TestCase):
         self.assertEqual(report["reviewer"]["calls"][0]["basis"], "Claude CLI")
         self.assertEqual(report["total_cost_usd"], 0.763)
 
+    def test_retro_counts_toward_budget_but_is_separate_from_review(self):
+        self.record(
+            {"id": "review", "provider": "claude", "cost_usd": 0.01},
+            {"id": "retro", "provider": "codex", "role": "retrospective", "started": True},
+            {"id": "retro", "provider": "codex", "role": "retrospective", "cost_usd": 0.0042262},
+        )
+        report = model_spend({"agent_result": {"cost_usd": 1}}, self.path)
+        self.assertEqual(report["total_cost_usd"], 1.0142262)
+        self.assertEqual(report["reviewer"]["cost_usd"], 0.01)
+        self.assertEqual(report["retrospective"]["cost_usd"], 0.0042262)
+
     def test_missing_usage_or_pricing_leaves_combined_cost_unknown(self):
         outcome = {"agent_result": {"cost_usd": 1}}
         self.assertIsNone(model_spend(outcome, self.path)["total_cost_usd"])

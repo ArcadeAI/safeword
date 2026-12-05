@@ -5,6 +5,7 @@ import nodePath from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 
 import { propagationLanes, resourceCompletion } from '../../scripts/lib/resource-propagation.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 import {
   createCanonicalCatalogueInputs,
   createNativeCatalogueProbe,
@@ -45,8 +46,8 @@ it('discovers all exact runtime and delivery identities from the existing indepe
     'codex@0.167.0/CLI/native',
     'cursor@3.29.9/IDE/native',
     'cursor@3.29.9/IDE/project-hooks',
-    'opencode@2.4.1/CLI/native',
-    'opencode@2.4.1/TUI/native',
+    `opencode@${hostReleases.opencode.version}/CLI/native`,
+    `opencode@${hostReleases.opencode.version}/TUI/native`,
   ]);
 });
 it.each(['workflowMarker', 'guideMarker', 'helperMarker'] as const)(
@@ -64,7 +65,7 @@ it.each(['workflowMarker', 'guideMarker', 'helperMarker'] as const)(
     stale.markers[field] = 'OLD';
     expect(resourceCompletion(required, expected, rows)).toEqual({
       exit: 2,
-      failures: ['PROPAGATION_RESOURCE_STALE:opencode@2.4.1/TUI/native'],
+      failures: [`PROPAGATION_RESOURCE_STALE:opencode@${hostReleases.opencode.version}/TUI/native`],
     });
     stale.markers[field] = expected[field];
     expect(resourceCompletion(required, expected, rows)).toEqual({ exit: 0, failures: [] });
@@ -82,7 +83,10 @@ it.each(['missing', 'duplicate', 'extra'] as const)(
     if (mutation === 'missing') rows.pop();
     else
       rows.push({
-        lane: mutation === 'duplicate' ? 'opencode@2.4.1/TUI/native' : 'foreign',
+        lane:
+          mutation === 'duplicate'
+            ? `opencode@${hostReleases.opencode.version}/TUI/native`
+            : 'foreign',
         delivery: 'native',
         markers: expected,
       });
@@ -92,7 +96,7 @@ it.each(['missing', 'duplicate', 'extra'] as const)(
     expect(result.failures).toContain(
       mutation === 'extra'
         ? 'PROPAGATION_LANE_EXTRA:foreign'
-        : `PROPAGATION_LANE_COUNT:opencode@2.4.1/TUI/native:${count}`,
+        : `PROPAGATION_LANE_COUNT:opencode@${hostReleases.opencode.version}/TUI/native:${count}`,
     );
   },
 );

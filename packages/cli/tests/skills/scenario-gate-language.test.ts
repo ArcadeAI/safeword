@@ -23,9 +23,13 @@ describe('scenario gate decision language', () => {
     expect(content).toContain(
       'Do these scenarios fully describe the intended behavior and important boundaries, or is anything missing?',
     );
-    expect(content).toContain(
-      'Do these scenarios now fully cover the intended behavior and important boundaries, or is anything still missing?',
-    );
+    const ask = content.indexOf('Get human approval of the reviewed set');
+    const specialist = content.indexOf('recorded in the `scenario-gate` review stamp');
+    const general = content.indexOf('Run the general review second');
+    expect(specialist).toBeGreaterThan(0);
+    expect(general).toBeGreaterThan(specialist);
+    expect(ask).toBeGreaterThan(general);
+    expect(content.slice(0, ask)).not.toContain('Do these scenarios fully describe');
     expect(content).not.toContain('### Scenario saturation');
     expect(content).not.toContain('### Coverage saturation');
     expect(content).not.toMatch(/saturated at/iu);

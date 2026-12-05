@@ -14,6 +14,7 @@
       { "target": "session-compact-context.ts", "matcher": "compact" }
     ],
     "UserPromptSubmit": [
+      { "target": "scenario-handoff.ts" },
       { "target": "prompt-timestamp.ts" },
       { "target": "prompt-questions.ts" },
       { "target": "prompt-retro-nudge.ts" }
@@ -26,6 +27,7 @@
       { "target": "stop-retro.ts", "execution": "background" }
     ],
     "PreToolUse": [
+      { "target": "scenario-handoff.ts", "matcher": "Bash" },
       { "target": "pre-tool-dependency-readiness.ts", "matcher": "Bash" },
       { "target": "pre-tool-quality.ts", "matcher": "Edit|Write|MultiEdit|NotebookEdit" },
       { "target": "pre-tool-quality.ts", "matcher": "Bash" },
@@ -51,7 +53,8 @@
       { "target": "post-tool-bypass-warn.ts", "matcher": "Edit|Write|MultiEdit|NotebookEdit" },
       { "target": "post-tool-sync-learnings.ts", "matcher": "Edit|Write|MultiEdit|NotebookEdit" },
       { "target": "post-tool-work-log.ts", "matcher": "Edit|Write|MultiEdit|NotebookEdit" },
-      { "target": "post-tool-dependency-readiness.ts", "matcher": "Bash" }
+      { "target": "post-tool-dependency-readiness.ts", "matcher": "Bash" },
+      { "target": "scenario-handoff.ts", "matcher": "Bash" }
     ],
     "SessionEnd": [{ "target": "session-cleanup-quality.ts" }]
   },

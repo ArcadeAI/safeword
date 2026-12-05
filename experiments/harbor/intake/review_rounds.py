@@ -15,6 +15,8 @@ def meter_counts(path):
         return None
     started, sampled = set(), set()
     for _, event in trace_events(path):
+        if event.get("role") == "retrospective":
+            continue
         if event.get("provider") in {"claude", "codex"} and event.get("id"):
             (started if event.get("started") else sampled).add(event["id"])
     spend = reviewer_spend(path)

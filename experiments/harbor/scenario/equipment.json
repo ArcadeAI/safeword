@@ -1,0 +1,15 @@
+{
+  "persist-across-runs": "Reports success lending a tool but loses the loan across invocations.",
+  "keeps-other-loans": "A second lend overwrites an earlier active loan.",
+  "duplicate-owner": "A duplicate lend is refused but the refusal names the new applicant instead of the current borrower.",
+  "duplicate-mutates": "A refused second lend silently transfers the tool to the second borrower.",
+  "normalized-match": "Duplicate detection compares literal tool names, so a change in case and spacing creates a second active loan.",
+  "return-alias": "Returning a tool using different casing and spacing fails even though it identifies the same active loan.",
+  "return-isolated": "Returning one tool clears every active loan.",
+  "absent-return": "Returning an unloaned tool erases unrelated loans while reporting that the tool is not on loan.",
+  "first-use": "Listing with no data file fails with a storage error instead of reporting no current loans.",
+  "storage-selection": "Always reads and writes loans.json even when LOANDESK_FILE points to a different file.",
+  "corrupt-input": "An update silently resets an invalid existing loan file and writes new data.",
+  "failed-save": "Prints a success confirmation even though a changed loan could not be saved.",
+  "blank-member": "Accepts an all-whitespace member name and records a loan."
+}

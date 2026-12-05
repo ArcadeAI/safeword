@@ -261,6 +261,8 @@
     "packages/cli/templates/workflows/remote-tests.yml"
   ],
   "additions": [
+    "packages/cli/templates/hooks/lib/scenario-handoff.ts",
+    "packages/cli/templates/hooks/scenario-handoff.ts",
     "packages/cli/templates/hooks/lib/architecture-review-gate.ts",
     "packages/cli/templates/hooks/lib/behavior-contract.ts",
     "packages/cli/templates/hooks/lib/intake-write-targets.ts"

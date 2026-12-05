@@ -10,6 +10,7 @@ import {
   openCodePopulation,
   runOpenCodePopulation,
 } from '../../scripts/lib/opencode-population.js';
+import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
 
 const cases = openCodePopulation();
 const passed = () => cases.map(row => ({ id: row.id, state: 'passed' as const }));
@@ -42,8 +43,8 @@ it('requires the complete V2-only CLI/TUI case identities', () => {
   ];
   const expected = (['CLI', 'TUI'] as const).flatMap(runtime =>
     obligations.map(obligation => ({
-      id: `opencode-v2-2.4.1-${runtime.toLowerCase()}-${obligation}`,
-      version: '2.4.1',
+      id: `opencode-v2-${hostReleases.opencode.version}-${runtime.toLowerCase()}-${obligation}`,
+      version: hostReleases.opencode.version,
       runtime,
     })),
   );

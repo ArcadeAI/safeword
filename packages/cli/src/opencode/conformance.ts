@@ -103,6 +103,7 @@ function executableBoundary(environment: NodeJS.ProcessEnv): ExecutableBoundary 
 }
 
 export interface OpenCodeConformanceOptions {
+  readonly shippedPackage?: boolean;
   readonly projectDirectory?: string;
   readonly runtime?: 'CLI' | 'TUI';
 }
@@ -128,7 +129,7 @@ async function captureSelectedV2(
   environment: NodeJS.ProcessEnv,
   enrollment: OpenCodeV2Enrollment,
   version: string,
-  { runtime }: { runtime: 'CLI' | 'TUI' },
+  { runtime, shippedPackage }: { runtime: 'CLI' | 'TUI'; shippedPackage?: boolean },
 ) {
   let capture: Awaited<ReturnType<typeof captureOpenCodeV2>>;
   let proofId: string | undefined;
@@ -137,6 +138,7 @@ async function captureSelectedV2(
     const identity = currentOpenCodeV2Identity(enrollment, version, runtime);
     capture = await captureOpenCodeV2(executable, environment, enrollment, {
       runtime,
+      shippedPackage,
       version,
       realBun: resolveExecutable(process.env, 'bun'),
       payloadSha256: identity.payload_sha256,
@@ -211,7 +213,7 @@ async function runSelectedV2Conformance(
     environment,
     enrollment,
     version,
-    { runtime },
+    { runtime, shippedPackage: options.shippedPackage },
   );
   const admitted = capture.outcome === 'passed' && !!proofId;
   return createResult({

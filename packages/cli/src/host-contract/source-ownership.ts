@@ -844,27 +844,32 @@ function hasOpenCodeV2DispatcherTransport(file: ts.SourceFile): boolean {
 export function hasCodexStopDelegation(root: string, adapter: string): boolean {
   if (adapter !== 'hooks/codex/stop.ts') return false;
   const file = source(root, CODEX_ADAPTER);
-  const runners = file.statements
+  const runner = codexContextRunner(file, 'Stop');
+  if (runner?.name?.text !== 'runStop') return false;
+  const calls = callSignatures(runner, file);
+  if (
+    !calls.has(
+      JSON.stringify(['runPackagedHook', "'codex/stop.ts'", 'stopInput', 'projectDirectory']),
+    )
+  )
+    return false;
+  return hasReviewedStopInput(file, runner);
+}
+
+function hasReviewedStopInput(file: ts.SourceFile, runner: ts.FunctionDeclaration): boolean {
+  // The handoff may annotate the original event only after it presents a reviewed request.
+  const input = runner.body?.statements
     .flatMap(statement =>
       ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [],
     )
-    .find(node => node.name.getText(file) === 'CODEX_HOOK_RUNNERS')?.initializer;
-  if (!runners || !ts.isObjectLiteralExpression(runners)) return false;
-  const mapped = runners.properties.some(
-    property =>
-      ts.isPropertyAssignment(property) &&
-      property.name.getText(file) === 'stop' &&
-      property.initializer.getText(file) === 'runStop',
-  );
-  const runner = file.statements.find(
-    statement => ts.isFunctionDeclaration(statement) && statement.name?.text === 'runStop',
-  );
+    .find(declaration => declaration.name.getText(file) === 'stopInput')?.initializer;
   return (
-    mapped &&
-    runner !== undefined &&
-    callSignatures(runner, file).has(
-      JSON.stringify(['runPackagedHook', "'codex/stop.ts'", 'rawInput', 'projectDirectory']),
-    )
+    !!input &&
+    ts.isConditionalExpression(input) &&
+    input.condition.getText(file) === "handoff.status === 'presented'" &&
+    input.whenFalse.getText(file) === 'rawInput' &&
+    input.whenTrue.getText(file) ===
+      'JSON.stringify({ ...JSON.parse(rawInput), scenario_request_presented: true })'
   );
 }
 
