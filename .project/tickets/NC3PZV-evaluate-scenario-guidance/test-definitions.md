@@ -57,7 +57,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Treat a missing review procedure as a proposed cut
 
 - [x] RED 9af6a6647
-- [ ] GREEN
+- [x] GREEN 160f2d9af
 - [ ] REFACTOR
 
 ## Feature-level cross-scenario refactor

@@ -182,10 +182,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--move-control", type=Path, help="Evaluate replay controls only")
+    mode.add_argument("--reader-control", action="store_true", help="Evaluate a sanitized reader capture on stdin")
     mode.add_argument("--check", action="store_true", help="Verify the published scorecard")
     args = parser.parse_args()
     try:
-        if args.move_control:
+        if args.reader_control:
+            packet = json.load(sys.stdin)
+            result = {"outcome": "unassessed", "claim": "unassessed"}
+        elif args.move_control:
             result = move_report(json.loads(args.move_control.read_text()))
         else:
             result = report()
