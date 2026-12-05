@@ -46,19 +46,33 @@ class AuthorProofTests(unittest.TestCase):
                             "recipient": "author",
                             "trial": trial,
                             "path": "testing-guide.md",
-                            "id": "trace-22",
+                            "id": trial + "-22",
                             "passages": ["proof levels"] if body else [],
                         }
                     ],
                     "judgment": {"trial": trial, "response_id": "answer-31", "proof": proof},
                 }
+                packet["captures"][:0] = [
+                    {
+                        "recipient": "specialist",
+                        "trial": trial,
+                        "passages": ["proof levels"],
+                        "id": "wrong-reader",
+                    },
+                    {
+                        "recipient": "author",
+                        "trial": "other",
+                        "passages": ["proof levels"],
+                        "id": "wrong-trial",
+                    },
+                ]
                 row = score(packet)
                 self.assertEqual(row["outcome"], outcome)
                 self.assertEqual(row["delivery"], delivery)
                 self.assertEqual(
                     (row["reader"], row["host"], row["state"]), ("author", host, state)
                 )
-                self.assertEqual(row["trace_ref"], "trace-22")
+                self.assertEqual(row["trace_ref"], trial + "-22")
                 self.assertEqual(row["response_ref"], "answer-31")
 
 

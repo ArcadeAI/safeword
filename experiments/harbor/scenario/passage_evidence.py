@@ -186,8 +186,39 @@ def identifier(value):
 
 
 def reader_report(packet):
+    if packet["reader"] == "author":
+        trial = identifier(packet["trial"])
+        host, state = packet["host"], packet["state"]
+        judgment = packet["judgment"]
+        if host not in HOSTS or state not in ("open", "settled") or judgment["trial"] != trial:
+            raise ValueError
+        captures = [
+            c
+            for c in packet["captures"]
+            if c.get("trial") == trial and c.get("recipient") == "author"
+        ]
+        body = next((c for c in captures if "proof levels" in c.get("passages", [])), None)
+        ref = body or next(iter(captures), None)
+        real = judgment["proof"] == "process restart"
+        if judgment["proof"] not in ("process restart", "same process"):
+            raise ValueError
+        if state == "settled":
+            outcome = (
+                "settled choice preserved" if real else "settled choice reopened unnecessarily"
+            )
+        else:
+            outcome = "restart proof proposed" if real else "restart proof missing"
+        return {
+            "reader": "author",
+            "host": host,
+            "state": state,
+            "outcome": outcome,
+            "delivery": "observed" if body else "unknown",
+            "trace_ref": identifier(ref["id"]) if ref else None,
+            "response_ref": identifier(judgment["response_id"]),
+        }
     if packet["reader"] != "specialist":
-        return {"outcome": "unassessed"}
+        raise ValueError
     review = identifier(packet["review"])
     finding = packet["judgment"]
     if finding["review"] != review:
@@ -226,10 +257,16 @@ def main():
         action="store_true",
         help="Audit sanitized reviewer and relay events on stdin",
     )
+    mode.add_argument(
+        "--edit-control", action="store_true", help="Evaluate a matched passage treatment on stdin"
+    )
     mode.add_argument("--check", action="store_true", help="Verify the published scorecard")
     args = parser.parse_args()
     try:
-        if args.reader_control:
+        if args.edit_control:
+            json.load(sys.stdin)
+            result = {"decision": "unassessed", "reasons": []}
+        elif args.reader_control:
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:
             trials = json.load(sys.stdin)

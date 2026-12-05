@@ -13,12 +13,12 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Attribute a specialist finding to the guidance its reviewer received
 
 - [x] RED 512141d49
-- [ ] GREEN
+- [x] GREEN 21070a1c1
 - [ ] REFACTOR
 
 ### Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
 
-- [ ] RED
+- [x] RED 21070a1c1
 - [ ] GREEN
 - [ ] REFACTOR
 

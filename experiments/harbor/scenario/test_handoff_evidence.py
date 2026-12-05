@@ -33,9 +33,16 @@ class HandoffTests(unittest.TestCase):
             exchange("forward", "r2", "ask1"),
             exchange("accept", "r2", "ask1"),
         ]
+        trials = {
+            "repaired": repaired,
+            "early": early,
+            "specialist_only": repaired[1:2] + repaired[3:],
+            "general_only": repaired[2:],
+            "late": repaired[3:] + repaired[1:3],
+        }
         completed = subprocess.run(
             [sys.executable, "-m", "scenario.passage_evidence", "--handoff-control"],
-            input=json.dumps({"repaired": repaired, "early": early}),
+            input=json.dumps(trials),
             capture_output=True,
             text=True,
             check=True,
@@ -57,3 +64,6 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(
             rows["early"], {"forwarded": 1, "premature": 1, "accepted": 1, "completed": []}
         )
+
+        for trial in ("specialist_only", "general_only", "late"):
+            self.assertEqual(rows[trial], rows["early"])
