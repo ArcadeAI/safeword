@@ -52,7 +52,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 4859dd06b
 - [x] GREEN 7308ad682
-- [ ] REFACTOR
+- [x] REFACTOR 85ba00123
 
 ### Scenario: Treat a missing review procedure as a proposed cut
 
