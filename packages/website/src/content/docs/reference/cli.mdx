@@ -88,16 +88,20 @@ canonical commands below.
 | `codex clean-guidance`                  | destructive | Deactivate exact legacy Safeword profile guidance, preserve unrelated content, and retain a recovery backup                                      |
 | `codex recover`                         | destructive | Restore backed-up legacy Codex state without replacing unrelated current content                                                                 |
 | `ticket pause`                          | mutate      | Pause feature work in one conversation                                                                                                           |
-| `ticket resume`                         | mutate      | Resume feature work in one conversation                                                                                                          |
 | `ticket list`                           | observe     | List project tickets                                                                                                                             |
 | `ticket new`                            | mutate      | Create a project ticket                                                                                                                          |
 | `ticket reconcile-parent`               | mutate      | Record the current parent Product Plan contract                                                                                                  |
 | `ticket approve-plan`                   | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
 | `ticket record-review-disposition`      | mutate      | Decline one optional reviewed suggestion                                                                                                         |
 | `ticket planning-contract-check`        | observe     | Check active planning author-copy integrity                                                                                                      |
-| `ticket delivery-checklist`             | observe     | Report feature delivery readiness                                                                                                                |
+| `ticket delivery-checklist`             | observe     | Report delivery readiness for a ticket                                                                                                           |
 | `ticket execution-prerequisite`         | observe     | Check whether feature execution planning is admitted                                                                                             |
 | `ticket coding-authorization`           | observe     | Check whether current reviewed plans authorize coding                                                                                            |
+| `ticket resume`                         | mutate      | Resume a paused session or a signed-off small-work destination                                                                                   |
+| `ticket classify-small-work`            | observe     | Classify versioned small-work facts                                                                                                              |
+| `ticket observe-small-work-proof`       | mutate      | Observe a declared small-work test                                                                                                               |
+| `ticket verify-small-work-proof`        | observe     | Verify a current small-work test observation                                                                                                     |
+| `ticket observe-small-work-green`       | mutate      | Rerun the saved RED test and record GREEN                                                                                                        |
 | `ticket record-delivery-proof`          | mutate      | Run and retain one reviewed delivery proof                                                                                                       |
 | `review run`                            | mutate      | Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors |
 | `review status`                         | mutate      | Collect a durable independent review                                                                                                             |

@@ -27,6 +27,7 @@ import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import { expectHookAllow, expectHookDeny, initGitRepo, retroDraft } from '../helpers.js';
 
 const { join } = nodePath;
+type HandoffAction = 'prepare' | 'stop' | 'reply';
 const roots: string[] = [];
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -181,7 +182,7 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     const { review, ticket, session } = setupReviewProject(root, contextStyle);
     const specialist = await review('scenario-gate');
     const { scenarioHandoff } = await import('../../src/review/scenario-handoff.js');
-    const act = (action: 'prepare' | 'stop' | 'reply', text = '', who = 'first') =>
+    const act = (action: HandoffAction, text = '', who = 'first') =>
       scenarioHandoff(root, session(who), action, text);
     const config = join(root, '.safeword/config.json');
     expect(act('prepare').status).toBe('review-needed');
@@ -468,7 +469,7 @@ it('blocks planning when the accepted ticket changes', async () => {
   await review('scenario-gate');
   const general = await review('quality-review');
   const { scenarioHandoff } = await import('../../src/review/scenario-handoff.js');
-  const act = (action: 'prepare' | 'stop' | 'reply', text = '') =>
+  const act = (action: HandoffAction, text = '') =>
     scenarioHandoff(root, session('first'), action, text);
   const prepared = act('prepare');
   expect(prepared.status).toBe('ready');
@@ -477,4 +478,48 @@ it('blocks planning when the accepted ticket changes', async () => {
   appendFileSync(join(root, ticket), 'A later product decision changed.\n');
   const gate = runScenarioPhaseGate(root, ticket);
   expectHookDeny(gate, 'no independent review stamp');
+});
+
+it('resumes the promoted ticket only with current operator signoff in a fresh CLI', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'safeword-promoted-signoff-'));
+  const root = realpathSync(temporary);
+  roots.push(root);
+  vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', join(root, 'keys'));
+  const { review, ticket, session } = setupReviewProject(root);
+  const file = join(root, ticket);
+  const original = `${readFileSync(file, 'utf8').replace(
+    'phase: scenario-gate',
+    'phase: scenario-gate\nsmall_work_pending_phase: plan-implementation',
+  )}\n## Safeword small-work facts\n\n\`\`\`json\n{}\n\`\`\`\n\nInvestigation: retain prior failure.\n`;
+  writeFileSync(file, original);
+  const resume = () =>
+    JSON.parse(
+      spawnSync(
+        'bun',
+        [nodePath.resolve(__dirname, '../../dist/cli.js'), 'ticket', 'resume', 'AAA111', '--json'],
+        { cwd: root, encoding: 'utf8' },
+      ).stdout,
+    );
+  await review('scenario-gate');
+  const general = await review('quality-review');
+  const { scenarioHandoff } = await import('../../src/review/scenario-handoff.js');
+  const act = (action: HandoffAction, text = '') =>
+    scenarioHandoff(root, session('first'), action, text);
+  const prepared = act('prepare');
+  expect(act('stop', prepared.question).status).toBe('presented');
+  expect(resume().state).toBe('action_required');
+  expect(readFileSync(file, 'utf8')).toBe(original);
+  expect(act('reply', `Approve scenarios ${general}`).status).toBe('accepted');
+  const feature = join(root, 'features/first.feature');
+  const reviewed = readFileSync(feature, 'utf8');
+  appendFileSync(feature, '# newer revision\n');
+  expect(resume().state).toBe('action_required');
+  writeFileSync(feature, reviewed);
+  expect(resume().state).toBe('changed');
+  const planned = readFileSync(file, 'utf8');
+  expect(planned).toMatch(/^phase: plan-implementation$/m);
+  expect(planned).not.toContain('small_work_pending_phase:');
+  expect(planned).toContain('Investigation: retain prior failure.');
+  expect(planned.match(/Human decision:/g)).toHaveLength(1);
+  expect(resume().state).toBe('healthy');
 });

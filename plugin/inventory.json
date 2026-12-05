@@ -95,7 +95,7 @@
     },
     {
       "path": "resources/SAFEWORD.md",
-      "sha256": "73e3ea8016469dacc64a8599dbe209bd6e8105dd728de86b0eed616a5c80d893"
+      "sha256": "fbae6d444f9d789a4de7702d62603694ce0ca0c829d16e4454dabc10a99c6dc4"
     },
     {
       "path": "resources/scripts/bisect-test-pollution.sh",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "009f78315cbf0e4216231b962c20c5b1cdbb3af0a1ad41b4682ab00d1ebc88e8"
+      "sha256": "eae579dcbf360e846f4ca5a367c708d7363053eef1fa6954b274d13fd2a318f3"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "58bd55a5911ded8b81d99a5e4777c2d00144e8764d68133d1dca12ba22fcedca"
+      "sha256": "04453b19647e98d02b450db526c1269082fae45b55f86fc8f2fda116271f9130"
     },
     {
       "path": "runtime/event-groups.json",
@@ -199,7 +199,7 @@
     },
     {
       "path": "runtime/hooks/lib/bash-ledger-writes.ts",
-      "sha256": "1d31c735a8902f02d73f77f92d1b1eac36a468fec30be09aa5c23e4b71628bbc"
+      "sha256": "a4c7fe35be80e578de6d62a4386661c146584383f617c75d0a09b379956b1d58"
     },
     {
       "path": "runtime/hooks/lib/blocked-on-gate.ts",
@@ -462,6 +462,18 @@
       "sha256": "c76abdaec17cb18a3ea6893849db5e87cf3616fd259bd787e3f7d7eccaf34ad8"
     },
     {
+      "path": "runtime/hooks/lib/small-work-admission.ts",
+      "sha256": "b0072f581e7d7f788b476e410d72c6df2a4f99d70e62490b4605b8236d81eab6"
+    },
+    {
+      "path": "runtime/hooks/lib/small-work-classification.ts",
+      "sha256": "ec0cc18c1e519fb8b67d4c3502f2a695e8fe858328b1f1da0088b23c7f90b133"
+    },
+    {
+      "path": "runtime/hooks/lib/small-work-footprint.ts",
+      "sha256": "0cc51eebbb91af28ca742dd0324b05ae332d340e330c81544aff44ff7a6f4950"
+    },
+    {
       "path": "runtime/hooks/lib/test-runner.ts",
       "sha256": "67e9ae33fe24cad88a53b935f478de843c1707c0aaa37134db31e38364a03f69"
     },
@@ -503,7 +515,7 @@
     },
     {
       "path": "runtime/hooks/post-tool-quality.ts",
-      "sha256": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a"
+      "sha256": "ba97471f7f58cd3c6263d240304664a10583d3743327f8edf0dc33e77df17c33"
     },
     {
       "path": "runtime/hooks/post-tool-skill-nudge.ts",
@@ -535,7 +547,7 @@
     },
     {
       "path": "runtime/hooks/pre-tool-quality.ts",
-      "sha256": "7da6e06bcb2a00d4e5778121c8eb722b868d45fcbede039dc8eea9ee9f510e2c"
+      "sha256": "b5da2042bbbbd509e3f37c8afdc8c0e33ec5a338f732828acac5805d91f029ed"
     },
     {
       "path": "runtime/hooks/pre-tool-stale-main.ts",
@@ -676,7 +688,7 @@
     },
     {
       "path": "skills/bdd/SCENARIOS.md",
-      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
+      "sha256": "a7858ffa16356c46a6ab7abbdac68b3fd903da3fe6b73e640e9dd5b4e8656232"
     },
     {
       "path": "skills/bdd/SKILL.md",
@@ -806,8 +818,8 @@
     },
     {
       "path": "skills/verify/SKILL.md",
-      "sha256": "66c518f856c3f07aaaedda93cdd70540de562fe70a463e26a1d5ee2d9c4f2d78",
-      "skill_sha256": "ea56a94ee007a241bd93a8a77bb9e68ed57c7056fbca5afc9b53caee752ab6d1"
+      "sha256": "cde516e617a12eda0cf2665879f2c9f77144d58b41d6931ecc5d15a7989fdd69",
+      "skill_sha256": "2317a59dd5eb3551bf099f0c5da53f394a909516feef08e1cac4e4ec348434bc"
     },
     {
       "path": "templates/.jscpd.json",
@@ -1211,7 +1223,7 @@
     },
     {
       "path": "templates/hooks/lib/bash-ledger-writes.ts",
-      "sha256": "1d31c735a8902f02d73f77f92d1b1eac36a468fec30be09aa5c23e4b71628bbc"
+      "sha256": "a4c7fe35be80e578de6d62a4386661c146584383f617c75d0a09b379956b1d58"
     },
     {
       "path": "templates/hooks/lib/blocked-on-gate.ts",
@@ -1470,6 +1482,18 @@
       "sha256": "b2d0d95cde0d3441586f305d0f623b67ff7169b5b797903787870f128143a13f"
     },
     {
+      "path": "templates/hooks/lib/small-work-admission.ts",
+      "sha256": "b0072f581e7d7f788b476e410d72c6df2a4f99d70e62490b4605b8236d81eab6"
+    },
+    {
+      "path": "templates/hooks/lib/small-work-classification.ts",
+      "sha256": "ec0cc18c1e519fb8b67d4c3502f2a695e8fe858328b1f1da0088b23c7f90b133"
+    },
+    {
+      "path": "templates/hooks/lib/small-work-footprint.ts",
+      "sha256": "0cc51eebbb91af28ca742dd0324b05ae332d340e330c81544aff44ff7a6f4950"
+    },
+    {
       "path": "templates/hooks/lib/test-runner.ts",
       "sha256": "67e9ae33fe24cad88a53b935f478de843c1707c0aaa37134db31e38364a03f69"
     },
@@ -1511,7 +1535,7 @@
     },
     {
       "path": "templates/hooks/post-tool-quality.ts",
-      "sha256": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a"
+      "sha256": "ba97471f7f58cd3c6263d240304664a10583d3743327f8edf0dc33e77df17c33"
     },
     {
       "path": "templates/hooks/post-tool-skill-nudge.ts",
@@ -1543,7 +1567,7 @@
     },
     {
       "path": "templates/hooks/pre-tool-quality.ts",
-      "sha256": "ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62"
+      "sha256": "936c0bdfbd21d58d4da9bdb8b40f6936a8b669f3dd4142f71d8f572341fe77d8"
     },
     {
       "path": "templates/hooks/pre-tool-stale-main.ts",
@@ -1675,7 +1699,7 @@
     },
     {
       "path": "templates/SAFEWORD.md",
-      "sha256": "f4ff43592e3b3a74c03ebcc684eaf99b9c04489c74610fa1bd5f1b5b107d9318"
+      "sha256": "8c5c0ebeced7b1fbf6586779209b8989486dd8e4b1c1b9ab2b981dab3de7babc"
     },
     {
       "path": "templates/scripts/bisect-test-pollution.sh",
@@ -1715,7 +1739,7 @@
     },
     {
       "path": "templates/skills/bdd/SCENARIOS.md",
-      "sha256": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5"
+      "sha256": "a7858ffa16356c46a6ab7abbdac68b3fd903da3fe6b73e640e9dd5b4e8656232"
     },
     {
       "path": "templates/skills/bdd/SKILL.md",
@@ -1823,7 +1847,7 @@
     },
     {
       "path": "templates/skills/verify/SKILL.md",
-      "sha256": "440496033f496153e5514028643123b5603bde3ba540750f91aaf8849e8b2675"
+      "sha256": "8f650cd280406b116951792825693113692ab4de4abd4aa355a44fa6725d5e4a"
     },
     {
       "path": "templates/spec-template.md",

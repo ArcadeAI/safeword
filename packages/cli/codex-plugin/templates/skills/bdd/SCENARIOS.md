@@ -19,6 +19,8 @@
 
 Save the dimension table to `dimensions.md` in the ticket folder before writing test-definitions.md (the pre-tool hook enforces this for features). For tiny features with one obvious behavioral dimension and no partitioning to enumerate, dimensions.md may instead be a single line `skip: <non-empty reason>`.
 
+When a promoted ticket carries `small_work_pending_phase: plan-implementation`, draft scenarios from the settled task notes. Ask only about unresolved behavior. Keep the original evidence and use the existing scenario review and operator signoff. After acceptance, run `safeword ticket resume <ticketId>` to enter the saved destination.
+
 ### Saved scenarios and the review summary
 
 After independent review clears, present the Rules and their scenarios in plain language and link the saved source. The user can then approve or request a change.

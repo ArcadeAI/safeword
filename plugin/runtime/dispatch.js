@@ -9285,7 +9285,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/PLAN_IMPLEMENTATION.md':
         'da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b',
       '.claude/skills/bdd/SCENARIOS.md':
-        '8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5',
+        'a7858ffa16356c46a6ab7abbdac68b3fd903da3fe6b73e640e9dd5b4e8656232',
       '.claude/skills/bdd/SKILL.md':
         'b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68',
       '.claude/skills/bdd/SPLITTING.md':
@@ -9339,7 +9339,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/ticket-system/SKILL.md':
         '5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800',
       '.claude/skills/verify/SKILL.md':
-        '440496033f496153e5514028643123b5603bde3ba540750f91aaf8849e8b2675',
+        '8f650cd280406b116951792825693113692ab4de4abd4aa355a44fa6725d5e4a',
     },
     hook_files: {
       '.safeword/hooks/post-tool-bypass-warn.ts':
@@ -9349,7 +9349,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/post-tool-lint.ts':
         'a1779513108c3f0dc6296bb765752507c65f3ff9c29af35e1e28878ace079f06',
       '.safeword/hooks/post-tool-quality.ts':
-        'f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a',
+        'ba97471f7f58cd3c6263d240304664a10583d3743327f8edf0dc33e77df17c33',
       '.safeword/hooks/post-tool-skill-nudge.ts':
         'd71158796facccdd5cbf7b64f460b36ebef0b92c41ee3a2f2a09625483e7af39',
       '.safeword/hooks/post-tool-sync-learnings.ts':
@@ -9365,7 +9365,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/pre-tool-git-bare-fix.sh':
         '0c75b7be01af1312cbbe86cf5964fb23520c8b9ef90f49075dd74e27ba58d414',
       '.safeword/hooks/pre-tool-quality.ts':
-        'ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62',
+        '936c0bdfbd21d58d4da9bdb8b40f6936a8b669f3dd4142f71d8f572341fe77d8',
       '.safeword/hooks/pre-tool-stale-main.ts':
         '6a7c2d75a9955f661f620ee20f4210bec09fa206625d84363cd0376fc56fdf5d',
       '.safeword/hooks/prompt-questions.ts':

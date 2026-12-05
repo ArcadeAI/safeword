@@ -346,7 +346,7 @@ function question(revision: Revision) {
 }
 
 /** Check an accepted decision for the edited ticket without creating a request. */
-function acceptedScenarioDecision(cwd: string, target: string | undefined): boolean {
+export function acceptedScenarioDecision(cwd: string, target: string | undefined): boolean {
   if (!target) return false;
   try {
     const root = realpathSync.native(cwd);
