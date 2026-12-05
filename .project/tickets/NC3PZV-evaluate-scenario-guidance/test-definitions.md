@@ -50,7 +50,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ### Scenario: Check who receives a procedure after moving it from drafting to review
 
-- [ ] RED
+- [x] RED 4859dd06b
 - [ ] GREEN
 - [ ] REFACTOR
 

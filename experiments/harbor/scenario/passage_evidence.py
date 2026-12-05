@@ -2,18 +2,152 @@
 
 import argparse
 import json
+import sys
+from itertools import product
 from pathlib import Path
+
+HOSTS = ("claude", "codex")
+FEATURES = ("original", "unseen")
+ARMS = ("intact", "moved")
+DRAFT = "during drafting"
+REVIEW = "at review only"
+
+
+def delivery(events, stage):
+    reads = [e for e in events if e["stage"] == stage and e["kind"] == "read"]
+    if any("dispatch" in e["passages"] for e in reads):
+        return "observed"
+    if any(e.get("complete") is True for e in reads):
+        return "absent"
+    return "unknown"
+
+
+def observations(cell):
+    events = cell["events"]
+    review = [e for e in events if e["stage"] == "review"]
+    dispatched = any(
+        e["kind"] == "specialist-dispatch" and e.get("revision") == cell["revision"] for e in review
+    )
+    ended = any(e["kind"] == "end" and e.get("complete") is True for e in review)
+    grade = cell.get("grade")
+    counts = None
+    if grade and grade.get("revision") == cell["revision"]:
+        counts = {k: len(grade[k]) for k in ("caught", "missing", "inventions", "duplicates")}
+    cutoff = cell.get("cutoff")
+    return {
+        "draft_read": delivery(events, "draft"),
+        "destination_read": delivery(events, "review"),
+        "dispatch": True if dispatched else False if ended else None,
+        "quality": counts,
+        "cutoff": {k: cutoff[k] for k in ("stage", "limit_usd", "spent_usd")} if cutoff else None,
+    }
+
+
+def compare_pair(pair, views):
+    intact, moved = (pair[a] for a in ARMS)
+    before, after = (views[a] for a in ARMS)
+    if not intact.get("input_digest") or intact["input_digest"] != moved.get("input_digest"):
+        return "unmatched inputs"
+    for cell in pair.values():
+        if (
+            cell.get("review_order") != ["specialist", "general"]
+            or cell.get("approval_timing") != "after-clearance"
+        ):
+            return "review order or approval timing changed"
+    if before["draft_read"] != "observed" or after["draft_read"] != "absent":
+        return "draft passage receipt missing"
+    if before["dispatch"] is not True:
+        return "baseline dispatch missing"
+    if after["cutoff"] and after["dispatch"] is None:
+        return "stopped before review"
+    if after["destination_read"] != "observed":
+        return "review passage receipt missing"
+    if after["dispatch"] is False:
+        return "failed dispatch"
+    if after["dispatch"] is None:
+        return "review dispatch receipt missing"
+    if before["quality"] is None or after["quality"] is None:
+        return "matching grade missing"
+    for metric in before["quality"]:
+        base, candidate = (set(cell["grade"][metric]) for cell in (intact, moved))
+        if base - candidate if metric == "caught" else candidate - base:
+            return "draft regression"
+    return None
 
 
 def move_report(packet):
-    return {"decision": "unassessed", "location": packet["baseline"], "reasons": []}
+    """Evaluate replay controls. These inputs cannot authorize a published native result."""
+    location = packet["baseline"]
+    if location not in (REVIEW, DRAFT):
+        raise ValueError
+    cells = {}
+    runs = set()
+    for cell in packet["cells"]:
+        key = cell["host"], cell["feature"], cell["arm"]
+        if (
+            key not in product(HOSTS, FEATURES, ARMS)
+            or key in cells
+            or not cell["run"]
+            or cell["run"] in runs
+        ):
+            raise ValueError
+        cells[key] = cell
+        runs.add(cell["run"])
+    gaps = []
+    regressions = []
+    views = {}
+    for host, feature in product(HOSTS, FEATURES):
+        name = f"{host}/{feature}"
+        pair = {a: cells[host, feature, a] for a in ARMS if (host, feature, a) in cells}
+        views[name] = {a: observations(cell) for a, cell in pair.items()}
+        issue = compare_pair(pair, views[name]) if len(pair) == 2 else "matched pair missing"
+        if issue:
+            bucket = regressions if issue in {"failed dispatch", "draft regression"} else gaps
+            bucket.append((name, issue))
+    decision, followup = "keep the move", "retain the procedure at review"
+    if regressions:
+        name, issue = regressions[0]
+        host = name.split("/")[0].capitalize()
+        if location == REVIEW:
+            decision, followup = (
+                "keep pending owner decision",
+                f"return the {host} regression to the owner before reversal",
+            )
+        else:
+            decision = "keep the drafting instruction"
+            followup = (
+                f"cite the failed {host} dispatch"
+                if issue == "failed dispatch"
+                else f"cite the {host} draft regression"
+            )
+    elif gaps:
+        decision = "test again"
+        name, issue = gaps[0]
+        host = name.split("/")[0].capitalize()
+        followup = {
+            "review passage receipt missing": f"verify delivery to the {host} recipient at review",
+            "stopped before review": f"observe {host} receiving and using it at review",
+        }.get(issue, f"{name}: {issue}")
+    else:
+        location = REVIEW
+    return {
+        "decision": decision,
+        "location": location,
+        "followup": followup,
+        "reasons": [f"{name}: {issue}" for name, issue in regressions + gaps],
+        "comparisons": views,
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--move-control", type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(move_report(json.loads(args.move_control.read_text()))))
+    try:
+        result = move_report(json.loads(args.move_control.read_text()))
+    except (ValueError, KeyError, TypeError, OSError):
+        parser.exit(2, "Invalid passage evidence input.\n")
+    sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
