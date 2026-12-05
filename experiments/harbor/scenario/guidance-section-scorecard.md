@@ -19,11 +19,11 @@ The offline report includes spend, review records, trace locations and cutoffs. 
 
 <!-- m3-passage-evidence:end -->
 
-### Owner-reported café observations awaiting receipt reconciliation
+### Café evidence while the matched shift comparison is underway
 
-All four authors saved drafts and dispatched the specialist. Both Codex placements cleared both reviews and recorded one relay acceptance each. In the moved Codex run the gate body arrived 92 seconds before review entry. The owner found no review-time read in its completed trace.
+All four first drafts and all four first submissions caught 13 of 15 bugs. The misses matched within each host across placements. Final scores for inline and moved placement were 14/15 and 13/15 on Claude, and 13/15 and 13/15 on Codex. Every final ledger parsed exactly. All four authors dispatched the specialist. Both Codex placements cleared both reviews and recorded one relay acceptance each. In the moved Codex run the gate body arrived 92 seconds before review entry. The owner found no review-time read in its completed trace.
 
-Claude's first submitted feature covered fractional sizes. Its final feature omitted that example after specialist feedback, while dimensions retained the lower-level check. This is a change in Gherkin coverage across revisions. Its cause remains open. The owner is providing the graded evidence and matched shift controls. The recommendation remains **test again**.
+Claude's first submitted feature covered fractional sizes. Its final feature omitted that example after specialist feedback, while dimensions retained the lower-level check. This is a change in Gherkin coverage across revisions. Its cause remains open. The four public café results verify the scores. The owner confirmed each first specialist receipt matched its submitted feature. The matched shift comparison and archive are pending. The recommendation remains **test again**.
 
 **Keep the planning guide’s worked Markdown ledger.** When the guide was the author’s format reference, Claude and Codex each produced 21 entries that Safeword’s Markdown reader could recognize. Removing just the example reduced that to zero on both hosts. Both still listed every scenario. The follow-up retained the heading instruction and moved the feature path into the permanent template scaffold. [Template results](ledger-template-scorecard.md) [Matched prompts, author outputs, usage and offline replay](controls/planning-ledger-example.tar.gz)
 

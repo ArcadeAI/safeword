@@ -27,7 +27,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Reconcile inventory entries and proposed source edits with their evidence
 
 - [x] RED e76741308
-- [ ] GREEN
+- [x] GREEN 29e1d32bf
 - [ ] REFACTOR
 
 ### Scenario: Preserve the owner's baseline when a shorter rubric loses a borrower boundary

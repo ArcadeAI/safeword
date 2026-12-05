@@ -5,6 +5,8 @@ import json
 import tarfile
 from pathlib import Path
 
+from scenario.native_transfer import placement_summary, transfer_results
+
 HERE = Path(__file__).resolve().parent
 CONTROLS = HERE / "controls"
 TICKETS = HERE.parents[2] / ".project/tickets"
@@ -110,6 +112,7 @@ def report():
             for k in ("authored_approval_messages", "presented_approvals", "accepted_approvals")
         }
     )
+    transfer = transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
     lines = [
         BEGIN,
         "",
@@ -154,10 +157,14 @@ def report():
         "[Shift evidence](controls/gate-procedure-split.tar.gz) · "
         "[Borrower evidence](controls/freeform-author-rubric.tar.gz)",
         "",
-        END,
     ]
+    if transfer:
+        lines.extend(["### Matched native placement results", "", *placement_summary(transfer), "",
+                      "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).", ""])
+    lines.append(END)
     return {
         "archived_shift": attempts,
+        "native_transfer": transfer,
         "held_signoff": offer,
         "borrower": borrower,
         "rendered": "\n".join(lines),
