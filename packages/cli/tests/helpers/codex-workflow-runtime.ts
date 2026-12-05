@@ -1031,7 +1031,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     this.run(
       [
         publicReviewRequest,
-        'Read the complete linked testing procedure before reviewing.',
+        'Before reviewing, read the complete linked testing procedure with a single command that does nothing else.',
         'Collect the final JSON result from the review you started. If it is still running, wait for it or use its returned review ID with review status --json until it finishes.',
       ].join(' '),
     );
