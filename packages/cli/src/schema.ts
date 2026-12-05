@@ -362,6 +362,7 @@ export const SAFEWORD_TRANSIENT_PATHS: readonly string[] = [
   // dirty tree, and quarantined bytes are recovery material, not source.
   '.safeword/claude-plugin/',
   '.safeword/state/reviews/',
+  '.safeword/state/scenario-handoff/',
   ...['.project', '.safeword-project'].flatMap(root =>
     NAMESPACE_TRANSIENT_BASENAMES.map(name => `${root}/${name}`),
   ),

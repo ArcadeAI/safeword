@@ -16329,6 +16329,7 @@ var init_schema = __esm(() => {
     ".safeword/boundary-audit.jsonl",
     ".safeword/claude-plugin/",
     ".safeword/state/reviews/",
+    ".safeword/state/scenario-handoff/",
     ...[".project", ".safeword-project"].flatMap((root) => NAMESPACE_TRANSIENT_BASENAMES.map((name) => `${root}/${name}`))
   ];
   GITIGNORE_BLOCK_PATHS = ["node_modules/", ...SAFEWORD_TRANSIENT_PATHS];
