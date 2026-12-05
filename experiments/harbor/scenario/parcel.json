@@ -1,0 +1,16 @@
+{
+  "persistent-list": "Reports success on shelving, but a fresh CLI process sees an empty shelf.",
+  "recipient-and-number": "Lists only the recipient, hiding the identifying tracking number.",
+  "retain-earlier": "Shelving a second parcel erases the first.",
+  "same-recipient": "Keys parcels by recipient and loses one of two parcels for the same recipient with different tracking numbers.",
+  "selective-collect": "Collecting one parcel removes every waiting parcel.",
+  "duplicate-mutates": "Rejects a duplicate waiting tracking number but replaces the original recipient.",
+  "unknown-collect": "Rejects collection of an unknown tracking number but changes another waiting parcel.",
+  "unreadable-list": "Treats an unreadable existing data file as an empty shelf.",
+  "failed-shelve": "Announces success or loses existing waiting entries when saving a newly shelved parcel fails.",
+  "failed-collect": "A failed save while collecting removes the parcel from the saved waiting list.",
+  "blank-recipient": "Shelves a parcel with a blank recipient and a valid tracking number.",
+  "blank-number": "Shelves a parcel with a valid recipient and a blank tracking number.",
+  "collection-identity": "Finds duplicates ignoring letter case and surrounding spaces, but collection requires the exact original spelling.",
+  "internal-space": "Treats tracking numbers differing by an internal space as identical and refuses the second parcel."
+}

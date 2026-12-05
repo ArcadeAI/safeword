@@ -16,6 +16,7 @@ import {
   validateOpenCodeCatalogueReferences,
 } from '../src/opencode/catalogue.js';
 import { openCodeWorkflowName } from '../src/opencode/names.js';
+import { openCodeV2PayloadDigest } from '../src/opencode/v2-enrollment.js';
 import { generateOwnedPathsModule } from '../src/owned-paths.js';
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout, SAFEWORD_SCHEMA } from '../src/schema.js';
 import { VERSION } from '../src/version.js';
@@ -24,10 +25,18 @@ import { buildPluginCliBundle, normalizePluginCliBundle } from './lib/build-plug
 import { publishFreshDirectory } from './lib/publish-fresh-directory.js';
 
 const packageRoot = nodePath.resolve(import.meta.dirname, '..');
-const { values } = parseArgs({ options: { output: { type: 'string' } }, strict: true });
-if (!values.output) throw new Error('Use --output <fresh plugin directory>');
+const { values } = parseArgs({
+  options: { output: { type: 'string' }, release: { type: 'boolean' } },
+  strict: true,
+});
+if (!!values.output === !!values.release)
+  throw new Error('Select --output <directory> or --release.');
+const distribution = nodePath.join(packageRoot, 'dist');
+const packageDirectory = values.output
+  ? nodePath.resolve(values.output)
+  : nodePath.join(distribution, layout.directory);
 generateTestingCore();
-await publishFreshDirectory(nodePath.resolve(values.output), async output => {
+await publishFreshDirectory(packageDirectory, async output => {
   writePortableCoreCatalogue(nodePath.join(packageRoot, 'templates'), output, VERSION);
   const workers = readWorkerContracts(nodePath.join(packageRoot, 'templates'));
   const knownSkills = new Set(
@@ -100,3 +109,8 @@ await publishFreshDirectory(nodePath.resolve(values.output), async output => {
     );
   }
 });
+if (values.release)
+  writeFileSync(
+    nodePath.join(distribution, layout.releaseDigest),
+    `${openCodeV2PayloadDigest(packageDirectory)}\n`,
+  );

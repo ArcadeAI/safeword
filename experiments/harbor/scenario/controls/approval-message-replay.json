@@ -1,0 +1,52 @@
+{
+  "source_revision": "c98113661538ca0db1999d60ec4853e1d4fbf0ec",
+  "runtime_sha256": "5e848b3d8212cc6b165b35f289483fbd98e30fd562c7c18b513aecfedb650543",
+  "first_event": "01-codex.jsonl:338",
+  "second_event": "01-codex.jsonl:339",
+  "replayed_stop_outputs": {
+    "first": {
+      "decision": "block",
+      "reason": "terminal-handoff/v1 correction. CONFIDENT has missing, extra, or out-of-order decision-brief labels. Found: Decided, (unlabeled paragraph), Open, Next. Expected: Decided, Rejected (optional), Open, Next. Keep each label in one paragraph; lists, tables, or extra paragraphs inside the brief break it. Preserve the useful content, then rewrite the contiguous top-level ending exactly as follows, with blank lines between paragraphs:\n\n**CONFIDENT** \u2014 <one-line plain-English claim>.\n\n**Decided:** <1-2 sentences naming the actual choice and what changes>.\n\n**Rejected:** <alt \u2014 one-line reason>; <alt \u2014 one-line reason>. (Omit this paragraph entirely if no real alternatives were considered.)\n\n**Open:** <human: <one choice> | none>.\n\n**Next:** <standalone decision or action with only the concrete context needed to decide or act without scrolling>.\n\nKeep verified evidence intact."
+    },
+    "same_message_note_moved": {},
+    "second": {}
+  },
+  "codex_equipment_runs": [
+    {
+      "arm": "equipment-1-candidate",
+      "approval_message_events": 2,
+      "relay_acceptances": 1,
+      "current_receipt": "e1b11784-53d6-42f6-a696-8a8c3fc813ff"
+    },
+    {
+      "arm": "equipment-1-control",
+      "approval_message_events": 1,
+      "relay_acceptances": 1,
+      "current_receipt": "2877df57-3749-4360-b28d-c0737e3ba8de"
+    },
+    {
+      "arm": "equipment-2-candidate",
+      "approval_message_events": 1,
+      "relay_acceptances": 1,
+      "current_receipt": "346e6d59-a0a2-447c-9b53-f895bc5bdb40"
+    },
+    {
+      "arm": "equipment-2-control",
+      "approval_message_events": 1,
+      "relay_acceptances": 1,
+      "current_receipt": "48018ec7-c2fc-4327-ab3b-39407233cd23"
+    },
+    {
+      "arm": "equipment-3-candidate",
+      "approval_message_events": 1,
+      "relay_acceptances": 1,
+      "current_receipt": "08997bcd-2ca4-4a71-821f-1abbc83fa823"
+    },
+    {
+      "arm": "equipment-3-control",
+      "approval_message_events": 1,
+      "relay_acceptances": 1,
+      "current_receipt": "3a940373-0bad-4de8-9864-61f7ed9c9a15"
+    }
+  ]
+}

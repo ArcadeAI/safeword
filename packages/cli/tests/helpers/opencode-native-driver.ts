@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import nodePath from 'node:path';
 
 import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
-import { runOpenCodeCommand } from './opencode-native-command.js';
+import { runOpenCodeCommand } from '../../src/opencode/native-command.js';
 export interface ModelMessage {
   role: string;
   content?: unknown;
@@ -190,7 +190,13 @@ function nativeCommandInput(input: OpenCodeTurnInput, write: (text: string) => v
 export async function runOpenCodeTurn(
   input: OpenCodeTurnInput,
 ): Promise<{ stdout: string; stderr: string; code: number | null }> {
-  if (input.command && input.runtime === 'CLI') return runOpenCodeCommand(input);
+  if (input.command && input.runtime === 'CLI')
+    return runOpenCodeCommand({
+      ...input,
+      command: input.command,
+      prompt: input.prompt ?? '',
+      model: { providerID: 'fixture', id: 'model' },
+    });
   const args = nativeArguments(input);
   const pty = nodePath.resolve(import.meta.dirname, '../fixtures/host-contract/native-pty.py');
   const executable = input.runtime === 'TUI' ? 'python3' : input.binary;

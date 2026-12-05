@@ -37,9 +37,9 @@
     },
     {
       "agent": "opencode",
-      "version": "2.4.4",
+      "version": "2.4.5",
       "runtimes": ["CLI", "TUI"],
-      "package": "@opencode/cli@2.4.4"
+      "package": "@opencode/cli@2.4.5"
     }
   ]
 }

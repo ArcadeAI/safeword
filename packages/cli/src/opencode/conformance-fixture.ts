@@ -18,6 +18,7 @@ import type { Readable } from 'node:stream';
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../schema.js';
 import { getTemplatesDirectory } from '../utils/fs.js';
 import { openCodeProfilePaths } from './config-root.js';
+import { commandArgumentReachedModel, runOpenCodeCommand } from './native-command.js';
 import { type OpenCodeV2Enrollment, openCodeV2PayloadDigest } from './v2-enrollment.js';
 import { stageOpenCodeV2Profile } from './v2-profile.js';
 
@@ -240,12 +241,14 @@ function stopResponse(content = 'done'): string {
 
 function decodeModelRequest(
   raw: string,
-): { stream: boolean; tools: unknown[]; messages: { role?: string }[] } | undefined {
+):
+  | { stream: boolean; tools: unknown[]; messages: { role?: string; content?: unknown }[] }
+  | undefined {
   try {
     const body = JSON.parse(raw) as {
       stream?: boolean;
       tools?: unknown[];
-      messages?: { role?: string }[];
+      messages?: { role?: string; content?: unknown }[];
     };
     if (
       !body ||
@@ -272,6 +275,7 @@ function nativeModelTurn(
   raw: string,
   model: { attempts: number; results: unknown[] },
   response: ServerResponse,
+  observe?: (messages: { role?: string; content?: unknown }[]) => void,
 ): boolean | undefined {
   const body = decodeModelRequest(raw);
   if (!body) {
@@ -298,6 +302,7 @@ function nativeModelTurn(
     );
     return undefined;
   }
+  if (body.tools.length > 0) observe?.(body.messages);
   return body.tools.length === 0;
 }
 
@@ -335,6 +340,7 @@ function loopbackServer(
   command: string,
   observedModel?: { attempts: number; results: unknown[] },
   continuation?: (index: number) => { name: string; input: object } | undefined,
+  observe?: (messages: { role?: string; content?: unknown }[]) => void,
 ) {
   let emitted = false;
   const model = observedModel ?? { attempts: 0, results: [] as unknown[] };
@@ -343,7 +349,7 @@ function loopbackServer(
     request.setEncoding('utf8');
     request.on('data', (chunk: string) => (raw += chunk));
     request.on('end', () => {
-      const title = nativeModelTurn(raw, model, response);
+      const title = nativeModelTurn(raw, model, response, observe);
       if (title === undefined) return;
       response.writeHead(200, { 'content-type': 'text/event-stream' });
       emitted = replyModelTurn(response, {
@@ -439,6 +445,7 @@ export interface OpenCodeV2Capture {
     session_id_sha256: string;
     observed_at: string;
   };
+  readonly forwarded_command?: { name: 'safeword-bdd'; argument_sha256: string };
   readonly observations_sha256?: string;
   readonly representation?: string;
   readonly reason:
@@ -467,6 +474,51 @@ function captureReason(
   return 'validated-native-observations';
 }
 
+function requireShippedPackage(digest: string): void {
+  const file = nodePath.resolve(getTemplatesDirectory(), '..', 'dist', layout.releaseDigest);
+  if (!existsSync(file) || readFileSync(file, 'utf8').trim() !== digest)
+    throw new Error(
+      'The enrolled plugin does not match the shipped OpenCode package. Reinstall Safeword and retry.',
+    );
+}
+
+async function verifyCommandForwarding(
+  input: Parameters<typeof runOpenCodeCommand>[0],
+  observed: () => boolean,
+) {
+  await runOpenCodeCommand(input);
+  if (!observed())
+    throw new Error('The native OpenCode command did not forward its literal argument.');
+  return {
+    name: 'safeword-bdd' as const,
+    argument_sha256: createHash('sha256').update(input.prompt).digest('hex'),
+  };
+}
+
+function runNativeControl(
+  executable: string,
+  project: string,
+  isolated: NodeJS.ProcessEnv,
+  runtime: 'CLI' | 'TUI',
+) {
+  const terminal =
+    runtime === 'TUI' ? { python: terminalPython(), finish: nativeTurnComplete } : undefined;
+  const args =
+    runtime === 'CLI'
+      ? [
+          'run',
+          '--standalone',
+          '--auto',
+          '--format',
+          'json',
+          '--model',
+          'test/test-model',
+          'Perform the isolated Safeword control.',
+        ]
+      : ['--standalone', '--auto', '--prompt', 'Perform the isolated Safeword control.'];
+  return runHostAsync(executable, args, project, isolated, terminal);
+}
+
 /** Capture is diagnostic input, never a success record or admission authority. */
 export async function captureOpenCodeV2(
   executable: string,
@@ -477,11 +529,13 @@ export async function captureOpenCodeV2(
     version,
     realBun,
     payloadSha256,
+    shippedPackage,
   }: {
     runtime: 'CLI' | 'TUI';
     version: string;
     realBun: string | undefined;
     payloadSha256: string;
+    shippedPackage?: boolean;
   },
 ): Promise<OpenCodeV2Capture> {
   const temporaryRoot = mkdtempSync(nodePath.join(tmpdir(), 'safeword-opencode-conformance-'));
@@ -499,12 +553,18 @@ export async function captureOpenCodeV2(
     { name: 'skill', input: { id: 'safeword-cleanup-zombies' } },
     { name: 'shell', input: { command: deniedCommand } },
   ];
-  const server = loopbackServer(command, model, index =>
-    activeV2Candidate(root, candidate) ? extra[index] : undefined,
+  const literal = `Safeword argument "${nonce}" with two  spaces`;
+  let forwarded = false;
+  const server = loopbackServer(
+    command,
+    model,
+    index => (activeV2Candidate(root, candidate) ? extra[index] : undefined),
+    messages => {
+      forwarded ||= commandArgumentReachedModel(messages, 'safeword-bdd', literal);
+    },
   );
   try {
-    const terminal =
-      runtime === 'TUI' ? { python: terminalPython(), finish: nativeTurnComplete } : undefined;
+    if (shippedPackage) requireShippedPackage(payloadSha256);
     prepareSyntheticProject(project);
     mkdirSync(nodePath.dirname(nodePath.join(project, denied)), { recursive: true });
     const payload = payloadSha256;
@@ -541,20 +601,7 @@ export async function captureOpenCodeV2(
     if (!['healthy', 'changed'].includes(enrolled.state))
       throw new Error('Isolated fixture enrollment failed');
     writeLoopbackConfig(project, `http://127.0.0.1:${address.port}/v1`);
-    const args =
-      runtime === 'CLI'
-        ? [
-            'run',
-            '--standalone',
-            '--auto',
-            '--format',
-            'json',
-            '--model',
-            'test/test-model',
-            'Perform the isolated Safeword control.',
-          ]
-        : ['--standalone', '--auto', '--prompt', 'Perform the isolated Safeword control.'];
-    const execution = await runHostAsync(executable, args, project, isolated, terminal);
+    const execution = await runNativeControl(executable, project, isolated, runtime);
     requirePayloadSnapshot(enrollment.package_directory, payload, 'capture');
     requirePayloadSnapshot(candidate, payload, 'capture');
     const observed = validateV2Rejection({
@@ -569,8 +616,25 @@ export async function captureOpenCodeV2(
       denied,
       extra,
     });
+    let forwardedCommand: OpenCodeV2Capture['forwarded_command'];
+    if (shippedPackage && observed.outcome === 'passed') {
+      forwardedCommand = await verifyCommandForwarding(
+        {
+          binary: executable,
+          project,
+          environment: isolated,
+          directory: root,
+          command: 'safeword-bdd',
+          prompt: literal,
+          model: { providerID: 'test', id: 'test-model' },
+        },
+        () => forwarded,
+      );
+      requirePayloadSnapshot(candidate, payload, 'command');
+    }
     return {
       ...observed,
+      forwarded_command: forwardedCommand,
       reason: captureReason(observed.outcome, execution.exitCode),
       exit_code: execution.exitCode,
       stdout: summarizeCaptureOutput(execution.stdout),

@@ -53,6 +53,9 @@ export const SHARED_BEHAVIOR_BINDINGS: SharedBehaviorBinding[] = [
   },
   ...(
     [
+      ['scenario.accept-review-reply', 'hooks/scenario-handoff.ts', 'prompt_submit', 'observe'],
+      ['scenario.check-review-status', 'hooks/scenario-handoff.ts', 'pre_tool', 'reject_action'],
+      ['scenario.prepare-review-handoff', 'hooks/scenario-handoff.ts', 'post_tool', 'observe'],
       ['prompt.timestamp', 'hooks/prompt-timestamp.ts', 'prompt_submit', 'observe'],
       ['prompt.work-reminders', 'hooks/prompt-questions.ts', 'prompt_submit', 'observe'],
       ['retrospective.filing-nudge', 'hooks/prompt-retro-nudge.ts', 'prompt_submit', 'observe'],

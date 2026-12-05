@@ -87,6 +87,7 @@ export const CURSOR_PLUGIN_LAYOUT = {
 /** Isolated native SDK carrier; content and policy remain in the portable core. */
 export const OPENCODE_V2_PLUGIN_LAYOUT = {
   directory: 'opencode-v2-plugin',
+  releaseDigest: 'opencode-v2-plugin.sha256',
   manifest: 'package.json',
   entry: 'index.js',
   dispatcher: 'runtime/dispatch.js',
@@ -1131,6 +1132,8 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.safeword/hooks/stop-reentry.ts': { template: 'hooks/stop-reentry.ts' },
     '.safeword/hooks/stop-retro-filing.ts': { template: 'hooks/stop-retro-filing.ts' },
     '.safeword/hooks/stop-retro.ts': { template: 'hooks/stop-retro.ts' },
+    '.safeword/hooks/scenario-handoff.ts': { template: 'hooks/scenario-handoff.ts' },
+    '.safeword/hooks/lib/scenario-handoff.ts': { template: 'hooks/lib/scenario-handoff.ts' },
     '.safeword/hooks/stop-self-report.ts': { template: 'hooks/stop-self-report.ts' },
     '.safeword/hooks/session-start-reentry.ts': {
       template: 'hooks/session-start-reentry.ts',

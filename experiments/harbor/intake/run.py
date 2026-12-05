@@ -146,7 +146,7 @@ def prepare(directory, comparison, revision, task):
         stage.rename(directory)
 
 
-def launch(directory, host, policy, budget):
+def launch(directory, host, policy, budget, *, agent="intake.agent:IntakeAgent"):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", policy):
         raise ValueError("Use an answer-key case name, without path separators")
     if not math.isfinite(budget) or budget <= 0:
@@ -206,7 +206,7 @@ def launch(directory, host, policy, budget):
                 "--path",
                 str(fixture),
                 "--agent",
-                "intake.agent:IntakeAgent",
+                agent,
                 "--model",
                 snapshot["models"][host],
                 "--env",

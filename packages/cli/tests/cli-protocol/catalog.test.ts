@@ -236,6 +236,7 @@ describe('CLI command catalog', () => {
       'boundary',
       'hook codex',
       'codex-hook',
+      'hook scenario-handoff',
       'hook go-lint',
       'feature-directories',
     ]);

@@ -83,3 +83,22 @@ At `07ff5d806`, the five independent reviews covered all 196 files in scope. Bat
 ### Five-delivery propagation diagnostic
 
 The run at `89b5dce42` exited 0 with no failures across Claude Code, Codex, Cursor CLI, OpenCode CLI and OpenCode TUI. Each delivery recorded baseline, changed and repaired policy, the final allowed and denied operations, and a settings observation. The summary SHA-256 is `530a9313bc5aa7a30a917f65ba5d0e5f84c506262f2696bc1e213d79e99c344b`. The run was recorded as diagnostic only. Combined qualification still requires its own result.
+
+## OpenCode 2.4.5 and the December 5 integration with main
+
+The installed CLI from the packed release candidate passed conformance in both
+the CLI and TUI on OpenCode 2.4.5. Each run delivered the literal command
+argument, including quotes and repeated spaces, to the local model endpoint.
+The unpacked plugin matched the release digest `829f02f3c922b474629de324011d8c561874bb754a628b8e12c263cd0399b6fc`.
+The test used source tree `6e9c2c51bdb425fcfb37846e56a4966d352477d3` and private profiles.
+
+Two separate controls exercised the refusal paths. A loadable package with a
+locally changed entry was refused after fresh enrollment. A disposable build
+whose command intentionally omitted its argument passed the package identity
+check and failed the forwarding check.
+
+Main's scenario-review handoff adds two managed hook files to Cursor install
+and uninstall results. Removing just those file effects from each normalized
+result reproduced both previous result hashes. The shared checker accounts for
+the handoff on Claude and Codex. The upstream scenario specification keeps
+Cursor and OpenCode on their existing phase-exit behavior.

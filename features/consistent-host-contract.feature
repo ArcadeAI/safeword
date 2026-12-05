@@ -1,5 +1,5 @@
 # Contract behavior source: implementation remains pending under @wip.
-# Targets bind the 2026-11-07 release snapshot as amended for OpenCode 2.4.4.
+# Targets bind the 2026-11-07 release snapshot as amended for OpenCode 2.4.5.
 # Older-host compatibility and binary fallback are outside the accepted scope.
 # Qualification ownership is split in the 2ENRH5 and XHMWSC test ledgers. Both retain this full executable contract.
 # Demo journey: the @demo propagation anchor plus "Coverage includes every supported host without an author checklist",
@@ -193,8 +193,8 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.4 | CLI |
-        | OpenCode V2 | 2.4.4 | TUI |
+        | OpenCode V2 | 2.4.5 | CLI |
+        | OpenCode V2 | 2.4.5 | TUI |
 
     @surface.claude-code @surface.openai-codex @surface.cursor @surface.opencode
     Scenario Outline: An allowed action reaches the side-effect boundary
@@ -209,8 +209,8 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.4 | CLI |
-        | OpenCode V2 | 2.4.4 | TUI |
+        | OpenCode V2 | 2.4.5 | CLI |
+        | OpenCode V2 | 2.4.5 | TUI |
 
     @rejection @headless-native-evidence
     Scenario: Ticket rejection cannot masquerade as conversation continuation
@@ -373,8 +373,8 @@ Feature: Reduce duplicated maintenance and agent drift for Safeword maintainers
         | Codex | 0.167.0 | CLI |
         | Cursor | 3.29.9 | IDE |
         | Cursor | 2026.11.05-86047df | CLI |
-        | OpenCode V2 | 2.4.4 | CLI |
-        | OpenCode V2 | 2.4.4 | TUI |
+        | OpenCode V2 | 2.4.5 | CLI |
+        | OpenCode V2 | 2.4.5 | TUI |
 
     @surface.agent-plugins-1-0
     Scenario Outline: Portable package loading proves only its portable components

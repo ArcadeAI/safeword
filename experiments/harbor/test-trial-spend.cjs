@@ -201,3 +201,113 @@ test('Codex reviewer prices each request across the long-context threshold once'
   assert.equal(ledger.at(-1).unpriced, true);
   assert.ok(ledger.every(row => Number.isSafeInteger(row.observed_at_epoch_ms)));
 });
+
+test('Codex author uses reconciled request usage and preserves unpriceable evidence', t => {
+  const logs = mkdtempSync(join(tmpdir(), 'harbor-codex-author-'));
+  t.after(() => rmSync(logs, { recursive: true, force: true }));
+  const { mkdirSync } = require('node:fs');
+  mkdirSync(join(logs, 'sessions'));
+  const authorModel = 'gpt-6.2-sol';
+  const snapshot = join(logs, 'comparison.json');
+  saveJson(snapshot, { pricing, models: { codex: authorModel } });
+  copyFileSync(join(__dirname, 'intake/supervise-codex.mjs'), join(logs, 'meter.mjs'));
+  copyFileSync(join(__dirname, 'trial-spend.cjs'), join(logs, 'trial-spend.cjs'));
+  const usage = (input_tokens, cached_input_tokens) => ({
+    input_tokens,
+    cached_input_tokens,
+    output_tokens: 0,
+    total_tokens: input_tokens,
+  });
+  const sample = (total, last) =>
+    JSON.stringify({
+      payload: {
+        info: { total_token_usage: total, last_token_usage: last },
+      },
+    });
+  const run = last => {
+    writeFileSync(
+      join(logs, 'sessions', 'one.jsonl'),
+      [sample(usage(100, 0), usage(100, 0)), sample(usage(110, 90), last)].join('\n'),
+    );
+    const result = spawnSync(process.execPath, [
+      join(logs, 'meter.mjs'),
+      'true',
+      snapshot,
+      '3',
+      logs,
+    ]);
+    assert.equal(result.status, 0);
+  };
+  run(usage(10, 9));
+  const timeline = readJson(join(logs, 'author-usage-timeline.json'));
+  assert.equal(timeline.length, 2);
+  assert.equal(timeline[1].source, 'last_token_usage');
+  assert.equal(
+    timeline[1].cost_usd,
+    priceUsage(pricing, 'codex', authorModel, usage(100, 0)) +
+      priceUsage(pricing, 'codex', authorModel, usage(10, 9)),
+  );
+  run(usage(2, 1));
+  assert.equal(readJson(join(logs, 'budget-stop.json')).reason, 'author_usage_unpriced');
+  assert.deepEqual(readJson(join(logs, 'author-usage-error.json')).last, usage(2, 1));
+});
+
+test('Codex retrospective usage from both interrupted trials is billed once outside the author sessions', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-retro-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const wrapper = join(dir, 'codex');
+  const executable = join(dir, 'native.cjs');
+  const usageFile = join(dir, 'review-usage.jsonl');
+  const comparisonFile = join(dir, 'comparison.json');
+  const rates = structuredClone(pricing);
+  delete rates.models['gpt-6-luna'];
+  saveJson(comparisonFile, { pricing: rates });
+  copyFileSync(join(__dirname, 'review-meter.cjs'), wrapper);
+  saveJson(wrapper + '.json', {
+    provider: 'codex',
+    executable,
+    usageFile,
+    comparisonFile,
+    defaultModel: 'gpt-6.2-sol',
+    retroRate: pricing.models['gpt-6-luna'],
+    spendModule: join(__dirname, 'trial-spend.cjs'),
+    budgetUsd: 3,
+  });
+  writeFileSync(
+    executable,
+    `#!/usr/bin/env node
+const retro=process.env.SAFEWORD_RETRO_CHILD === '1';
+if (process.argv.includes('--ephemeral') !== retro) process.exit(3);
+console.log(JSON.stringify({type:'turn.completed',usage:JSON.parse(process.env.SAMPLE)}));
+`,
+    { mode: 0o755 },
+  );
+  const run = (input_tokens, output_tokens, retro) =>
+    spawnSync(process.execPath, [wrapper, 'exec', '--json', '-m', 'gpt-6-luna'], {
+      env: {
+        ...process.env,
+        SAFEWORD_RETRO_CHILD: retro ? '1' : '',
+        SAMPLE: JSON.stringify({ input_tokens, output_tokens, cached_input_tokens: 0 }),
+      },
+    });
+  assert.equal(run(40757, 301, true).status, 0);
+  assert.equal(run(38653, 15, true).status, 0);
+  const receipts = () => readFileSync(usageFile, 'utf8').trim().split('\n').map(JSON.parse);
+  const entries = receipts();
+  assert.deepEqual(
+    entries.filter(r => r.started).map(r => r.role),
+    ['retrospective', 'retrospective'],
+  );
+  const settled = entries.filter(r => !r.started);
+  assert.deepEqual(
+    settled.map(r => r.role),
+    ['retrospective', 'retrospective'],
+  );
+  assert.deepEqual(
+    settled.map(r => Number(r.cost_usd.toFixed(7))),
+    [0.0042262, 0.0038728],
+  );
+  assert.equal(Number(trialSpend(dir).toFixed(7)), 0.008099);
+  assert.equal(run(40757, 301, false).status, 0);
+  assert.equal(receipts().at(-1).unpriced, true);
+});

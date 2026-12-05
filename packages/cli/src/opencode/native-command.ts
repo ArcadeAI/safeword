@@ -5,12 +5,42 @@ import { writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 import { promisify } from 'node:util';
 
-import type { OpenCodeTurnInput } from './opencode-native-driver.js';
+interface CommandInput {
+  binary: string;
+  project: string;
+  environment: NodeJS.ProcessEnv;
+  directory: string;
+  command: string;
+  prompt: string;
+  model: { providerID: string; id: string };
+}
 
 const execute = promisify(execFile);
 
+/** OpenCode delivers the selected skill and the literal command tail as one user prompt. */
+export function commandArgumentReachedModel(
+  messages: readonly { role?: string; content?: unknown }[],
+  skill: string,
+  argument: string,
+): boolean {
+  return messages.some(message => {
+    if (message.role !== 'user') return false;
+    const text = Array.isArray(message.content)
+      ? message.content
+          .filter(part => part?.type === 'text')
+          .map(part => part.text)
+          .join('')
+      : message.content;
+    return (
+      typeof text === 'string' &&
+      text.includes(`<skill_content name="${skill}">`) &&
+      text.endsWith(`</skill_content>${argument}`)
+    );
+  });
+}
+
 /** The CLI exposes command execution through its public api command, not run's text prompt. */
-export async function runOpenCodeCommand(input: OpenCodeTurnInput) {
+export async function runOpenCodeCommand(input: CommandInput) {
   assert.ok(input.command);
   const environment = {
     ...input.environment,
@@ -67,7 +97,7 @@ export async function runOpenCodeCommand(input: OpenCodeTurnInput) {
       '--data',
       JSON.stringify({
         location: { directory: input.project },
-        model: { providerID: 'fixture', id: 'model' },
+        model: input.model,
         permissions: [{ action: '*', resource: '*', effect: 'allow' }],
       }),
     ]);
@@ -83,7 +113,7 @@ export async function runOpenCodeCommand(input: OpenCodeTurnInput) {
         '--param',
         `sessionID=${session.id}`,
         '--data',
-        JSON.stringify({ name: input.command, text: input.prompt ?? '' }),
+        JSON.stringify({ name: input.command, text: input.prompt }),
       ]);
       writeFileSync(
         nodePath.join(input.directory, 'native-command-invocation.json'),

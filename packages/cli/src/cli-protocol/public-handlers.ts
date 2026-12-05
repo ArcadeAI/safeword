@@ -168,6 +168,7 @@ async function conformanceHandler(invocation: CommandInvocation): Promise<CliRes
   }
   const { runOpenCodeConformance } = await import('../opencode/conformance.js');
   return runOpenCodeConformance(process.env, {
+    shippedPackage: true,
     projectDirectory: invocation.cwd,
     runtime: lane === 'tui' ? 'TUI' : 'CLI',
   });
@@ -666,6 +667,13 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   boundary: () =>
     Promise.resolve(
       createResult({ state: 'healthy', data: { command: 'boundary', internal: true } }),
+    ),
+  'hook scenario-handoff': () =>
+    Promise.resolve(
+      createResult({
+        state: 'healthy',
+        data: { command: 'hook scenario-handoff', internal: true },
+      }),
     ),
   'hook go-lint': () =>
     Promise.resolve(

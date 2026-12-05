@@ -52,12 +52,14 @@ def codex_cost(model, usage):
     return float(cost), source
 
 
-def reviewer_spend(path):
+def reviewer_spend(path, *, retrospective=False):
     # A process may emit multiple cumulative updates for the same thread.
     # Keep the latest point for each thread and include every distinct retry.
     executions = {}
     for _, event in trace_events(path):
         if not event.get("id") or event.get("provider") not in {"claude", "codex"}:
+            continue
+        if (event.get("role") == "retrospective") != retrospective:
             continue
         execution = executions.setdefault(event["id"], {"start": event, "samples": {}})
         if not event.get("started"):
@@ -94,6 +96,7 @@ def reviewer_spend(path):
 def model_spend(outcome, path):
     author = outcome.get("agent_result") or {}
     reviewer = reviewer_spend(path)
+    retro = reviewer_spend(path, retrospective=True)
     def artifact(filename):
         file = path.with_name(filename)
         return json.loads(file.read_text()) if file.is_file() else None
@@ -107,8 +110,8 @@ def model_spend(outcome, path):
         basis = f"provider rates {comparison['pricing']['verified_on']}" if comparison else None
     reviewer_cost = reviewer["cost_usd"]
     total = None
-    if author_cost is not None and reviewer_cost is not None:
-        total = float(Decimal(str(author_cost)) + Decimal(str(reviewer_cost)))
+    if author_cost is not None and reviewer_cost is not None and retro["cost_usd"] is not None:
+        total = float(sum(Decimal(str(cost)) for cost in (author_cost, reviewer_cost, retro["cost_usd"])))
     return {
         "author": {
             "agent": outcome.get("agent_info"), "cost_usd": author_cost,
@@ -116,7 +119,7 @@ def model_spend(outcome, path):
             "model_usage": author.get("model_usage"),
             "input_tokens": author.get("n_input_tokens"), "output_tokens": author.get("n_output_tokens"),
         },
-        "reviewer": reviewer, "total_cost_usd": total,
+        "reviewer": reviewer, "retrospective": retro, "total_cost_usd": total,
         "comparison": comparison, "budget_stop": artifact("budget-stop.json"),
         "safeword_runtime": artifact("safeword-runtime.json"),
     }

@@ -479,6 +479,7 @@ export const SETTINGS_HOOKS = {
     matchedHook('compact', `bun ${HOOKS_DIR}/session-compact-context.ts`),
   ],
   UserPromptSubmit: [
+    hook(`bun ${HOOKS_DIR}/scenario-handoff.ts`),
     hook(`bun ${HOOKS_DIR}/prompt-timestamp.ts`),
     hook(`bun ${HOOKS_DIR}/prompt-questions.ts`),
     // Cloud-retro filing nudge (BNGK9W): when the async Stop hook spooled unfiled
@@ -499,6 +500,7 @@ export const SETTINGS_HOOKS = {
     asyncHook(`bun ${HOOKS_DIR}/stop-retro.ts`),
   ],
   PreToolUse: [
+    matchedHook('Bash', `bun ${HOOKS_DIR}/scenario-handoff.ts`),
     matchedHook('Bash', `bun ${HOOKS_DIR}/pre-tool-dependency-readiness.ts`),
     matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/pre-tool-quality.ts`),
     // The hook's Bash branch — ledger write gate (W42G34), broad process-kill
@@ -538,6 +540,7 @@ export const SETTINGS_HOOKS = {
     // recommended recovery command clears the readiness block (#380). Fast-exits
     // on non-install Bash commands.
     matchedHook('Bash', `bun ${HOOKS_DIR}/post-tool-dependency-readiness.ts`),
+    matchedHook('Bash', `bun ${HOOKS_DIR}/scenario-handoff.ts`),
   ],
   SessionEnd: [hook(`bun ${HOOKS_DIR}/session-cleanup-quality.ts`)],
 };

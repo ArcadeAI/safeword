@@ -42,11 +42,29 @@ function sessionUsage(path) {
     ]) {
       delta[key] = (usage[key] ?? 0) - (total?.[key] ?? 0);
     }
-    const amount = priceUsage(comparison.pricing, 'codex', model, delta);
-    if (amount === null || model !== expected) return { invalid: model };
+    // Price a single native request when its input and output reconcile with
+    // the cumulative ledger. Cached-token totals can be revised independently.
+    const last = event.payload.info.last_token_usage;
+    const reconciles =
+      last &&
+      last.input_tokens === delta.input_tokens &&
+      last.output_tokens === delta.output_tokens &&
+      last.total_tokens === usage.total_tokens - (total?.total_tokens ?? 0);
+    const direct = reconciles ? priceUsage(comparison.pricing, 'codex', model, last) : null;
+    const amount = direct ?? priceUsage(comparison.pricing, 'codex', model, delta);
+    if (amount === null || model !== expected) {
+      return {
+        invalid: { model, at: event.timestamp, delta, last, previous: total, cumulative: usage },
+      };
+    }
     total = usage;
     cost += amount;
-    timeline.push({ at: event.timestamp, cost_usd: cost, usage: delta });
+    timeline.push({
+      at: event.timestamp,
+      cost_usd: cost,
+      usage: direct !== null ? last : delta,
+      source: direct !== null ? 'last_token_usage' : 'cumulative_delta',
+    });
   }
   return { id, total, cost, timeline };
 }
@@ -85,6 +103,7 @@ function assess() {
   for (const path of paths) {
     const rollup = sessionUsage(join(folder, path));
     if (rollup.invalid) {
+      saveJson(join(logs, 'author-usage-error.json'), rollup.invalid);
       stop('author_usage_unpriced', null);
       return;
     }

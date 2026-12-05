@@ -953,7 +953,7 @@ describe('durable review jobs', () => {
     const cwd = project();
     const misleadingWorker = COMPLETE_WORKER.replace(
       "command: 'review run', status: 'approved', author_agent: 'claude',",
-      "command: 'review run', status: 'approved', author_agent: 'claude', review_kind: 'wrong', review_targets: ['wrong.md'],",
+      "command: 'review run', status: 'approved', author_agent: 'claude', review_kind: 'wrong', review_targets: ['wrong.md'], review_started_at: 'wrong', review_completed_at: 'wrong',",
     );
     vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, misleadingWorker));
     vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
@@ -965,6 +965,8 @@ describe('durable review jobs', () => {
     });
 
     expect(result.data).toMatchObject({
+      review_started_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/u),
+      review_completed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/u),
       review_kind: 'quality-review',
       review_targets: ['input.md'],
     });

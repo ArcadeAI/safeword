@@ -4,6 +4,8 @@ Use this protocol when changing how Safeword takes an ordinary feature request t
 
 For eval authors, the [LLM Evals Guide](../../../packages/cli/templates/guides/llm-evals-guide.md) explains how to grade observable behavior from traces. When comparing skill wording, use the [Skill-Eval Optimization Guide](../../../packages/cli/templates/guides/skill-eval-optimization-guide.md) for repeated trials and verification in the actual agent hosts. Keep both guides on the evaluator side so the feature request stays blind.
 
+To resume from an approved Product Plan and measure saved scenarios through independent scenario approval, use the [scenario comparison](../scenario/README.md).
+
 ## Before spending money
 
 1. Name the single change and the failure it should fix. Replay the original trace. A correct draft and an edit made before independent approval must earn separate grades. Keep the motivating failure outside the new sample.

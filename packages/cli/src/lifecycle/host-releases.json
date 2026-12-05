@@ -25,7 +25,7 @@
   },
   "opencode": {
     "agent": "opencode",
-    "version": "2.4.4",
+    "version": "2.4.5",
     "runtimes": ["CLI", "TUI"],
     "delivery_variants": ["native"]
   }

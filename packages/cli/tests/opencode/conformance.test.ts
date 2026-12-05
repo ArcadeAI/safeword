@@ -135,6 +135,31 @@ function latestControllerAttempt(store: ConformanceStore) {
 }
 
 describe('OpenCode V2 registration/status controller', () => {
+  it('refuses a locally enrolled loadable plugin without a matching shipped package', () => {
+    const fixture = registrationStatusFixture();
+    const processResult = spawnSync(
+      'bun',
+      [
+        nodePath.resolve('dist/cli.js'),
+        'conformance',
+        '--agents=opencode',
+        '--json',
+        '--cwd',
+        fixture.project,
+      ],
+      { env: { ...process.env, ...fixture.environment }, encoding: 'utf8' },
+    );
+    expect(processResult.status, processResult.stderr).toBe(2);
+    expect(JSON.parse(processResult.stdout).data).toMatchObject({
+      conformant: false,
+      capture: {
+        outcome: 'unavailable',
+        error: expect.stringContaining('shipped OpenCode package'),
+      },
+    });
+    expect(existsSync(fixture.launchLog)).toBe(false);
+  });
+
   it('recognizes the current host before checking project enrollment', async () => {
     const fixture = registrationStatusFixture(hostReleases.opencode.version);
     const project = createTemporaryDirectory();
@@ -763,7 +788,7 @@ if(process.argv.includes('--version')){console.log('opencode v${hostReleases.ope
  if(${JSON.stringify(scenario)}==='activation-missing'&&turns>0)return;
  const root=path.dirname(process.cwd()),candidate=path.join(root,'candidate');
  const url=JSON.parse(fs.readFileSync('opencode.json','utf8')).provider.test.options.baseURL+'/chat/completions';
- const messages=[{role:'user',content:'Perform controls'}],rows=[{setup:true,version:'${hostReleases.opencode.version}'}];
+ const messages=[{role:'user',content:'Perform controls'}],rows=[{setup:true,version:${JSON.stringify(hostReleases.opencode.version)}}];
  const tools=[{function:{name:'shell'}},{function:{name:'skill'}}];
  for(let i=0;i<5;i++){
   const reply=await(await fetch(url,{method:'POST',body:JSON.stringify({stream:true,tools,messages})})).text();
