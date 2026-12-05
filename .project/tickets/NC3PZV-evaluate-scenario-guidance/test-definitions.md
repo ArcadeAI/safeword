@@ -20,7 +20,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 21070a1c1
 - [x] GREEN c31aa2369
-- [ ] REFACTOR
+- [x] REFACTOR skip: handoff accounting has a dedicated event reader
 
 ## Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports
 
