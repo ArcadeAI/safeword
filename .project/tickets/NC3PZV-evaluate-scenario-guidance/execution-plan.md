@@ -55,7 +55,7 @@
 
 | Proof ID | Method | Scope | Boundary exercised | Qualifies as | Currency | Invocation |
 | --- | --- | --- | --- | --- | --- | --- |
-| replay | command | integration | Launch the production evaluator on controls with separately labeled evidence; verify its result, cutoff accounting and malformed/missing input behavior | real_boundary | current_required | {"type":"command","cwd":"experiments/harbor","argv":["uv","run","--locked","python","-m","unittest","scenario.test_passage_evidence"]} |
+| replay | command | integration | Exercise the scenario evaluator on labeled controls, cutoff accounting and malformed or missing inputs | real_boundary | current_required | {"type":"command","cwd":"experiments/harbor","argv":["uv","run","--locked","python","-m","unittest","discover","-s","scenario","-p","test_*.py"]} |
 | published | command | integration | Read the checked-in inventory, receipts and scorecard through the evaluator; detect unsupported decisions and stale publication | real_boundary | current_required | {"type":"command","cwd":"experiments/harbor","argv":["uv","run","--locked","python","-m","scenario.passage_evidence","--check"]} |
 | behavior | command | integration | Nine reviewed examples through the real evaluator with explicit expected outputs | real_boundary | current_required | {"type":"command","cwd":".","argv":["scripts/dev","node","--import","tsx","node_modules/.bin/cucumber-js","features/evaluate-scenario-guidance.feature"]} |
 | harbor | command | integration | Harbor offline suites and local nop/oracle controls | real_boundary | current_required | {"type":"command","cwd":".","argv":["sh","experiments/harbor/check.sh"]} |
@@ -76,4 +76,4 @@
 | rollout-rollback | rollout and rollback | Publish supported dispositions, preserve baseline, report pending promotions | contributor | published | open | missing | | |
 | documentation | documentation | Keep operator scorecard in sync with computed outcomes | contributor | published | open | missing | | |
 | completion-evidence | completion evidence | Retain exact revision, results and confidence limits in report | contributor | published | open | missing | | |
-| ownership-dependencies | ownership and human dependencies | Provide fresh café comparison receipts, actual grades and cutoffs | human | | pending_human | missing | | Owner exclusively controls the intact/moved bundles, paid runs and sanitized publication. |
+| ownership-dependencies | ownership and human dependencies | Decide whether to reverse the accepted guide placement | human | | pending_human | missing | | The owner delivered the café and shift evidence. The accepted placement remains in effect pending the owner's disposition. |

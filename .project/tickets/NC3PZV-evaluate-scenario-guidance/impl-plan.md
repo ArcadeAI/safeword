@@ -1,6 +1,6 @@
 # Impl Plan: Evaluate scenario guidance on Claude Code and Codex
 
-**Status:** planned
+**Status:** implemented
 **Planned on:** 2026-12-05
 
 ## Approach
@@ -80,6 +80,8 @@ The historical records are comparators. Case 3's revision-matched control and ca
 Architecture applicability: preserve the existing author, independent-review coordinator and relay boundaries in [the repository architecture](../../../ARCHITECTURE.md). The fixture and scorecard choices are reversible and local to the eval. The existing runner is the sole entry point for new native trials.
 
 ## Known deviations
+
+The original shift comparison moved two procedures together. The owner supplied a fresh shift control alongside the held-out café comparison so that each pair changes only the placement of the gate procedure. In all eight attempts the specialist reviewed the submitted feature. No moved attempt showed the author reading the procedure during review. On café, Claude lost the fractional-size example after specialist feedback. On shift, moved Claude required specific conflict-message wording from the first draft onward. The [guidance scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) records both differences independently of their cause. The accepted placement remains in effect pending owner disposition.
 
 Cursor and OpenCode inherit shared guide edits. Compatibility is checked; behavior on those hosts remains unmeasured because the accepted evaluation population is Claude and Codex. The inherited dependency-audit failure is tracked separately in PR 8857.
 
