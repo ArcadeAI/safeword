@@ -3,7 +3,7 @@
 **Status:** implemented
 **Planned on:** 2026-12-05
 
-## Approach
+## Approach agreed before the trials
 
 The maintainer joins each passage in the [phase inventory](phase-map.md) and [guide map](guide-map.md) to the recipient, trigger, run, revision and resulting artifact. Harbor supplies missing observations; an evaluator checks the [scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) against those receipts and the source diff. Both hosts retain the owner's accepted wording until a specific change earns a different disposition.
 
@@ -33,7 +33,7 @@ The Safeword Maintainer (SWM) can follow a decision to the exact passage and sav
 
 ### Current and target truth
 
-The owner prepares both isolated gate-placement bundles and exclusively launches, grades and retains the fresh café trials, including cutoffs. Harbor's dedicated local Keychain item stays with that runner. This ticket's implementation owns the two reviewed plans, deterministic evidence rules, checker and scorecard integration. Consume the owner's sanitized evidence by reference when supplied. Until then record the missing café cells as “test again”; no duplicate dispatch, grading or trial artifact writes.
+The owner supplied the isolated bundles, the eight native café and shift attempts, their grades and all cutoffs. Harbor's dedicated local Keychain item stayed with the runner. The checker reads the published evidence by reference. The implementation covers the two reviewed plans, evidence rules, checker and scorecard integration.
 
 Reuse the [shift comparison and missing-spec control](../../../experiments/harbor/scenario/gate-procedure-split-scorecard.md), [conditional guide study](../2E0WFX-conditional-scenario-guidance/findings.md), [owner decisions](m3-review.md) and archived ledger, rubric and OAuth trials linked by the scorecard. Shift provides real dispatch evidence but has cutoffs and stale-revision history. The missing-spec bookmark checks refusal only. Preserve the moved procedure at its accepted location; mark the unresolved transfer claim “test again.” Retain the worked ledger and shared rubric where removal regressed output. Audit each proposed edit against its own treatment before crediting it. Owner approval covers the nine scenarios. Plan approval belongs to the configured planning gate.
 
@@ -80,6 +80,8 @@ The historical records are comparators. Case 3's revision-matched control and ca
 Architecture applicability: preserve the existing author, independent-review coordinator and relay boundaries in [the repository architecture](../../../ARCHITECTURE.md). The fixture and scorecard choices are reversible and local to the eval. The existing runner is the sole entry point for new native trials.
 
 ## Known deviations
+
+**Case 8 disposition.** The placement comparison is complete. Its result is **test again** because no moved author received the procedure during review. To establish delivery at the intended time, a matched comparison must show the author reading the moved passage after entering review and before dispatching the specialist on each host and fixture. Separately, the owner decides whether either observed Claude quality difference warrants reversing the accepted move. The missing receipt limits attribution even if the owner decides to change the placement.
 
 The original shift comparison moved two procedures together. The owner supplied a fresh shift control alongside the held-out café comparison so that each pair changes only the placement of the gate procedure. In all eight attempts the specialist reviewed the submitted feature. No moved attempt showed the author reading the procedure during review. On café, Claude lost the fractional-size example after specialist feedback. On shift, moved Claude required specific conflict-message wording from the first draft onward. The [guidance scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) records both differences independently of their cause. The accepted placement remains in effect pending owner disposition.
 
