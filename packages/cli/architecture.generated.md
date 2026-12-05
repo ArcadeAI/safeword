@@ -137,15 +137,13 @@ Owns OpenCode catalogue rendering, profile discovery and reconciliation, V2 enro
 
 ### owned-paths
 
-<!-- reconciled: d23acd6d27f40d1c45f5be3d870afddac2c14a7135799634273e2f63497167a0 -->
+<!-- reconciled: e08ea0f04405a96148ae138317f9ec7147566044d87e45288b766d2fb04c559d -->
 
 `src/owned-paths.ts`
 
 <!-- seeded-purpose: a7727a2c03309440ca648329be38a5fb0566d597b367b41423d2b09c163d44b0 -->
 
 Derive the set of top-level path prefixes that safeword may write to, sourced from SAFEWORD_SCHEMA at build time.
-
-> ⚠ stale: structure changed since this section was reconciled.
 
 ### packs
 
