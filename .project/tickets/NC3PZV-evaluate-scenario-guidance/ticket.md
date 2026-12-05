@@ -51,6 +51,8 @@ The [final Claude shift run](../../../experiments/harbor/scenario/guidance-secti
 
 ## Work Log
 
+- 2026-12-05 — The owner was told that moved Claude lost the café fractional-size example during review and added a conflict-message wording requirement on shift. The owner replied “keep it there.” Keep the specialist instructions in the review guide. The traces still lack a review-time read on both hosts. This decision addresses placement only.
+
 - 2026-12-05 — Implemented the offline evidence checker after independent approval of both plans. All 37 Examples from the nine approved scenarios executed. The [guidance scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md#matched-native-placement-results) incorporates the owner's eight native comparisons, all cutoffs, graded drafts, reviewer outcomes, usage and operator questions. Only the owner launched and graded these trials. The four moved authors read the procedure before entering review. Claude's café coverage changed during review and only moved Claude imposed conflict-message wording on shift. Record those differences separately from attribution. Retain the accepted location pending the owner's placement decision. The owner is handling the Harbor CI setup.
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
