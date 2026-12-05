@@ -8,6 +8,7 @@ from itertools import product
 from pathlib import Path
 
 from scenario.archived_passages import BEGIN, END, HERE, report
+from scenario.passage_decisions import edit_report
 
 HOSTS = ("claude", "codex")
 FEATURES = ("original", "unseen")
@@ -325,8 +326,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.edit_control:
-            json.load(sys.stdin)
-            result = {"decision": "unassessed", "status": "unassessed", "reasons": []}
+            packet = json.load(sys.stdin)
+            result = {"status": "unassessed"} if "inventory" in packet else edit_report(packet)
         elif args.reader_control:
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:

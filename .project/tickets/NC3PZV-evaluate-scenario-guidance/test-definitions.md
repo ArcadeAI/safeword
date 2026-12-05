@@ -19,7 +19,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 ### Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
 
 - [x] RED 21070a1c1
-- [ ] GREEN
+- [x] GREEN c31aa2369
 - [ ] REFACTOR
 
 ## Rule: scenario-approval.SWM2.NC3PZV.R2 — Each passage decision states what the evidence supports

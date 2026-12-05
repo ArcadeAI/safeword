@@ -36,6 +36,8 @@ class InventoryTests(unittest.TestCase):
                     "needed": "exhausted recovery on both hosts and ordinary completion",
                 }
                 rows = {"heading": {"decision": "shorten", "comparison": packet}}
+                if condition == "old wording":
+                    rows["heading"]["decision"] = "keep"
                 required = [item]
                 if condition in ("documented", "omitted"):
                     required.append(recovery)
@@ -55,7 +57,12 @@ class InventoryTests(unittest.TestCase):
                         dict.fromkeys(["claude", "codex"], recovery["accepted"]),
                     )
                 elif condition != "matched":
-                    self.assertTrue(report["outstanding"])
+                    need = (
+                        "compare the accepted wording on both hosts and a relevant unseen feature"
+                        if condition == "old wording"
+                        else "observe contribution on both hosts or a regression after removal"
+                    )
+                    self.assertIn("heading: " + need, report["outstanding"])
                     self.assertEqual(
                         report["delivered"]["heading"], dict.fromkeys(["claude", "codex"], accepted)
                     )
