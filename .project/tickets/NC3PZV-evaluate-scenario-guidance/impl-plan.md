@@ -29,6 +29,10 @@ Compare identical café inputs under two placements of the same procedure on Cla
 
 **Inventory verdicts (case 4).** Start at the inventory, including unchanged passages. A recovery procedure missing its row is “incomplete.” Adding its reviewer, exhaustion trigger, action, missing two-host evidence and named follow-up makes the inventory “covered with a pending trial.” An unchanged “keep” supported only by a filename when both authors skipped the passage is “incomplete.” Require cited per-host observations: an independently judged contribution or a removal regression supports retention; a loss on one host is sufficient to reject a reduction even if the other preserves the outcome. A fully supported inventory with every edit matched and transferred is “complete.” Exercise all five saved rows as independently labeled controls. Mutate the complete control by deleting a row or replacing its receipt with a filename; the checker must stop reporting complete. A properly documented outstanding comparison remains pending.
 
+**Proof of the decision rules.** In addition to the eight native attempts, the acceptance lane exercises all seven approved case 8 rows. The expected decision, delivered location and follow-up come from the reviewed feature. The [controls](../../../experiments/harbor/scenario/acceptance_controls.py) vary delivery, cutoff, dispatch and draft quality against the drafting and at-review baselines specified in those rows. Case 5 tests both accepted borrower baselines. Case 6 changes a Claude outline title while holding the other ledgers fixed. These offline inputs test the checker. The public native records establish what actually happened on the two hosts.
+
+**Reporting.** Keep per-host draft bug detection, inventions, duplicates and boundary misses separate from independent verdicts, rounds, spend and grading. Retain cutoffs, authored offers, forwarded requests and revision-bound acceptances.
+
 ### Persona consequences
 
 The Safeword Maintainer (SWM) can follow a decision to the exact passage and saved result, see what a cutoff cost, and resume from the missing observation. Keep author judgments, independent reviews and explicit owner decisions separate. Reuse an accepted revision on resume. A single matched observation supports that case only; it cannot establish a general savings rate or grant consent for a different revision.
@@ -67,7 +71,7 @@ Data applicability: skip: evidence stays within the existing Harbor store, ident
 
 ### Measurement applicability
 
-Measurement applicability: no numerical product target; the accepted measurement concerns are coverage, behavior and cost. Report per-host draft bug detection, inventions, duplicates and boundary misses separately from verdicts, specialist/general review rounds and author/reviewer spend. Report matched arm differences including cutoffs and separately billed grading. Track authored offers, forwarded requests, relay acceptances and handoffs on a current reviewed revision separately. Keep the evaluator key private; route novel product decisions to the owner.
+Measurement applicability: skip: the Product Plan makes no numerical promise. The required observations and costs belong to the existing Harbor evaluation.
 
 ## Design alignment
 
