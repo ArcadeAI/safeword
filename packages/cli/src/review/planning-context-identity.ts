@@ -11,13 +11,14 @@ import {
 import { parsePersonas, resolvePersonaCodes } from '../utils/personas.js';
 import { parseAffectedSurfaceReferences, surfaceSlug } from '../utils/scenario-coverage.js';
 import { parseTicketMetadata } from '../utils/ticket-metadata.js';
-import type { ReviewPacket } from './contract.js';
+import type { PlanningCorrectionRecordV1, ReviewPacket } from './contract.js';
 import {
   EVIDENCE_RECORD_FIELDS,
   isPlanEvidenceRecord,
   type PlanEvidenceRecordV1,
 } from './evidence-record.js';
 import { ReviewPacketError } from './packet-error.js';
+import { isPendingReviewDecision } from './planning-accepted-boundary.js';
 import { PlanningContextError } from './planning-context-error.js';
 import type { PlanningContextDependency, PlanningReviewIdentity } from './planning-role-context.js';
 import { scenarioReviewRubric } from './review-rubric.js';
@@ -153,6 +154,115 @@ export function semanticMarkdownIdentity(content: string): string {
   return identity(normalizeNodes(nodes));
 }
 
+export interface PlanningDecisionBasis {
+  readonly decisions: Readonly<Record<string, string>>;
+  readonly corrections: readonly (PlanningCorrectionRecordV1 & { readonly path: string })[];
+}
+
+function plainDecision(nodes: readonly MarkdownNode[]): string {
+  return nodes
+    .map(node => plainDecisionNode(node))
+    .join(' ')
+    .replaceAll(/\s+/gu, ' ')
+    .trim();
+}
+
+function plainDecisionNode(node: MarkdownNode): string {
+  if (node.type === 'html' && onlyComments(node.value ?? '')) return '';
+  if (node.type === 'break') return ' ';
+  if (node.value !== undefined) return node.value;
+  const separator = ['list', 'listItem', 'blockquote', 'table', 'tableRow', 'tableCell'].includes(
+    node.type,
+  )
+    ? ' '
+    : '';
+  const text = node.children?.map(child => plainDecisionNode(child)).join(separator) ?? '';
+  // A link destination is decision content, while emphasis and layout are presentation.
+  if (typeof node.url === 'string') return `${decisionCaption(node, text)} ${node.url}`;
+  return text;
+}
+
+function decisionCaption(node: MarkdownNode, text: string): string {
+  return typeof node.alt === 'string' ? node.alt : text;
+}
+
+function isCorrectionRecord(value: unknown): value is PlanningCorrectionRecordV1 {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    record.version === 1 &&
+    typeof record.finding_fingerprint === 'string' &&
+    /^[a-f\d]{64}$/u.test(record.finding_fingerprint) &&
+    ['review_id', 'decision', 'before', 'after'].every(
+      key => typeof record[key] === 'string' && record[key].trim() !== '',
+    )
+  );
+}
+
+function correctionRecords(nodes: readonly MarkdownNode[]): PlanningCorrectionRecordV1[] {
+  return nodes.flatMap(node => {
+    if (node.type !== 'code' || node.lang !== 'json') return [];
+    try {
+      const value: unknown = JSON.parse(node.value ?? '');
+      const records: unknown[] = Array.isArray(value) ? value : [value];
+      return records.filter(isCorrectionRecord);
+    } catch {
+      return []; // Malformed author evidence cannot qualify a blocked retry.
+    }
+  });
+}
+
+/** Reuse the planning parser for presentation-free before/after evidence, not semantic approval. */
+export function planningDecisionBasis(
+  files: readonly { readonly path: string; readonly content: string }[],
+): PlanningDecisionBasis {
+  const decisions: Record<string, string> = {};
+  const corrections: PlanningDecisionBasis['corrections'][number][] = [];
+  for (const file of files) {
+    const nodes = parseMarkdown(file.content);
+    const headings = nodes.flatMap((node, index) =>
+      node.type === 'heading' && node.depth === 2 ? [{ index, name: headingText(node) }] : [],
+    );
+    for (const [index, heading] of headings.entries()) {
+      const end = headings[index + 1]?.index ?? nodes.length;
+      const body = nodes.slice(heading.index + 1, end);
+      if (heading.name === 'Review corrections') {
+        corrections.push(
+          ...correctionRecords(body).map(record => ({ ...record, path: file.path })),
+        );
+      } else {
+        const key = JSON.stringify([file.path, heading.name]);
+        // Duplicate headings cannot identify one changed decision unambiguously.
+        decisions[key] = Object.hasOwn(decisions, key) ? '' : plainDecision(body);
+      }
+    }
+  }
+  return { decisions, corrections };
+}
+
+/** Structural eligibility only; the authenticated fresh reviewer owns sufficiency. */
+export function hasPlanningCorrectionEvidence(
+  basis: PlanningDecisionBasis,
+  prior: Readonly<Record<string, string>> | undefined,
+  finding: { readonly reviewId: string; readonly fingerprint: string },
+): boolean {
+  if (prior === undefined) return false;
+  return basis.corrections.some(record => {
+    const key = JSON.stringify([record.path, record.decision]);
+    const before = plainDecision(parseMarkdown(record.before));
+    const after = plainDecision(parseMarkdown(record.after));
+    return (
+      record.review_id === finding.reviewId &&
+      record.finding_fingerprint === finding.fingerprint &&
+      before !== '' &&
+      after !== '' &&
+      before !== after &&
+      prior[key] === before &&
+      basis.decisions[key] === after
+    );
+  });
+}
+
 /** Ticket progress bookkeeping that never changes the accepted contract. */
 const TICKET_BOOKKEEPING_KEYS = new Set([
   'phase',
@@ -239,6 +349,7 @@ export function semanticTicketIdentity(content: string, reviewKind?: string): st
         value !== null &&
         typeof value === 'object' &&
         !Array.isArray(value) &&
+        !isPendingReviewDecision(value) &&
         (value as Record<string, unknown>).review_kind === reviewKind,
     );
     if (matching.length > 0) retained.review_dispositions = matching;

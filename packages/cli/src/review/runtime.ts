@@ -116,6 +116,28 @@ const PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE = {
   required: [...REVIEW_OUTPUT_SCHEMA_SHAPE.required, 'evidence_records'],
 } as const;
 
+const CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE = {
+  ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE,
+  properties: {
+    ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
+    finding_resolutions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          review_id: { type: 'string' },
+          finding_fingerprint: { type: 'string' },
+          judgment: { type: 'string', enum: ['addressed', 'unresolved'] },
+          reason: { type: 'string' },
+        },
+        required: ['review_id', 'finding_fingerprint', 'judgment', 'reason'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: [...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.required, 'finding_resolutions'],
+} as const;
+
 const JSON_NULL = JSON.parse('null') as null;
 const REVIEW_OUTPUT_SCHEMA = JSON.stringify(REVIEW_OUTPUT_SCHEMA_SHAPE);
 
@@ -291,9 +313,9 @@ const EXECUTION_PLAN_RECORD_SCHEMA = {
 } as const;
 
 const EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE = {
-  ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE,
+  ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE,
   properties: {
-    ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
+    ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
     planning_destination: {
       type: 'string',
       enum: ['plan-execution', 'plan-implementation'],
@@ -301,7 +323,7 @@ const EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE = {
     execution_plan_record: EXECUTION_PLAN_RECORD_SCHEMA,
   },
   required: [
-    ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.required,
+    ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE.required,
     'planning_destination',
     'execution_plan_record',
   ],
@@ -329,8 +351,10 @@ export function reviewOutputSchema(
   const planningSchema = isPlanningReview(kind, planningPhase)
     ? PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE
     : REVIEW_OUTPUT_SCHEMA_SHAPE;
+  const implementation =
+    kind === 'plan-implementation' ? CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE : planningSchema;
   const schema =
-    kind === 'plan-execution' ? EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE : planningSchema;
+    kind === 'plan-execution' ? EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE : implementation;
   return JSON.stringify({
     ...schema,
     properties: {
@@ -678,6 +702,7 @@ function reviewerOutputKeys(kind: ReviewKind): Set<string> {
     'findings',
     'evidence_records',
   ]);
+  if (kind === 'plan-implementation' || kind === 'plan-execution') keys.add('finding_resolutions');
   if (kind === 'plan-execution') {
     keys.add('planning_destination');
     keys.add('execution_plan_record');
@@ -700,9 +725,30 @@ function hasKindSpecificOutput(value: Record<string, unknown>, kind: ReviewKind)
   );
 }
 
+function hasValidFindingResolutions(value: unknown): boolean {
+  if (value === undefined) return true; // Historical generic approvals remain readable.
+  return (
+    Array.isArray(value) &&
+    value.every(
+      row =>
+        isRecord(row) &&
+        Object.keys(row).length === 4 &&
+        typeof row.review_id === 'string' &&
+        /^[a-f\d-]{36}$/u.test(row.review_id) &&
+        typeof row.finding_fingerprint === 'string' &&
+        /^[a-f\d]{64}$/u.test(row.finding_fingerprint) &&
+        typeof row.judgment === 'string' &&
+        ['addressed', 'unresolved'].includes(row.judgment) &&
+        typeof row.reason === 'string' &&
+        row.reason.trim() !== '',
+    )
+  );
+}
+
 function hasValidOutputExtensions(value: Record<string, unknown>, kind: ReviewKind): boolean {
   return (
     hasKindSpecificOutput(value, kind) &&
+    hasValidFindingResolutions(value.finding_resolutions) &&
     (value.evidence_records === undefined || hasValidEvidenceRecords(value.evidence_records))
   );
 }

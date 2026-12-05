@@ -2,7 +2,7 @@ import nodePath from 'node:path';
 
 import { parseReviewStamps } from '../../templates/hooks/lib/review-ledger.js';
 import type { ReviewKind } from './contract.js';
-import { reviewJobStatus } from './job.js';
+import { reviewJobStatus, unresolvedPlanningCorrection } from './job.js';
 
 export interface ReviewProvenance {
   readonly authorAgent: string;
@@ -156,7 +156,10 @@ export function phaseReviewAdmission(input: {
     if (output.verdict !== 'approve' || data.status !== 'approved') {
       return { kind: 'not_admitted' };
     }
-    return assuranceAdmission(candidate, stamp, input.label);
+    const assurance = assuranceAdmission(candidate, stamp, input.label);
+    if (assurance.kind !== 'admitted') return assurance;
+    const unresolved = unresolvedPlanningCorrection(input.cwd, stamp.reviewId);
+    return unresolved === undefined ? assurance : { kind: 'rejected', message: unresolved };
   }
   return { kind: 'not_admitted' };
 }

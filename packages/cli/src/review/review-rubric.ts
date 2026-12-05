@@ -99,6 +99,11 @@ function promptContract(
       : reviewRubric(kind),
     `Keep schema_version and dispatch_id unchanged; set reviewer_agent to exactly "${reviewer}".`,
     'Use verdict approve only when no finding has severity error; otherwise use request_changes. Include summary and findings.',
+    ...(['plan-implementation', 'plan-execution'].includes(kind)
+      ? [
+          'When pending_corrections is present, evaluate every original finding against the current accepted boundary, exact plan and cited before/after evidence. The author correction record is a claim, not proof of semantic sufficiency. Return one finding_resolutions row per original review_id and finding_fingerprint, with judgment addressed or unresolved and your exact grounded reason. A generic pass cannot resolve an omitted finding. An unresolved correction keeps an error finding and request_changes; name the author and next correction action. Do not arbitrate correctness without a corrected plan or review basis, change accepted scope, or treat a correction record as approval. With no pending corrections, return an empty finding_resolutions array.',
+        ]
+      : []),
   ].join('\n');
 }
 

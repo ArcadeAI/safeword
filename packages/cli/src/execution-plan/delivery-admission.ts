@@ -7,7 +7,7 @@ import type {
   UnverifiedReviewerOutput,
 } from '../review/contract.js';
 import { validateExecutionPlanOutput } from '../review/execution-plan-output.js';
-import { reviewJobStatus } from '../review/job.js';
+import { reviewJobStatus, unresolvedPlanningCorrection } from '../review/job.js';
 
 export type ExecutionPlanAdmission =
   | {
@@ -114,6 +114,8 @@ function candidateAdmission(
   const independence = achievedIndependence(data, output, stamp);
   if (independence === undefined) return { kind: 'unearned_assurance' };
   if (data.status !== 'approved') return { kind: 'not_admitted' };
+  const unresolved = unresolvedPlanningCorrection(input.cwd, reviewId);
+  if (unresolved !== undefined) return { kind: 'rejected', message: unresolved };
   const validated = validateExecutionPlanOutput(
     output as unknown as UnverifiedReviewerOutput,
     input.definition,

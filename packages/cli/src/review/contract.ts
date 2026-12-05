@@ -13,6 +13,31 @@ export type ReviewKind =
   | 'retrospective-eligibility'
   | 'retrospective-proof';
 export type ReviewPolicy = 'prefer' | 'off';
+/** Author evidence qualifies evaluation; only the fresh reviewer judges the correction. */
+export interface PlanningCorrectionRecordV1 {
+  readonly version: 1;
+  readonly review_id: string;
+  readonly finding_fingerprint: string;
+  readonly decision: string;
+  readonly before: string;
+  readonly after: string;
+}
+
+export interface PlanningCorrectionFinding {
+  readonly review_id: string;
+  readonly finding_fingerprint: string;
+  readonly finding_message: string;
+  readonly origin_agent: SupportedReviewAuthor;
+  readonly corrections: readonly (PlanningCorrectionRecordV1 & { readonly path: string })[];
+}
+
+/** A judgment is authoritative only inside a current authenticated exact-plan receipt. */
+export interface PlanningFindingResolution {
+  readonly review_id: string;
+  readonly finding_fingerprint: string;
+  readonly judgment: 'addressed' | 'unresolved';
+  readonly reason: string;
+}
 export type RedEvidenceClass =
   'pure-contract' | 'simulated-host' | 'local-live-host' | 'external-live-host';
 
@@ -169,6 +194,7 @@ export interface ReviewerOutput {
   readonly verdict: 'approve' | 'request_changes';
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly finding_resolutions?: readonly PlanningFindingResolution[];
   readonly evidence_records?: ReviewEvidenceRecordsV1;
   readonly planning_destination?: 'plan-execution' | 'plan-implementation';
   readonly execution_plan_record?: ExecutionPlanRecord | null;
@@ -181,6 +207,7 @@ export interface UnverifiedReviewerOutput {
   readonly verdict: 'approve' | 'request_changes';
   readonly summary: string;
   readonly findings: readonly ReviewFinding[];
+  readonly finding_resolutions?: unknown;
   readonly evidence_records?: unknown;
   readonly planning_destination?: unknown;
   readonly execution_plan_record?: unknown;
@@ -217,6 +244,7 @@ export interface ReviewPacketFile {
 }
 
 export interface ReviewPacket {
+  readonly pending_corrections?: readonly PlanningCorrectionFinding[];
   readonly schema_version: 1;
   readonly dispatch_id: string;
   readonly kind: ReviewKind;

@@ -592,13 +592,18 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
   ),
   command(
     'ticket record-review-disposition',
-    'Decline one optional reviewed suggestion',
+    'Decline an optional suggestion or dispute a blocking plan finding',
     'mutate',
     {
       promptPolicy: 'confirm',
       syntax: 'record-review-disposition <ticketId> <reviewId> <findingNumber>',
       commandOptions: [
-        { flags: '--reason <reason>', description: 'Explain why the suggestion is declined' },
+        { flags: '--reason <reason>', description: 'Explain the decline or disagreement' },
+        {
+          flags: '--dispute-class <class>',
+          description: 'Record a blocking correctness or relevance dispute',
+        },
+        { flags: '--evidence <text>', description: 'Cite the accepted requirement or plan text' },
       ],
     },
   ),

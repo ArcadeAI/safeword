@@ -5,6 +5,7 @@ import {
   parentContractValuesFromSpec,
 } from '../utils/product-plan-contract.js';
 import { parseTicketMetadata } from '../utils/ticket-metadata.js';
+import type { SupportedReviewAuthor } from './contract.js';
 
 export interface ReviewDispositionContext {
   readonly schema_version: 1;
@@ -84,13 +85,41 @@ export function acceptedBoundaryDigest(ticketContent: string, productSpec: strin
     .digest('hex');
 }
 
+export interface PendingReviewDecision {
+  readonly version: 2;
+  readonly disposition: 'unresolved-blocking';
+  readonly ticket_id: string;
+  readonly review_id: string;
+  readonly review_kind: string;
+  readonly finding_number: number;
+  readonly finding_message: string;
+  readonly finding_fingerprint: string;
+  readonly origin_agent: SupportedReviewAuthor;
+}
+
+export function isPendingReviewDecision(value: unknown): value is PendingReviewDecision {
+  return (
+    isRecord(value) &&
+    value.version === 2 &&
+    value.disposition === 'unresolved-blocking' &&
+    typeof value.ticket_id === 'string' &&
+    typeof value.review_id === 'string' &&
+    typeof value.review_kind === 'string' &&
+    Number.isSafeInteger(value.finding_number) &&
+    typeof value.finding_message === 'string' &&
+    value.finding_fingerprint ===
+      reviewDispositionFindingFingerprint('error', value.finding_message) &&
+    typeof value.origin_agent === 'string'
+  );
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 /** Keep persisted finding fingerprints identical when recording and consuming declines. */
 export function reviewDispositionFindingFingerprint(
-  severity: 'info' | 'warning',
+  severity: 'info' | 'warning' | 'error',
   message: string,
 ): string {
   return createHash('sha256').update(JSON.stringify({ severity, message })).digest('hex');
@@ -106,8 +135,10 @@ export function reviewDispositionContext(
   const dispositions = metadata.review_dispositions;
   if (dispositions === undefined) return undefined;
   if (!Array.isArray(dispositions)) throw new Error('The ticket review dispositions are invalid.');
+  const declines = dispositions.filter(value => !isPendingReviewDecision(value));
+  if (declines.length === 0) return undefined;
   const current = acceptedBoundaryDigest(ticketContent, productSpec);
-  const records = dispositions
+  const records = declines
     // eslint-disable-next-line complexity -- Validate every persisted authority field before exposing a decline.
     .map((value): ReviewDispositionContext['records'][number] => {
       if (
