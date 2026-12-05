@@ -53,6 +53,8 @@
 
 ## Proof specifications
 
+The behavior proof uses the [offline controls](../../../experiments/harbor/scenario/acceptance_controls.py) for the seven reviewed placement examples and the borrower and ledger comparisons.
+
 | Proof ID | Method | Scope | Boundary exercised | Qualifies as | Currency | Invocation |
 | --- | --- | --- | --- | --- | --- | --- |
 | replay | command | integration | Exercise the scenario evaluator on labeled controls, cutoff accounting and malformed or missing inputs | real_boundary | current_required | {"type":"command","cwd":"experiments/harbor","argv":["uv","run","--locked","python","-m","unittest","discover","-s","scenario","-p","test_*.py"]} |
