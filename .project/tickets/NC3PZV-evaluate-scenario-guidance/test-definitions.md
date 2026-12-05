@@ -58,7 +58,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 9af6a6647
 - [x] GREEN 160f2d9af
-- [ ] REFACTOR
+- [x] REFACTOR skip: placement classification already isolates the deletion case
 
 ## Feature-level cross-scenario refactor
 
