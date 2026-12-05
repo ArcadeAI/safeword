@@ -4,8 +4,11 @@ import hashlib
 import json
 import re
 import tarfile
+from collections.abc import Callable
 from datetime import datetime
 from itertools import product
+from pathlib import Path
+from typing import Any, TypedDict
 
 HOSTS = ("claude", "codex")
 PLACEMENTS = ("inline", "at-review")
@@ -22,13 +25,23 @@ COUNTS = (
 )
 
 
-def digest(value):
+class StageScore(TypedDict):
+    feature_sha256: str
+    grade_digest: str
+    caught: int
+    total: int
+    invented: int
+    duplicates: int
+    exact_ledger: bool | None
+
+
+def digest(value: object) -> str:
     if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{64}", value):
         raise ValueError("Missing artifact digest")
     return value
 
 
-def scores(artifact):
+def scores(artifact: dict[str, Any] | None) -> StageScore | None:
     if not artifact or not artifact.get("grade"):
         return None
     grade = artifact["grade"]
@@ -61,7 +74,7 @@ def scores(artifact):
     }
 
 
-def grade_sets(cell, stage):
+def grade_sets(cell: dict[str, Any], stage: str) -> tuple[set[str], set[str]] | None:
     artifact = cell["artifacts"].get(stage) or {}
     grade = artifact.get("grade")
     if not grade:
@@ -69,7 +82,7 @@ def grade_sets(cell, stage):
     return set(grade["caught"]), set(grade["missed"])
 
 
-def fixture_evidence(cells):
+def fixture_evidence(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
     expected = {f"{arm}-{host}" for arm, host in product(PLACEMENTS, HOSTS)}
     if set(cells) != expected or len({cell["feature"] for cell in cells.values()}) != 1:
         raise ValueError("Expected the four matched fixture placements")
@@ -112,21 +125,25 @@ def fixture_evidence(cells):
     for host in HOSTS:
         pair = [cells[f"{p}-{host}"] for p in PLACEMENTS]
         before = [grade_sets(c, "first-submitted") for c in pair]
-        after = [grade_sets(c, "final") for c in pair]
+        inline_final, moved_final = (grade_sets(c, "final") for c in pair)
         for stage in STAGES:
-            arms = [grade_sets(c, stage) for c in pair]
-            if all(arms) and set.union(*arms[0]) != set.union(*arms[1]):
+            inline, moved = (grade_sets(c, stage) for c in pair)
+            if inline and moved and set.union(*inline) != set.union(*moved):
                 raise ValueError("Different probe inventory between placements")
         hosts[host] = {
             "first_submissions_identical_probe_results": before[0] == before[1]
             if all(before)
             else None,
-            "final_delta": len(after[1][0]) - len(after[0][0]) if all(after) else None,
+            "final_delta": len(moved_final[0]) - len(inline_final[0])
+            if moved_final and inline_final
+            else None,
         }
     return {"feature": next(iter(cells.values()))["feature"], "attempts": attempts, "hosts": hosts}
 
 
-def verify_saved_grades(lane, cell, row, read):
+def verify_saved_grades(
+    lane: str, cell: dict[str, Any], row: dict[str, Any], read: Callable[[str], bytes]
+) -> None:
     for stage in STAGES:
         stats = row["artifacts"][stage]
         if not stats:
@@ -149,7 +166,9 @@ def verify_saved_grades(lane, cell, row, read):
             )
 
 
-def verify_fixture(cells, read):
+def verify_fixture(
+    cells: dict[str, dict[str, Any]], read: Callable[[str], bytes]
+) -> dict[str, Any]:
     """Cross-check the public summaries with the archived features, grades and timed reads."""
     result = fixture_evidence(cells)
     for lane, cell in cells.items():
@@ -223,7 +242,7 @@ def verify_fixture(cells, read):
     return result
 
 
-def transfer_results(archive_path):
+def transfer_results(archive_path: Path) -> dict[str, dict[str, Any]]:
     if not archive_path.is_file():
         return {}
     with tarfile.open(archive_path) as archive:
@@ -233,8 +252,12 @@ def transfer_results(archive_path):
             raise ValueError("Duplicate archive member")
         for feature in ("cafe", "shift"):
 
-            def read(path, prefix=feature):
-                return archive.extractfile(files[prefix + "/" + path]).read()
+            def read(path: str, prefix: str = feature) -> bytes:
+                stream = archive.extractfile(files[prefix + "/" + path])
+                if stream is None:
+                    raise ValueError(f"Missing comparison artifact: {path}")
+                with stream:
+                    return stream.read()
 
             cells = json.loads(read("results.json"))
             results[feature] = verify_fixture(cells, read)
@@ -243,12 +266,12 @@ def transfer_results(archive_path):
         return results
 
 
-def grade_count(row, stage):
+def grade_count(row: dict[str, Any], stage: str) -> str:
     grade = row["artifacts"][stage]
     return f"{grade['caught']}/{grade['total']}" if grade else "ungraded"
 
 
-def placement_summary(results):
+def placement_summary(results: dict[str, dict[str, Any]]) -> list[str]:
     lines = [
         "| Feature and placement | First draft | First submitted | Final | Invented, first / final | Reviews, specialist / general | Relay acceptances | Outcome | Author + reviewer | Grading |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |",
@@ -277,7 +300,7 @@ def placement_summary(results):
     return lines
 
 
-def placement_decision(results):
+def placement_decision(results: dict[str, dict[str, Any]]) -> dict[str, Any]:
     gaps = []
     differences = []
     for fixture in ("shift", "cafe"):

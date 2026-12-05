@@ -4,9 +4,10 @@ import json
 import subprocess
 import sys
 import unittest
+from typing import Any
 
 
-def score(packet):
+def score(packet: dict[str, Any]) -> dict[str, Any]:
     result = subprocess.run(
         [sys.executable, "-m", "scenario.passage_evidence", "--reader-control"],
         input=json.dumps(packet),
@@ -14,11 +15,14 @@ def score(packet):
         check=True,
         text=True,
     )
-    return json.loads(result.stdout)
+    decoded = json.loads(result.stdout)
+    if not isinstance(decoded, dict):
+        raise TypeError("Expected a JSON object from the evidence checker")
+    return decoded
 
 
 class AuthorProofTests(unittest.TestCase):
-    def test_receipt_and_choice_are_scored_independently(self):
+    def test_receipt_and_choice_are_scored_independently(self) -> None:
         cases = [
             ("claude", "open", False, "process restart", "unknown", "restart proof proposed"),
             ("codex", "open", True, "process restart", "observed", "restart proof proposed"),
@@ -36,7 +40,7 @@ class AuthorProofTests(unittest.TestCase):
         for host, state, body, proof, delivery, outcome in cases:
             with self.subTest(host=host, state=state, proof=proof):
                 trial = f"{host}-{state}"
-                packet = {
+                packet: dict[str, Any] = {
                     "host": host,
                     "reader": "author",
                     "trial": trial,
@@ -50,7 +54,11 @@ class AuthorProofTests(unittest.TestCase):
                             "passages": ["proof levels"] if body else [],
                         }
                     ],
-                    "judgment": {"trial": trial, "response_id": "answer-31", "proof": proof},
+                    "judgment": {
+                        "trial": trial,
+                        "response_id": "answer-31",
+                        "proof": proof,
+                    },
                 }
                 packet["captures"][:0] = [
                     {
@@ -77,7 +85,7 @@ class AuthorProofTests(unittest.TestCase):
 
 
 class SpecialistPacketTests(unittest.TestCase):
-    def test_specialist_packet_and_finding_are_separate(self):
+    def test_specialist_packet_and_finding_are_separate(self) -> None:
         for mode, expected, claim in (
             ("omits", "absent", "found the gap without the rubric"),
             ("contains", "observed", "rubric delivered; individual effect unmeasured"),

@@ -6,6 +6,7 @@ import re
 import sys
 from itertools import product
 from pathlib import Path
+from typing import Any
 
 from scenario.archived_passages import BEGIN, END, HERE, held_signoff, report
 from scenario.passage_decisions import edit_report, reconcile
@@ -17,7 +18,7 @@ DRAFT = "during drafting"
 REVIEW = "at review only"
 
 
-def delivery(events, stage):
+def delivery(events: list[dict[str, Any]], stage: str) -> str:
     reads = [e for e in events if e["stage"] == stage and e["kind"] == "read"]
     if any("dispatch" in e["passages"] for e in reads):
         return "observed"
@@ -26,7 +27,7 @@ def delivery(events, stage):
     return "unknown"
 
 
-def observations(cell):
+def observations(cell: dict[str, Any]) -> dict[str, Any]:
     events = cell["events"]
     review = [e for e in events if e["stage"] == "review"]
     first_dispatch = next(
@@ -46,7 +47,7 @@ def observations(cell):
         counts = {k: len(grade[k]) for k in ("caught", "missing", "inventions", "duplicates")}
     history = None
     first = cell.get("first_grade")
-    if counts is not None and first and first.get("revision"):
+    if grade and counts is not None and first and first.get("revision"):
         lost = set(first["caught"]) - set(grade["caught"])
         lower = cell.get("lower_level") or {}
         retained = None
@@ -70,7 +71,9 @@ def observations(cell):
     }
 
 
-def compare_pair(pair, views):
+def compare_pair(
+    pair: dict[str, dict[str, Any]], views: dict[str, dict[str, Any]]
+) -> str | None:
     intact, moved = (pair[a] for a in ARMS)
     before, after = (views[a] for a in ARMS)
     if not intact.get("input_digest") or intact["input_digest"] != moved.get("input_digest"):
@@ -102,7 +105,9 @@ def compare_pair(pair, views):
     return None
 
 
-def draft_regressed(pair, views):
+def draft_regressed(
+    pair: dict[str, dict[str, Any]], views: dict[str, dict[str, Any]]
+) -> bool:
     if len(pair) != 2 or any(view["quality"] is None for view in views.values()):
         return False
     before, after = (pair[arm]["grade"] for arm in ARMS)
@@ -112,7 +117,7 @@ def draft_regressed(pair, views):
     )
 
 
-def move_report(packet):
+def move_report(packet: dict[str, Any]) -> dict[str, Any]:
     """Evaluate replay controls. These inputs cannot authorize a published native result."""
     location = packet["baseline"]
     if location not in (REVIEW, DRAFT):
@@ -134,8 +139,8 @@ def move_report(packet):
             raise ValueError
         cells[key] = cell
         runs.add(cell["run"])
-    gaps = []
-    regressions = []
+    gaps: list[tuple[str, str]] = []
+    regressions: list[tuple[str, str]] = []
     views = {}
     differences = []
     for host, feature in product(HOSTS, FEATURES):
@@ -186,7 +191,7 @@ def move_report(packet):
     }
 
 
-def assess_guide_edit(packet, location):
+def assess_guide_edit(packet: dict[str, Any], location: str) -> dict[str, Any] | None:
     passage = packet["passage"].strip()
     if not passage or set(packet["guides"]) != set(HOSTS):
         raise ValueError
@@ -234,13 +239,13 @@ def assess_guide_edit(packet, location):
     }
 
 
-def identifier(value):
+def identifier(value: object) -> str:
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value):
         raise ValueError
     return value
 
 
-def reader_report(packet):
+def reader_report(packet: dict[str, Any]) -> dict[str, Any]:
     if packet["reader"] == "author":
         trial = identifier(packet["trial"])
         host, state = packet["host"], packet["state"]
@@ -300,8 +305,11 @@ def reader_report(packet):
     }
 
 
-def handoff(events):
-    approvals, requests, accepted, completed = {}, {}, set(), []
+def handoff(events: list[dict[str, Any]]) -> dict[str, Any]:
+    approvals: dict[str, set[str]] = {}
+    requests: dict[str, tuple[str, bool]] = {}
+    accepted: set[str] = set()
+    completed: list[str] = []
     for event in events:
         kind = event["event"]
         revision = identifier(event["revision"])
@@ -334,7 +342,7 @@ def handoff(events):
     }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--move-control", type=Path, help="Evaluate replay controls only")
@@ -366,13 +374,14 @@ def main():
         elif args.move_control:
             result = move_report(json.loads(args.move_control.read_text()))
         else:
-            result = report()
+            published = report()
+            result = published
             if args.check:
                 saved = (HERE / "guidance-section-scorecard.md").read_text()
                 if (
                     saved.count(BEGIN) != 1
                     or saved.count(END) != 1
-                    or result["rendered"] not in saved
+                    or published["rendered"] not in saved
                 ):
                     parser.exit(1, "The published passage scorecard is stale.\n")
     except (ValueError, KeyError, TypeError, OSError):

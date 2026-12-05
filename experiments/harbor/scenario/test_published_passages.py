@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 class PublishedPassagesTests(unittest.TestCase):
-    def test_published_gate_move_keeps_all_shift_attempts(self):
+    def test_published_gate_move_keeps_all_shift_attempts(self) -> None:
         run = subprocess.run(
             [sys.executable, "-m", "scenario.passage_evidence", "--check"],
             capture_output=True,
@@ -39,7 +39,7 @@ class PublishedPassagesTests(unittest.TestCase):
             report["rendered"], Path("scenario/guidance-section-scorecard.md").read_text()
         )
 
-    def test_omitted_recovery_entry_is_incomplete(self):
+    def test_omitted_recovery_entry_is_incomplete(self) -> None:
         from unittest.mock import patch
 
         from scenario.passage_inventory import inventory_report, required_sections
@@ -49,6 +49,8 @@ class PublishedPassagesTests(unittest.TestCase):
             name for name in sections["conditional handoffs"] if "named continuation" in name
         )
         sections["conditional handoffs"].remove(recovery)
-        with patch("scenario.passage_inventory.required_sections", return_value=sections):
-            with self.assertRaisesRegex(ValueError, "inventory differs"):
-                inventory_report()
+        with (
+            patch("scenario.passage_inventory.required_sections", return_value=sections),
+            self.assertRaisesRegex(ValueError, "inventory differs"),
+        ):
+            inventory_report()

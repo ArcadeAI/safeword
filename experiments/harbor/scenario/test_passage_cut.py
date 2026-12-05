@@ -6,7 +6,7 @@ from scenario.test_passage_evidence import evaluate, move_control
 
 
 class ProcedureCutTests(unittest.TestCase):
-    def test_removal_from_both_locations_cannot_use_move_evidence(self):
+    def test_removal_from_both_locations_cannot_use_move_evidence(self) -> None:
         packet = move_control()
         packet["baseline"] = "at review only"
         text = "Dispatch the independent scenario specialist."

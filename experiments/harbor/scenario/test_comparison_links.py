@@ -4,7 +4,7 @@ from scenario.test_guidance_decisions import assess, comparison
 
 
 class ComparisonLinksTests(unittest.TestCase):
-    def test_qualified_gaps_and_actual_cell_links(self):
+    def test_qualified_gaps_and_actual_cell_links(self) -> None:
         for change in ("original only", "cutoff"):
             with self.subTest(change=change):
                 packet = comparison()

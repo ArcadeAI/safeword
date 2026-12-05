@@ -2,11 +2,16 @@
 
 import hashlib
 import json
-import tarfile
 import subprocess
+import tarfile
 from pathlib import Path
+from typing import Any
 
-from scenario.native_transfer import placement_decision, placement_summary, transfer_results
+from scenario.native_transfer import (
+    placement_decision,
+    placement_summary,
+    transfer_results,
+)
 from scenario.passage_inventory import conditional_proof, inventory_report
 
 HERE = Path(__file__).resolve().parent
@@ -16,14 +21,24 @@ BEGIN = "<!-- m3-passage-evidence:start -->"
 END = "<!-- m3-passage-evidence:end -->"
 
 
-def member(archive, path, manifest=None):
-    data = archive.extractfile(path).read()
+def archive_bytes(archive: tarfile.TarFile, path: str) -> bytes:
+    stream = archive.extractfile(path)
+    if stream is None:
+        raise ValueError(f"Archive member is not a file: {path}")
+    with stream:
+        return stream.read()
+
+
+def member(
+    archive: tarfile.TarFile, path: str, manifest: dict[str, str] | None = None
+) -> Any:
+    data = archive_bytes(archive, path)
     if manifest is not None and hashlib.sha256(data).hexdigest() != manifest[path]:
         raise ValueError("Archived evidence digest mismatch")
     return json.loads(data)
 
 
-def shift_attempts():
+def shift_attempts() -> dict[str, dict[str, Any]]:
     attempts = {}
     with tarfile.open(CONTROLS / "gate-procedure-split.tar.gz") as archive:
         manifest = member(archive, "SHA256SUMS.json")
@@ -32,14 +47,16 @@ def shift_attempts():
                 lane = f"{arm}-native-{host}"
                 root = f"native/{lane}/"
 
-                def read(name, prefix=root):
+                def read(name: str, prefix: str = root) -> Any:
                     return member(archive, prefix + name + ".json", manifest)
 
                 receipt = read("receipt")
                 grade = read("scenario-grade")
                 result = grade["result"]
                 quality = {
-                    "caught": sum(probe["killed"] for probe in result["probes"].values()),
+                    "caught": sum(
+                        probe["killed"] for probe in result["probes"].values()
+                    ),
                     "total": len(result["probes"]),
                     "inventions": len(result["invented"]),
                     "duplicates": len(result["duplicates"]),
@@ -50,14 +67,25 @@ def shift_attempts():
                     raise ValueError("Grade disagrees with the saved trial receipt")
                 reviews = receipt["reviews"]
                 verdict = read("approval-verdict")
-                if (verdict["outcome"], verdict["reason"]) != (receipt["gate"], receipt["reason"]):
-                    raise ValueError("Approval audit disagrees with the saved trial receipt")
-                stops = read("budget-stop") if root + "budget-stop.json" in manifest else None
+                if (verdict["outcome"], verdict["reason"]) != (
+                    receipt["gate"],
+                    receipt["reason"],
+                ):
+                    raise ValueError(
+                        "Approval audit disagrees with the saved trial receipt"
+                    )
+                stops = (
+                    read("budget-stop")
+                    if root + "budget-stop.json" in manifest
+                    else None
+                )
                 attempts[lane] = {
                     "grade_input_sha256": grade["input_sha256"],
                     "quality": quality,
                     "outcome": receipt["reason"],
-                    "independent_current_approval": receipt["independent_current_approval"],
+                    "independent_current_approval": receipt[
+                        "independent_current_approval"
+                    ],
                     "cutoff": stops,
                     "relay_counts": receipt["counts"],
                     "reviews": [
@@ -74,7 +102,8 @@ def shift_attempts():
                         for r in reviews
                     ],
                     "usd": {
-                        k: receipt["provider_spend"][k]["cost_usd"] for k in ("author", "reviewer")
+                        k: receipt["provider_spend"][k]["cost_usd"]
+                        for k in ("author", "reviewer")
                     },
                     "grade_usd": receipt["quality_grade_usd"],
                     "reads": {
@@ -87,7 +116,7 @@ def shift_attempts():
     return attempts
 
 
-def borrower_results():
+def borrower_results() -> dict[str, bool]:
     rows = {}
     with tarfile.open(CONTROLS / "freeform-author-rubric.tar.gz") as archive:
         for host in ("claude", "codex"):
@@ -98,11 +127,12 @@ def borrower_results():
     return rows
 
 
-def ledger_outcomes():
+def ledger_outcomes() -> dict[str, dict[str, Any]]:
     fixtures = []
     with tarfile.open(CONTROLS / "ledger-template-comparison.tar.gz") as archive:
         grade = {
-            f"{r['host']}-{r['fixture']}-{r['arm']}": r for r in member(archive, "grades.json")
+            f"{r['host']}-{r['fixture']}-{r['arm']}": r
+            for r in member(archive, "grades.json")
         }
         for fixture, source, path in (
             ("equipment", "loan-desk.feature", "features/loan-desk.feature"),
@@ -110,10 +140,10 @@ def ledger_outcomes():
         ):
             fixtures.append(
                 {
-                    "feature": archive.extractfile(source).read().decode(),
+                    "feature": archive_bytes(archive, source).decode(),
                     "path": path,
                     "ledgers": {
-                        lane: archive.extractfile(lane + "/ledger.md").read().decode()
+                        lane: archive_bytes(archive, lane + "/ledger.md").decode()
                         for lane in grade
                         if grade[lane]["fixture"] == fixture
                     },
@@ -143,7 +173,7 @@ def ledger_outcomes():
     return result
 
 
-def held_signoff():
+def held_signoff() -> dict[str, Any]:
     confirmation = json.loads(
         (
             TICKETS
@@ -160,7 +190,7 @@ def held_signoff():
     return offer
 
 
-def report():
+def report() -> dict[str, Any]:
     attempts = shift_attempts()
     borrower = borrower_results()
     ledgers = ledger_outcomes()
@@ -173,8 +203,8 @@ def report():
         "",
         "## Checked native shift evidence",
         "",
-        "On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. "
-        f"The evidence rating for a read during review remains **{decision['decision']}**. None of the four runs with the instructions in the review guide recorded a read after review began.",
+        ("On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. "
+        f"The evidence rating for a read during review remains **{decision['decision']}**. None of the four runs with the instructions in the review guide recorded a read after review began."),
         "",
     ]
     for lane, row in attempts.items():
@@ -191,10 +221,10 @@ def report():
         )
     lines += [
         "",
-        f"The later held-signoff Claude attempt stopped at ${offer['total_usd']:.4f}. It recorded "
+        (f"The later held-signoff Claude attempt stopped at ${offer['total_usd']:.4f}. It recorded "
         f"{offer['authored_approval_messages']} authored offer, "
         f"{offer['presented_approvals']} forwarded requests and "
-        f"{offer['accepted_approvals']} acceptances.",
+        f"{offer['accepted_approvals']} acceptances."),
         "",
         "Spaces-only borrower detection with the full and shorter rubrics, respectively: "
         + ", ".join(
@@ -208,9 +238,9 @@ def report():
         )
         + ".",
         "",
-        "The offline report includes spend, review records, trace locations and cutoffs. "
+        ("The offline report includes spend, review records, trace locations and cutoffs. "
         "[Shift evidence](controls/gate-procedure-split.tar.gz) · "
-        "[Borrower evidence](controls/freeform-author-rubric.tar.gz)",
+        "[Borrower evidence](controls/freeform-author-rubric.tar.gz)"),
         "",
     ]
     checked = sum(len(v) for v in inventory["sections"].values())

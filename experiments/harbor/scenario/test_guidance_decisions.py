@@ -5,9 +5,10 @@ import subprocess
 import sys
 import unittest
 from itertools import product
+from typing import Any
 
 
-def assess(packet):
+def assess(packet: dict[str, Any]) -> dict[str, Any]:
     result = subprocess.run(
         [sys.executable, "-m", "scenario.passage_evidence", "--edit-control"],
         input=json.dumps(packet),
@@ -15,10 +16,13 @@ def assess(packet):
         capture_output=True,
         check=True,
     )
-    return json.loads(result.stdout)
+    decoded = json.loads(result.stdout)
+    if not isinstance(decoded, dict):
+        raise TypeError("Expected a JSON object from the evidence checker")
+    return decoded
 
 
-def comparison(passage="heading", new="Short heading."):
+def comparison(passage: str = "heading", new: str = "Short heading.") -> dict[str, Any]:
     old = "Full instruction."
     features = ["equipment", "child-outlines"]
     cells = []
@@ -62,7 +66,7 @@ def comparison(passage="heading", new="Short heading."):
 
 
 class BorrowerTests(unittest.TestCase):
-    def test_claude_regression_keeps_each_accepted_baseline(self):
+    def test_claude_regression_keeps_each_accepted_baseline(self) -> None:
         for accepted, decision in [
             ("Full instruction.", "keep"),
             ("Short heading.", "keep pending owner decision"),
@@ -78,7 +82,7 @@ class BorrowerTests(unittest.TestCase):
 
 
 class HeadingTests(unittest.TestCase):
-    def test_authorizes_only_the_tested_heading_change(self):
+    def test_authorizes_only_the_tested_heading_change(self) -> None:
         for new, regression, decision in [
             ("Short heading.", False, "shorten"),
             ("", False, "cut"),
@@ -106,7 +110,7 @@ class HeadingTests(unittest.TestCase):
                         "claude/child-outlines: ledger title or path changed", row["reasons"]
                     )
 
-    def test_path_regression_alone(self):
+    def test_path_regression_alone(self) -> None:
         packet = comparison()
         packet["cells"][3]["candidate"]["ledger"]["path"] = "features/stale.feature"
         self.assertIn(
@@ -115,7 +119,7 @@ class HeadingTests(unittest.TestCase):
 
 
 class InconclusiveTests(unittest.TestCase):
-    def test_gaps_retain_wording_and_identify_missing_evidence(self):
+    def test_gaps_retain_wording_and_identify_missing_evidence(self) -> None:
         for flaw, reason in (
             ("original only", "missing comparison"),
             ("cutoff", "candidate ledger missing"),

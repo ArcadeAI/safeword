@@ -7,8 +7,8 @@ import unittest
 
 
 class HandoffTests(unittest.TestCase):
-    def test_offer_forward_and_current_owner_acceptance(self):
-        def review(kind, state, revision):
+    def test_offer_forward_and_current_owner_acceptance(self) -> None:
+        def review(kind: str, state: str, revision: str) -> dict[str, str | bool]:
             return {
                 "event": "review",
                 "kind": kind,
@@ -17,7 +17,7 @@ class HandoffTests(unittest.TestCase):
                 "independent": True,
             }
 
-        def exchange(kind, revision, request):
+        def exchange(kind: str, revision: str, request: str) -> dict[str, str]:
             return {"event": kind, "revision": revision, "request": request}
 
         repaired = [

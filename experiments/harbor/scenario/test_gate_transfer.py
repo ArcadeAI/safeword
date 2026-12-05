@@ -1,11 +1,12 @@
 import unittest
+from typing import Any
 
 from scenario import native_transfer
 
 
 class TransferTests(unittest.TestCase):
-    def test_unknown_destination_keeps_first_and_final_quality_separate(self):
-        def artifact(labels, revision):
+    def test_unknown_destination_keeps_first_and_final_quality_separate(self) -> None:
+        def artifact(labels: list[str], revision: str) -> dict[str, Any]:
             return {
                 "feature_sha256": revision * 64,
                 "grade": {
@@ -77,7 +78,7 @@ class TransferTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             native_transfer.fixture_evidence(rows)
 
-    def test_published_eight_cells_keep_quality_and_delivery_separate(self):
+    def test_published_eight_cells_keep_quality_and_delivery_separate(self) -> None:
         from scenario.archived_passages import CONTROLS
 
         matched = native_transfer.transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")

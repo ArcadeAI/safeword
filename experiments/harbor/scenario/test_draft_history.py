@@ -6,7 +6,7 @@ from scenario.test_passage_evidence import evaluate, move_control
 
 
 class DraftHistoryTests(unittest.TestCase):
-    def test_unknown_read_does_not_hide_quality_changes_or_assign_cause(self):
+    def test_unknown_read_does_not_hide_quality_changes_or_assign_cause(self) -> None:
         packet = move_control()
         packet["baseline"] = "at review only"
         moved = packet["cells"][5]

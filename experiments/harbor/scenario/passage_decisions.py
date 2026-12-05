@@ -1,11 +1,21 @@
 """Rules for evaluating a single guidance edit using paired offline controls."""
 
 from itertools import product
+from typing import Any, TypedDict
 
 HOSTS = ("claude", "codex")
 
 
-def compare_cell(cell, old, new, heading, feature):
+class EditDecision(TypedDict):
+    decision: str
+    delivered: dict[str, str]
+    reasons: list[str]
+    comparisons: dict[str, list[str]]
+
+
+def compare_cell(
+    cell: dict[str, Any], old: str, new: str, heading: bool, feature: dict[str, Any]
+) -> tuple[str | None, str | None]:
     before, after = cell["baseline"], cell["candidate"]
     if not before.get("unaffected_input") or before["unaffected_input"] != after.get(
         "unaffected_input"
@@ -53,7 +63,7 @@ def compare_cell(cell, old, new, heading, feature):
     return None, None
 
 
-def edit_report(packet):
+def edit_report(packet: dict[str, Any]) -> EditDecision:
     passage, accepted = packet["passage"], packet["accepted"]
     before, after = packet["before"], packet["after"]
     old, new = before[passage], after.get(passage, "")
@@ -62,7 +72,7 @@ def edit_report(packet):
     }
     features = packet["features"]
     gaps = []
-    regressions = []
+    regressions: list[str] = []
     if changed != {passage}:
         gaps.append("several passages changed" if changed else "no passage treatment")
     if (
@@ -71,7 +81,9 @@ def edit_report(packet):
         or not features[1]["relevant"]
     ):
         gaps.append("relevant unseen feature missing")
-    pairs, links, runs = {}, {}, set()
+    pairs = {}
+    links = {}
+    runs: set[str] = set()
     for cell in packet["cells"]:
         key = cell["host"], cell["fixture"]
         if key in pairs or key not in product(HOSTS, (f["id"] for f in features)):
@@ -88,9 +100,12 @@ def edit_report(packet):
         links["/".join(key)] = ids
     for host, feature in product(HOSTS, features):
         key = host, feature["id"]
-        gap, loss = ("missing comparison", None)
-        if cell := pairs.get(key):
-            gap, loss = compare_cell(cell, old, new, passage == "heading", feature)
+        cell = pairs.get(key)
+        gap, loss = (
+            compare_cell(cell, old, new, passage == "heading", feature)
+            if cell
+            else ("missing comparison", None)
+        )
         for issue, collection in ((gap, gaps), (loss, regressions)):
             if issue:
                 collection.append(f"{'/'.join(key)}: {issue}")
@@ -116,7 +131,7 @@ def edit_report(packet):
     }
 
 
-def reconcile(packet):
+def reconcile(packet: dict[str, Any]) -> dict[str, object]:
     entries = packet["entries"]
     required = {item["id"]: item for item in packet["inventory"]}
     if len(required) != len(packet["inventory"]) or not required:

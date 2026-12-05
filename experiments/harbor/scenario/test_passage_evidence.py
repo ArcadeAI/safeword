@@ -6,9 +6,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 
-def move_control():
+def move_control() -> dict[str, Any]:
     cells = []
     for feature in ("original", "unseen"):
         for host in ("claude", "codex"):
@@ -57,11 +58,11 @@ def move_control():
     return {"baseline": "during drafting", "cells": cells}
 
 
-def evaluate(packet):
+def evaluate(packet: dict[str, Any]) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "control.json"
         path.write_text(json.dumps(packet))
-        result = subprocess.run(  # noqa: S603 -- fixed local evaluator and temporary file
+        result = subprocess.run(
             [
                 sys.executable,
                 "-m",
@@ -73,11 +74,14 @@ def evaluate(packet):
             text=True,
             check=True,
         )
-        return json.loads(result.stdout)
+        decoded = json.loads(result.stdout)
+        if not isinstance(decoded, dict):
+            raise TypeError("Expected a JSON object from the evidence checker")
+        return decoded
 
 
 class MoveEvidenceTests(unittest.TestCase):
-    def test_dispatch_does_not_prove_the_destination_text_was_read(self):
+    def test_dispatch_does_not_prove_the_destination_text_was_read(self) -> None:
         packet = move_control()
         codex = packet["cells"][-1]
         codex["events"].pop(1)
@@ -92,7 +96,7 @@ class MoveEvidenceTests(unittest.TestCase):
         self.assertTrue(evidence["dispatch"])
         self.assertEqual(evidence["quality"]["caught"], 1)
 
-    def test_matched_positive(self):
+    def test_matched_positive(self) -> None:
         result = evaluate(move_control())
         self.assertEqual(result["decision"], "keep the move")
         self.assertEqual(result["location"], "at review only")
@@ -105,7 +109,7 @@ class MoveEvidenceTests(unittest.TestCase):
             self.assertTrue(moved["dispatch"])
             self.assertEqual(moved["quality"]["caught"], 1)
 
-    def test_complete_capture_omits_procedure(self):
+    def test_complete_capture_omits_procedure(self) -> None:
         packet = move_control()
         packet["cells"][-1]["events"][1]["passages"] = ["other"]
         result = evaluate(packet)
@@ -114,7 +118,7 @@ class MoveEvidenceTests(unittest.TestCase):
             result["comparisons"]["codex/unseen"]["moved"]["destination_read"], "absent"
         )
 
-    def test_cutoff_preserves_each_accepted_location(self):
+    def test_cutoff_preserves_each_accepted_location(self) -> None:
         for baseline in ("during drafting", "at review only"):
             with self.subTest(baseline=baseline):
                 packet = move_control()
@@ -137,7 +141,7 @@ class MoveEvidenceTests(unittest.TestCase):
                     cell["cutoff"],
                 )
 
-    def test_observed_dispatch_loss_respects_owner_baseline(self):
+    def test_observed_dispatch_loss_respects_owner_baseline(self) -> None:
         for baseline, decision, followup in (
             ("during drafting", "keep the drafting instruction", "cite the failed Codex dispatch"),
             (
@@ -161,7 +165,7 @@ class MoveEvidenceTests(unittest.TestCase):
                 self.assertIn("codex/unseen: failed dispatch", result["reasons"])
                 self.assertIs(result["comparisons"]["codex/unseen"]["moved"]["dispatch"], False)
 
-    def test_claude_loses_unseen_boundary(self):
+    def test_claude_loses_unseen_boundary(self) -> None:
         packet = move_control()
         packet["cells"][5]["grade"]["caught"] = []
         result = evaluate(packet)

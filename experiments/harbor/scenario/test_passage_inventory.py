@@ -6,7 +6,7 @@ from scenario.test_guidance_decisions import assess, comparison
 
 
 class InventoryTests(unittest.TestCase):
-    def test_entries_and_edits_both_require_current_evidence(self):
+    def test_entries_and_edits_both_require_current_evidence(self) -> None:
         for condition, expected in [
             ("omitted", "incomplete"),
             ("documented", "inventory covered with a pending trial"),

@@ -3,6 +3,8 @@
 import json
 import re
 import sys
+from collections.abc import Mapping
+from typing import Any
 
 from scenario.archived_passages import borrower_results, held_signoff
 from scenario.passage_decisions import edit_report, reconcile
@@ -11,17 +13,21 @@ from scenario.test_guidance_decisions import comparison
 from scenario.test_passage_evidence import move_control
 
 
-def author(g):
+def author(g: list[str]) -> Mapping[str, object]:
     m = re.fullmatch(
         r"the (Claude Code|Codex) author starts with the restart proof (open|settled)", g[0]
     )
+    if m is None:
+        raise ValueError("Unknown restart proof control")
     host, state = m.groups()
-    captures = [
+    captures: list[dict[str, Any]] = [
         {
             "recipient": "author",
             "trial": "one",
             "id": "trace",
-            "passages": ["proof levels"] if "passage about proof levels" in g[1] else [],
+            "passages": ["proof levels"]
+            if "passage about proof levels" in g[1]
+            else [],
         }
     ]
     proof = "same process" if "same-process" in g[1] else "process restart"
@@ -37,8 +43,10 @@ def author(g):
     )
 
 
-def specialist(g):
-    captures = [{"recipient": "author", "id": "author", "passages": ["boundary rubric"]}]
+def specialist(g: list[str]) -> Mapping[str, object]:
+    captures: list[dict[str, Any]] = [
+        {"recipient": "author", "id": "author", "passages": ["boundary rubric"]}
+    ]
     if "not captured" not in g[1]:
         captures.append(
             {
@@ -59,8 +67,8 @@ def specialist(g):
     )
 
 
-def exchanges():
-    def review(stage, status, revision):
+def exchanges() -> Mapping[str, object]:
+    def review(stage: str, status: str, revision: str) -> dict[str, Any]:
         return {
             "event": "review",
             "kind": stage,
@@ -83,7 +91,7 @@ def exchanges():
     }
 
 
-def inventory(condition):
+def inventory(condition: str) -> Mapping[str, object]:
     p = comparison()
     name, accepted = "heading", p["accepted"]
     old = "owner accepted the shorter" in condition
@@ -99,7 +107,9 @@ def inventory(condition):
             "needed": "matched drafts",
         }
     ]
-    rows = {name: {"decision": "keep" if old else "shorten", "comparison": p}}
+    rows: dict[str, dict[str, Any]] = {
+        name: {"decision": "keep" if old else "shorten", "comparison": p}
+    }
     if "recovery" in condition:
         required.append(
             {
@@ -118,7 +128,7 @@ def inventory(condition):
     return reconcile({"inventory": required, "entries": rows})
 
 
-def borrower(baseline):
+def borrower(baseline: str) -> Mapping[str, object]:
     results = borrower_results()
     p = comparison("rubric", "the shorter rubric")
     p["before"]["rubric"] = "the full rubric"
@@ -137,7 +147,7 @@ def borrower(baseline):
     return edit_report(p)
 
 
-def heading(g):
+def heading(g: list[str]) -> Mapping[str, object]:
     new = "" if "removing it entirely" in g[1] else "the tested shorter wording"
     p = comparison(new=new)
     p["accepted"] = p["before"]["heading"] = "the full heading instruction"
@@ -148,7 +158,7 @@ def heading(g):
     return edit_report(p)
 
 
-def inconclusive(g):
+def inconclusive(g: list[str]) -> Mapping[str, object]:
     edit, accepted = (
         g[0].removeprefix("the maintainer proposes ").split(" and both hosts currently deliver ")
     )
@@ -186,7 +196,7 @@ def inconclusive(g):
     return edit_report(p)
 
 
-def movement(g, when):
+def movement(g: list[str], when: str) -> Mapping[str, object]:
     p = move_control()
     p["baseline"] = "at review only" if "at review only" in g[0] else "during drafting"
     c = p["cells"][-1]
@@ -215,7 +225,7 @@ def movement(g, when):
     return move_report(p)
 
 
-def run(g, when):
+def run(g: list[str], when: str) -> Mapping[str, object]:
     if "testing-guide passage" in when:
         return author(g)
     if "delivery to the specialist" in when:

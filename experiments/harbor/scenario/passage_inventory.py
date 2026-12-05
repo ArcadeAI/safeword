@@ -3,7 +3,9 @@
 import hashlib
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
+from typing import TypedDict
 
 HERE = Path(__file__).resolve().parent
 TICKET = HERE.parents[2] / ".project/tickets/NC3PZV-evaluate-scenario-guidance"
@@ -25,7 +27,24 @@ TABLES = {
 }
 
 
-def table_rows(path):
+class GuideReads(TypedDict):
+    filename_lanes: int
+    body_refs: list[str]
+    lanes: int
+
+
+class GuideEntry(TypedDict):
+    trigger: str
+    reader_context: str
+    equipment_author: dict[str, GuideReads]
+
+
+class Inventory(TypedDict):
+    sections: dict[str, list[str]]
+    guides: dict[str, GuideEntry]
+
+
+def table_rows(path: Path) -> Iterator[tuple[str, list[str]]]:
     section = ""
     seen_header = False
     for line in path.read_text().splitlines():
@@ -43,8 +62,8 @@ def table_rows(path):
         yield section, cols
 
 
-def required_sections():
-    result = {}
+def required_sections() -> dict[str, list[str]]:
+    result: dict[str, list[str]] = {}
     for file, sections in TABLES.items():
         path = (HERE if file.startswith("guidance") else TICKET) / file
         for title, cols in table_rows(path):
@@ -54,7 +73,7 @@ def required_sections():
     return result
 
 
-def inventory_report():
+def inventory_report() -> Inventory:
     required = json.loads((HERE / "controls/passage-inventory.json").read_text())
     saved = required_sections()
     if saved != required:
@@ -62,22 +81,27 @@ def inventory_report():
     receipts = json.loads((HERE / "controls/guide-exposure-receipts.json").read_text())
     guide_root = HERE.parents[2] / "packages/cli/templates/guides"
     shipped = {p.name for p in guide_root.glob("*.md")}
-    mapped = {}
+    mapped: dict[str, GuideEntry] = {}
     for section, cols in table_rows(TICKET / "guide-map.md"):
         if section == "Guides by phase, reader and trigger":
             parsed = re.search(r"/([^/]+\.md)\)", cols[1]) if len(cols) == 3 else None
             if parsed is None:
                 raise ValueError("Malformed guide map entry")
             name = parsed.group(1)
-            mapped[name] = {"trigger": cols[0], "reader_context": cols[2]}
+            mapped[name] = {
+                "trigger": cols[0],
+                "reader_context": cols[2],
+                "equipment_author": {},
+            }
     if shipped != set(mapped) or shipped != set(receipts["guides"]):
         raise ValueError("Shipped guide, map and receipt inventories disagree")
     for name, guide in mapped.items():
-        guide["equipment_author"] = {}
         for host in ("claude", "codex"):
             lanes = [lane for lane in receipts["lanes"] if lane["host"] == host]
             guide["equipment_author"][host] = {
-                "filename_lanes": sum(name in l["filenames_in_returned_text"] for l in lanes),
+                "filename_lanes": sum(
+                    name in l["filenames_in_returned_text"] for l in lanes
+                ),
                 "body_refs": [
                     f"{l['lane']}/{l['body'][name]['trace']}:{l['body'][name]['line']}"
                     for l in lanes
@@ -85,10 +109,10 @@ def inventory_report():
                 ],
                 "lanes": len(lanes),
             }
-    return {"sections": required, "guides": mapped}
+    return {"sections": saved, "guides": mapped}
 
 
-def conditional_proof():
+def conditional_proof() -> dict[str, dict[str, object]]:
     study = TICKET.parent / "2E0WFX-conditional-scenario-guidance"
     paths = sorted((study / "trials").glob("*-resume.json"))
     # The saved study assessed these eight answers together. A different answer needs a new judgment.

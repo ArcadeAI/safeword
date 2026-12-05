@@ -2,7 +2,9 @@
 
 import argparse
 import json
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from human_relay import trace_events
 
@@ -34,7 +36,7 @@ EXCERPTS = {
 }
 
 
-def delivered(event, host):
+def delivered(event: dict[str, Any], host: str) -> Iterator[tuple[str, str]]:
     if host == "codex":
         item = event.get("item", {})
         if (
@@ -60,7 +62,7 @@ def delivered(event, host):
         yield "hook response", event.get("output", "")
 
 
-def exposure(lane):
+def exposure(lane: Path) -> dict[str, dict[str, str]]:
     hits = {}
     for trace in sorted((lane / "relay").glob(f"*-{lane.name}.jsonl")):
         for line, event in trace_events(trace):

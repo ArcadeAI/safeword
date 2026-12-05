@@ -7,7 +7,7 @@ from scenario.guidance import exposure
 
 
 class GuidanceEvidenceTest(unittest.TestCase):
-    def test_records_returned_text_and_ignores_command_names_and_errors(self):
+    def test_records_returned_text_and_ignores_command_names_and_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             lane = Path(tmp) / "codex"
             (lane / "relay").mkdir(parents=True)
