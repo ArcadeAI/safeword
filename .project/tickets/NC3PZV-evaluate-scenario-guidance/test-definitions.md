@@ -40,7 +40,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 8549dd1d3
 - [x] GREEN bb1d299e6
-- [ ] REFACTOR
+- [x] REFACTOR 85ba00123
 
 ### Scenario: Leave an individual passage open when the evidence cannot isolate its effect
 
