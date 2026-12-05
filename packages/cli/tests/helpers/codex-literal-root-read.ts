@@ -50,7 +50,7 @@ export function shellStatements(command: string, staticPrefix = false): string[]
     const char = command.charAt(index);
     // A dynamic suffix cannot invalidate completed literal inspections. Stop at
     // its first ambiguous byte; never inspect inside it or continue after it.
-    if (staticPrefix && ambiguousPrefix(command.slice(index))) return parts;
+    if (staticPrefix && ambiguousPrefix(command.slice(index), current, quote)) return parts;
     quote = nextQuote(quote, char);
     const delimiter = /^(?:&&|[;|\n])/u.exec(command.slice(index))?.[0];
     if (quote === '' && delimiter) {
@@ -73,7 +73,9 @@ function finishStatements(
   return quote === '' ? [...parts, current.trim()].filter(Boolean) : [];
 }
 
-function ambiguousPrefix(suffix: string): boolean {
+function ambiguousPrefix(suffix: string, current: string, quote: string): boolean {
+  if (quote === "'" && current.trimStart() === "sed -n '1," && suffix.startsWith("$p'"))
+    return false;
   return (
     /[$`\\(){}<>#]/u.test(suffix.charAt(0)) ||
     suffix.startsWith('||') ||
@@ -92,7 +94,10 @@ function completeInspection(quote: string, command: string): boolean {
 }
 
 function inspectionStatement(command: string): boolean {
-  return /^(?:pwd|git|rg|find|ls|sort|printf|cat|sed|head)(?:\s|$)/u.test(command.trim());
+  return (
+    /^SAFEWORD_PLUGIN_RUNTIME=\/[\w/.-]+$/u.test(command.trim()) ||
+    /^(?:pwd|git|rg|find|ls|sort|printf|cat|sed|head)(?:\s|$)/u.test(command.trim())
+  );
 }
 
 /** Only a complete, single literal operand counts in a dynamic command prefix. */
@@ -102,7 +107,7 @@ export function literalPrefixRead(command: string, target: string): boolean {
     if (!reader) return false;
     const flags = {
       cat: /^/u,
-      sed: /^-n\s+'?\d+(?:,\d+)?p'?\s+/u,
+      sed: /^-n\s+(?:'1,\$p'|'?\d+(?:,\d+)?p'?)\s+/u,
       head: /^(?:-n\s+\d+\s+)?/u,
     };
     const remainder = statement.slice(reader[0].length);
