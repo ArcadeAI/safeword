@@ -6,7 +6,7 @@
 
 1. **Author reads a guide.** If Claude sees only the filename and proposes a real process restart, credit the restart proposal. Mark delivery of the passage unknown. If Claude sees the passage but proposes a check inside the same process, record the missing restart proof.
 2. **Specialist finds a gap.** If the author received the boundary checklist and the specialist flags a missing restart example, check the specialist’s own packet. A complete packet that omits the checklist shows the specialist found the gap without it. A missing packet leaves exposure unknown.
-3. **Owner receives a request.** The saved Claude shift run stopped at $2.9047 with one early offer, zero requests forwarded and zero acceptances. In the repaired control, both reviewers cleared the corrected draft before the owner accepted it. In the early-forwarding control, the relay accepted too soon, so it earns zero completed handoffs.
+3. **Owner receives a request.** The saved Claude shift run stopped at $2.9047 with one early offer, zero requests forwarded and zero acceptances. [Shift run confirmation](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#confirmation-with-the-held-signoff-fix) In the repaired control, both reviewers cleared the corrected draft before the owner accepted it. In the early-forwarding control, the relay accepted too soon, so it earns zero completed handoffs.
 
 ## What the evidence supports changing
 
