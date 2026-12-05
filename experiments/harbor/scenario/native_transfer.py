@@ -209,9 +209,10 @@ def verify_fixture(cells, read):
         )
         row["review_read_before_dispatch"] = False
         if specialists and stage_start:
-            dispatch_ns = int(
-                datetime.fromisoformat(specialists[0]["started_at"]).timestamp() * 1e9
-            )
+            stamp = datetime.fromisoformat(specialists[0]["started_at"])
+            if stamp.utcoffset() is None:
+                raise ValueError("Review start time needs an explicit timezone")
+            dispatch_ns = int(stamp.timestamp() * 1e9)
             row["review_read_before_dispatch"] = any(
                 stage_start <= r["time_ns"] <= dispatch_ns for r in timed
             )

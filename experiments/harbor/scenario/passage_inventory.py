@@ -65,7 +65,10 @@ def inventory_report():
     mapped = {}
     for section, cols in table_rows(TICKET / "guide-map.md"):
         if section == "Guides by phase, reader and trigger":
-            name = re.search(r"/([^/]+\.md)\)", cols[1]).group(1)
+            parsed = re.search(r"/([^/]+\.md)\)", cols[1]) if len(cols) == 3 else None
+            if parsed is None:
+                raise ValueError("Malformed guide map entry")
+            name = parsed.group(1)
             mapped[name] = {"trigger": cols[0], "reader_context": cols[2]}
     if shipped != set(mapped) or shipped != set(receipts["guides"]):
         raise ValueError("Shipped guide, map and receipt inventories disagree")

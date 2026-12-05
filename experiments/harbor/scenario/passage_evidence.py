@@ -81,6 +81,8 @@ def compare_pair(pair, views):
             or cell.get("approval_timing") != "after-clearance"
         ):
             return "review order or approval timing changed"
+    if after["draft_read"] == "observed":
+        return "moved procedure was read during drafting"
     if before["draft_read"] != "observed" or after["draft_read"] != "absent":
         return "draft passage receipt missing"
     if before["dispatch"] is not True:
@@ -357,6 +359,8 @@ def main():
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:
             trials = json.load(sys.stdin)
+            if "held_signoff" in trials:
+                raise ValueError("Reserved trial name")
             result = {identifier(k): handoff(events) for k, events in trials.items()}
             result["held_signoff"] = held_signoff()
         elif args.move_control:
