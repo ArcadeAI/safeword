@@ -26,7 +26,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 ### Scenario: Reconcile inventory entries and proposed source edits with their evidence
 
-- [ ] RED
+- [x] RED e76741308
 - [ ] GREEN
 - [ ] REFACTOR
 

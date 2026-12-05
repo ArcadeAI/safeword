@@ -36,12 +36,27 @@ def observations(cell):
     counts = None
     if grade and grade.get("revision") == cell["revision"]:
         counts = {k: len(grade[k]) for k in ("caught", "missing", "inventions", "duplicates")}
+    history = None
+    first = cell.get("first_grade")
+    if counts is not None and first and first.get("revision"):
+        lost = set(first["caught"]) - set(grade["caught"])
+        lower = cell.get("lower_level") or {}
+        retained = None
+        if lower.get("revision") == cell["revision"]:
+            retained = len(lost.intersection(lower["covered"]))
+        history = {
+            "first_revision": identifier(first["revision"]),
+            "final_revision": identifier(cell["revision"]),
+            "lost_from_gherkin": len(lost),
+            "lost_with_lower_level_coverage": retained,
+        }
     cutoff = cell.get("cutoff")
     return {
         "draft_read": delivery(events, "draft"),
         "destination_read": delivery(events, "review"),
         "dispatch": True if dispatched else False if ended else None,
         "quality": counts,
+        "draft_history": history,
         "cutoff": {k: cutoff[k] for k in ("stage", "limit_usd", "spent_usd")} if cutoff else None,
     }
 
@@ -71,11 +86,17 @@ def compare_pair(pair, views):
         return "review dispatch receipt missing"
     if before["quality"] is None or after["quality"] is None:
         return "matching grade missing"
-    for metric in before["quality"]:
-        base, candidate = (set(cell["grade"][metric]) for cell in (intact, moved))
-        if base - candidate if metric == "caught" else candidate - base:
-            return "draft regression"
     return None
+
+
+def draft_regressed(pair, views):
+    if len(pair) != 2 or any(view["quality"] is None for view in views.values()):
+        return False
+    before, after = (pair[arm]["grade"] for arm in ARMS)
+    return bool(set(before["caught"]) - set(after["caught"])) or any(
+        set(after[metric]) - set(before[metric])
+        for metric in ("missing", "inventions", "duplicates")
+    )
 
 
 def move_report(packet):
@@ -103,16 +124,20 @@ def move_report(packet):
     gaps = []
     regressions = []
     views = {}
+    differences = []
     for host, feature in product(HOSTS, FEATURES):
         name = f"{host}/{feature}"
         pair = {a: cells[host, feature, a] for a in ARMS if (host, feature, a) in cells}
         views[name] = {a: observations(cell) for a, cell in pair.items()}
         issue = compare_pair(pair, views[name]) if len(pair) == 2 else "matched pair missing"
+        if draft_regressed(pair, views[name]):
+            differences.append(f"{name}: draft regression")
+            issue = issue or "draft regression"
         if issue:
             bucket = regressions if issue in {"failed dispatch", "draft regression"} else gaps
             bucket.append((name, issue))
     decision, followup = "keep the move", "retain the procedure at review"
-    if regressions:
+    if regressions and not gaps:
         name, issue = regressions[0]
         host = name.split("/")[0].capitalize()
         if location == REVIEW:
@@ -143,6 +168,8 @@ def move_report(packet):
         "followup": followup,
         "reasons": [f"{name}: {issue}" for name, issue in regressions + gaps],
         "comparisons": views,
+        "quality_differences": differences,
+        "quality_attribution": "unestablished",
     }
 
 
@@ -245,6 +272,40 @@ def reader_report(packet):
     }
 
 
+def handoff(events):
+    approvals, requests, accepted, completed = {}, {}, set(), []
+    for event in events:
+        kind = event["event"]
+        revision = identifier(event["revision"])
+        if kind == "review":
+            if event["kind"] not in ("specialist", "general"):
+                raise ValueError
+            current = approvals.setdefault(revision, set())
+            if event["status"] == "approved" and event.get("independent") is True:
+                current.add(event["kind"])
+            else:
+                current.discard(event["kind"])
+            continue
+        request = identifier(event["request"])
+        if kind == "forward" and request not in requests:
+            requests[request] = (revision, len(approvals.get(revision, ())) == 2)
+        elif kind == "accept" and request in requests and request not in accepted:
+            requested, cleared = requests[request]
+            if requested != revision:
+                raise ValueError
+            accepted.add(request)
+            if cleared and len(approvals.get(revision, ())) == 2:
+                completed.append(revision)
+        else:
+            raise ValueError
+    return {
+        "forwarded": len(requests),
+        "premature": sum(not clear for _, clear in requests.values()),
+        "accepted": len(accepted),
+        "completed": completed,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -270,7 +331,7 @@ def main():
             result = reader_report(json.load(sys.stdin))
         elif args.handoff_control:
             trials = json.load(sys.stdin)
-            result = {k: {} for k in trials}
+            result = {identifier(k): handoff(events) for k, events in trials.items()}
             result["held_signoff"] = report()["held_signoff"]
         elif args.move_control:
             result = move_report(json.loads(args.move_control.read_text()))
