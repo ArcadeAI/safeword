@@ -82,6 +82,10 @@ def move_report(packet):
     location = packet["baseline"]
     if location not in (REVIEW, DRAFT):
         raise ValueError
+    if "guides" in packet:
+        cut = assess_guide_edit(packet, location)
+        if cut is not None:
+            return cut
     cells = {}
     runs = set()
     for cell in packet["cells"]:
@@ -138,6 +142,39 @@ def move_report(packet):
         "followup": followup,
         "reasons": [f"{name}: {issue}" for name, issue in regressions + gaps],
         "comparisons": views,
+    }
+
+
+def assess_guide_edit(packet, location):
+    passage = packet["passage"].strip()
+    if not passage or set(packet["guides"]) != set(HOSTS):
+        raise ValueError
+    expected = "review" if location == REVIEW else "draft"
+    placements = []
+    for host in HOSTS:
+        guides = packet["guides"][host]
+        if passage not in guides["accepted"][expected]:
+            raise ValueError
+        placements.append(
+            tuple(stage for stage in ("draft", "review") if passage in guides["candidate"][stage])
+        )
+    if placements == [("review",), ("review",)]:
+        return None
+    removed = not any(placements)
+    ref = packet["comparison_ref"]
+    if ref != "controls/gate-procedure-split.tar.gz":
+        raise ValueError
+    return {
+        "decision": "test again",
+        "edit": "cut" if removed else "unmatched host placement",
+        "location": location,
+        "delivered": dict.fromkeys(HOSTS, location),
+        "comparison_ref": ref,
+        "followup": (
+            "compare full removal on both hosts on the original and a relevant unseen feature"
+            if removed
+            else "verify the same candidate placement on both hosts"
+        ),
     }
 
 
