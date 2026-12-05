@@ -51,9 +51,9 @@
 - Evidence for moving the gate procedure: unchanged. Preserve separate per-host evidence of the draft, destination receipt and actual dispatch.
 - Fixture and classification choices: unchanged. Use fresh café sessions from the approved intake and deterministic evidence eligibility with independent semantic judgments. Support a pending answer until complete evidence arrives.
 
-## Proof specifications
-
 The behavior proof uses the [offline controls](../../../experiments/harbor/scenario/acceptance_controls.py) for the seven reviewed placement examples and the borrower and ledger comparisons.
+
+## Proof specifications
 
 | Proof ID | Method | Scope | Boundary exercised | Qualifies as | Currency | Invocation |
 | --- | --- | --- | --- | --- | --- | --- |
