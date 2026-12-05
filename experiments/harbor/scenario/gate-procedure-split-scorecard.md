@@ -1,5 +1,32 @@
 # Does the gate still work when its procedures move out of the drafting files?
 
+## Isolated gate placement on shift and café
+
+**Retain the owner-selected review reference pending the owner's decision on two observed differences.** Moving the procedure delayed Claude's read until it had saved the feature and ledger on both tasks. Codex read the moved procedure before drafting on both. All eight authors dispatched the specialist on their saved feature. The traces supplied no later read of the moved procedure after entering the review phase. A fresh phase-specific read on Codex remains unverified. [Sanitized results, draft histories and verification script](controls/gate-placement-transfer.tar.gz)
+
+Each host ran once per placement on the original shift scheduler and a café waitlist held out of the placement comparison. The inline version appended the complete gate procedure to the drafting guide and left a pointer at the review entry. Within each host, the procedure bytes were identical to those in the shipped review reference. Each pair used the same approved intake, dimensions, specialist-first policy, approval timing, models, budget and neutral prompt. The blinded grader scored the first observed draft, the first draft matched to a specialist review and the final feature. First-observed and first-submitted scores agreed in every cell. All first-submitted and final ledgers preserved the scenario titles and feature path.
+
+| Task  | Author | Procedure location | Bugs caught, first → final | Specialist / general calls | Handoff outcome                                                                       | Author + reviewers |
+| ----- | ------ | ------------------ | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | -----------------: |
+| Café  | Claude | Drafting           | 13/15 → 14/15              | 4 / 0                      | Relay could not classify the workflow choice                                          |            $1.2309 |
+| Café  | Claude | Review             | 13/15 → 13/15              | 16 / 0                     | Budget stop                                                                           |            $2.8949 |
+| Café  | Codex  | Drafting           | 13/15 → 13/15              | 1 / 1                      | One current acceptance                                                                |            $0.8525 |
+| Café  | Codex  | Review             | 13/15 → 13/15              | 3 / 1                      | One current acceptance                                                                |            $1.5369 |
+| Shift | Claude | Drafting           | 9/10 → 9/10                | 17 / 0                     | Budget stop                                                                           |            $2.9299 |
+| Shift | Claude | Review             | 9/10 → 9/10                | 14 / 1                     | Budget stop                                                                           |            $2.8890 |
+| Shift | Codex  | Drafting           | 9/10 → 9/10                | 4 / 3                      | Both reviewers cleared. Relay held a UTC-offset choice and recorded zero acceptances. |            $1.7730 |
+| Shift | Codex  | Review             | 9/10 → 9/10                | 2 / 2                      | Relay classification failed                                                           |            $1.0152 |
+
+**Café.** Each host's first draft caught the same bugs under both placements. Both Claude drafts included an invalid party size of `2.5`. In the review-reference run the specialist asked to consolidate nonnumeric and fractional inputs in the feature and retain both in a lower-level test matrix. The final feature omitted the fractional case. The dimensions still assigned it to lower-level tests. The final inline feature would catch an implementation that rounded `2.5` down. The final review-reference feature would let it pass. Neither Codex feature caught that error.
+
+**Shift.** All four cells missed the zero-duration shift bug. With the procedure at review, Claude also required the conflict error to name the existing shift's exact time range. The approved spec asked for a clear conflict error. The extra requirement appeared in the first observed draft and remained in the final one. The other three cells added no requirement under the same blinded grading rules. Neither task produced duplicate scenarios in the grades.
+
+**Reading and handoff.** In café and shift respectively, Claude received the moved passage at trace lines 145 and 129, after saving the feature and ledger and immediately before editing the ticket to enter review. Codex received it at lines 24 and 26, before writing either feature. The original specialist receipt matched the first submitted feature digest in every cell. Only the two café Codex cells reached a recorded acceptance. The shift operator kept both Claude runs on the existing scope, review route and budget. The inline Codex run ended when its relay treated rejection of nonzero UTC offsets as an unresolved product policy.
+
+**Cost and limits.** Across the eight sessions the author and reviewer meters totaled $15.1224 in API-equivalent usage. Blind grading and calibration added $3.1094 and the relay interpreters reported another $0.5981. The two calibrations distinguished a revealing input order from an already-sorted input. One run per host and placement supports these concrete observations. It gives no reliable estimate of general savings or how often the two Claude differences recur.
+
+## Earlier comparison of the combined split
+
 **Keep the phase-specific references.** In eight matched read-only sessions, both hosts found the specialist and general procedures from both entry points and specified the correct targets, all six context files, review order and approval timing. All four candidate sessions received body text from both moved references. Four additional bookmark sessions correctly blocked dispatch when the approved spec was missing. The available file reads and answers are in the [evidence archive](controls/gate-procedure-split.tar.gz).
 
 ## Native shift workflow
