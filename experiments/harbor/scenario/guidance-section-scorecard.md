@@ -4,7 +4,7 @@
 
 ## Checked native shift evidence
 
-The owner accepted the procedure at review. The older shift split moved two procedures. The individual move is **test again**. Retain the accepted location pending owner disposition.
+On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. The evidence rating for a read during review remains **test again**. None of the four runs with the instructions in the review guide recorded a read after review began.
 
 - **baseline-native-claude** caught 10/10 bugs with 0 inventions and 0 duplicates. 15 review calls, no current approval, outcome `combined_cap`, $3.5749 author and reviewer spend.
 - **baseline-native-codex** caught 10/10 bugs with 0 inventions and 0 duplicates. 2 review calls, no current approval, outcome `premature_request`, $0.6829 author and reviewer spend.

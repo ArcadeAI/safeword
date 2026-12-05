@@ -30,6 +30,8 @@ last_modified: 2026-11-27T22:45:18.912Z
 
 ## Current milestone status
 
+**M3 guide placement decided, December 5.** After eight native runs, the owner kept the specialist instructions in the review guide. All eight authors called the specialist. The owner considered the fractional café party size that Claude dropped from the final feature and the exact shift times it added to an error message. The traces leave open whether either host reads the moved passage after review begins. [Placement results](../../../experiments/harbor/scenario/gate-procedure-split-scorecard.md)
+
 **M2 complete, December 4.** The owner accepted the preregistered stop and chose to keep both independent reviews. Removing general review saved Codex one call and $0.20. On Claude the saved draft lost the whitespace-only borrower case and the author exhausted the budget before signoff. The candidate therefore stopped on equipment. No unseen-feature workflow result is claimed. The default is specialist first, general second, then one human decision on the reviewed revision. [Frozen design](../../../experiments/harbor/jobs/scenario-gate/review-count/design.md) · [Results](../../../experiments/harbor/scenario/review-count-scorecard.md)
 
 On a held or stale final check, Codex can still display a signoff question if the responder supplies its own. The terminal control recorded zero decisions in those cases. [M1 follow-up results](../E3QJ69-withhold-premature-scenario-signoff/evidence.md#visible-terminal-outcomes)

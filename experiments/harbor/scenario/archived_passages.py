@@ -173,8 +173,8 @@ def report():
         "",
         "## Checked native shift evidence",
         "",
-        "The owner accepted the procedure at review. The older shift split moved two procedures. "
-        f"The individual move is **{decision['decision']}**. Retain the accepted location pending owner disposition.",
+        "On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. "
+        f"The evidence rating for a read during review remains **{decision['decision']}**. None of the four runs with the instructions in the review guide recorded a read after review began.",
         "",
     ]
     for lane, row in attempts.items():
