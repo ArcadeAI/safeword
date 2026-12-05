@@ -32,6 +32,7 @@ import { reviewerPromptInstructions } from './review-rubric.js';
 import {
   type ConfirmedReviewerModel,
   minimumRouteMs,
+  reviewOutputSchema,
   ReviewRuntimeError,
   runBoundMs,
   runHeadlessReviewerWithProvenance,
@@ -143,12 +144,14 @@ function canFundRoute(runDeadline: number): boolean {
   return runDeadline - Date.now() >= minimumRouteMs();
 }
 
+type ProvenanceVerifiedOutput = ReviewerOutput & { readonly reviewer_agent: ReviewAgent };
+
 function verifyProvenance(
   output: UnverifiedReviewerOutput,
   assignedReviewer: ReviewAgent,
   dispatchId: string,
 ):
-  | { readonly kind: 'verified'; readonly output: ReviewerOutput }
+  | { readonly kind: 'verified'; readonly output: ProvenanceVerifiedOutput }
   | {
       readonly kind: 'failed';
       readonly code: 'REVIEWER_PROVENANCE_MISSING' | 'REVIEWER_PROVENANCE_CONTRADICTORY';
@@ -164,7 +167,7 @@ function verifyProvenance(
   if (output.reviewer_agent !== assignedReviewer || output.dispatch_id !== dispatchId) {
     return { kind: 'failed', code: 'REVIEWER_PROVENANCE_CONTRADICTORY' };
   }
-  return { kind: 'verified', output: output as ReviewerOutput };
+  return { kind: 'verified', output: output as ProvenanceVerifiedOutput };
 }
 
 /** Every request behind an independent result, in the order the routes ran. */
@@ -373,7 +376,7 @@ function assessReviewOutcome(
 ):
   | {
       readonly kind: 'completed';
-      readonly output: ReviewerOutput;
+      readonly output: ProvenanceVerifiedOutput;
       readonly confirmedModel?: ConfirmedReviewerModel;
     }
   | { readonly kind: 'failed'; readonly failure: ReviewFailure; readonly terminal: boolean } {
@@ -1001,6 +1004,7 @@ function hostContinuationResult(input: {
   // fresh-context review rather than blocking, whatever stopped the routes:
   // failure, unavailability, or a run budget too small to fund the rest.
   if (!input.planning || input.degraded !== undefined) return undefined;
+  const { packet } = input.prepared;
   const headlessRoute = input.evidence.some(route => route.independence === 'degraded');
   return createResult({
     state: 'action_required',
@@ -1025,12 +1029,12 @@ function hostContinuationResult(input: {
       review_routes: input.evidence,
       continuation: {
         tier: 'fresh-context',
-        instructions: reviewerPromptInstructions(
-          input.input.kind,
-          input.author,
-          input.prepared.packet.planning_phase,
-        ),
-        packet: input.prepared.packet,
+        instructions: [
+          reviewerPromptInstructions(packet.kind, input.author, packet.planning_phase),
+          'Return an object matching this JSON Schema:',
+          reviewOutputSchema(packet.kind, packet.planning_phase, packet.dispatch_id, input.author),
+        ].join('\n'),
+        packet,
       },
     },
   });
@@ -1505,7 +1509,7 @@ async function runDegradedFallback(input: DegradedReviewInput): Promise<CliResul
     });
   }
   const completedOutput = assessment.output;
-  const assurance = fallbackAssurance(input.kind, input.assignedReviewer, input);
+  const assurance = fallbackAssurance(input.kind, completedOutput.reviewer_agent, input);
 
   return createResult({
     state: completedOutput.verdict === 'approve' ? 'healthy' : 'action_required',

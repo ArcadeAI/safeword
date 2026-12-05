@@ -6,7 +6,7 @@ import path from 'node:path';
 
 // OpenAI-compatible SSE shapes are adapted from OpenCode's MIT-licensed
 // 1.18.23 test fixture: packages/opencode/test/lib/llm-server.ts.
-const OPENCODE_VERSION = '1.18.23';
+export const pinnedOpenCodeBin = path.resolve(import.meta.dirname, '../../node_modules/.bin');
 
 export interface OpenCodeHostContractEvidence {
   readonly version: string;
@@ -329,12 +329,15 @@ async function exerciseHost(root: string, llmUrl: string): Promise<OpenCodeHostC
     XDG_CONFIG_HOME: path.join(root, 'xdg-config'),
     XDG_DATA_HOME: path.join(root, 'xdg-data'),
     XDG_CACHE_HOME: path.join(root, 'xdg-cache'),
+    // The fixture loads local plugins and, for model calls, a loopback provider.
+    npm_config_offline: 'true',
+    OPENCODE_DISABLE_MODELS_FETCH: 'true',
     OPENCODE_DISABLE_AUTOUPDATE: 'true',
   };
-  const opencode = ['--bun', `opencode-ai@${OPENCODE_VERSION}`] as const;
-  const version = await run('bunx', [...opencode, '--version'], root, env);
-  const config = await run('bunx', [...opencode, 'debug', 'config'], root, env);
-  const skills = await run('bunx', [...opencode, 'debug', 'skill'], root, env);
+  const opencode = path.join(pinnedOpenCodeBin, 'opencode');
+  const version = await run(opencode, ['--version'], root, env);
+  const config = await run(opencode, ['debug', 'config'], root, env);
+  const skills = await run(opencode, ['debug', 'skill'], root, env);
   if (version.exitCode !== 0 || config.exitCode !== 0 || skills.exitCode !== 0) {
     throw new Error(`OpenCode fixture failed:\n${version.stderr}${config.stderr}${skills.stderr}`);
   }
@@ -342,9 +345,8 @@ async function exerciseHost(root: string, llmUrl: string): Promise<OpenCodeHostC
 
   const execute = (model: string) =>
     run(
-      'bunx',
+      opencode,
       [
-        ...opencode,
         'run',
         'exercise fixture tools',
         '--model',

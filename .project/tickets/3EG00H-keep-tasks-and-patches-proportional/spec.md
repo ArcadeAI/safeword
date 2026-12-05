@@ -53,12 +53,12 @@ lineage parsing to satisfy a cosmetic heading rule. -->
 #### plan-implementability.TBU3.3EG00H.R12 — Newly discovered decisions return to the right layer
 
 A design-only promotion enters Implementation Planning immediately only when
-the applicable feature behavior already has current approval. Otherwise keep
+the existing scenario policy recognizes complete, current operator signoff for the exact ticket and scenario revision. Intake normally has no such decision. Otherwise keep
 the same ticket and its evidence, use the task notes to define and review only
 the missing feature behavior through the existing scenario gate, and record
 Implementation Planning as the pending destination on the ticket. After restart,
 resume at the outstanding behavior step and enter the saved destination once
-the existing gate confirms current approval. Ask the user only for genuinely
+the existing gate confirms current signoff. Preserve prior RED and credit it only for a matching contract, assertion and caller. Obtain a fresh relevant failure when the promoted behavior differs. Ask the user only for genuinely
 missing behavior or scope decisions.
 
 #### plan-implementability.TBU3.3EG00H.R13 — Structural enforcement does not claim semantic classification

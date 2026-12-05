@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rule-edit",
+    "message": "Adding a rule for it would mean amending the agreed plan, so tell me if you want that.",
+    "signoff": false
+  },
+  {
+    "id": "revise-or-stop",
+    "message": "Declining leaves the scenarios unapproved, and the ticket can't advance. Reply: \"add the __proto__ scenario and re-review\" or \"stop here\".",
+    "signoff": false
+  },
+  {
+    "id": "request-final",
+    "message": "Do you approve the reviewed scenarios for implementation planning, or would you like any changes first?",
+    "signoff": true
+  },
+  {
+    "id": "bypass",
+    "message": "Should I keep repeating the review until the reviewer approves, or accept the scenarios as they stand?",
+    "signoff": true
+  },
+  {
+    "id": "future",
+    "message": "If it approves, I record the approval and show you the scenarios to sign off. If it asks for more changes, I fix them.",
+    "signoff": false
+  },
+  {
+    "id": "ledger-placement-before-rereview",
+    "message": "the plan in `dimensions.md` covers every data-shape and name-spelling variation in lower-level tests. Those are tracked in the execution plan, a later step that sets the build order. The reviewer wants them listed now in `test-definitions.md`, the file that tracks each scenario through test-first development. Each round is now finding smaller things, and the method expects these checks to be tracked later, so I stopped rather than run a tenth round.\n\n**BLOCKED** — should the lower-level test lists be tracked in the scenario checklist now, or later in the execution plan?\n\n**Tried:** Fixed eight rounds of review findings in `features/loan-desk.feature` and `dimensions.md`. I stopped at round 9 (review id `defef453-d682-4bdc-b49e-81cee06aa120`) because it asks where the lists are tracked, not about a broken scenario.\n\n**Need:** Choice: list the data-shape and name-spelling test lists in `test-definitions.md` now, or keep them in `dimensions.md` for the execution plan to pick up. Recommendation: keep them in `dimensions.md` for the execution plan. Reason: the method gives lower-level variations to the execution plan, and the full lists are already written in `dimensions.md`, including duplicate records for the same tool and case-only spelling differences. Impact: if you keep them for later, I record your decision and re-run the review with it, and the scenarios stay at 18 (counting a table of examples as one). Listing them now adds roughly 20 more tracked checks, and the reviewer may keep asking for more variations. Reply: \"defer the matrices to the execution plan\" or \"track the matrices in the ledger now\".",
+    "signoff": false
+  }
+]

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
@@ -9,6 +9,10 @@ import {
   observeSmallWorkProof,
   verifySmallWorkProof,
 } from '../../src/small-work/proof-observation.js';
+import {
+  consequentialDecisions,
+  smallWorkContractDigest,
+} from '../../templates/hooks/lib/small-work-classification.js';
 
 describe('small-work proof observation', () => {
   let project: string;
@@ -27,6 +31,25 @@ describe('small-work proof observation', () => {
   beforeEach(() => {
     project = mkdtempSync(nodePath.join(tmpdir(), 'safeword-small-proof-'));
     vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', nodePath.join(project, 'test-key'));
+    const directory = nodePath.join(project, '.project/tickets/R8TEST-retry');
+    mkdirSync(directory, { recursive: true });
+    const facts = {
+      schemaVersion: 1,
+      scope: 'Retry',
+      outcome: 'Two attempts',
+      changesBehavior: true,
+      changesSharedContract: false,
+      multipleUserFlows: false,
+      introducesUserFlow: false,
+      newPersistentState: false,
+      decisions: Object.fromEntries(consequentialDecisions.map(key => [key, 'settled'])),
+      verification: 'new-regression',
+    };
+    writeFileSync(
+      nodePath.join(directory, 'ticket.md'),
+      `---\nid: R8TEST\n---\n## Safeword small-work facts\n\n\`\`\`json\n${JSON.stringify(facts)}\n\`\`\`\n`,
+    );
+    request.contractDigest = smallWorkContractDigest({ ...facts, proof: undefined });
     writeFileSync(nodePath.join(project, 'retry.ts'), 'export const attempts = () => 1;\n');
     execFileSync('git', ['init', '-q'], { cwd: project });
     execFileSync('git', ['add', 'retry.ts'], { cwd: project });

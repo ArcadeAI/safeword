@@ -328,28 +328,29 @@ Feature: Keep tasks and patches proportional
     @rejection
     Scenario: Promotion preserves completed proof instead of guessing a contract
       Given a technical builder's task TDD has exposed an unresolved in-scope public-contract design decision after producing test evidence
-      And the applicable feature behavior has current approval
+      And the existing scenario policy recognizes complete signoff for this exact ticket and scenario revision
       When implementation reaches that decision
       Then production work stops, the completed test evidence is preserved, and the promoted work resumes at Implementation Planning
 
     @rejection
     Scenario: Promotion before RED stops without inventing evidence
       Given a technical builder's task investigation records findings and exposes an unresolved in-scope public-contract design decision before any failing test exists
-      And the applicable feature behavior has current approval
+      And the existing scenario policy recognizes complete signoff for this exact ticket and scenario revision
       When implementation would otherwise begin
       Then production work stops, the recorded investigation findings survive the promotion, and the promoted work resumes at Implementation Planning with the decision open and no test evidence claimed
 
     @rejection @proof.vitest @surface.claude-code @surface.openai-codex
-    Scenario: Claude Code and Codex retain RED when approved behavior moves to planning
+    Scenario: Claude Code and Codex retain prior RED and verify the promoted contract
       Given a task has linked failing evidence and discovers a public-contract design decision
-      And the applicable scenarios have current approval
+      And only the specialist has reviewed the scenarios
       When the installed Claude Code and Codex hooks process the ticket and the next production edit
-      Then both retain the linked evidence, move the same ticket to Implementation Planning, and block the source edit
+      Then both retain the original failure, keep planning pending on the same ticket, and block the source edit
+      And the changed contract requires a fresh relevant failure
 
     @rejection @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts promote a task when TDD exposes a feature decision
       Given task TDD has produced linked test evidence and then exposes an unresolved in-scope public-contract design decision
-      And the applicable feature behavior has current approval
+      And the existing scenario policy recognizes complete signoff for this exact ticket and scenario revision
       When <installed_entry> reaches the decision through real dispatch with real configuration and collaborators
       Then production modification stops, the linked evidence is preserved, and the promoted work resumes at Implementation Planning
 
@@ -371,13 +372,13 @@ Feature: Keep tasks and patches proportional
       Examples:
         | new_choice | return_path |
         | an in-scope product-behavior decision | behavior definition resumes with existing evidence preserved |
-        | an in-scope implementation-design decision with current approval for the applicable feature behavior | the same ticket enters Implementation Planning immediately with existing evidence preserved and without reopening behavior review |
+        | an in-scope implementation-design decision with complete current signoff for the exact ticket and scenario revision | the same ticket enters Implementation Planning immediately with existing evidence preserved and without reopening behavior review |
 
     @proof.vitest
-    Scenario: Current behavior approval sends public-contract design straight to Implementation Planning
-      Given a task records an in-scope public-contract design change and has current approval for the applicable behavior
+    Scenario: A specialist receipt leaves design promotion pending
+      Given a task records an in-scope public-contract design change and only a specialist receipt for the applicable behavior
       When the installed ticket-edit hook promotes the task
-      Then the same ticket enters Implementation Planning and retains its investigation notes
+      Then the same ticket retains its investigation notes and awaits the existing scenario signoff
 
     @proof.vitest
     Scenario: A resumed ticket edit follows the saved design destination after current approval

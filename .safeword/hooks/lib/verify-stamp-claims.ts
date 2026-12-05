@@ -28,7 +28,12 @@ import {
   type ReviewReceipt,
   type StampClaim,
 } from './review-receipt.js';
-import type { ReviewStamp } from './review-ledger.js';
+import {
+  isSatisfyingCoordinatorReviewStamp,
+  isSatisfyingSkipStamp,
+  reviewScope,
+  type ReviewStamp,
+} from './review-ledger.js';
 import { resolveNamespaceRoot } from './namespace-root.js';
 import { closestDefaultMergeBase } from './closest-base-ref.js';
 
@@ -203,17 +208,13 @@ export function verifiedStamps(
   stamps: readonly ReviewStamp[],
   projectDirectory: string,
   scope: string,
-  {
-    requireDeclaredScenario = false,
-    readReceipt = createReviewReceiptReader(projectDirectory),
-  }: {
-    requireDeclaredScenario?: boolean;
-    readReceipt?: (id: string) => ReviewReceipt | undefined;
-  } = {},
+  readReceipt = createReviewReceiptReader(projectDirectory),
 ): ReviewStamp[] {
   let claimContext: ReturnType<typeof reviewClaimContext> | undefined;
-  return stamps
+  // Spend the budget newest-first, then restore ledger order for callers.
+  const verified = stamps
     .filter(stamp => stamp.scope === scope)
+    .reverse()
     .filter(stamp => {
       if (stamp.skipReason !== undefined || !claimsCoordinatorVerdict(stamp.independence))
         return true;
@@ -234,15 +235,44 @@ export function verifiedStamps(
       });
       if (claim === undefined) return false;
 
-      const receipt = readReceipt(stamp.reviewId);
-      if (
-        requireDeclaredScenario &&
-        (claim.scenarioArtifact === undefined ||
-          !receipt?.targets?.some(
-            target => nodePath.resolve(projectDirectory, target) === claim.scenarioArtifact,
-          ))
-      )
-        return false;
-      return receiptGateVerdict(claim, receipt).ok;
+      return receiptGateVerdict(claim, readReceipt(stamp.reviewId)).ok;
     });
+  return verified.reverse();
+}
+
+/** Verify the first approval against today's files before crediting the general review. */
+export function specialistClearedBeforeGeneral(
+  stamps: readonly ReviewStamp[],
+  projectDirectory: string,
+  ticketFolder: string,
+  general: ReviewReceipt | undefined,
+  readReceipt = createReviewReceiptReader(projectDirectory),
+): boolean {
+  const scope = reviewScope(ticketFolder, 'phase', 'scenario-gate');
+  const first = verifiedStamps(stamps, projectDirectory, scope, readReceipt).findLast(
+    stamp =>
+      isSatisfyingCoordinatorReviewStamp(scope, stamp) || isSatisfyingSkipStamp(scope, stamp),
+  );
+  if (!first) return false;
+  if (first.skipReason !== undefined) return true;
+  const specialist = first.reviewId ? readReceipt(first.reviewId) : undefined;
+  if (!(Date.parse(specialist?.completedAt ?? '') <= Date.parse(general?.startedAt ?? '')))
+    return false;
+  const ticketDirectory = nodePath.join(
+    resolveNamespaceRoot(projectDirectory),
+    'tickets',
+    ticketFolder,
+  );
+  const ledger = nodePath.join(ticketDirectory, 'test-definitions.md');
+  const targets = new Set(
+    general?.targets?.map(target => nodePath.resolve(projectDirectory, target)),
+  );
+  if (existsSync(ledger) && !targets.has(ledger)) return false;
+  const sources = specialist?.targets?.filter(
+    target => target.endsWith('.feature') || nodePath.resolve(projectDirectory, target) === ledger,
+  );
+  return (
+    !!sources?.length &&
+    sources.every(target => targets.has(nodePath.resolve(projectDirectory, target)))
+  );
 }

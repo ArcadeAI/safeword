@@ -54,6 +54,13 @@ function publishedCapabilitiesData(): {
 }
 
 describe('CLI command catalog', () => {
+  it.each(['review attest retrospective', 'review attest retrospective-close'])(
+    'declares the dependency-registry access used by %s',
+    name => {
+      expect(commandCatalog.find(command => command.name === name)?.networkPolicy).toBe('declared');
+    },
+  );
+
   it('publishes the generated-review scope and failure codes', () => {
     const review = publicCommands.find(command => command.name === 'review run');
     expect(review?.description).toContain('data.excluded_targets');
@@ -142,6 +149,7 @@ describe('CLI command catalog', () => {
       'claude recover',
       'codex clean-guidance',
       'codex recover',
+      'ticket pause',
       'ticket list',
       'ticket new',
       'ticket reconcile-parent',
@@ -159,8 +167,10 @@ describe('CLI command catalog', () => {
       'ticket record-delivery-proof',
       'review run',
       'review status',
+      'review advance-intake',
       'review continue',
       'review gate executable-red',
+      'review observe retrospective',
       'review gate retrospective',
       'review attest retrospective',
       'review attest retrospective-close',
@@ -230,6 +240,7 @@ describe('CLI command catalog', () => {
       'boundary',
       'hook codex',
       'codex-hook',
+      'hook scenario-handoff',
       'hook go-lint',
       'feature-directories',
     ]);

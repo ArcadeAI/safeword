@@ -20,6 +20,7 @@ import {
   detectLedgerWrite,
   detectProjectFileWrite,
 } from './lib/bash-ledger-writes.ts';
+import { intakeShellWriteTargets } from './lib/intake-write-targets.ts';
 import { retrospectiveGateDenial } from './lib/retrospective-gate.ts';
 import {
   askTrustedSafeword,
@@ -51,6 +52,8 @@ import {
   gatePhaseAdvance,
   hashArtifact,
   isReviewGateEnabled,
+  isSatisfyingCoordinatorReviewStamp,
+  isSatisfyingSkipStamp,
   reviewGateAppliesToPhase,
   parseReviewStamps,
   type ReviewStamp,
@@ -62,6 +65,11 @@ import {
   isMetaPath,
   LOC_THRESHOLD,
   readSessionState,
+  FEATURE_EDIT_DENIED_EXIT_CODE,
+  awaitsIntakeApproval,
+  featureSwitchHint,
+  resolveQualityStateIdentity,
+  stateStorageKey,
   recordFailure,
 } from './lib/quality-state.ts';
 import {
@@ -76,8 +84,10 @@ import {
   resolveToolProjectDirectory,
 } from './lib/project-directory.ts';
 import { reviewKindForPhase } from './lib/review-receipt.ts';
-import { verifiedStamps } from './lib/verify-stamp-claims.ts';
+import { createReviewReceiptReader } from './lib/read-receipt.ts';
+import { specialistClearedBeforeGeneral, verifiedStamps } from './lib/verify-stamp-claims.ts';
 import { evaluateTicketWrite } from './lib/phase-provenance.ts';
+import { claudeScenarioEvent } from './lib/scenario-handoff.ts';
 import {
   evaluateCodingAuthorization,
   evaluateExecutionPlanningEntry,
@@ -86,10 +96,7 @@ import {
 } from './lib/plan-gate.ts';
 import { evaluateParentContract } from './lib/product-plan-contract.ts';
 import { installCrashCapture } from './lib/self-report.ts';
-import {
-  hasCurrentSmallWorkScenarioApproval,
-  smallWorkRoutingDenial,
-} from './lib/small-work-admission.ts';
+import { smallWorkRoutingDenial } from './lib/small-work-admission.ts';
 import {
   classifySmallWork,
   hasSmallWorkFacts,
@@ -636,8 +643,40 @@ const canonicalProjectDirectory = realpathSync(projectDirectory);
 //    why the RED/GREEN file-path rules were dropped.
 // ---------------------------------------------------------------------------
 
+function enforceIntakeReview(ticket: string, ticketInfo: ReturnType<typeof getTicketInfo>): void {
+  if (awaitsIntakeApproval(projectDirectory, ticketInfo)) {
+    if (
+      process.env.SAFEWORD_AGENT_RUNTIME === 'opencode' &&
+      process.env.SAFEWORD_CODEX_DENY_MODE === 'exit-code'
+    )
+      process.exit(FEATURE_EDIT_DENIED_EXIT_CODE);
+    const key = stateStorageKey(resolveQualityStateIdentity(input));
+    deny(
+      `Feature work is bound to ${ticket} at ${ticketInfo.phase}. Production edits must wait for implementation.`,
+      'Finish the Product Plan, obtain independent intake approval and run the returned review advance-intake command.' +
+        ` ${featureSwitchHint(ticket, key)}`,
+      true,
+    );
+  }
+}
+
 if (tool === 'Bash') {
   const command = input.tool_input?.command ?? '';
+  const namesProductionFile = intakeShellWriteTargets(command).some(
+    target =>
+      (nodePath.isAbsolute(target) || Boolean(input.cwd)) &&
+      !isMetaPath(
+        canonicalEditTarget(launchProjectDirectory, target, input.cwd),
+        canonicalProjectDirectory,
+      ),
+  );
+  if (namesProductionFile) {
+    const ticket = readSessionState(
+      projectDirectory,
+      resolveQualityStateIdentity(input),
+    )?.activeTicket;
+    if (ticket) enforceIntakeReview(ticket, getTicketInfo(projectDirectory, ticket));
+  }
   if (
     hasSafewordProjectMarker(projectDirectory) &&
     classifyPrReadinessCommand(command) === 'ready'
@@ -1247,28 +1286,71 @@ if (isCanonicalTicketEdit) {
 if (isCanonicalTicketEdit) {
   const context = canonicalTicketEditContext();
   const exitedPhase = detectPhaseAdvance(context.priorContent, context.proposedContent);
-  if (
-    exitedPhase !== undefined &&
-    frontmatterScalar(context.priorMeta, 'small_work_pending_phase') === 'plan-implementation' &&
-    frontmatterScalar(context.proposedMeta, 'phase') === 'plan-implementation' &&
-    (exitedPhase !== 'scenario-gate' ||
-      !hasCurrentSmallWorkScenarioApproval(projectDirectory, editedFile))
-  ) {
-    deny(
-      'Implementation Planning is waiting for current approval of the applicable feature behavior.',
-      'Complete the existing scenario gate and record its current approved review before advancing.',
-    );
-  }
-  // Phase first, then the flag: selective enforcement needs to know WHICH exit this
-  // is before it can decide whether the gate applies to it.
-  if (exitedPhase !== undefined && reviewGateAppliesTo(exitedPhase)) {
-    const ticketDirectory = nodePath.dirname(editedFile);
-    const phaseScope = reviewScope(nodePath.basename(ticketDirectory), 'phase', exitedPhase);
-    const stamps = readReviewStamps(phaseScope);
-    if (!gatePhaseAdvance(phaseScope, stamps).ok) {
+  const feature = frontmatterFromContent(context.priorContent).type === 'feature';
+  const nextPhase = frontmatterFromContent(context.proposedContent).phase;
+  const enteringReview =
+    feature && exitedPhase === 'define-behavior' && nextPhase === 'scenario-gate';
+  const reopeningDraft =
+    feature && exitedPhase === 'scenario-gate' && nextPhase === 'define-behavior';
+  // Collect both approvals in one phase so changing the ticket cannot stale the first receipt.
+  const leavingReview = feature && exitedPhase === 'scenario-gate';
+  if (exitedPhase !== undefined && !enteringReview && !reopeningDraft) {
+    const ticketFolder = nodePath.basename(nodePath.dirname(editedFile));
+    const phases = leavingReview ? ['scenario-gate', 'define-behavior'] : [exitedPhase];
+    const readReceipt = createReviewReceiptReader(projectDirectory);
+    const ledger = recordedReviewStamps();
+    let skippedReview = false;
+    for (const phase of phases.filter(reviewGateAppliesTo)) {
+      const scope = reviewScope(ticketFolder, 'phase', phase);
+      const stamps = verifiedStamps(ledger, projectDirectory, scope, readReceipt);
+      if (!gatePhaseAdvance(scope, stamps).ok) {
+        deny(
+          `Phase "${phase}" has no independent review stamp — advancing is blocked until a fork review of the phase is logged.`,
+          `Run safeword review run ${reviewKindForPhase(phase)} on the phase output and record its receipt with write-review-stamp.ts --phase ${phase}.`,
+        );
+      }
+      const satisfying = stamps.findLast(
+        item =>
+          isSatisfyingCoordinatorReviewStamp(scope, item) || isSatisfyingSkipStamp(scope, item),
+      );
+      if (satisfying?.skipReason) skippedReview = true;
+      if (leavingReview && phase === 'define-behavior' && reviewGateAppliesTo('scenario-gate')) {
+        const general = stamps.findLast(
+          item =>
+            isSatisfyingCoordinatorReviewStamp(scope, item) || isSatisfyingSkipStamp(scope, item),
+        );
+        if (
+          general?.reviewId &&
+          !general.skipReason &&
+          !specialistClearedBeforeGeneral(
+            ledger,
+            projectDirectory,
+            ticketFolder,
+            readReceipt(general.reviewId),
+            readReceipt,
+          )
+        ) {
+          deny(
+            'Scenario review must clear before general review of the same saved scenarios.',
+            'Obtain current specialist approval, then run quality-review on the saved scenario source and ledger before asking for acceptance.',
+          );
+        }
+      }
+    }
+    if (
+      leavingReview &&
+      reviewGateAppliesTo('scenario-gate') &&
+      !['cursor', 'opencode'].includes(process.env.SAFEWORD_AGENT_RUNTIME ?? '') &&
+      !skippedReview &&
+      claudeScenarioEvent({
+        cwd: projectDirectory,
+        hook_event_name: 'ScenarioAcceptanceCheck',
+        ticket_path: editedFile,
+      }).status !== 'accepted'
+    ) {
       deny(
-        `Phase "${exitedPhase}" has no independent review stamp — advancing is blocked until a fork review of the phase is logged.`,
-        `Run \`safeword review run ${reviewKindForPhase(exitedPhase)} <ticket.md and the work this phase produced>\`, then record its author_agent, actual_reviewer, independence, review id, and reviewer_model with \`bun .safeword/hooks/write-review-stamp.ts --phase ${exitedPhase}\`. To stop gating this exit, narrow \`reviewGate\` in .safeword/config.json to the phases you want (or set it to false).`,
+        'Scenario acceptance is required before planning.',
+        'Present the current independently reviewed scenarios and record the operator’s acceptance before advancing.',
       );
     }
   }
@@ -1480,7 +1562,8 @@ if (isMetaPath(editedFile, canonicalProjectDirectory)) {
 // Shared state read — used by both implement phase gate and LOC gate below.
 // ---------------------------------------------------------------------------
 
-const state = readSessionState(projectDirectory, input.session_id);
+const sessionIdentity = resolveQualityStateIdentity(input);
+const state = readSessionState(projectDirectory, sessionIdentity);
 
 if (!isTestFile(editedFile) && nodePath.extname(editedFile) !== '.feature') {
   checkFirstEditClassification(projectDirectory, state?.activeTicket ?? undefined);
@@ -1519,6 +1602,8 @@ if (state.activeTicket) {
   const isBehaviorDefinitionEdit =
     (ticketInfo.phase === 'define-behavior' || ticketInfo.phase === 'scenario-gate') &&
     nodePath.extname(editedFile) === '.feature';
+
+  if (editedFile) enforceIntakeReview(state.activeTicket, ticketInfo);
 
   // Planning code freeze (TXRHMD, #480): while a feature plans, application
   // code stays untouched — the plan is the phase's only deliverable. Meta

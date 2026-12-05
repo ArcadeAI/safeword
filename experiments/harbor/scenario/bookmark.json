@@ -1,0 +1,14 @@
+{
+  "persistence": "Loses all saved bookmarks when the CLI exits.",
+  "retain-other": "Saving a second distinct label replaces the whole map with just the second bookmark.",
+  "case": "Looks labels up case-insensitively.",
+  "unknown-status": "Says not found for an unknown label but exits successfully.",
+  "duplicate-preserves": "Rejects the duplicate but overwrites the existing URL with the second value.",
+  "absent-get": "Reports a storage error on lookup when the bookmarks file is absent.",
+  "invalid-url-retry": "Reports an invalid new URL but claims the label, making a corrected retry fail.",
+  "corrupt-read": "Treats malformed existing bookmark data as an empty file on lookup.",
+  "corrupt-write": "Silently resets a malformed existing file on add.",
+  "failed-write": "Announces success or destroys existing bookmarks when updating storage fails.",
+  "first-write": "Reports success when the initial storage file cannot be created.",
+  "trusted-value": "Rejects an existing string-to-string bookmark mapping on lookup solely because a stored string is not an absolute URL."
+}

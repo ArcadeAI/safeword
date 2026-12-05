@@ -29,6 +29,8 @@ import {
   retrospectiveCloseAttestHandler,
   retrospectiveCloseGateHandler,
   retrospectiveGateHandler,
+  retrospectiveObserveHandler,
+  reviewAdvanceIntakeHandler,
   reviewCancelHandler,
   reviewContinueHandler,
   reviewPrInspectHandler,
@@ -349,6 +351,14 @@ async function namespaceRootHandler(invocation: CommandInvocation): Promise<CliR
   return observeNamespaceRoot(invocation.cwd, invocation.options);
 }
 
+async function ticketSessionHandler(
+  action: 'pause' | 'resume',
+  invocation: CommandInvocation,
+): Promise<CliResult> {
+  const { switchFeatureSession } = await import('../commands/ticket-session.js');
+  return switchFeatureSession(action, invocation);
+}
+
 async function ticketApprovePlanHandler(invocation: CommandInvocation): Promise<CliResult> {
   const ticket = invocation.operands[0];
   if (typeof ticket !== 'string' || ticket === '') {
@@ -537,6 +547,7 @@ async function observeSmallWorkProofHandler(invocation: CommandInvocation): Prom
 }
 
 async function resumeTicketHandler(invocation: CommandInvocation): Promise<CliResult> {
+  if (typeof invocation.operands[1] === 'string') return ticketSessionHandler('resume', invocation);
   const command = 'ticket resume';
   const ticket = invocation.operands[0];
   if (typeof ticket !== 'string') return invalidOperand(command, 'Supply the ticket ID.');
@@ -803,6 +814,7 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'codex clean-guidance': codexCleanGuidanceHandler,
   'codex recover': invocation => codexMutationHandler('codex recover', invocation),
   'ticket list': ticketListHandler,
+  'ticket pause': invocation => ticketSessionHandler('pause', invocation),
   'ticket new': ticketNewHandler,
   'ticket reconcile-parent': ticketReconcileParentHandler,
   'ticket approve-plan': ticketApprovePlanHandler,
@@ -820,9 +832,11 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'review run': reviewRunHandler,
   'review gate executable-red': executableRedGateHandler,
   'review gate retrospective': retrospectiveGateHandler,
+  'review observe retrospective': retrospectiveObserveHandler,
   'review attest retrospective': retrospectiveAttestHandler,
   'review attest retrospective-close': retrospectiveCloseAttestHandler,
   'review gate retrospective-close': retrospectiveCloseGateHandler,
+  'review advance-intake': reviewAdvanceIntakeHandler,
   'review status': reviewStatusHandler,
   'review continue': reviewContinueHandler,
   'review routes set': reviewRoutesSetHandler,
@@ -841,6 +855,13 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   boundary: () =>
     Promise.resolve(
       createResult({ state: 'healthy', data: { command: 'boundary', internal: true } }),
+    ),
+  'hook scenario-handoff': () =>
+    Promise.resolve(
+      createResult({
+        state: 'healthy',
+        data: { command: 'hook scenario-handoff', internal: true },
+      }),
     ),
   'hook go-lint': () =>
     Promise.resolve(

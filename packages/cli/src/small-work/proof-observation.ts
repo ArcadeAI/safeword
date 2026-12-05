@@ -63,16 +63,19 @@ export function completeSmallWorkProofRequest(cwd: string, value: unknown): unkn
   if ('contractDigest' in value || !('ticket' in value) || typeof value.ticket !== 'string') {
     return value;
   }
-  const directory = resolveTicketDirectory(cwd, value.ticket);
-  if (directory === undefined) throw new Error(`Ticket ${value.ticket} could not be resolved.`);
-  const facts = readSmallWorkFacts(readFileSync(nodePath.join(directory, 'ticket.md'), 'utf8'));
-  if (classifySmallWork(facts).status !== 'classified') {
+  const contractDigest = currentContractDigest(cwd, value.ticket);
+  if (!contractDigest)
     throw new Error(`Ticket ${value.ticket} does not have classified small-work facts.`);
-  }
-  return {
-    ...value,
-    contractDigest: smallWorkContractDigest(facts as { proof?: unknown; evaluation?: unknown }),
-  };
+  return { ...value, contractDigest };
+}
+
+function currentContractDigest(cwd: string, ticket: string): string | undefined {
+  const directory = resolveTicketDirectory(cwd, ticket);
+  if (!directory) return undefined;
+  const facts = readSmallWorkFacts(readFileSync(nodePath.join(directory, 'ticket.md'), 'utf8'));
+  return classifySmallWork(facts).status === 'classified'
+    ? smallWorkContractDigest(facts as { proof?: unknown; evaluation?: unknown })
+    : undefined;
 }
 
 function projectRelativePath(root: string, absolute: string): string {
@@ -160,6 +163,13 @@ export async function observeSmallWorkProof(cwd: string, request: SmallWorkProof
 
 type Observation = Awaited<ReturnType<typeof observeSmallWorkProof>>['observation'];
 
+function admissionRevision(cwd: string, tag: string, previousAdmission?: string) {
+  return previousAdmission &&
+    validSmallWorkObservationTag(cwd, `admitted:${tag}`, previousAdmission)
+    ? 'admitted'
+    : 'baseline';
+}
+
 export function verifySmallWorkProof(
   cwd: string,
   request: SmallWorkProofRequest,
@@ -168,21 +178,16 @@ export function verifySmallWorkProof(
 ): boolean {
   if (typeof observation !== 'object' || observation === null) return false;
   const { tag, ...observed } = observation as Observation;
-  if (
-    typeof tag !== 'string' ||
-    !validSmallWorkObservationTag(cwd, JSON.stringify(observed), tag)
-  ) {
-    return false;
-  }
+  if (typeof tag !== 'string') return false;
   try {
-    const resumed =
-      previousAdmission !== undefined &&
-      validSmallWorkObservationTag(cwd, `admitted:${tag}`, previousAdmission);
+    if (!validSmallWorkObservationTag(cwd, JSON.stringify(observed), tag)) return false;
+    if (currentContractDigest(cwd, request.ticket) !== request.contractDigest) return false;
+    const revision = admissionRevision(cwd, tag, previousAdmission);
     return (
       (request.expectation === 'pass'
         ? observed.passingRunObserved
         : observed.expectedFailureObserved) &&
-      observed.sourceFingerprint === fingerprint(cwd, request, resumed ? 'admitted' : 'baseline')
+      observed.sourceFingerprint === fingerprint(cwd, request, revision)
     );
   } catch {
     return false;

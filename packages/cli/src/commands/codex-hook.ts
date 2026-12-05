@@ -19,6 +19,8 @@ import {
   parseFrontmatter,
   REQUIRED_INTAKE_FIELDS,
 } from '../../templates/hooks/lib/hierarchy.js';
+import { FEATURE_EDIT_DENIED_EXIT_CODE } from '../../templates/hooks/lib/quality-state.js';
+import { scenarioAction, type ScenarioEvent } from '../../templates/hooks/lib/scenario-handoff.js';
 import { legacyCodexEventIsViable } from '../codex-plugin/legacy-authority.js';
 import {
   CODEX_PLUGIN_HOOK_EVENTS,
@@ -36,7 +38,7 @@ declare const __SAFEWORD_OPENCODE_PRE_TOOL_SOURCE__: string | undefined;
 type AdditionalContextHookEvent = 'PostToolUse' | 'SessionStart' | 'UserPromptSubmit';
 type SupportedCodexHookEvent = CodexPluginHookEvent;
 
-interface CodexHookInput {
+interface CodexHookInput extends ScenarioEvent {
   cwd?: string;
   hook_event_name?: string;
   session_id?: string;
@@ -120,6 +122,8 @@ function parseCodexHookInput(raw: string): CodexHookInput | undefined {
     return {
       cwd: optionalString(input, 'cwd'),
       hook_event_name: optionalString(input, 'hook_event_name'),
+      last_assistant_message: optionalString(input, 'last_assistant_message'),
+      prompt: optionalString(input, 'prompt'),
       session_id: optionalString(input, 'session_id'),
       tool_name: optionalString(input, 'tool_name'),
       tool_input: normalizeToolInput(input.tool_input),
@@ -137,7 +141,7 @@ function normalizeToolInput(value: unknown): CodexHookInput['tool_input'] {
   if (typeof value !== 'object' || value === null) return undefined;
   const toolInput = value as Record<string, unknown>;
   return {
-    command: optionalString(toolInput, 'command'),
+    command: optionalString(toolInput, 'command') ?? optionalString(toolInput, 'cmd'),
     file_path: optionalString(toolInput, 'file_path'),
     notebook_path: optionalString(toolInput, 'notebook_path'),
   };
@@ -637,10 +641,11 @@ function denyForPackagedHookFailure(result: HookProcessResult): never {
   const detail = hookFailureDetail(result);
   if (
     process.env.SAFEWORD_CODEX_DENY_MODE === EXIT_CODE_DENY_MODE &&
-    result.status === INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE
+    (result.status === INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE ||
+      result.status === FEATURE_EDIT_DENIED_EXIT_CODE)
   ) {
     process.stderr.write(`${detail}\n`);
-    process.exit(INCOMPLETE_FEATURE_EVIDENCE_EXIT_CODE);
+    process.exit(result.status);
   }
   process.stderr.write(`Safeword packaged PreToolUse hook failed: ${detail}\n`);
   process.exit(2);
@@ -867,12 +872,23 @@ const POST_TOOL_CONTEXT_HOOKS = [
   'codex/post-tool-skill-nudge.ts',
 ] as const;
 
+async function codexScenarioEvent(projectDirectory: string, event: ScenarioEvent) {
+  if (!scenarioAction(projectDirectory, event)) return {};
+  const { nativeScenarioEvent } = await import('../review/scenario-handoff.js');
+  return nativeScenarioEvent(projectDirectory, event, 'codex');
+}
+
 async function runPostToolUse(projectDirectory: string): Promise<void> {
   const rawInput = await readStdin();
   if (!hasSafewordProjectMarker(projectDirectory)) return;
   const input = parseCodexHookInput(rawInput);
   const lintInputs = postToolLintInputs(input, rawInput, projectDirectory);
   const contexts = collectPostToolLintContexts(lintInputs, projectDirectory);
+  const handoff = await codexScenarioEvent(projectDirectory, {
+    ...input,
+    hook_event_name: 'PostToolUse',
+  });
+  if (handoff.context) contexts.push(handoff.context);
 
   for (const hook of POST_TOOL_CONTEXT_HOOKS) {
     const context = packagedAdditionalContext(
@@ -884,6 +900,11 @@ async function runPostToolUse(projectDirectory: string): Promise<void> {
 
   const additionalContext = readProjectTextFile(projectDirectory, POST_TOOL_GUIDANCE_PATH)?.trim();
   if (additionalContext) contexts.push(additionalContext);
+  if (handoff.status === 'withheld') {
+    // Replace the individual review verdict with the outcome of the final handoff check.
+    process.stdout.write(JSON.stringify({ continue: false, stopReason: handoff.context }));
+    return;
+  }
   if (contexts.length === 0) return;
 
   emitAdditionalContext({
@@ -898,6 +919,19 @@ async function runUserPromptSubmit(projectDirectory: string): Promise<void> {
   const rawInput = await readStdin();
   const contexts = [currentTimestampContext()];
   if (hasSafewordProjectMarker(projectDirectory)) {
+    const input = parseCodexHookInput(rawInput);
+    const handoff = await codexScenarioEvent(projectDirectory, {
+      ...input,
+      hook_event_name: 'UserPromptSubmit',
+    });
+    if (handoff.status === 'unbound') {
+      process.stderr.write(
+        'This reply has no matching current scenario request in this session.\n',
+      );
+      process.exitCode = 2;
+      return;
+    }
+    if (handoff.context) contexts.push(handoff.context);
     const retroNudge = packagedAdditionalContext(
       runPackagedHook('prompt-retro-nudge.ts', rawInput, projectDirectory),
       'UserPromptSubmit',
@@ -934,7 +968,13 @@ async function runStop(projectDirectory: string): Promise<void> {
     emitStopNoop();
     return;
   }
-  const packagedResult = runPackagedHook('codex/stop.ts', rawInput, projectDirectory);
+  const input = parseCodexHookInput(rawInput);
+  const handoff = await codexScenarioEvent(projectDirectory, { ...input, hook_event_name: 'Stop' });
+  const stopInput =
+    handoff.status === 'presented'
+      ? JSON.stringify({ ...JSON.parse(rawInput), scenario_request_presented: true })
+      : rawInput;
+  const packagedResult = runPackagedHook('codex/stop.ts', stopInput, projectDirectory);
   const packaged = classifyPackagedStopOutput(packagedResult.stdout);
   if (packaged === 'block') {
     process.stdout.write(packagedResult.stdout);

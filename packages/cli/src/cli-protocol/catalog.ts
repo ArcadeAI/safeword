@@ -543,6 +543,9 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
       ],
     },
   ),
+  command('ticket pause', 'Pause feature work in one conversation', 'mutate', {
+    syntax: 'pause <ticketId> <session>',
+  }),
   command('ticket list', 'List project tickets', 'observe'),
   command('ticket new', 'Create a project ticket', 'mutate', {
     networkPolicy: 'declared',
@@ -647,13 +650,18 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
       },
     },
   ),
-  command('ticket resume', 'Resume a ticket from its saved small-work destination', 'mutate', {
-    syntax: 'resume <ticketId>',
-    fixture: {
-      argv: ['ticket', 'resume', 'fixture'],
-      environment: MACHINE_ENVIRONMENT,
+  command(
+    'ticket resume',
+    'Resume a paused session or a signed-off small-work destination',
+    'mutate',
+    {
+      syntax: 'resume <ticketId> [session]',
+      fixture: {
+        argv: ['ticket', 'resume', 'fixture'],
+        environment: MACHINE_ENVIRONMENT,
+      },
     },
-  }),
+  ),
   command('ticket classify-small-work', 'Classify versioned small-work facts', 'observe', {
     syntax: 'classify-small-work <factsJson>',
     helpText: `Pass one JSON object with these fields:
@@ -792,6 +800,18 @@ Use the facts of the proposed work. The command returns the route and the reason
       environment: MACHINE_ENVIRONMENT,
     },
   }),
+  command(
+    'review advance-intake',
+    'Record the approved Product Plan and enter scenario definition',
+    'mutate',
+    {
+      syntax: 'advance-intake <review-id>',
+      fixture: {
+        argv: ['review', 'advance-intake', '00000000-0000-0000-0000-000000000001'],
+        environment: MACHINE_ENVIRONMENT,
+      },
+    },
+  ),
   command('review continue', 'Complete a sealed planning review continuation', 'mutate', {
     syntax: 'continue <review-id>',
     commandOptions: [
@@ -840,7 +860,23 @@ Use the facts of the proposed work. The command returns the route and the reason
       environment: MACHINE_ENVIRONMENT,
     },
   }),
-  command('review gate retrospective', 'Check CKWE2D retrospective receipts', 'observe', {
+  command(
+    'review observe retrospective',
+    'Observe isolated historical Electron proof without granting credit',
+    'mutate',
+    {
+      syntax: 'retrospective',
+      networkPolicy: 'declared',
+      commandOptions: [
+        { flags: '--request <path>', description: 'Contained committed typed proof request' },
+      ],
+      fixture: {
+        argv: ['review', 'observe', 'retrospective', '--request', 'missing.request.json'],
+        environment: MACHINE_ENVIRONMENT,
+      },
+    },
+  ),
+  command('review gate retrospective', 'Check approved legacy proof receipts', 'observe', {
     syntax: 'retrospective',
     commandOptions: [
       { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
@@ -870,9 +906,10 @@ Use the facts of the proposed work. The command returns the route and the reason
   }),
   command(
     'review attest retrospective',
-    'Replay one CKWE2D proof before checking its row',
+    'Replay one approved legacy proof before checking its row',
     'mutate',
     {
+      networkPolicy: 'declared',
       syntax: 'retrospective',
       commandOptions: [
         { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
@@ -901,44 +938,55 @@ Use the facts of the proposed work. The command returns the route and the reason
       },
     },
   ),
-  command('review attest retrospective-close', 'Replay CKWE2D proofs for closing', 'mutate', {
-    syntax: 'retrospective-close',
-    commandOptions: [
-      { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
-      { flags: '--ledger <path>', description: 'Project-relative scenario ledger' },
-    ],
-    fixture: {
-      argv: [
-        'review',
-        'attest',
-        'retrospective-close',
-        '--ticket',
-        'OTHER1',
-        '--ledger',
-        '.project/tickets/OTHER1/test-definitions.md',
+  command(
+    'review attest retrospective-close',
+    'Replay approved legacy proofs for closing',
+    'mutate',
+    {
+      networkPolicy: 'declared',
+      syntax: 'retrospective-close',
+      commandOptions: [
+        { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
+        { flags: '--ledger <path>', description: 'Project-relative scenario ledger' },
       ],
-      environment: MACHINE_ENVIRONMENT,
+      fixture: {
+        argv: [
+          'review',
+          'attest',
+          'retrospective-close',
+          '--ticket',
+          'OTHER1',
+          '--ledger',
+          '.project/tickets/OTHER1/test-definitions.md',
+        ],
+        environment: MACHINE_ENVIRONMENT,
+      },
     },
-  }),
-  command('review gate retrospective-close', 'Check current CKWE2D closing proof', 'observe', {
-    syntax: 'retrospective-close',
-    commandOptions: [
-      { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
-      { flags: '--ledger <path>', description: 'Project-relative scenario ledger' },
-    ],
-    fixture: {
-      argv: [
-        'review',
-        'gate',
-        'retrospective-close',
-        '--ticket',
-        'OTHER1',
-        '--ledger',
-        '.project/tickets/OTHER1/test-definitions.md',
+  ),
+  command(
+    'review gate retrospective-close',
+    'Check the current approved legacy closing proof',
+    'observe',
+    {
+      syntax: 'retrospective-close',
+      commandOptions: [
+        { flags: '--ticket <id>', description: 'Ticket claiming retrospective completion' },
+        { flags: '--ledger <path>', description: 'Project-relative scenario ledger' },
       ],
-      environment: MACHINE_ENVIRONMENT,
+      fixture: {
+        argv: [
+          'review',
+          'gate',
+          'retrospective-close',
+          '--ticket',
+          'OTHER1',
+          '--ledger',
+          '.project/tickets/OTHER1/test-definitions.md',
+        ],
+        environment: MACHINE_ENVIRONMENT,
+      },
     },
-  }),
+  ),
   command('review cancel', 'Cancel a durable independent review', 'mutate', {
     syntax: 'cancel [review-id]',
     fixture: {
@@ -1220,6 +1268,7 @@ const HIDDEN_COMMANDS: readonly CommandDefinition[] = [
     ...hidden('codex-hook', { syntax: 'codex-hook <event>' }),
     fixture: { argv: ['codex-hook', 'SessionStart'], environment: MACHINE_ENVIRONMENT },
   },
+  hidden('hook scenario-handoff', {}),
   hidden('hook go-lint', {
     commandOptions: [
       {
@@ -1282,6 +1331,11 @@ export const commandFamilies = [
   { route: 'claude', description: 'Manage the Safeword Claude plugin', visibility: 'public' },
   { route: 'ticket', description: 'Manage project tickets', visibility: 'public' },
   { route: 'review', description: 'Run independent adversarial reviews', visibility: 'public' },
+  {
+    route: 'review observe',
+    description: 'Observe scoped executable evidence',
+    visibility: 'public',
+  },
   { route: 'review attest', description: 'Attest reviewed evidence', visibility: 'public' },
   { route: 'review gate', description: 'Check review admission gates', visibility: 'public' },
   { route: 'review routes', description: 'Manage ranked review routes', visibility: 'public' },

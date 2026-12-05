@@ -795,7 +795,7 @@ describe('cross-agent review public-command wiring', () => {
     expect(prompt).not.toContain('hand control back to `bdd/SCENARIOS.md`');
   });
 
-  it('resumes the saved small-work destination from a current receipt in a fresh CLI', async () => {
+  it('keeps the small-work destination pending with only a specialist receipt in a fresh CLI', async () => {
     const cwd = createTemporaryDirectory();
     const folder = 'T1-resume-design';
     const directory = nodePath.join(cwd, '.project', 'tickets', folder);
@@ -879,19 +879,7 @@ describe('cross-agent review public-command wiring', () => {
     expect(readFileSync(ticket, 'utf8')).toBe(original);
 
     writeFileSync(scenario, behavior);
-    const approved = await resume();
-    expect(approved.exitCode, approved.stdout).toBe(0);
-    expect(JSON.parse(approved.stdout)).toMatchObject({
-      state: 'changed',
-      data: { ticket: 'T1', phase: 'plan-implementation' },
-    });
-    const planned = readFileSync(ticket, 'utf8');
-    expect(planned).toContain('phase: plan-implementation\n');
-    expect(planned).not.toContain('small_work_pending_phase:');
-    expect(planned.split('---', 3)[2]).toBe(original.split('---', 3)[2]);
-    const alreadyResumed = await resume();
-    expect(JSON.parse(alreadyResumed.stdout)).toMatchObject({ state: 'healthy', changed: false });
-    expect(readFileSync(ticket, 'utf8')).toBe(planned);
+    await expectWaiting();
   });
 
   it('composes the shared severity foundation with the plan-review rubric', async () => {
@@ -2572,6 +2560,14 @@ describe('cross-agent review public-command wiring', () => {
       );
       expect(JSON.stringify(output.findings)).toContain(loginCommand);
       expect(JSON.stringify(output.findings)).toContain(reviewerName);
+      expect(output.findings).toContainEqual(
+        expect.objectContaining({
+          code: 'REVIEW_INDEPENDENCE_DEGRADED',
+          message: expect.stringContaining(
+            `same agent (${author === 'claude' ? 'Claude' : 'Codex'})`,
+          ),
+        }),
+      );
       const launches = readFileSync(log, 'utf8').trim().split('\n');
       expect(launches[0]).toBe(reviewer);
       expect(launches.at(-1)).toBe(author);

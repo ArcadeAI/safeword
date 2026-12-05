@@ -222,7 +222,7 @@ native edit decision and the resulting ticket and source files.
 | R6 | A bounded edit is admitted. Separate file-only and surface-only growth each deny the next source edit. |
 | R7 | A task retains the agreed behavior, proof boundary, and test command on the same ticket. |
 | R8 | The first production edit is denied with absent RED and admitted with the current meaningful RED on the same fixture. |
-| R11 | A public-contract discovery with current scenario approval reaches Implementation Planning and retains linked RED. |
+| R11 | A public-contract discovery retains the original failure. Planning requires existing signoff for the exact ticket and scenarios. Verify the proof inputs and promoted contract before crediting RED, and obtain a fresh relevant failure for changed behavior. |
 | R12 | An unresolved product choice returns to behavior definition and denies a production edit. A design choice without applicable approval keeps Implementation Planning pending and follows the separate settled and open scenarios. |
 
 Run the R2 classification replay through

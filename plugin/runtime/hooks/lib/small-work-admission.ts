@@ -6,12 +6,7 @@ import { evaluateBlockedOnGate } from './blocked-on-gate.js';
 import { atomicWriteFile } from './jsonl-spool.js';
 import { resolveNamespaceRoot } from './namespace-root.js';
 import { evaluateParentContract } from './product-plan-contract.js';
-import {
-  isSatisfyingCoordinatorReviewStamp,
-  parseReviewStamps,
-  reviewScope,
-} from './review-ledger.js';
-import type { ReviewReceipt } from './review-receipt.js';
+import { claudeScenarioEvent } from './scenario-handoff.js';
 import { askTrustedSafeword } from './safeword-cli.js';
 import { smallWorkFootprintDenial, smallWorkThresholds } from './small-work-footprint.js';
 import {
@@ -22,7 +17,6 @@ import {
   smallWorkContractDigest,
   type SmallWorkFacts,
 } from './small-work-classification.js';
-import { verifiedStamps } from './verify-stamp-claims.js';
 
 const PENDING_PLAN = 'small_work_pending_phase: plan-implementation';
 const pendingPlanLine = /^small_work_pending_phase:[^\r\n]*\r?\n?/m;
@@ -30,28 +24,13 @@ const pendingPlanLine = /^small_work_pending_phase:[^\r\n]*\r?\n?/m;
 export function hasCurrentSmallWorkScenarioApproval(
   projectRoot: string,
   ticketPath: string,
-  readReceipt?: (id: string) => ReviewReceipt | undefined,
 ): boolean {
-  const scope = reviewScope(
-    nodePath.basename(nodePath.dirname(ticketPath)),
-    'phase',
-    'scenario-gate',
-  );
-  let ledger: string;
-  try {
-    ledger = readFileSync(
-      nodePath.join(resolveNamespaceRoot(projectRoot), 'skill-invocations.log'),
-      'utf8',
-    );
-  } catch {
-    return false;
-  }
-  const claims = parseReviewStamps(ledger).filter(stamp =>
-    isSatisfyingCoordinatorReviewStamp(scope, stamp),
-  );
   return (
-    verifiedStamps(claims, projectRoot, scope, { requireDeclaredScenario: true, readReceipt })
-      .length > 0
+    claudeScenarioEvent({
+      cwd: projectRoot,
+      ticket_path: ticketPath,
+      hook_event_name: 'ScenarioAcceptanceCheck',
+    }).status === 'accepted'
   );
 }
 
@@ -176,7 +155,7 @@ function taskProofDenial(
 export function resumePendingSmallWork(
   projectRoot: string,
   ticketPath: string,
-  readReceipt?: (id: string) => ReviewReceipt | undefined,
+  accepted = hasCurrentSmallWorkScenarioApproval,
 ): { state: 'changed' | 'unchanged' | 'waiting' | 'blocked'; message?: string } {
   let ticket: string;
   let canonical: string;
@@ -210,7 +189,7 @@ export function resumePendingSmallWork(
 
   if (
     !/^phase:[ \t]*scenario-gate[ \t]*$/m.test(frontmatter) ||
-    !hasCurrentSmallWorkScenarioApproval(projectRoot, canonical, readReceipt)
+    !accepted(projectRoot, canonical)
   ) {
     return {
       state: 'waiting',

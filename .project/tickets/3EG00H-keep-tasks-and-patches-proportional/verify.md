@@ -292,3 +292,13 @@ PR #8197 at `5819c1039` conflicts with main at `da73d62c1`. The three focused su
 - **Scenario evidence.** The proof map has 15 bindings. The feature dry run reports 115 undefined scenarios. The ledger has 41 unchecked RED/GREEN/REFACTOR triples. This rerun supplies no missing historical RED. Cursor and hosted qualification belong to #8313. OpenCode is deferred.
 
 An independent read-only review confirmed both the signoff and RED applicability findings. CI passed on the earlier PR implementation head. The reconciled implementation, current signoff journey and CI against the combined changes remain open.
+
+### December 5 signoff and RED reconciliation
+
+The revised child contract uses main's existing scenario decision. On ordinary intake, specialist review alone keeps Implementation Planning pending. The existing gate collects operator signoff. Automatic resume reads the signed decision for the exact ticket and current reviewed files. Manual phase edits retain main's configured phase-exit policy. The session-qualified resume command still restores paused work.
+
+The fresh CLI regression used fixture reviewers and a simulated operator reply. It held the same ticket before acceptance and after a scenario edit, then resumed the accepted revision once with its investigation and decision intact. Both local adapter regressions retained the original failing observation, rejected it against the changed contract, observed a fresh failure at the public response, and verified the saved replacement observation across promotion. The small-work check establishes the contract and input binding. Feature TDD retains its existing executable RED review for scenario-level credit.
+
+The first focused run passed 243 tests in eight files. After the independent review raised the manual phase-exit compatibility issue, the final focused run passed 62 tests in eight files, including first edit, planning, same-ticket promotion and contributor handoff. All five generated surfaces checked, and 283 installed pairs and 11 parity contracts matched. The reconciled Cursor install and uninstall results include the three managed small-work hook libraries alongside main's current inventory.
+
+The fixture reply qualifies the runtime transition only. This delivery does not supply operator signoff for the child's revised scenario packet. Historical installed-client observations remain at their recorded revisions. The dry run still reports 115 undefined scenarios, the proof map has 15 bindings and the historical ledger retains 41 unchecked triples. Cursor and hosted qualification remain in #8313. OpenCode is deferred.

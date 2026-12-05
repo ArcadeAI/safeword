@@ -1,10 +1,9 @@
 import nodePath from 'node:path';
 
 import { isGitOperationInProgress } from '../../templates/hooks/lib/git-operation.js';
-import { reviewReceiptFromStatus } from '../../templates/hooks/lib/read-receipt.js';
 import { resumePendingSmallWork } from '../../templates/hooks/lib/small-work-admission.js';
 import { type CliResult, createResult, invalidOperand } from '../cli-protocol/result.js';
-import { reviewJobStatus } from '../review/job.js';
+import { acceptedScenarioDecision } from '../review/scenario-handoff.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
 
 export function resumeTicket(cwd: string, ticketId: string): CliResult {
@@ -16,12 +15,7 @@ export function resumeTicket(cwd: string, ticketId: string): CliResult {
   const ticket = nodePath.join(directory, 'ticket.md');
   const result = isGitOperationInProgress(cwd)
     ? { state: 'blocked' as const, message: 'Finish the Git operation before resuming the ticket.' }
-    : resumePendingSmallWork(cwd, ticket, id => {
-        const { data } = reviewJobStatus(cwd, id);
-        return typeof data === 'object' && data !== null
-          ? reviewReceiptFromStatus(id, data as Record<string, unknown>)
-          : undefined;
-      });
+    : resumePendingSmallWork(cwd, ticket, acceptedScenarioDecision);
   const data = { command, ticket: ticketId, outcome: result.state };
   if (result.state === 'changed') {
     return createResult({

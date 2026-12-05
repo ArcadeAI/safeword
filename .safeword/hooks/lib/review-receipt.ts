@@ -52,6 +52,8 @@ export interface StampClaim {
 /** The fields `review status <id> --json` reports about a review. */
 export interface ReviewReceipt {
   readonly reviewId?: string;
+  readonly startedAt?: string;
+  readonly completedAt?: string;
   readonly status?: string;
   readonly kind?: string;
   readonly targets?: readonly string[];
@@ -182,12 +184,12 @@ function coversPhase(
       claim.scenarioArtifact === undefined
         ? undefined
         : resolveTarget(claim.scenarioArtifact, claim.projectDirectory);
-    return (
-      ticketTargets.some(
-        target => target === 'test-definitions.md' || target.endsWith('.feature'),
-      ) ||
-      (declaredScenario !== undefined &&
-        targets.some(target => resolveTarget(target, claim.projectDirectory) === declaredScenario))
+    if (declaredScenario !== undefined)
+      return targets.some(
+        target => resolveTarget(target, claim.projectDirectory) === declaredScenario,
+      );
+    return ticketTargets.some(
+      target => target === 'test-definitions.md' || target.endsWith('.feature'),
     );
   }
   if (phase === 'plan-implementation') return ticketTargets.includes('impl-plan.md');

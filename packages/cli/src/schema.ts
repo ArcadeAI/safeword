@@ -938,6 +938,9 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.safeword/hooks/lib/checkbox-transitions.ts': {
       template: 'hooks/lib/checkbox-transitions.ts',
     },
+    '.safeword/hooks/lib/intake-write-targets.ts': {
+      template: 'hooks/lib/intake-write-targets.ts',
+    },
     '.safeword/hooks/lib/shell-segments.ts': { template: 'hooks/lib/shell-segments.ts' },
     '.safeword/hooks/lib/bash-ledger-writes.ts': {
       template: 'hooks/lib/bash-ledger-writes.ts',
@@ -1061,6 +1064,8 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.safeword/hooks/stop-reentry.ts': { template: 'hooks/stop-reentry.ts' },
     '.safeword/hooks/stop-retro-filing.ts': { template: 'hooks/stop-retro-filing.ts' },
     '.safeword/hooks/stop-retro.ts': { template: 'hooks/stop-retro.ts' },
+    '.safeword/hooks/scenario-handoff.ts': { template: 'hooks/scenario-handoff.ts' },
+    '.safeword/hooks/lib/scenario-handoff.ts': { template: 'hooks/lib/scenario-handoff.ts' },
     '.safeword/hooks/stop-self-report.ts': { template: 'hooks/stop-self-report.ts' },
     '.safeword/hooks/session-start-reentry.ts': {
       template: 'hooks/session-start-reentry.ts',

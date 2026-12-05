@@ -9,17 +9,17 @@
       "packages/cli/tests/integration/small-work-red-admission.test.ts",
       "requires the current observed failure and matching relevance before the first edit"
     ],
-    "Current behavior approval sends public-contract design straight to Implementation Planning": [
+    "A specialist receipt leaves design promotion pending": [
       "packages/cli/tests/integration/small-work-routing.test.ts",
-      "promotes public-contract design immediately with current behavior approval"
+      "keeps public-contract design pending after specialist review alone"
     ],
     "A resumed ticket edit follows the saved design destination after current approval": [
       "packages/cli/tests/integration/small-work-routing.test.ts",
       "resumes the saved design destination only after current behavior approval"
     ],
     "Restart follows the saved design destination only after behavior approval": [
-      "packages/cli/tests/cli-protocol/review-wiring.test.ts",
-      "resumes the saved small-work destination from a current receipt in a fresh CLI"
+      "packages/cli/tests/review/scenario-handoff.test.ts",
+      "resumes the promoted ticket only with current operator signoff in a fresh CLI"
     ],
     "Claude Code and Codex block a bound task edit when RED is missing": [
       "packages/cli/tests/integration/small-work-red-admission.test.ts",
@@ -49,9 +49,9 @@
       "packages/cli/tests/integration/small-work-red-admission.test.ts",
       "admits observed RED through the installed Claude and Codex edit gates"
     ],
-    "Claude Code and Codex retain RED when approved behavior moves to planning": [
+    "Claude Code and Codex retain prior RED and verify the promoted contract": [
       "packages/cli/tests/integration/small-work-red-admission.test.ts",
-      "preserves linked RED when Claude and Codex promote currently approved behavior"
+      "retains historical RED and verifies a fresh failure against the promoted contract"
     ],
     "Classified tasks stay on inline TDD in Claude Code and Codex": [
       "packages/cli/tests/integration/small-work-red-admission.test.ts",

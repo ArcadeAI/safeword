@@ -172,6 +172,7 @@ test('the caller observes the false readiness state', () => {
         const updated = replaceSmallWorkFacts(currentTicket, {
           ...currentFacts,
           changesSharedContract: true,
+          outcome: 'The public status payload exposes an available boolean alongside ready',
           decisions: { ...currentFacts.decisions, 'shared-contract': 'unresolved' },
         });
         writeFileSync(ticketPath, updated);
@@ -180,7 +181,7 @@ test('the caller observes the false readiness state', () => {
         const spec = nodePath.join(directory, 'spec.md');
         writeFileSync(
           scenario,
-          'Feature: Status response\n  Scenario: Existing caller\n    Then the caller receives the status value\n',
+          'Feature: Status response\n  Scenario: Existing caller\n    Then the public status payload contains an available boolean alongside ready\n',
         );
         writeFileSync(spec, '# Keep the caller behavior\n');
         writeFileSync(
@@ -294,13 +295,13 @@ printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]}
           JSON.stringify({ ...config, requireSmallWorkClassification: true }),
         );
       }
-      return (['claude', 'codex'] as const).map(host => {
+      const prepareHost = (host: 'claude' | 'codex') => {
         if (route === 'patch') {
           unlinkSync(ticketPath);
           expectHookDeny(hook(host, false), 'Classify this work before changing production files');
         }
         writeFileSync(ticketPath, preparedTicket);
-        const reviewRoute = route === 'approved-promotion';
+
         switch (route) {
           case 'approved-promotion':
           case 'positive-red': {
@@ -322,11 +323,73 @@ printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]}
             break;
           }
         }
-        if (reviewRoute) approveDiscoveredContract(host);
+      };
+      return (['claude', 'codex'] as const).map(host => {
+        prepareHost(host);
+        const runtime = { claude: cli, codex: codexCli }[host];
+        const proofCommand = (command: string, ...args: unknown[]) => {
+          const result = spawnSync(
+            'bun',
+            [
+              runtime,
+              'ticket',
+              command,
+              ...args.map(argument => JSON.stringify(argument)),
+              '--json',
+            ],
+            { cwd: project, encoding: 'utf8', env },
+          );
+          return JSON.parse(result.stdout).data;
+        };
+        const verify = (request: unknown, observation: unknown) =>
+          proofCommand('verify-small-work-proof', request, observation).current;
+        if (route === 'approved-promotion') {
+          const prior = readSmallWorkFacts(readFileSync(ticketPath, 'utf8')) as {
+            proof: { request: Record<string, unknown>; observation: unknown };
+          };
+          expect(verify(prior.proof.request, prior.proof.observation)).toBe(true);
+          approveDiscoveredContract(host);
+        }
         const beforePromotion = readSmallWorkFacts(readFileSync(ticketPath, 'utf8'));
+        if (route === 'approved-promotion') {
+          const { proof } = beforePromotion as {
+            proof: { request: Record<string, unknown>; observation: unknown };
+          };
+          expect(verify(proof.request, proof.observation)).toBe(false);
+          const target = './contract.test.ts';
+          const failure = 'public payload missing available boolean';
+          writeFileSync(
+            nodePath.join(project, target),
+            `import { test } from 'bun:test';
+import { status } from './src/status';
+test('public payload includes availability', () => { if (typeof status.available !== 'boolean') throw new Error('${failure}'); });`,
+          );
+          const request = {
+            ...proof.request,
+            contractDigest: smallWorkContractDigest(
+              beforePromotion as SmallWorkFacts & { proof: unknown },
+            ),
+            argv: ['bun', 'test', target],
+            target,
+            expectedFailure: failure,
+          };
+          const fresh = proofCommand('observe-small-work-proof', request).observation;
+          expect(fresh.expectedFailureObserved).toBe(true);
+          expect(verify(request, fresh)).toBe(true);
+          expect(verify(proof.request, proof.observation)).toBe(false);
+          const supplement = { request, observation: fresh };
+          writeFileSync(
+            ticketPath,
+            `${readFileSync(ticketPath, 'utf8')}\nPromoted behavior RED: ${JSON.stringify(supplement)}\n`,
+          );
+        }
         hook(host, true);
         const decision = hook(host, false);
         const status = readFileSync(ticketPath, 'utf8');
+        if (route === 'approved-promotion') {
+          const saved = JSON.parse(status.split('Promoted behavior RED: ', 2)[1] ?? '');
+          expect(verify(saved.request, saved.observation)).toBe(true);
+        }
         const plans = readdirSync(nodePath.dirname(ticketPath)).filter(file =>
           file.endsWith('plan.md'),
         );
@@ -412,13 +475,14 @@ printf '{"schema_version":1,"evidence_records":{"schema_version":1,"records":[]}
     }
   });
 
-  it('preserves linked RED when Claude and Codex promote currently approved behavior', () => {
+  it('retains historical RED and verifies a fresh failure against the promoted contract', () => {
     for (const { decision, status, beforePromotion } of exerciseInstalledEdits(
       'approved-promotion',
     )) {
-      expectHookDeny(decision, 'application code stays untouched while planning');
+      expectHookDeny(decision, 'Complete behavior definition');
       expect(status).toMatch(/^type: feature$/m);
-      expect(status).toMatch(/^phase: plan-implementation$/m);
+      expect(status).toMatch(/^phase: define-behavior$/m);
+      expect(status).toMatch(/^small_work_pending_phase: plan-implementation$/m);
       expect(readSmallWorkFacts(status)).toEqual(beforePromotion);
       expect(beforePromotion).toMatchObject({
         proof: { observation: { expectedFailureObserved: true }, relevance: { relevant: true } },

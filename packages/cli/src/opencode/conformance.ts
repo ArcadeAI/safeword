@@ -17,7 +17,11 @@ import {
 } from './conformance-fixture.js';
 import { writePassingOpenCodeConformance } from './evidence.js';
 import { type OpenCodeIdentityV1, parseOpenCodeIdentity } from './identity.js';
-import { openCodeProfilePaths, resolveOpenCodeConfigRoot } from './profile.js';
+import {
+  generateOpenCodeProfilePlugin,
+  openCodeProfilePaths,
+  resolveOpenCodeConfigRoot,
+} from './profile.js';
 
 function resolveExecutable(environment: NodeJS.ProcessEnv): string | undefined {
   const extensions =
@@ -85,6 +89,12 @@ function sha256(value: Buffer): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
+function matchesCurrentPlugin(bytes: Buffer, recordedHash: string): boolean {
+  return (
+    bytes.equals(Buffer.from(generateOpenCodeProfilePlugin())) && sha256(bytes) === recordedHash
+  );
+}
+
 function installedProfile(environment: NodeJS.ProcessEnv): InstalledProfile | undefined {
   const root = resolveOpenCodeConfigRoot({
     platform: process.platform === 'win32' ? 'windows' : 'unix',
@@ -97,13 +107,9 @@ function installedProfile(environment: NodeJS.ProcessEnv): InstalledProfile | un
     const identity = parseOpenCodeIdentity(JSON.parse(readFileSync(paths.identity, 'utf8')));
     if (identity?.safeword_version !== VERSION) return undefined;
     const pluginBytes = readFileSync(paths.plugin);
+    if (!matchesCurrentPlugin(pluginBytes, identity.plugin_sha256)) return undefined;
     const dispatcherBytes = readFileSync(identity.dispatcher_path);
-    if (
-      sha256(pluginBytes) !== identity.plugin_sha256 ||
-      sha256(dispatcherBytes) !== identity.dispatcher_sha256
-    ) {
-      return undefined;
-    }
+    if (sha256(dispatcherBytes) !== identity.dispatcher_sha256) return undefined;
     return { dispatcherBytes, identity, pluginBytes, root };
   } catch {
     return undefined;

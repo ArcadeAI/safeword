@@ -334,28 +334,30 @@ test('public status stays ready', () => {
     };
     if (alreadyApproved) {
       publishStatus('approved');
-    } else {
-      const promoted = resume('promotion');
-      expect(promoted).toMatch(/^phase: define-behavior$/m);
-      expect(promoted).toMatch(/^small_work_pending_phase: plan-implementation$/m);
-      writeFileSync(ticket, promoted.replace('phase: define-behavior', 'phase: scenario-gate'));
-      publishStatus('stale');
-      const waiting = resume('restart-with-stale-approval');
-      expect(waiting).toMatch(/^phase: scenario-gate$/m);
-      expect(waiting).toMatch(/^small_work_pending_phase: plan-implementation$/m);
-      writeFileSync(nodePath.join(project, '.safeword', 'config.json'), '{"reviewGate":false}');
-      const manualAdvance = editDecision(
-        nodePath.relative(project, ticket),
-        waiting.replace('phase: scenario-gate', 'phase: plan-implementation'),
-      );
-      expect(manualAdvance.permission).toBe('deny');
-      expect(manualAdvance.agent_message).toContain('waiting for current approval');
-      const unrelated = nodePath.join(directory, 'unrelated.feature');
-      writeFileSync(unrelated, 'Feature: Unrelated behavior\n');
-      publishStatus('approved', unrelated);
-      expect(resume('restart-with-unrelated-approval')).toBe(waiting);
-      publishStatus('approved');
+      const pending = resume('specialist-only');
+      expect(pending).toContain(linkedProof);
+      expect(pending).toMatch(/^small_work_pending_phase: plan-implementation$/m);
+      return pending;
     }
+    const promoted = resume('promotion');
+    expect(promoted).toMatch(/^phase: define-behavior$/m);
+    expect(promoted).toMatch(/^small_work_pending_phase: plan-implementation$/m);
+    writeFileSync(ticket, promoted.replace('phase: define-behavior', 'phase: scenario-gate'));
+    publishStatus('stale');
+    const waiting = resume('restart-with-stale-approval');
+    expect(waiting).toMatch(/^phase: scenario-gate$/m);
+    expect(waiting).toMatch(/^small_work_pending_phase: plan-implementation$/m);
+    writeFileSync(nodePath.join(project, '.safeword', 'config.json'), '{"reviewGate":false}');
+    const manualAdvance = editDecision(
+      nodePath.relative(project, ticket),
+      waiting.replace('phase: scenario-gate', 'phase: plan-implementation'),
+    );
+    expect(manualAdvance.permission).not.toBe('deny');
+    const unrelated = nodePath.join(directory, 'unrelated.feature');
+    writeFileSync(unrelated, 'Feature: Unrelated behavior\n');
+    publishStatus('approved', unrelated);
+    expect(resume('restart-with-unrelated-approval')).toBe(waiting);
+    writeFileSync(statusFile, JSON.stringify({ status: 'accepted' }));
     const planned = resume('restart-with-current-approval');
     expect(planned).toContain(`id: ${ticketId}\n`);
     expect(planned).toMatch(/^type: feature$/m);
@@ -365,9 +367,9 @@ test('public status stays ready', () => {
     return planned;
   }
 
-  it('promotes public-contract design immediately with current behavior approval', async () => {
-    const planned = await verifyDesignPromotion(true);
-    expect(planned).toMatch(/^phase: plan-implementation$/m);
+  it('keeps public-contract design pending after specialist review alone', async () => {
+    const pending = await verifyDesignPromotion(true);
+    expect(pending).toMatch(/^phase: define-behavior$/m);
   });
 
   it('resumes the saved design destination only after current behavior approval', async () => {

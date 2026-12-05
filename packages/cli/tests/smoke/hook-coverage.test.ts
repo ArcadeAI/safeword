@@ -56,6 +56,8 @@ const EXEMPT_HOOKS: Record<string, string> = {
   'prompt-questions.ts': PROMPT_TURN,
   'prompt-retro-nudge.ts':
     'prompt hook, fires on user turn — not assertable in a tool-based live run; covered deterministically by tests/integration/prompt-retro-nudge.test.ts',
+  'scenario-handoff.ts':
+    'requires current independent reviews and a session-bound reply; covered by tests/review/scenario-handoff.test.ts and the two installed terminal replays',
   // Auxiliary / narrow scope
   'post-tool-sync-learnings.ts':
     'PostToolUse learning-sync hook — no agent-blocking deny path to assert in a live run',
