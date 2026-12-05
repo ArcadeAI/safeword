@@ -2,10 +2,11 @@
 id: NC3PZV
 slug: evaluate-scenario-guidance
 type: feature
-phase: scenario-gate
+phase: plan-implementation
 phase_anchors:
   - 'define-behavior: .project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md'
   - scenario-gate: features/evaluate-scenario-guidance.feature
+  - plan-implementation: features/evaluate-scenario-guidance.feature
 status: in_progress
 scope:
   - Map author, reviewer, user and evaluator instructions from the approved intake handoff through scenario acceptance on Claude Code and Codex.
@@ -67,3 +68,5 @@ The [final Claude shift run](../../../experiments/harbor/scenario/guidance-secti
 - 2026-12-02 Reconciled M1 on the shared base and ran the [owner-amended shift trial](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#reconciled-m1-and-m3-trial). Both reviewers approved, the hook withheld the decision brief, and Claude changed the ticket before asking. One premature request, zero acceptances, $1.6479. Keep the full handoff open. [Independent review](m3-review.md#review-after-integrating-the-m1-approval-handoff)
 - 2026-12-03 Reconciled the drafting and gate guides with the shared integration. The [paid shift confirmation](../W0AFZM-useful-feature-splits/shift-handoff/corrected/results.md#confirmation-with-the-held-signoff-fix) ended at $2.9047 with no jointly approved version. Claude offered early acceptance during the review loop. The relay forwarded zero approval requests. The separate scripted queue case passed acceptance and both reopens on both clients.
 - 2026-12-03T14:19:03.033Z Phase: intake → define-behavior
+- Human decision: operator approved the reviewed scenarios. Specialist 8726b1b2-71ea-4eb8-ab35-b962e87cf052, general 80480493-701f-4d56-9079-d172dce7137d.
+- 2026-12-05 Advanced from scenario review to implementation planning. The nine accepted scenarios cover both Rules and passed Gherkin lint. No build-only uncertainty requires a spike before planning.
