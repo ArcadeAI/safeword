@@ -30,6 +30,7 @@ const review = vi.hoisted(() => ({
 
 vi.mock('../../src/review/job.js', () => ({
   reviewJobStatus: () => review.result,
+  unresolvedPlanningCorrection: () => {},
   startReviewJob: (input: unknown) => {
     review.starts.push(input);
     const result = review.compatibilityResult;
