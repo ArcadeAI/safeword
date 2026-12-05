@@ -1,4 +1,4 @@
-@wip @surface.claude-code @surface.openai-codex
+@surface.claude-code @surface.openai-codex
 Feature: Decide which scenario guidance to give authors and reviewers
   As a Safeword maintainer, I use saved Claude Code and Codex work to decide
   whether changing a passage will help the next author or reviewer.
