@@ -46,7 +46,17 @@ def comparison(passage="heading", new="Short heading."):
         "accepted": old,
         "before": {passage: old},
         "after": {passage: new},
-        "features": [{"id": f, "relevant": True} for f in features],
+        "features": [
+            {
+                "id": f,
+                "relevant": True,
+                "approved_ledger": {
+                    "path": "features/demo.feature",
+                    "pairs": [["R1", "An outline <id>"]],
+                },
+            }
+            for f in features
+        ],
         "cells": cells,
     }
 

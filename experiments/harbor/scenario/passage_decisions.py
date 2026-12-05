@@ -5,7 +5,7 @@ from itertools import product
 HOSTS = ("claude", "codex")
 
 
-def compare_cell(cell, old, new, heading):
+def compare_cell(cell, old, new, heading, feature):
     before, after = cell["baseline"], cell["candidate"]
     if not before.get("unaffected_input") or before["unaffected_input"] != after.get(
         "unaffected_input"
@@ -31,6 +31,8 @@ def compare_cell(cell, old, new, heading):
         for name, arm in (("baseline", before), ("candidate", after)):
             if not arm.get("ledger"):
                 return f"{name} ledger missing", None
+        if not feature.get("approved_ledger") or before["ledger"] != feature["approved_ledger"]:
+            return "baseline ledger disagrees with approved feature", None
         if before["ledger"] != after["ledger"]:
             return None, "ledger title or path changed"
     if not all(arm.get("grade") for arm in (before, after)):
@@ -74,7 +76,7 @@ def edit_report(packet):
         key = host, feature["id"]
         gap, loss = ("missing comparison", None)
         if cell := pairs.get(key):
-            gap, loss = compare_cell(cell, old, new, passage == "heading")
+            gap, loss = compare_cell(cell, old, new, passage == "heading", feature)
         for issue, collection in ((gap, gaps), (loss, regressions)):
             if issue:
                 collection.append(f"{'/'.join(key)}: {issue}")
@@ -83,6 +85,9 @@ def edit_report(packet):
         decision = "test again"
     elif regressions:
         decision = "keep" if accepted == old else "keep pending owner decision"
+    elif new and len(new) >= len(old):
+        decision = "test again"
+        gaps.append("replacement is not a shortening")
     elif accepted not in (old, new):
         decision = "test again"
         gaps.append("accepted wording untested")

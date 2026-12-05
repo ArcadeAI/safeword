@@ -206,12 +206,7 @@ Then(
   },
 );
 Then(/^the source and both host copies deliver (.+)$/, function (this: Context, wording: string) {
-  const text =
-    wording === 'no heading instruction'
-      ? ''
-      : wording === 'the full heading instruction'
-        ? 'Full instruction.'
-        : wording;
+  const text = wording === 'no heading instruction' ? '' : wording;
   assert.deepEqual(this.scored.delivered, { claude: text, codex: text });
 });
 Then(

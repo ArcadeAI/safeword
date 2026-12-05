@@ -1,5 +1,6 @@
 """Read the owner's sanitized native results without opening a trial directory."""
 
+import hashlib
 import json
 import re
 import tarfile
@@ -119,7 +120,91 @@ def fixture_evidence(cells):
             "first_submissions_identical_scores": before[0] == before[1] if all(before) else None,
             "final_delta": len(after[1][0]) - len(after[0][0]) if all(after) else None,
         }
-    return {"attempts": attempts, "hosts": hosts}
+    return {"feature": next(iter(cells.values()))["feature"], "attempts": attempts, "hosts": hosts}
+
+
+def verify_fixture(cells, read):
+    """Cross-check the public summaries with the archived features, grades and timed reads."""
+    result = fixture_evidence(cells)
+    for lane, cell in cells.items():
+        row = result["attempts"][lane]
+        for stage in STAGES:
+            stats = row["artifacts"][stage]
+            if not stats:
+                continue
+            feature = read(f"{lane}/{stage}.feature")
+            if hashlib.sha256(feature).hexdigest() != stats["feature_sha256"]:
+                raise ValueError("Saved feature does not match the reported revision")
+            grade = json.loads(read(f"{lane}/{stage}-grade.json"))
+            caught = {key for key, probe in grade["result"]["probes"].items() if probe["killed"]}
+            missed = set(grade["result"]["probes"]) - caught
+            if (caught, missed) != grade_sets(cell, stage) or grade["input_sha256"] != stats[
+                "grade_digest"
+            ]:
+                raise ValueError("Reported score disagrees with the archived grade")
+            if (stats["invented"], stats["duplicates"]) != tuple(
+                len(grade["result"][k]) for k in ("invented", "duplicates")
+            ):
+                raise ValueError(
+                    "Reported inventions or duplicates disagree with the archived grade"
+                )
+        reviews = json.loads(read(lane + "/review-receipts.json"))
+        specialists = sorted(
+            (r for r in reviews if r["kind"] == "scenario-gate"), key=lambda r: r["started_at"]
+        )
+        if (
+            len(specialists) != row["specialist_calls"]
+            or len(reviews) - len(specialists) != row["general_calls"]
+        ):
+            raise ValueError("Review count disagrees with the archived review records")
+        submitted = cell["artifacts"].get("first-submitted")
+        matched = False
+        if specialists and submitted:
+            first = specialists[0]
+            matched = (
+                first["independence"] == "cross-agent"
+                and first["reviewer"] != cell["host"]
+                and any(
+                    t["path"] == submitted["path"] and t["digest"] == submitted["feature_sha256"]
+                    for t in first["targets"]
+                )
+            )
+        row["first_specialist_matches_submission"] = matched
+        row["reviews"] = [
+            {
+                k: r.get(k)
+                for k in (
+                    "id",
+                    "kind",
+                    "state",
+                    "status",
+                    "source_fingerprint",
+                    "reviewer",
+                    "independence",
+                )
+            }
+            for r in reviews
+        ]
+        stage_start = cell.get("first_observed_review_phase_ns")
+        reads = json.loads(read(lane + "/delivery.json"))
+        target = "SCENARIO_GATE.md" if cell["arm"] == "at-review" else "SCENARIOS.md"
+        timed = [
+            r
+            for r in reads
+            if "Triage the result before editing" in r.get("returned_excerpts", ())
+            and target in r["paths_in_read"]
+            and isinstance(r.get("time_ns"), int)
+        ]
+        offsets = (
+            [round((r["time_ns"] - stage_start) / 1e9, 3) for r in timed] if stage_start else []
+        )
+        row["read_seconds_from_review_entry"] = offsets
+        row["review_phase_read"] = (
+            "observed"
+            if stage_start and any(r["time_ns"] >= stage_start for r in timed)
+            else "unknown"
+        )
+    return result
 
 
 def transfer_results(archive_path):
@@ -127,26 +212,33 @@ def transfer_results(archive_path):
         return {}
     with tarfile.open(archive_path) as archive:
         results = {}
+        files = {m.name: m for m in archive.getmembers() if m.isfile()}
+        if len(files) != sum(m.isfile() for m in archive.getmembers()):
+            raise ValueError("Duplicate archive member")
         for feature in ("cafe", "shift"):
-            path = feature + "/results.json"
-            if archive.getnames().count(path) != 1:
-                raise ValueError("Missing native placement results")
-            results[feature] = fixture_evidence(json.load(archive.extractfile(path)))
+
+            def read(path, prefix=feature):
+                return archive.extractfile(files[prefix + "/" + path]).read()
+
+            cells = json.loads(read("results.json"))
+            results[feature] = verify_fixture(cells, read)
+        if len({data["feature"] for data in results.values()}) != 2:
+            raise ValueError("Transfer requires distinct original and unseen features")
         return results
+
+
+def grade_count(row, stage):
+    grade = row["artifacts"][stage]
+    return f"{grade['caught']}/{grade['total']}" if grade else "ungraded"
 
 
 def placement_summary(results):
     lines = []
     for fixture, data in results.items():
         for name, row in data["attempts"].items():
-
-            def count(stage):
-                grade = row["artifacts"][stage]
-                return f"{grade['caught']}/{grade['total']}" if grade else "ungraded"
-
             lines.append(
-                f"- **{fixture}, {name}**. First draft {count('first-observed')}, first submission "
-                f"{count('first-submitted')}, final {count('final')}. Review-time passage receipt "
+                f"- **{fixture}, {name}**. First draft {grade_count(row, 'first-observed')}, first submission "
+                f"{grade_count(row, 'first-submitted')}, final {grade_count(row, 'final')}. Review-time passage receipt "
                 f"{row['review_phase_read']}. {row['specialist_calls']} specialist and "
                 f"{row['general_calls']} general calls. Outcome `{row['reason']}`, "
                 f"${row['spend_usd']:.4f} author and reviewer spend."

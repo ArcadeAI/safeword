@@ -140,6 +140,9 @@ def borrower(baseline):
 def heading(g):
     new = "" if "removing it entirely" in g[1] else "the tested shorter wording"
     p = comparison(new=new)
+    p["accepted"] = p["before"]["heading"] = "the full heading instruction"
+    for c in p["cells"]:
+        c["baseline"]["capture"]["passages"] = [p["accepted"]]
     if "Claude changed" in g[-1]:
         p["cells"][1]["candidate"]["ledger"]["pairs"][0][1] = "altered title"
     return edit_report(p)
