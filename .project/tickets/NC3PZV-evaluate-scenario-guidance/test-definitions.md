@@ -14,7 +14,7 @@ Feature source: `features/evaluate-scenario-guidance.feature`
 
 - [x] RED 512141d49
 - [x] GREEN 21070a1c1
-- [ ] REFACTOR
+- [x] REFACTOR skip: specialist capture lookup and finding identity remain a single bounded operation
 
 ### Scenario: Distinguish an early offer, a forwarded request and acceptance of a reviewed draft
 
