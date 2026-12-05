@@ -68,6 +68,7 @@ Feature: Finish an independent implementation review in bounded portions
 
     Scenario: Retry uses the fresh approval after a reviewed file changed
       Given the current approval for files 1 through 64 remains valid
+      And the stale approval for file 65’s earlier contents is still recorded
       And the maintainer obtained a fresh eligible approval for revised file 65
       When the maintainer retries implementation exit
-      Then the implementation can proceed with current coverage for all 65 files
+      Then the implementation can proceed using the fresh approval for file 65 and the existing approval for files 1 through 64
