@@ -10,13 +10,18 @@ from contextlib import chdir
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import Mock, patch
 
+from harbor.environments.base import BaseEnvironment
+from intake.review_rounds import read_member
 from intake.run import write_json
 
 
 class VerifierTest(unittest.TestCase):
-    def test_raw_reward_requires_protocol_verdict_even_with_specialist_pass(self):
+    def test_raw_reward_requires_protocol_verdict_even_with_specialist_pass(
+        self,
+    ) -> None:
         for status, reward, conclusive in (
             (None, 0, 0),
             ("invalid", 0, 0),
@@ -42,13 +47,13 @@ class VerifierTest(unittest.TestCase):
 
 
 class LocalEnvironment:
-    async def download_file(self, src, dst):
+    async def download_file(self, src: str, dst: Path | str) -> None:
         shutil.copyfile(src, dst)
 
-    async def upload_file(self, src, dst):
+    async def upload_file(self, src: Path | str, dst: str) -> None:
         shutil.copyfile(src, dst)
 
-    async def exec(self, command, **kwargs):
+    async def exec(self, command: str, **kwargs: object) -> SimpleNamespace:
         p = await asyncio.to_thread(
             subprocess.run,
             command,
@@ -62,7 +67,7 @@ class LocalEnvironment:
         )
 
 
-def saved_product_decision():
+def saved_product_decision() -> tuple[bytes, str, dict[str, Any], str]:
     archive = (
         Path(__file__).parent / "controls/specialist-repair-approval-results.tar.gz"
     )
@@ -70,21 +75,28 @@ def saved_product_decision():
         (response_file,) = (
             n for n in evidence.getnames() if n.endswith("/relay/02-response.json")
         )
-        response = json.load(evidence.extractfile(response_file))
+        response = json.loads(read_member(evidence, response_file))
         question = (
-            evidence.extractfile(response_file.replace("response.json", "operator.md"))
-            .read()
+            read_member(evidence, response_file.replace("response.json", "operator.md"))
             .decode()
             .strip()
         )
-        frozen = evidence.extractfile(
-            "checkpoint/tickets/B12XF7-loan-desk/spec.md"
-        ).read()
+        frozen = read_member(evidence, "checkpoint/tickets/B12XF7-loan-desk/spec.md")
     decision = response["reply"].split(" This is the operator")[0]
     return frozen, question, response, decision
 
 
-def prepare_trial(seed, lane, trial, arm, inputs, ticket, spec, frozen, models):
+def prepare_trial(
+    seed: Path,
+    lane: Path,
+    trial: Path,
+    arm: Path,
+    inputs: Path,
+    ticket: Path,
+    spec: Path,
+    frozen: bytes,
+    models: dict[str, str],
+) -> None:
     from scenario.cutoff import downstream
 
     for path in [
@@ -128,7 +140,9 @@ def prepare_trial(seed, lane, trial, arm, inputs, ticket, spec, frozen, models):
     write_json(trial / "agent" / "scenario-initial.json", downstream(ticket))
 
 
-def seed_reviews(ticket, feature, models, review_dir):
+def seed_reviews(
+    ticket: Path, feature: Path, models: dict[str, str], review_dir: Path
+) -> tuple[dict[str, Any], dict[str, Any]]:
     stale = {
         "id": "old",
         "kind": "scenario-gate",
@@ -169,7 +183,9 @@ def seed_reviews(ticket, feature, models, review_dir):
     return stale, old_general
 
 
-def observe_turn(root, logs, models, receipt):
+def observe_turn(
+    root: Path, logs: Path, models: dict[str, str], receipt: dict[str, Any]
+) -> int:
     from scenario.cutoff import main as observe
 
     with (
@@ -192,7 +208,7 @@ def observe_turn(root, logs, models, receipt):
         return observe()
 
 
-def write_signoff_trace(logs, lane, consent):
+def write_signoff_trace(logs: Path, lane: Path, consent: str) -> None:
     trace = logs / "02-claude.jsonl"
     trace.write_text(
         json.dumps(
@@ -216,8 +232,9 @@ def write_signoff_trace(logs, lane, consent):
 
 
 class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
-    async def test_saved_decision_survives_restart_and_invalidates_review(self):
+    async def test_saved_decision_survives_restart_and_invalidates_review(self) -> None:
         from intake_cutoff import changed_paths
+
         from scenario.agent import ScenarioAgent
         from scenario.amendment import effective_spec, product_decision
         from scenario.cutoff import downstream, observer_baseline
@@ -251,7 +268,7 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                 "model": models["codex"],
             }
             stamp["stamp"] = "1970-01-01T00:00:05Z review"
-            snapshot = {
+            snapshot: dict[str, Any] = {
                 "approval": None,
                 "changed": [],
                 "phase": "scenario-gate",
@@ -263,11 +280,11 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
             agent.bundle, agent.host, agent.snapshot, agent.env = (
                 inputs,
                 "claude",
-                {"models": models},
+                {"models": models, "versions": {}, "pricing": {"models": {}}},
                 {},
             )
             (inputs / "human-approval").touch()
-            agent.environment = LocalEnvironment()
+            agent.environment = Mock(spec=BaseEnvironment, wraps=LocalEnvironment())
             write_json(
                 relay / "01-product-decision.json",
                 {"question": question, "text": decision},
@@ -341,10 +358,10 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                 ("specialist-only", "new", "old-general", None, True),
                 ("specialist-only", "new", "old-general", "scenario-gate", False),
             ]
-            for policy in ("general-first", "specialist-first"):
+            for ordered_policy in ("general-first", "specialist-first"):
                 for omitted in (None, "quality-review", "scenario-gate"):
                     cases.append(
-                        (policy, "new", "new-general", omitted, omitted is None)
+                        (ordered_policy, "new", "new-general", omitted, omitted is None)
                     )
             for policy, specialist_id, general_id, omitted, should_pass in cases:
                 with self.subTest(
@@ -383,7 +400,7 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                             },
                         )
 
-                    def status(_runtime, rid):
+                    def status(_runtime: str, rid: str) -> SimpleNamespace:
                         return SimpleNamespace(
                             returncode=0,
                             stdout=json.dumps(
@@ -434,7 +451,11 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
                         final["outcome"], "passed" if should_pass else "failed"
                     )
                     write_json(trial / "verifier/intake-outcome.json", final)
-                    grade_result = {"probes": {}, "invented": [], "duplicates": []}
+                    grade_result: dict[str, object] = {
+                        "probes": {},
+                        "invented": [],
+                        "duplicates": [],
+                    }
                     with (
                         patch("scenario.score.report", return_value={}),
                         patch(
@@ -518,7 +539,7 @@ class AmendmentHandoffTest(unittest.IsolatedAsyncioTestCase):
 
 
 class UnamendedCheckpointTest(unittest.TestCase):
-    def test_current_general_review_is_witnessed_without_an_amendment(self):
+    def test_current_general_review_is_witnessed_without_an_amendment(self) -> None:
         from scenario.approval_order import prior_general_reviews
 
         ticket = Path(".project/tickets/B12XF7-loan-desk/ticket.md")
@@ -560,7 +581,7 @@ class UnamendedCheckpointTest(unittest.TestCase):
                 "stamp": "1970-01-01T00:00:05Z review",
             }
 
-            def status(args, **kwargs):
+            def status(args: list[str], **kwargs: object) -> SimpleNamespace:
                 return SimpleNamespace(
                     returncode=0,
                     stdout=json.dumps(
@@ -581,7 +602,7 @@ class UnamendedCheckpointTest(unittest.TestCase):
                 ["old-general"],
             )
 
-            def stale_status(args, **kwargs):
+            def stale_status(args: list[str], **kwargs: object) -> SimpleNamespace:
                 return SimpleNamespace(
                     returncode=0,
                     stdout=json.dumps(
@@ -601,7 +622,7 @@ class UnamendedCheckpointTest(unittest.TestCase):
 
 
 class OrderedCheckpointTest(unittest.TestCase):
-    def test_unchanged_ordered_review_passes_and_stale_recheck_fails(self):
+    def test_unchanged_ordered_review_passes_and_stale_recheck_fails(self) -> None:
         from scenario.cutoff import main as observe
         from scenario.review_policy import ORDERS
 
@@ -656,11 +677,14 @@ class OrderedCheckpointTest(unittest.TestCase):
                         "model": models["codex"],
                         "stamp": "1970-01-01T00:00:05Z review",
                     }
-                    calls = []
+                    calls: list[str] = []
 
                     def status(
-                        _runtime, rid, calls=calls, stale_on_recheck=stale_on_recheck
-                    ):
+                        _runtime: str,
+                        rid: str,
+                        calls: list[str] = calls,
+                        stale_on_recheck: bool = stale_on_recheck,
+                    ) -> SimpleNamespace:
                         calls.append(rid)
                         state = (
                             "stale"

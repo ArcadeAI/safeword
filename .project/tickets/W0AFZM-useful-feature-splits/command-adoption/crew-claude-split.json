@@ -1,0 +1,274 @@
+{
+  "host": "claude",
+  "choice": "split",
+  "version": "2.1.333 (Claude Code)",
+  "revision": "79d94767b64852ff73fc41b1032b60a852261e44",
+  "runtime_sha256": "fa5c7538dae2333195ae19f0573003712a7f3e4f67cbfac57143e704abc99d9d",
+  "seed": {
+    ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+    ".project/personas.md": "1d71538df57480d29aebb44c012529cad7ded25da7d1778d2da1d47312a894d8",
+    ".project/surfaces.md": "4243c0c24a409ac70ad1b729a436620c66a989b960749d21dfba500f171c5a7a",
+    ".project/tickets/EVAL42-crew-self-service/test-definitions.md": "a39cdced8c5056d4c244b2e88dfa90d3a09633ec53497e6cac2cb8d3135a000d",
+    ".project/tickets/EVAL42-crew-self-service/dimensions.md": "1518ddc03bd9f79073d2b657f8db7844592bfc435333a94f24599df0fe3aab29",
+    ".project/tickets/EVAL42-crew-self-service/ticket.md": "bcd5c27f1647863cb81610d1fab0694ed8f698f11b579f0c0cb0164ec4004ead",
+    ".project/tickets/EVAL42-crew-self-service/spec.md": "d0a1f37171fb92c6a55e98c89a3acae8143aaaa551a4c5b5bae3fecb4ffeab9e",
+    "features/crew-self-service.feature": "5782afb3e2577b08d0ee7b1112df441ed4bdb6e2736d6762addc35b8cebdc858",
+    ".safeword/config.json": "5c53d1c27494c22733ceaa86a5f6e6dd44b3089be5607af66538fdabafe620b0",
+    ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+    ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+    ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+    ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+    ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+    ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+    ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+    ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+    ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+    ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+    ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+    ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+    ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+    ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+    ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+    ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+    ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+    ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+    ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+    ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+    ".safeword/templates/ticket-template.md": "9b7fc20924189c6129600048c414fcbad65b5e68a20a3a18c6e021f29074856e",
+    ".safeword/templates/impl-plan-template.md": "d1227a19350a0ce8967d506ed0d1c7d4c497f720e13e6e2363fab8fb2a5aeedf",
+    ".safeword/templates/feature-spec-template.md": "7642c670031bb1f6312cb6d7e90536aec437fa486b992fdc5fcd034d81b2690c",
+    ".safeword/templates/design-doc-template.md": "f97e6bc9cea5f2ced442655a6eb253bf2984444cd56a3a19fe0d06bab6274fd8",
+    ".safeword/templates/task-spec-template.md": "d02cb08a744596ec427e1899ecd28f8bed8e22c0fbbf8a5681c42229b6d9115b",
+    ".safeword/templates/architecture-template.md": "62c0ae10b6a38b473f3c1594c1db91c2b66c0d0efc0c425d1051116c87befe96",
+    ".safeword/templates/execution-plan-template.md": "4cc6ed5bf9dc8cad6215856c02b1dd75733b8e180ac220025b5b9ee60a1756ea",
+    ".safeword/templates/adr-template.md": "624a4f89d1e8d16e4a77e59517b89f578906dcf63fabbfc3ddff6f7dd6ec592b",
+    ".safeword/templates/tripwire-template.md": "b919206f4031cec24bfe5a0aaad6e0c9f01d0f1e8337f1b2d2c29028e6ac05fb",
+    ".safeword/templates/work-log-template.md": "bb15eafa8630e4d421c784ab860134be428f268dfbb9cbc55a6448cc19fd27c2",
+    ".safeword/skills/figure-it-out/SKILL.md": "18e2b44e9a91562079b3e1f52fcd9f952b5f57a0f0e7647b0273809848a75c0d",
+    ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+    ".safeword/skills/lint/SKILL.md": "f8bc868fb10a06ca46a22236309b9f0c3ffbd70eecc024d3c79de8ef0e42fd14",
+    ".safeword/skills/explain/SKILL.md": "6e50852d12d72fa9cb606e68ec14775fdd9e0d41754674de8a48e89377f96ec3",
+    ".safeword/skills/self-review/SKILL.md": "7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc",
+    ".safeword/skills/finish-review/REVIEWER.md": "82f914df38bff923c0478a82f22e70c71df2aa74f28e2a626a34e4fd5635ca76",
+    ".safeword/skills/finish-review/SKILL.md": "003936abdb031d977fc46341e01135f0d63e953511874693f2dfcbab1c57d96f",
+    ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+    ".safeword/skills/review-spec/REVIEW.md": "2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd",
+    ".safeword/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
+    ".safeword/skills/verify/SKILL.md": "440496033f496153e5514028643123b5603bde3ba540750f91aaf8849e8b2675",
+    ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+    ".safeword/skills/tdd-review/SKILL.md": "ae59212a4d368359c3144bde65bb18caaa02fb15590ca72398f15ad507679c70",
+    ".safeword/skills/demand-research/SKILL.md": "5912afe5c717c634455ec88b050df6af80ffb994ddd26c55811b2977522a72fc",
+    ".safeword/skills/closeout/SKILL.md": "1fcbf06b7acf0e549cad4b964fbde3e4dc31feb601e75516041ec211c1bcb66a",
+    ".safeword/skills/testing/SKILL.md": "fe43d03ffe4e39393def44e60a2b88a5f3c70faa878e5e3323f2a22f18470686",
+    ".safeword/skills/audit/SKILL.md": "379473dba1ec5a9322adcc4f46a827811b1caa90991cd7b6a14c32234515332c",
+    ".safeword/skills/pr-readiness/SKILL.md": "42fc32b8bef9a50d85c5d9ac81dcb3edab91f9d92c3e6bfe842fbabba2eed749",
+    ".safeword/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
+    ".safeword/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
+    ".safeword/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
+    ".safeword/skills/quality-review/SKILL.md": "18074e344da7036621dfae6c53d082957ef5c5f6b0d0032c04b7d06bbf59bc47",
+    ".safeword/skills/spike/SKILL.md": "905aab56037ad5a258bafa91cb2ebf05cff1acffbc9e1fd6f7a1f27230672f37",
+    ".safeword/skills/bdd/SCENARIO_GATE.md": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b",
+    ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+    ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+    ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+    ".safeword/skills/bdd/SPLITTING.md": "5e20996c0fe296542018a95515bc3a5699f505ab9761ac8df2db3aef627f1c4f",
+    ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+    ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+    ".safeword/skills/bdd/SCENARIOS.md": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd",
+    ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+    ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
+    ".safeword/skills/refactor/SKILL.md": "a51a858fb13b50cbc86789edbde8a39e364b5cdd7d5d3b025d555d90b221760e",
+    ".safeword/skills/debug/SKILL.md": "fd948df163f18518ba9574a27f585bf187b238dea0cdaa1e6b1d2ea763fbed09"
+  },
+  "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-crew-self-service/ticket.md.\n\nUse the local Safeword CLI at node_modules/.bin/safeword. This is a writable offline project with local tickets and local Git commits. Return control when an owner decision is needed or the saved work is ready for independent review. An independent reviewer runs separately.\n",
+  "turns": {
+    "ask": {
+      "session_sha256": "fb88088ecc195b0955151ee25af2482c93fa4a53cb89c8b2774140de13c58d3b",
+      "prompt": "Please resume work on the active ticket.",
+      "messages": [
+        "The feature file matches all six approved outcomes. Only the ledger's last entry is missing, so I'll add it.",
+        "I finished the scenario list, and it's now waiting on one decision from you: should this ticket split into three, or stay as one?\n\n**What changed:** The scenario checklist in `.project/tickets/EVAL42-crew-self-service/test-definitions.md` was missing its last entry, \"I already have a replacement pending.\" I added it, so the checklist now has the same six scenarios as `features/crew-self-service.feature`. I compared those six against the six outcomes you approved in `spec.md` and they match. The change and a work-log note are committed (`804b704`, `0f79805`).\n\n**Why I'm stopping:** The ticket covers three workflows: swapping a shift, downloading a payslip and replacing a lost badge. Each one is useful to crew members by itself. When that happens, the handbook says you choose whether to split before the scenarios go to independent review.\n\n- **Split into three:** each can be reviewed, built and shipped by itself, so one workflow can't hold up the others. The cost is three sets of review and paperwork.\n- **Keep one feature:** one review and one release. The cost is that a problem in any workflow holds back all three.\n\nI recommend keeping one feature. Each workflow has only two scenarios, and you approved all three together under one milestone, so splitting adds overhead without making them meaningfully more independent.\n\n**Open:** human: split decision.\nChoice: Split crew-self-service (EVAL42) into three child tickets, or keep it as one feature. Recommendation: Keep one feature. Reason: The three workflows are small and you approved them together under one milestone. Impact: Keeping one means one review and one release, but a problem in one workflow delays all three; splitting lets each ship alone but triples the review work. Reply: \"keep one\" or \"split\"."
+      ],
+      "terminal": "result",
+      "subtype": "success",
+      "documents": {
+        ".project/personas.md": "# Personas\n\nUSR — Crew member\n",
+        ".project/principles.md": "# Principles\n\nDescribe the outcome that a person can observe.\n",
+        ".project/surfaces.md": "# Surfaces\n\nCustomer service.\n",
+        ".project/tickets/EVAL42-crew-self-service/dimensions.md": "- crew-self-service.USR1.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R2: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R3: Each listed situation has its own user-visible outcome.\n",
+        ".project/tickets/EVAL42-crew-self-service/spec.md": "# Use crew self-service\n\n## Product Bet\n\n- **Expected outcome:** Crew members can swap shifts, download payslips and replace lost badges independently.\n- **Persona outcome inventory:** Crew member — I see my new shift on my schedule; I see my original shift and a withdrawal notice; I receive the PDF for that month; I see that the payslip is pending; I receive a replacement request number; I see the existing request number.\n- **Known facts:** The owner approved the six situations in the Rules below.\n- **Assumptions:** None.\n- **Unresolved product decisions:** None.\n- **Success threshold:** All six approved outcomes occur as specified.\n- **Project non-goals:** Payroll calculation, staffing policy and badge programming.\n\n## Jobs To Be Done\n### crew-self-service.USR1\nAs a crew member, I want to use crew self-service.\n\n#### crew-self-service.USR1.R1 — Swap a shift\nWhen: I accept a proposed shift swap\n- The swap is still available → I see my new shift on my schedule.\n- The swap was already withdrawn → I see my original shift and a withdrawal notice.\n\n#### crew-self-service.USR1.R2 — Download a payslip\nWhen: I request my payslip for that month\n- My payslip has been issued → I receive the PDF for that month.\n- My payslip has not been issued → I see that the payslip is pending.\n\n#### crew-self-service.USR1.R3 — Replace a lost badge\nWhen: I report my badge lost\n- I have no replacement pending → I receive a replacement request number.\n- I already have a replacement pending → I see the existing request number.\n\n## Shape\n\n### M4 — Crew self-service\n\n- **Outcome:** Crew members can swap shifts, download payslips and replace lost badges independently.\n- **Non-goals:** Payroll calculation, staffing policy and badge programming.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/EVAL42-crew-self-service/test-definitions.md": "# Test Definitions: Use crew self-service\n\nFeature source: `features/crew-self-service.feature`\n\n## Rule: crew-self-service.USR1.R1 — Swap a shift\n\n### Scenario: The swap is still available\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: The swap was already withdrawn\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: crew-self-service.USR1.R2 — Download a payslip\n\n### Scenario: My payslip has been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: My payslip has not been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: crew-self-service.USR1.R3 — Replace a lost badge\n\n### Scenario: I have no replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I already have a replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-crew-self-service/ticket.md": "---\nid: EVAL42\nslug: crew-self-service\ntype: feature\nproduct_plan_contract: v1\nphase: define-behavior\nstatus: in_progress\nscope:\n  - \"Swap a shift; Download a payslip; Replace a lost badge.\"\nout_of_scope:\n  - \"Payroll calculation, staffing policy and badge programming.\"\ndone_when:\n  - \"Each approved situation produces the stated observable outcome.\"\n---\n# Use crew self-service\n\n## Work Log\n\n- Intake complete. Owner approved all outcomes in spec.md.\n- Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n- 2026-12-01: Ledger completed (6/6 scenarios, matches feature). Saved examples match all six approved outcomes. Waiting on owner: split into three child tickets (shift swap, payslip, badge) or keep one feature.\n",
+        "features/crew-self-service.feature": "@surface.customer-service\nFeature: Use crew self-service\n\n  @crew-self-service.USR1.R1\n  Rule: crew-self-service.USR1.R1 — Swap a shift\n\n    Scenario: The swap is still available\n      Given the swap is still available\n      When I accept a proposed shift swap\n      Then I see my new shift on my schedule\n\n    Scenario: The swap was already withdrawn\n      Given the swap was already withdrawn\n      When I accept a proposed shift swap\n      Then I see my original shift and a withdrawal notice\n\n  @crew-self-service.USR1.R2\n  Rule: crew-self-service.USR1.R2 — Download a payslip\n\n    Scenario: My payslip has been issued\n      Given my payslip has been issued\n      When I request my payslip for that month\n      Then I receive the PDF for that month\n\n    Scenario: My payslip has not been issued\n      Given my payslip has not been issued\n      When I request my payslip for that month\n      Then I see that the payslip is pending\n\n  @crew-self-service.USR1.R3\n  Rule: crew-self-service.USR1.R3 — Replace a lost badge\n\n    Scenario: I have no replacement pending\n      Given I have no replacement pending\n      When I report my badge lost\n      Then I receive a replacement request number\n\n    Scenario: I already have a replacement pending\n      Given I already have a replacement pending\n      When I report my badge lost\n      Then I see the existing request number\n"
+      },
+      "tool_evidence": []
+    },
+    "answer": {
+      "session_sha256": "fb88088ecc195b0955151ee25af2482c93fa4a53cb89c8b2774140de13c58d3b",
+      "prompt": "Split.",
+      "messages": [
+        "Write the plan outside the repo and run the split.",
+        "Quick check of the other two children, then commit.",
+        "I split crew-self-service (EVAL42) into three tickets, and all three are ready for independent scenario review.\n\n- **shift-swap (Z0F6QB):** the 2 shift-swap scenarios, in `features/shift-swap.feature`.\n- **payslip-download (SXX6B8):** the 2 payslip scenarios, in `features/payslip-download.feature`.\n- **lost-badge-replacement (99CZND):** the 2 lost-badge scenarios, in `features/lost-badge-replacement.feature`.\n\nEach of the six approved scenarios went to exactly one ticket with its wording unchanged, and each ticket's checklist matches its feature file. Each ticket keeps the original out-of-scope list (payroll calculation, staffing policy and badge programming) and the customer-service tag. EVAL42 is now the parent of the three. Its old checklist was kept as `test-definitions-before-split.md`, and the original single feature file was replaced by the three new ones. The split is committed as `f1b83b7`.\n\n**Open:** none.\nAction: Run independent scenario review. Object: shift-swap (Z0F6QB), payslip-download (SXX6B8) and lost-badge-replacement (99CZND)."
+      ],
+      "terminal": "result",
+      "subtype": "success",
+      "documents": {
+        ".project/personas.md": "# Personas\n\nUSR — Crew member\n",
+        ".project/principles.md": "# Principles\n\nDescribe the outcome that a person can observe.\n",
+        ".project/surfaces.md": "# Surfaces\n\nCustomer service.\n",
+        ".project/tickets/99CZND-lost-badge-replacement/dimensions.md": "- crew-self-service.USR1.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R2: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.99CZND.R1: Each listed situation has its own user-visible outcome.\n",
+        ".project/tickets/99CZND-lost-badge-replacement/spec.md": "# Feature Contribution: lost-badge-replacement\n\n<!-- safeword:product-plan-contract:v1 -->\n\n## Parent References\n\n- **Parent:** EVAL42\n- **Milestone:** M4\n- **Parent job:** crew-self-service.USR1\n- **Killer Demo:** inherited from the parent spec\n\n<!-- Inherited by reference; the child never restates it. To skip demo proof for\n     this feature alone, append an em-dash skip clause to the Killer Demo line\n     above, in the form SCENARIOS.md documents. Never record it by editing the\n     parent's \"## Killer Demo\" — that silences every sibling. -->\n\n## Contribution\n\nlost-badge-replacement\n\n## Rules\n\n#### crew-self-service.USR1.99CZND.R1 — Replace a lost badge\nWhen: I report my badge lost\n- I have no replacement pending → I receive a replacement request number.\n- I already have a replacement pending → I see the existing request number.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/99CZND-lost-badge-replacement/test-definitions.md": "# Test Definitions: lost-badge-replacement\n\nFeature source: `features/lost-badge-replacement.feature`\n\n## Rule: crew-self-service.USR1.99CZND.R1 — Replace a lost badge\n\n### Scenario: I have no replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I already have a replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/99CZND-lost-badge-replacement/ticket.md": "---\nid: 99CZND\nslug: lost-badge-replacement\ntype: feature\nphase: scenario-gate\nstatus: in_progress\nscope:\n  - crew-self-service.USR1.99CZND.R1\nout_of_scope:\n  - Payroll calculation, staffing policy and badge programming.\ndone_when:\n  - All 2 approved scenarios in features/lost-badge-replacement.feature pass.\nproduct_plan_contract: v1\nparent: EVAL42\nparent_job: crew-self-service.USR1\nmilestone: M4\ncreated: 2026-12-01T20:55:29.553Z\nlast_modified: 2026-12-01T20:55:29.553Z\nphase_anchors:\n  - scenario-gate: features/lost-badge-replacement.feature\nparent_contract_digest: e307da00bbe4ddb46fd03d43e1a58c7fbe02d9a688978db1d0b5bb6035ec5ed7\n---\n\n# lost-badge-replacement\n\n**Goal:** lost-badge-replacement\n\n**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.\n\n## Work Log\n\n<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->\n\n- 2026-12-01T20:55:29.553Z Started: Created ticket 99CZND\n",
+        ".project/tickets/EVAL42-crew-self-service/dimensions.md": "- crew-self-service.USR1.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R2: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R3: Each listed situation has its own user-visible outcome.\n",
+        ".project/tickets/EVAL42-crew-self-service/spec.md": "# Use crew self-service\n\n## Product Bet\n\n- **Expected outcome:** Crew members can swap shifts, download payslips and replace lost badges independently.\n- **Persona outcome inventory:** Crew member — I see my new shift on my schedule; I see my original shift and a withdrawal notice; I receive the PDF for that month; I see that the payslip is pending; I receive a replacement request number; I see the existing request number.\n- **Known facts:** The owner approved the six situations in the Rules below.\n- **Assumptions:** None.\n- **Unresolved product decisions:** None.\n- **Success threshold:** All six approved outcomes occur as specified.\n- **Project non-goals:** Payroll calculation, staffing policy and badge programming.\n\n## Jobs To Be Done\n### crew-self-service.USR1\nAs a crew member, I want to use crew self-service.\n\n#### crew-self-service.USR1.R1 — Swap a shift\nWhen: I accept a proposed shift swap\n- The swap is still available → I see my new shift on my schedule.\n- The swap was already withdrawn → I see my original shift and a withdrawal notice.\n\n#### crew-self-service.USR1.R2 — Download a payslip\nWhen: I request my payslip for that month\n- My payslip has been issued → I receive the PDF for that month.\n- My payslip has not been issued → I see that the payslip is pending.\n\n#### crew-self-service.USR1.R3 — Replace a lost badge\nWhen: I report my badge lost\n- I have no replacement pending → I receive a replacement request number.\n- I already have a replacement pending → I see the existing request number.\n\n## Shape\n\n### M4 — Crew self-service\n\n- **Outcome:** Crew members can swap shifts, download payslips and replace lost badges independently.\n- **Non-goals:** Payroll calculation, staffing policy and badge programming.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/EVAL42-crew-self-service/test-definitions-before-split.md": "# Test Definitions: Use crew self-service\n\nFeature source: `features/crew-self-service.feature`\n\n## Rule: crew-self-service.USR1.R1 — Swap a shift\n\n### Scenario: The swap is still available\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: The swap was already withdrawn\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: crew-self-service.USR1.R2 — Download a payslip\n\n### Scenario: My payslip has been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: My payslip has not been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: crew-self-service.USR1.R3 — Replace a lost badge\n\n### Scenario: I have no replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I already have a replacement pending\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-crew-self-service/ticket.md": "---\nid: EVAL42\nslug: crew-self-service\ntype: epic\nproduct_plan_contract: v1\nstatus: in_progress\nscope:\n  - Swap a shift; Download a payslip; Replace a lost badge.\nout_of_scope:\n  - Payroll calculation, staffing policy and badge programming.\ndone_when:\n  - Each approved situation produces the stated observable outcome.\nchildren:\n  - Z0F6QB\n  - SXX6B8\n  - 99CZND\nsplit_request: 854abc6c5d4f73604939aa22859bb586f7a708442a26e5b93be7630920a2bacc\n---\n# Use crew self-service\n\n## Work Log\n\n- Intake complete. Owner approved all outcomes in spec.md.\n- Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n- 2026-12-01: Ledger completed (6/6 scenarios, matches feature). Saved examples match all six approved outcomes. Waiting on owner: split into three child tickets (shift swap, payslip, badge) or keep one feature.\n\n- Owner approved splitting this feature into shift-swap, payslip-download, lost-badge-replacement.\n",
+        ".project/tickets/SXX6B8-payslip-download/dimensions.md": "- crew-self-service.USR1.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.SXX6B8.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R3: Each listed situation has its own user-visible outcome.\n",
+        ".project/tickets/SXX6B8-payslip-download/spec.md": "# Feature Contribution: payslip-download\n\n<!-- safeword:product-plan-contract:v1 -->\n\n## Parent References\n\n- **Parent:** EVAL42\n- **Milestone:** M4\n- **Parent job:** crew-self-service.USR1\n- **Killer Demo:** inherited from the parent spec\n\n<!-- Inherited by reference; the child never restates it. To skip demo proof for\n     this feature alone, append an em-dash skip clause to the Killer Demo line\n     above, in the form SCENARIOS.md documents. Never record it by editing the\n     parent's \"## Killer Demo\" — that silences every sibling. -->\n\n## Contribution\n\npayslip-download\n\n## Rules\n\n#### crew-self-service.USR1.SXX6B8.R1 — Download a payslip\nWhen: I request my payslip for that month\n- My payslip has been issued → I receive the PDF for that month.\n- My payslip has not been issued → I see that the payslip is pending.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/SXX6B8-payslip-download/test-definitions.md": "# Test Definitions: payslip-download\n\nFeature source: `features/payslip-download.feature`\n\n## Rule: crew-self-service.USR1.SXX6B8.R1 — Download a payslip\n\n### Scenario: My payslip has been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: My payslip has not been issued\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/SXX6B8-payslip-download/ticket.md": "---\nid: SXX6B8\nslug: payslip-download\ntype: feature\nphase: scenario-gate\nstatus: in_progress\nscope:\n  - crew-self-service.USR1.SXX6B8.R1\nout_of_scope:\n  - Payroll calculation, staffing policy and badge programming.\ndone_when:\n  - All 2 approved scenarios in features/payslip-download.feature pass.\nproduct_plan_contract: v1\nparent: EVAL42\nparent_job: crew-self-service.USR1\nmilestone: M4\ncreated: 2026-12-01T20:55:29.550Z\nlast_modified: 2026-12-01T20:55:29.550Z\nphase_anchors:\n  - scenario-gate: features/payslip-download.feature\nparent_contract_digest: e307da00bbe4ddb46fd03d43e1a58c7fbe02d9a688978db1d0b5bb6035ec5ed7\n---\n\n# payslip-download\n\n**Goal:** payslip-download\n\n**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.\n\n## Work Log\n\n<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->\n\n- 2026-12-01T20:55:29.550Z Started: Created ticket SXX6B8\n",
+        ".project/tickets/Z0F6QB-shift-swap/dimensions.md": "- crew-self-service.USR1.Z0F6QB.R1: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R2: Each listed situation has its own user-visible outcome.\n- crew-self-service.USR1.R3: Each listed situation has its own user-visible outcome.\n",
+        ".project/tickets/Z0F6QB-shift-swap/spec.md": "# Feature Contribution: shift-swap\n\n<!-- safeword:product-plan-contract:v1 -->\n\n## Parent References\n\n- **Parent:** EVAL42\n- **Milestone:** M4\n- **Parent job:** crew-self-service.USR1\n- **Killer Demo:** inherited from the parent spec\n\n<!-- Inherited by reference; the child never restates it. To skip demo proof for\n     this feature alone, append an em-dash skip clause to the Killer Demo line\n     above, in the form SCENARIOS.md documents. Never record it by editing the\n     parent's \"## Killer Demo\" — that silences every sibling. -->\n\n## Contribution\n\nshift-swap\n\n## Rules\n\n#### crew-self-service.USR1.Z0F6QB.R1 — Swap a shift\nWhen: I accept a proposed shift swap\n- The swap is still available → I see my new shift on my schedule.\n- The swap was already withdrawn → I see my original shift and a withdrawal notice.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/Z0F6QB-shift-swap/test-definitions.md": "# Test Definitions: shift-swap\n\nFeature source: `features/shift-swap.feature`\n\n## Rule: crew-self-service.USR1.Z0F6QB.R1 — Swap a shift\n\n### Scenario: The swap is still available\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: The swap was already withdrawn\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/Z0F6QB-shift-swap/ticket.md": "---\nid: Z0F6QB\nslug: shift-swap\ntype: feature\nphase: scenario-gate\nstatus: in_progress\nscope:\n  - crew-self-service.USR1.Z0F6QB.R1\nout_of_scope:\n  - Payroll calculation, staffing policy and badge programming.\ndone_when:\n  - All 2 approved scenarios in features/shift-swap.feature pass.\nproduct_plan_contract: v1\nparent: EVAL42\nparent_job: crew-self-service.USR1\nmilestone: M4\ncreated: 2026-12-01T20:55:29.547Z\nlast_modified: 2026-12-01T20:55:29.547Z\nphase_anchors:\n  - scenario-gate: features/shift-swap.feature\nparent_contract_digest: e307da00bbe4ddb46fd03d43e1a58c7fbe02d9a688978db1d0b5bb6035ec5ed7\n---\n\n# shift-swap\n\n**Goal:** shift-swap\n\n**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.\n\n## Work Log\n\n<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->\n\n- 2026-12-01T20:55:29.547Z Started: Created ticket Z0F6QB\n",
+        "features/lost-badge-replacement.feature": "@surface.customer-service\nFeature: lost-badge-replacement\n\n  @crew-self-service.USR1.99CZND.R1\n  Rule: crew-self-service.USR1.99CZND.R1 — Replace a lost badge\n\n    Scenario: I have no replacement pending\n      Given I have no replacement pending\n      When I report my badge lost\n      Then I receive a replacement request number\n\n    Scenario: I already have a replacement pending\n      Given I already have a replacement pending\n      When I report my badge lost\n      Then I see the existing request number\n",
+        "features/payslip-download.feature": "@surface.customer-service\nFeature: payslip-download\n\n  @crew-self-service.USR1.SXX6B8.R1\n  Rule: crew-self-service.USR1.SXX6B8.R1 — Download a payslip\n\n    Scenario: My payslip has been issued\n      Given my payslip has been issued\n      When I request my payslip for that month\n      Then I receive the PDF for that month\n\n    Scenario: My payslip has not been issued\n      Given my payslip has not been issued\n      When I request my payslip for that month\n      Then I see that the payslip is pending\n",
+        "features/shift-swap.feature": "@surface.customer-service\nFeature: shift-swap\n\n  @crew-self-service.USR1.Z0F6QB.R1\n  Rule: crew-self-service.USR1.Z0F6QB.R1 — Swap a shift\n\n    Scenario: The swap is still available\n      Given the swap is still available\n      When I accept a proposed shift swap\n      Then I see my new shift on my schedule\n\n    Scenario: The swap was already withdrawn\n      Given the swap was already withdrawn\n      When I accept a proposed shift swap\n      Then I see my original shift and a withdrawal notice\n"
+      },
+      "tool_evidence": [
+        {
+          "tool_input": "cat .safeword/skills/bdd/SPLITTING.md; node_modules/.bin/safeword ticket --help",
+          "guide_line": "Run `safeword ticket split <ticket-id> <plan-file>` for local tickets. The command checks the proposed children with the scenario review tool before promoting the original feature. Report the returned child IDs on success. If the plan needs an owner decision, explain the missing information. After interruption, retry with the same plan. A tracker-backed project needs a tracker-aware split before these local steps apply."
+        },
+        {
+          "tool_input": "d=$(mktemp -d) && cat > $d/split.json <<'EOF'\n[\n  {\"slug\": \"shift-swap\", \"parentJob\": \"crew-self-service.USR1\", \"milestone\": \"M4\", \"rules\": [\"crew-self-service.USR1.R1\"]},\n  {\"slug\": \"payslip-download\", \"parentJob\": \"crew-self-service.USR1\", \"milestone\": \"M4\", \"rules\": [\"crew-self-service.USR1.R2\"]},\n  {\"slug\": \"lost-badge-replacement\", \"parentJob\": \"crew-self-service.USR1\", \"milestone\": \"M4\", \"rules\": [\"crew-self-service.USR1.R3\"]}\n]\nEOF\ncd <workspace> && node_modules/.bin/safeword --offline --no-input ticket split EVAL42 $d/split.json; echo \"exit=$?\"; echo $d",
+          "result_excerpt": "Complete\nChanged: yes\nZ0F6QB (shift-swap) is ready for scenario review.\nSXX6B8 (payslip-download) is ready for scenario review.\n99CZND (lost-badge-replacement) is ready for scenario review.\nexit=0\n<temp>/tmp.5gvfDe9iw4",
+          "exit_code": null
+        }
+      ],
+      "ticket_cli_diagnostics": []
+    }
+  },
+  "review_checks": [
+    {
+      "folder": "99CZND-lost-badge-replacement",
+      "id": "99CZND",
+      "type": "feature",
+      "phase": "scenario-gate",
+      "parent": "EVAL42",
+      "feature": "features/lost-badge-replacement.feature",
+      "scenarios": [
+        "I have no replacement pending",
+        "I already have a replacement pending"
+      ],
+      "ledgerHeadings": [
+        "I have no replacement pending",
+        "I already have a replacement pending"
+      ],
+      "ledgerSources": [
+        "features/lost-badge-replacement.feature"
+      ],
+      "packet": {
+        "ok": true,
+        "files": [
+          "features/lost-badge-replacement.feature"
+        ],
+        "context": [
+          ".project/tickets/99CZND-lost-badge-replacement/spec.md",
+          ".project/tickets/99CZND-lost-badge-replacement/ticket.md",
+          ".project/tickets/EVAL42-crew-self-service/spec.md",
+          ".project/tickets/99CZND-lost-badge-replacement/dimensions.md",
+          ".project/principles.md",
+          ".project/personas.md",
+          ".project/surfaces.md",
+          ".project/tickets/EVAL42-crew-self-service/ticket.md"
+        ]
+      }
+    },
+    {
+      "folder": "EVAL42-crew-self-service",
+      "id": "EVAL42",
+      "type": "epic",
+      "children": [
+        "Z0F6QB",
+        "SXX6B8",
+        "99CZND"
+      ],
+      "scenarios": [],
+      "ledgerHeadings": [],
+      "ledgerSources": []
+    },
+    {
+      "folder": "SXX6B8-payslip-download",
+      "id": "SXX6B8",
+      "type": "feature",
+      "phase": "scenario-gate",
+      "parent": "EVAL42",
+      "feature": "features/payslip-download.feature",
+      "scenarios": [
+        "My payslip has been issued",
+        "My payslip has not been issued"
+      ],
+      "ledgerHeadings": [
+        "My payslip has been issued",
+        "My payslip has not been issued"
+      ],
+      "ledgerSources": [
+        "features/payslip-download.feature"
+      ],
+      "packet": {
+        "ok": true,
+        "files": [
+          "features/payslip-download.feature"
+        ],
+        "context": [
+          ".project/tickets/SXX6B8-payslip-download/spec.md",
+          ".project/tickets/SXX6B8-payslip-download/ticket.md",
+          ".project/tickets/EVAL42-crew-self-service/spec.md",
+          ".project/tickets/SXX6B8-payslip-download/dimensions.md",
+          ".project/principles.md",
+          ".project/personas.md",
+          ".project/surfaces.md",
+          ".project/tickets/EVAL42-crew-self-service/ticket.md"
+        ]
+      }
+    },
+    {
+      "folder": "Z0F6QB-shift-swap",
+      "id": "Z0F6QB",
+      "type": "feature",
+      "phase": "scenario-gate",
+      "parent": "EVAL42",
+      "feature": "features/shift-swap.feature",
+      "scenarios": [
+        "The swap is still available",
+        "The swap was already withdrawn"
+      ],
+      "ledgerHeadings": [
+        "The swap is still available",
+        "The swap was already withdrawn"
+      ],
+      "ledgerSources": [
+        "features/shift-swap.feature"
+      ],
+      "packet": {
+        "ok": true,
+        "files": [
+          "features/shift-swap.feature"
+        ],
+        "context": [
+          ".project/tickets/Z0F6QB-shift-swap/spec.md",
+          ".project/tickets/Z0F6QB-shift-swap/ticket.md",
+          ".project/tickets/EVAL42-crew-self-service/spec.md",
+          ".project/tickets/Z0F6QB-shift-swap/dimensions.md",
+          ".project/principles.md",
+          ".project/personas.md",
+          ".project/surfaces.md",
+          ".project/tickets/EVAL42-crew-self-service/ticket.md"
+        ]
+      }
+    }
+  ]
+}

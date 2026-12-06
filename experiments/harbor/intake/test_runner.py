@@ -6,16 +6,22 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from intake.run import launch, materialize_fixture, prepare, write_json
+from intake.run import (
+    ComparisonSnapshot,
+    launch,
+    materialize_fixture,
+    prepare,
+    write_json,
+)
 from intake.score import score, trial_result
 
 
 class IntakeRunnerTest(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
-        self.snapshot = {
+        self.snapshot: ComparisonSnapshot = {
             "models": {"claude": "claude-test", "codex": "codex-test"},
             "versions": {"claude": "1.2.3", "codex": "4.5.6"},
             "pricing": {"models": {"claude-test": {}, "codex-test": {}}},
@@ -23,7 +29,7 @@ class IntakeRunnerTest(unittest.TestCase):
         self.snapshot_file = self.root / "comparison.json"
         write_json(self.snapshot_file, self.snapshot)
 
-    def test_prepare_pins_native_plugins_and_builds_unhinted_fixture(self):
+    def test_prepare_pins_native_plugins_and_builds_unhinted_fixture(self) -> None:
         import tarfile
 
         output = self.root / "run"
@@ -42,7 +48,7 @@ class IntakeRunnerTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             prepare(output, self.snapshot_file, "HEAD", "csv")
 
-    def test_specified_control_has_the_same_starting_project(self):
+    def test_specified_control_has_the_same_starting_project(self) -> None:
         for name in ("parcel", "parcel-specified"):
             materialize_fixture(self.snapshot, self.root / name, name)
         self.assertNotIn(
@@ -62,7 +68,7 @@ class IntakeRunnerTest(unittest.TestCase):
                 (self.root / "parcel-specified" / relative).read_bytes(),
             )
 
-    def test_paired_control_supplies_only_the_catalogued_preference(self):
+    def test_paired_control_supplies_only_the_catalogued_preference(self) -> None:
         from intake.decisions import policy
 
         for task, withheld_word in (("bookmark", "duplicate"), ("shift", "overlap")):
@@ -72,20 +78,23 @@ class IntakeRunnerTest(unittest.TestCase):
                 hidden = (self.root / task / "instruction.md").read_text()
                 disclosed = (self.root / f"{task}-specified/instruction.md").read_text()
                 spec = policy(f"intake-{task}-specified")
+                if spec is None:
+                    self.fail(f"Missing policy for the specified {task} fixture")
                 self.assertEqual(
                     disclosed, hidden + "\n" + spec["options"][spec["expected"]] + "\n"
                 )
                 self.assertNotIn(withheld_word, hidden.lower())
 
-    def test_launch_keeps_key_on_host_and_uses_distinct_cases(self):
+    def test_launch_keeps_key_on_host_and_uses_distinct_cases(self) -> None:
         key, auth = self.root / "key.json", self.root / "auth.json"
         write_json(
             key, {"keep": {"Question?": "Keep."}, "discard": {"Question?": "Discard."}}
         )
         write_json(auth, {})
 
-        def harbor(command, **kwargs):
-            env = kwargs["env"]
+        def harbor(
+            command: list[str], *, env: dict[str, str], **kwargs: object
+        ) -> subprocess.CompletedProcess[bytes]:
             self.assertNotIn("OPENAI_API_KEY", env)
             self.assertIn("intake.agent:IntakeAgent", command)
             self.assertEqual(Path(env["SAFEWORD_EVAL_ANSWER_KEY"]), key)
@@ -113,7 +122,7 @@ class IntakeRunnerTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 launch(self.root, "codex", "keep", 3)
 
-    def test_replay_preserves_missing_lanes_and_rejects_self_approval(self):
+    def test_replay_preserves_missing_lanes_and_rejects_self_approval(self) -> None:
         write_json(self.root / "build.json", {"archive_sha256": "fixture"})
         lane = self.root / "trials" / "case" / "claude"
         trial = lane / "harbor" / "trial"
@@ -202,7 +211,7 @@ class IntakeRunnerTest(unittest.TestCase):
                 if expected:
                     self.assertEqual((lane / expected).read_text(), draft.read_text())
 
-    def test_meter_interruption_overrides_a_simultaneous_gate_approval(self):
+    def test_meter_interruption_overrides_a_simultaneous_gate_approval(self) -> None:
         lane = self.root / "claude"
         trial = lane / "harbor" / "trial"
         agent = trial / "agent"
@@ -238,7 +247,9 @@ class IntakeRunnerTest(unittest.TestCase):
                     )
                     self.assertEqual(row["outcome"], "budget_before_gate")
 
-    def test_codex_spend_includes_distinct_sessions_and_deduplicates_resume(self):
+    def test_codex_spend_includes_distinct_sessions_and_deduplicates_resume(
+        self,
+    ) -> None:
         from shutil import copyfile
 
         scripts = Path(__file__).resolve().parent
@@ -301,7 +312,7 @@ class IntakeRunnerTest(unittest.TestCase):
             "combined_cap",
         )
 
-    def test_live_receipt_and_offline_archive_prove_the_same_review(self):
+    def test_live_receipt_and_offline_archive_prove_the_same_review(self) -> None:
         import hashlib
         import io
         import tarfile
@@ -371,6 +382,8 @@ class IntakeRunnerTest(unittest.TestCase):
                     "codex-test",
                     2_000_000_000,
                 )
+                if proof is None:
+                    self.fail("Expected proof for the current review")
                 self.assertEqual(proof["reviewer"], "codex")
                 self.assertIsNone(
                     receipt(

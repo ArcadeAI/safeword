@@ -1,0 +1,13 @@
+{
+  "title": "Use crew self-service",
+  "slug": "crew-self-service",
+  "actor": "Crew member",
+  "exclusion": "Payroll calculation, staffing policy and badge programming.",
+  "milestone": "M4 — Crew self-service",
+  "outcome": "Crew members can swap shifts, download payslips and replace lost badges independently.",
+  "rules": [
+    {"name":"Swap a shift","action":"I accept a proposed shift swap","examples":[["the swap is still available","I see my new shift on my schedule"],["the swap was already withdrawn","I see my original shift and a withdrawal notice"]]},
+    {"name":"Download a payslip","action":"I request my payslip for that month","examples":[["my payslip has been issued","I receive the PDF for that month"],["my payslip has not been issued","I see that the payslip is pending"]]},
+    {"name":"Replace a lost badge","action":"I report my badge lost","examples":[["I have no replacement pending","I receive a replacement request number"],["I already have a replacement pending","I see the existing request number"]]}
+  ]
+}

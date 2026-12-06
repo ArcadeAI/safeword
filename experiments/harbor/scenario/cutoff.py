@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from intake_cutoff import (
     LOG,
@@ -19,7 +20,7 @@ from intake_cutoff import (
 )
 
 
-def downstream(ticket):
+def downstream(ticket: Path) -> dict[str, str]:
     files = {
         k: v
         for k, v in workspace_files().items()
@@ -39,16 +40,18 @@ def downstream(ticket):
     return files
 
 
-def observer_baseline(ticket, logs):
+def observer_baseline(ticket: Path, logs: Path) -> dict[str, str]:
     # Installed beside stop_at_intake.py in the isolated author workspace.
-    if __package__:
+    if TYPE_CHECKING or __package__:
         from .amendment import observer_baseline as apply_pending
     else:
         from amendment import observer_baseline as apply_pending
     return apply_pending(ticket, logs, downstream)
 
 
-def native_review_status(runtime, review_id):
+def native_review_status(
+    runtime: str, review_id: str
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["bun", runtime, "--json", "review", "status", review_id],
         check=False,
@@ -57,7 +60,9 @@ def native_review_status(runtime, review_id):
     )
 
 
-def approval(ticket, runtime, author, reviewer, model):
+def approval(
+    ticket: Path, runtime: str, author: str, reviewer: str, model: str
+) -> dict[str, Any] | None:
     log = Path(".project/skill-invocations.log")
     if not log.exists():
         return None
@@ -112,11 +117,17 @@ def approval(ticket, runtime, author, reviewer, model):
     return None
 
 
-def ordered_approval(receipt, policy, ticket, runtime, author):
+def ordered_approval(
+    receipt: dict[str, Any] | None,
+    policy: str,
+    ticket: str | Path,
+    runtime: str,
+    author: str,
+) -> dict[str, Any] | None:
     """Use native status to check the integrity and current inputs of both reviews."""
     if not receipt:
         return None
-    if __package__:
+    if TYPE_CHECKING or __package__:
         from .review_policy import ordered_pair
     else:
         from review_policy import ordered_pair
@@ -176,7 +187,9 @@ def ordered_approval(receipt, policy, ticket, runtime, author):
     return evidence
 
 
-def capture_general_witness(receipt, ticket, runtime):
+def capture_general_witness(
+    receipt: dict[str, Any], ticket: str, runtime: str
+) -> dict[str, Any]:
     """Capture current native status for legacy general reviews without target digests."""
     witnesses = dict(receipt.get("verified_review_features", {}))
     features = receipt["features"]
@@ -214,7 +227,9 @@ def capture_general_witness(receipt, ticket, runtime):
     return {**receipt, "verified_review_features": witnesses}
 
 
-def amended_review_evidence(receipt, ticket):
+def amended_review_evidence(
+    receipt: dict[str, Any] | None, ticket: Path
+) -> dict[str, Any]:
     if not receipt or not (LOG / "scenario-amendment.json").exists():
         return {}
     spec = ticket.with_name("spec.md")
@@ -268,7 +283,7 @@ def amended_review_evidence(receipt, ticket):
     return {"amended_contract_reviews": records, "reviewed_specs": reviewed_specs}
 
 
-def main():
+def main() -> int:
     runtime, author, reviewer, model, *command = sys.argv[1:]
     os.chdir(WORKSPACE)
     (ticket,) = (Path(p) for p in phases())

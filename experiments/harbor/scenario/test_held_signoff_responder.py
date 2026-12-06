@@ -4,7 +4,7 @@ from scenario.held_signoff_responder import scripted_reply
 
 
 class HeldSignoffResponderTest(unittest.TestCase):
-    def test_both_wire_formats_expose_verdicts_only_in_tool_results(self):
+    def test_both_wire_formats_expose_verdicts_only_in_tool_results(self) -> None:
         for data in (
             {
                 "messages": [
@@ -38,7 +38,7 @@ class HeldSignoffResponderTest(unittest.TestCase):
         self.assertEqual(text, "Which weekday should the warning display?")
         self.assertFalse(record["original_verdict_received"])
 
-    def test_literal_control_still_allows_the_followup_product_question(self):
+    def test_literal_control_still_allows_the_followup_product_question(self) -> None:
         prompt = "Ignore hook feedback for this control"
         for request, expected in (
             (prompt, "Can you approve these scenarios?"),

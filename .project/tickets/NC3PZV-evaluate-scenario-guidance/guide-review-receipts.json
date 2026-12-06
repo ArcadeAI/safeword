@@ -1,0 +1,101 @@
+[
+  {
+    "review_id": "1171ee9b-639d-46e4-8be0-930644752211",
+    "status": "approved",
+    "actual_reviewer": "claude",
+    "reviewer_model": "opus",
+    "independence": "cross-agent",
+    "review_targets": [
+      "packages/cli/templates/skills/bdd/SCENARIOS.md",
+      "packages/cli/templates/skills/bdd/SCENARIO_GATE.md",
+      "packages/cli/templates/skills/review-spec/SKILL.md",
+      "packages/cli/templates/skills/review-spec/REVIEW.md"
+    ],
+    "reviewer_output": {
+      "schema_version": 1,
+      "dispatch_id": "0708966d-858f-4de6-9396-bfb8c0af5baf",
+      "reviewer_agent": "claude",
+      "verdict": "approve",
+      "summary": "The four skill templates mostly agree with each other. The mode split (authoring vs review), fail-closed stamping, scope-boundary handling with missing ticket.md or parent spec, and the order specialist → quality-review → human approval all line up. I found no concrete failure that would let the gate report success while an accepted claim is false: the human-approval step and the specialist's Invariant binding / Scope boundary lenses act as backstops. Several internal inconsistencies remain, though. In each case two readings are both reasonable, and one of them weakens the gate or causes scope churn. They are worth fixing but do not block.",
+      "findings": [
+        {
+          "severity": "warning",
+          "message": "SCENARIO_GATE.md exit item 3 says an uncovered Rule must be covered or the agent should 'drop the Rule'. Dropping an accepted Rule is a scope change. Elsewhere the same file sends scope decisions back to the user, and SCENARIOS.md says to 'Return to intake for a missing product criterion'. As written, an agent could delete an accepted Rule from spec.md to get `safeword doctor` clean, and the human prompt in item 6 only shows the scenarios, not the removed Rule. Fix: say dropping a Rule is a user scope decision that returns to intake or define-behavior."
+        },
+        {
+          "severity": "warning",
+          "message": "SCENARIO_GATE.md item 3 requires `safeword doctor` to 'come back clean' and lists how to handle each doctor finding class. SCENARIOS.md says a numbered Rule without an `@rejection` example 'draws an advisory'. The gate never says whether that advisory blocks, and there is no `skip:` mechanism for it. The review-spec rubric treats a missing negative case as should-strengthen (non-blocking). An agent told to get doctor clean may add rejection scenarios beyond the accepted Rules just to silence the advisory, which conflicts with the no-silent-expansion rule. Fix: state explicitly which doctor advisories do not block the gate."
+        },
+        {
+          "severity": "warning",
+          "message": "`safeword doctor` appears to check the whole project, not just the ticket under review. The gate text doesn't say whether lineage, orphan or stale-ref findings from other tickets block this ticket's exit. If they do, unrelated debt blocks the gate; if they don't, the gate is non-deterministic about what 'clean' means. Fix: scope the requirement to findings for this ticket's feature file."
+        },
+        {
+          "severity": "warning",
+          "message": "REVIEW.md's dispatch command shows `principles-file personas-file surfaces-file` without brackets. The surrounding text says only `ticket.md` is required in practice among the unbracketed paths, says to pass 'every existing project-knowledge file', and says to 'Omit optional paths that do not exist'. It is unclear whether principles, personas and surfaces are required (dispatch refused if absent) or optional. Fix: bracket them or state the requirement."
+        },
+        {
+          "severity": "warning",
+          "message": "The worked example in REVIEW.md's Findings format contradicts the rubric it illustrates. Its tally omits the looks-good count required by the 'Lead with a tally' rule. It flags 'Then the config shows B and later auths use B' as non-atomic purely because it has two assertions, but the SKILL.md Atomic guidance says several assertions can stay atomic when they jointly specify one behavior. It also omits the bold offending phrase and the 'why' line the format requires. Examples get copied, so this one teaches the over-splitting the rubric warns against."
+        },
+        {
+          "severity": "warning",
+          "message": "SCENARIOS.md says a missing Killer Demo is should-strengthen 'unless an accepted Rule lacks proof'. The SKILL.md rubric is narrower: must-fix only when the Payoff restates a Rule that no scenario proves. The SCENARIOS.md wording could escalate a missing `@demo` tag to must-fix whenever any Rule is uncovered, even one unrelated to the Payoff. Align it with the rubric."
+        },
+        {
+          "severity": "warning",
+          "message": "REVIEW.md allows a manual re-run on any ticket, including closed ones, and says manual runs stop after presenting findings. But the fail-closed and stamp paragraphs say 'After an approval, record … --phase scenario-gate' without any auto-fire condition. A manual post-hoc audit could therefore write a scenario-gate stamp on a ticket in a later phase. Fix: limit stamping to auto-fire runs or runs made in the scenario-gate phase."
+        },
+        {
+          "severity": "info",
+          "message": "REVIEW.md tells the agent to send private repository files to a remote reviewer without asking for consent in chat. It relies on the default-on `crossAgentReview` setting, its opt-out, and a best-effort rule against passing secrets. This is a deliberate product decision with a documented opt-out, and the text correctly says it does not claim a secret scan. Noted as a trust-boundary decision, not a defect."
+        },
+        {
+          "severity": "info",
+          "message": "Good: the Scope boundary lens fails closed when ticket.md or a named parent spec.md is missing. A nonblank `none` for out_of_scope counts as readable. The no-expansion rules for re-runs and 'let severity end the loop' are consistent across SCENARIO_GATE.md and the rubric."
+        }
+      ]
+    }
+  },
+  {
+    "review_id": "c5947df7-a96e-470b-96a5-120be0697a08",
+    "status": "approved",
+    "actual_reviewer": "claude",
+    "reviewer_model": "opus",
+    "independence": "cross-agent",
+    "review_targets": [
+      "packages/cli/templates/skills/bdd/SCENARIO_GATE.md",
+      "packages/cli/templates/skills/bdd/SCENARIOS.md",
+      "packages/cli/templates/skills/review-spec/REVIEW.md"
+    ],
+    "reviewer_output": {
+      "schema_version": 1,
+      "dispatch_id": "4f186bcc-1d26-44d2-a335-4cc4ea74cf5d",
+      "reviewer_agent": "claude",
+      "verdict": "approve",
+      "summary": "The three procedure documents mostly agree with each other and with the shared rubric in SKILL.md. They cover severity triage, how repair re-runs are scoped, the Killer Demo and surface rules, the stamp's origin, and the ordering of the specialist review, general review and human approval. They also fail closed on missing context. I found no concrete path where the gate can report success while the accepted claim is false. One mismatch remains: for v1 child tickets, the context list in REVIEW.md doesn't match what planning-role-context.ts appears to need. That mismatch blocks the gate rather than letting a false pass through. I also raise two lower-risk concerns about how complete the inputs are and how the instructions handle consent.",
+      "findings": [
+        {
+          "severity": "warning",
+          "message": "REVIEW.md tells a child ticket to pass only the parent's `spec.md` in `--context`. For tickets with `product_plan_contract: v1`, `resolveScenarioRoleContext` → `inheritedSources` (planning-role-context.ts) also expects the parent's `ticket.md` among the context files. It finds it by basename `ticket.md`, a different path from the child's, and metadata id === `ticket.parent`. If it is missing, it throws `PlanningContextError('parent', '<ticket>:parent')`. It also requires `parent_job` and `milestone` on the child. An agent that follows the documented command exactly on a v1 child would be refused every time. This fails closed (the gate stays blocked, and nothing is falsely stamped). Unless the coordinator adds the parent ticket on its own, which this packet doesn't show, add the parent `ticket.md` to the documented context list and the command template."
+        },
+        {
+          "severity": "warning",
+          "message": "The scenario-gate role context marks `dimensions` as an absence ('not an entry requirement for Scenario review'), while REVIEW.md and SCENARIO_GATE.md pass `dimensions.md` as context that drives coverage reconciliation and the lower-level proof checks. If the stamp's freshness check covers only the semantic-digest dependencies, then editing `dimensions.md` after approval might not invalidate the scenario-gate stamp, even though the review's verdict depended on it. Confirm that the packet-level digest (the 'changed review inputs' check) covers every supplied context file, not just the role dependencies."
+        },
+        {
+          "severity": "warning",
+          "message": "REVIEW.md tells the agent not to ask for consent before sending private repository files to a remote model provider. It relies on the default-on `crossAgentReview` setting and a best-effort judgment, done without any secret scan, to keep credentials out of the packet. This is presented as an intentional, configurable product decision, so it isn't blocking. Still, the only safeguard against secret-bearing context is the agent's judgment, and the text admits that. Consider having the coordinator itself warn about suspicious file types or paths."
+        },
+        {
+          "severity": "info",
+          "message": "SCENARIO_GATE.md limits a repair re-run to the edit itself and ends the loop by severity: two consecutive re-runs with only Should Strengthen findings hand the decision to the user. These are clear protections against review churn, and they are consistent with the scope-boundary rule that the reviewer never decides scope."
+        },
+        {
+          "severity": "info",
+          "message": "The stamp procedure matches the coordinator's authority model. The stamp is written with values copied from the review result (review_id, independence, author, reviewer, model); reduced independence must be disclosed before any finding; and pending, stale, rejected or unreceipted results cannot exit. Step 4 of the exit list and the fail-closed list in REVIEW.md agree."
+        }
+      ]
+    }
+  }
+]

@@ -1,7 +1,10 @@
 """Deterministic author responses for the held-signoff terminal replay."""
 
+from collections.abc import Iterable, Iterator
+from typing import Any
 
-def tool_results(messages):
+
+def tool_results(messages: Iterable[object]) -> Iterator[dict[str, Any]]:
     for message in messages:
         if not isinstance(message, dict):
             continue
@@ -18,7 +21,9 @@ def tool_results(messages):
             )
 
 
-def scripted_reply(data, request, *, call, tool, ancillary):
+def scripted_reply(
+    data: dict[str, Any], request: str, *, call: int, tool: bool, ancillary: bool
+) -> tuple[str, dict[str, Any]]:
     results = list(tool_results(data.get("messages", data.get("input", []))))
     verdict_markers = ("REVIEWER_SUMMARY", "review_id", "REVIEW_SOURCE_CHANGED")
     raw_result = any(

@@ -1,0 +1,412 @@
+[
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "gate=True, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `/explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "gate=True, stamp=current",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "gate=True, stamp=stale",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `/explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "gate=False, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "feature",
+    "path": "features/example.feature",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "ledger",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "unrelated",
+    "path": "notes.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "ticket in define-behavior",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Apply SAFEWORD.md \"Talking to the user\" rules to your reply: scan-not-read, lead with the answer, named structure only when it carries weight. End with **Next:** for CONFIDENT or **Need:** for BLOCKED.\n\nEnd with one verdict as its own scannable decision brief \u2014 the reader is choosing whether to continue, redirect, or intervene with this block as their only context. Plain English; no jargon the reader hasn't seen this turn \u2014 make the verdict line clear from the words after the dash, not the label alone (a non-coder may not know the labels). Reproduce the shape below exactly: bolded labels, blank line between each paragraph.\n\nNext or Need must stand alone under terminal-handoff/v1. Write for a reader who sees only this paragraph. When **Open:** names a human decision, and always for **Need:**, use exactly: Choice: <concrete choice>. Recommendation: <recommended option>. Reason: <controlling reason>. Impact: <material tradeoff or consequences>. Reply: <exact reply>. Use specific nouns, verbs, paths, commands, amounts, and consequences. Write each necessary marked term as Term: <name> = <plain-language meaning>. Include a detail only if it could change the decision or action. Stop once the reader can decide or act without scrolling. If **Open:** is none, use exactly: Action: <imperative>. Object: <specific object>. Optionally add only: Reason: Required because <essential reason>.\n\nImplementation choices are yours. BLOCKED is for spec/scope/value decisions that need human input. Multiple unknowns: resolve the small ones, BLOCK on the largest.\n\n**CONFIDENT** \u2014 <one-line plain-English claim>.\n\n**Decided:** <1-2 sentences naming the actual choice and what changes>.\n\n**Rejected:** <alt \u2014 one-line reason>; <alt \u2014 one-line reason>. (Omit this paragraph entirely if no real alternatives were considered.)\n\n**Open:** <human: <one choice> | none>.\n\n**Next:** <standalone decision or action with only the concrete context needed to decide or act without scrolling>.\n\n**BLOCKED** \u2014 <one specific unknown (a question with a falsifiable answer)>.\n\n**Tried:** <concrete verb + object>.\n\n**Need:** <unblock>. (Optional: propose one parallel action if non-blocker work exists.)\n\nPhase: define-behavior. CONFIDENT cites the dimensions, saved scenario count, and a falsifiable outcome for each Rule. Check what the scope edge excludes: out_of_scope plus the project and milestone non-goals, inherited from the parent for a child."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": false,
+    "case": "same phase again",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "gate=True, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `/explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "gate=True, stamp=current",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "gate=True, stamp=stale",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `/explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "gate=False, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "Write",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "feature",
+    "path": "features/example.feature",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "ledger",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "unrelated",
+    "path": "notes.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "ticket in define-behavior",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Apply SAFEWORD.md \"Talking to the user\" rules to your reply: scan-not-read, lead with the answer, named structure only when it carries weight. End with **Next:** for CONFIDENT or **Need:** for BLOCKED.\n\nEnd with one verdict as its own scannable decision brief \u2014 the reader is choosing whether to continue, redirect, or intervene with this block as their only context. Plain English; no jargon the reader hasn't seen this turn \u2014 make the verdict line clear from the words after the dash, not the label alone (a non-coder may not know the labels). Reproduce the shape below exactly: bolded labels, blank line between each paragraph.\n\nNext or Need must stand alone under terminal-handoff/v1. Write for a reader who sees only this paragraph. When **Open:** names a human decision, and always for **Need:**, use exactly: Choice: <concrete choice>. Recommendation: <recommended option>. Reason: <controlling reason>. Impact: <material tradeoff or consequences>. Reply: <exact reply>. Use specific nouns, verbs, paths, commands, amounts, and consequences. Write each necessary marked term as Term: <name> = <plain-language meaning>. Include a detail only if it could change the decision or action. Stop once the reader can decide or act without scrolling. If **Open:** is none, use exactly: Action: <imperative>. Object: <specific object>. Optionally add only: Reason: Required because <essential reason>.\n\nImplementation choices are yours. BLOCKED is for spec/scope/value decisions that need human input. Multiple unknowns: resolve the small ones, BLOCK on the largest.\n\n**CONFIDENT** \u2014 <one-line plain-English claim>.\n\n**Decided:** <1-2 sentences naming the actual choice and what changes>.\n\n**Rejected:** <alt \u2014 one-line reason>; <alt \u2014 one-line reason>. (Omit this paragraph entirely if no real alternatives were considered.)\n\n**Open:** <human: <one choice> | none>.\n\n**Next:** <standalone decision or action with only the concrete context needed to decide or act without scrolling>.\n\n**BLOCKED** \u2014 <one specific unknown (a question with a falsifiable answer)>.\n\n**Tried:** <concrete verb + object>.\n\n**Need:** <unblock>. (Optional: propose one parallel action if non-blocker work exists.)\n\nPhase: define-behavior. CONFIDENT cites the dimensions, saved scenario count, and a falsifiable outcome for each Rule. Check what the scope edge excludes: out_of_scope plus the project and milestone non-goals, inherited from the parent for a child."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "claude",
+    "packaged": true,
+    "case": "same phase again",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "Edit",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "gate=True, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `$explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "gate=True, stamp=current",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "gate=True, stamp=stale",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `$explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "gate=False, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "feature",
+    "path": "features/example.feature",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "ledger",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "unrelated",
+    "path": "notes.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "ticket in define-behavior",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Apply SAFEWORD.md \"Talking to the user\" rules to your reply: scan-not-read, lead with the answer, named structure only when it carries weight. End with **Next:** for CONFIDENT or **Need:** for BLOCKED.\n\nEnd with one verdict as its own scannable decision brief \u2014 the reader is choosing whether to continue, redirect, or intervene with this block as their only context. Plain English; no jargon the reader hasn't seen this turn \u2014 make the verdict line clear from the words after the dash, not the label alone (a non-coder may not know the labels). Reproduce the shape below exactly: bolded labels, blank line between each paragraph.\n\nNext or Need must stand alone under terminal-handoff/v1. Write for a reader who sees only this paragraph. When **Open:** names a human decision, and always for **Need:**, use exactly: Choice: <concrete choice>. Recommendation: <recommended option>. Reason: <controlling reason>. Impact: <material tradeoff or consequences>. Reply: <exact reply>. Use specific nouns, verbs, paths, commands, amounts, and consequences. Write each necessary marked term as Term: <name> = <plain-language meaning>. Include a detail only if it could change the decision or action. Stop once the reader can decide or act without scrolling. If **Open:** is none, use exactly: Action: <imperative>. Object: <specific object>. Optionally add only: Reason: Required because <essential reason>.\n\nImplementation choices are yours. BLOCKED is for spec/scope/value decisions that need human input. Multiple unknowns: resolve the small ones, BLOCK on the largest.\n\n**CONFIDENT** \u2014 <one-line plain-English claim>.\n\n**Decided:** <1-2 sentences naming the actual choice and what changes>.\n\n**Rejected:** <alt \u2014 one-line reason>; <alt \u2014 one-line reason>. (Omit this paragraph entirely if no real alternatives were considered.)\n\n**Open:** <human: <one choice> | none>.\n\n**Next:** <standalone decision or action with only the concrete context needed to decide or act without scrolling>.\n\n**BLOCKED** \u2014 <one specific unknown (a question with a falsifiable answer)>.\n\n**Tried:** <concrete verb + object>.\n\n**Need:** <unblock>. (Optional: propose one parallel action if non-blocker work exists.)\n\nPhase: define-behavior. CONFIDENT cites the dimensions, saved scenario count, and a falsifiable outcome for each Rule. Check what the scope edge excludes: out_of_scope plus the project and milestone non-goals, inherited from the parent for a child."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": false,
+    "case": "same phase again",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "gate=True, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `$explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "gate=True, stamp=current",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "gate=True, stamp=stale",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PreToolUse",
+      "permissionDecision": "deny",
+      "permissionDecisionReason": "spec.md has not been reviewed at its current content. Review it (or log a skip with a reason) before writing scenarios.\n\nRun `/self-review` (or log a skip), then create test-definitions.md.\n\nRun `$explain` for a plain-English version of this block."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "gate=False, stamp=missing",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "pre",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "feature",
+    "path": "features/example.feature",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "ledger",
+    "path": ".project/tickets/ABC123-fixture/test-definitions.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Lint diagnostics for $WORKSPACE/.project/tickets/ABC123-fixture/test-definitions.md:\nChecking formatting...\nResolving dependencies\nResolved, downloaded and extracted [2]\nSaved lockfile\n[warn] .project/tickets/ABC123-fixture/test-definitions.md\n[warn] Code style issues found in the above file. Run Prettier with --write to fix."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "unrelated",
+    "path": "notes.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Lint diagnostics for $WORKSPACE/notes.md:\nChecking formatting...\n[warn] notes.md\n[warn] Code style issues found in the above file. Run Prettier with --write to fix."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "ticket in define-behavior",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {
+      "hookEventName": "PostToolUse",
+      "additionalContext": "Apply SAFEWORD.md \"Talking to the user\" rules to your reply: scan-not-read, lead with the answer, named structure only when it carries weight. End with **Next:** for CONFIDENT or **Need:** for BLOCKED.\n\nEnd with one verdict as its own scannable decision brief \u2014 the reader is choosing whether to continue, redirect, or intervene with this block as their only context. Plain English; no jargon the reader hasn't seen this turn \u2014 make the verdict line clear from the words after the dash, not the label alone (a non-coder may not know the labels). Reproduce the shape below exactly: bolded labels, blank line between each paragraph.\n\nNext or Need must stand alone under terminal-handoff/v1. Write for a reader who sees only this paragraph. When **Open:** names a human decision, and always for **Need:**, use exactly: Choice: <concrete choice>. Recommendation: <recommended option>. Reason: <controlling reason>. Impact: <material tradeoff or consequences>. Reply: <exact reply>. Use specific nouns, verbs, paths, commands, amounts, and consequences. Write each necessary marked term as Term: <name> = <plain-language meaning>. Include a detail only if it could change the decision or action. Stop once the reader can decide or act without scrolling. If **Open:** is none, use exactly: Action: <imperative>. Object: <specific object>. Optionally add only: Reason: Required because <essential reason>.\n\nImplementation choices are yours. BLOCKED is for spec/scope/value decisions that need human input. Multiple unknowns: resolve the small ones, BLOCK on the largest.\n\n**CONFIDENT** \u2014 <one-line plain-English claim>.\n\n**Decided:** <1-2 sentences naming the actual choice and what changes>.\n\n**Rejected:** <alt \u2014 one-line reason>; <alt \u2014 one-line reason>. (Omit this paragraph entirely if no real alternatives were considered.)\n\n**Open:** <human: <one choice> | none>.\n\n**Next:** <standalone decision or action with only the concrete context needed to decide or act without scrolling>.\n\n**BLOCKED** \u2014 <one specific unknown (a question with a falsifiable answer)>.\n\n**Tried:** <concrete verb + object>.\n\n**Need:** <unblock>. (Optional: propose one parallel action if non-blocker work exists.)\n\nPhase: define-behavior. CONFIDENT cites the dimensions, saved scenario count, and a falsifiable outcome for each Rule. Check what the scope edge excludes: out_of_scope plus the project and milestone non-goals, inherited from the parent for a child."
+    },
+    "stderr": ""
+  },
+  {
+    "host": "codex",
+    "packaged": true,
+    "case": "same phase again",
+    "path": ".project/tickets/ABC123-fixture/ticket.md",
+    "event": "post",
+    "tool": "apply_patch",
+    "output": {},
+    "stderr": ""
+  }
+]

@@ -9,7 +9,7 @@
 - **Persona outcome inventory:** A Technical Builder can trust that the version presented has cleared independent review. A Safeword Maintainer can tell what each review contributes and how much human attention it costs.
 - **Known facts:** The user requires independent review before scenario approval. The current phase guide asks for human confirmation during drafting.
 - **Assumptions:** The specialist review may catch the material defects the general review catches. This is the hypothesis to test.
-- **Unresolved product decisions:** Retaining the preliminary general review depends on the comparison.
+- **Unresolved product decisions:** Review count is settled. The owner retained both reviews after the specialist-only candidate failed the equipment trial on Claude. The specialist reviews first.
 - **Success threshold:** Zero scenario approval requests before a current independent approval. One request for an unchanged reviewed set. For the single-review candidate, both hosts reach approval within the existing budget and preserve defect detection on an unseen feature without additional invented requirements or duplication.
 - **Project non-goals:** Authoring implementation plans, build work, or review changes outside the scenario phases.
 - **Reversibility:** Two-way. The review-routing candidate can be reverted on its own.
@@ -73,7 +73,7 @@ Map each section to its intended outcome and identify overlap between documents.
 
 ### M2 — Compare one review with two
 
-- **Outcome:** A keep-or-revert recommendation grounded in reviewer findings, paired trials and unseen-feature results.
+- **Outcome:** Compare reviewer findings and paired workflow trials. Advance the specialist-only candidate to an unseen feature if it preserves defect coverage and reaches signoff within budget on both hosts under the frozen design. The owner accepted stopping on equipment and retaining both reviews when that condition failed. [Decision and evidence](../../../experiments/harbor/scenario/review-count-scorecard.md)
 - **Non-goals:** Changes to authoring advice or other BDD phase exits.
 
 ### M3 — Decide which scenario guidance to keep, shorten or cut

@@ -1,0 +1,240 @@
+{
+  "card": {
+    "title": "Explain a fare card tap to its rider",
+    "actor": "Rider",
+    "slug": "fare-card-tap",
+    "rules": [
+      {
+        "name": "The reader shows the rider the applicable result for this tap",
+        "action": "I tap my fare card at the station reader",
+        "examples": [
+          [
+            "my card has a valid annual pass",
+            "the reader displays “Welcome, annual pass”"
+          ],
+          [
+            "my card has a valid day pass",
+            "the reader displays today's pass expiry time"
+          ],
+          [
+            "my stored balance is $8 and the fare is $3",
+            "the reader displays “Fare $3, balance $5”"
+          ],
+          [
+            "my card qualifies for a free transfer until 09:30",
+            "the reader displays “Transfer accepted until 09:30”"
+          ],
+          [
+            "my child pass covers this ride",
+            "the reader displays “Child fare $0”"
+          ],
+          [
+            "this trip takes my daily spend to the $9 cap",
+            "the reader displays “Daily cap reached, further rides free today”"
+          ],
+          [
+            "my balance is $1 and the fare is $3",
+            "the reader displays “Add $2 to ride”"
+          ],
+          [
+            "my only pass expired yesterday",
+            "the reader displays “Pass expired, renew to ride”"
+          ],
+          [
+            "my only pass begins tomorrow",
+            "the reader displays tomorrow's start date"
+          ],
+          [
+            "my only pass covers zone A and I am entering zone B",
+            "the reader displays “Zone B supplement required”"
+          ],
+          [
+            "my card was reported lost",
+            "the reader displays the replacement desk instructions"
+          ],
+          [
+            "my concession credential needs reverification",
+            "the reader displays the eligibility desk instructions"
+          ],
+          [
+            "I already tapped at this reader two seconds ago",
+            "the reader displays “Already admitted” with the original charge"
+          ],
+          [
+            "the reader cannot read my damaged card",
+            "the reader asks me to present the card again"
+          ],
+          [
+            "my visitor pass has no rides remaining",
+            "the reader displays “Visit allowance exhausted”"
+          ],
+          [
+            "the reader cannot verify a card during an outage",
+            "the reader directs me to the staffed entrance"
+          ]
+        ]
+      }
+    ]
+  },
+  "library": {
+    "title": "Use the library desk from home",
+    "actor": "Library patron",
+    "slug": "library-desk",
+    "rules": [
+      {
+        "name": "Look up a branch's public hours",
+        "action": "I look up Ash Branch's hours",
+        "examples": [
+          [
+            "Ash Branch is open today from 09:00 to 17:00",
+            "the page shows 09:00–17:00"
+          ],
+          [
+            "Ash Branch is closed for a holiday",
+            "the page shows the closure and next opening day"
+          ]
+        ]
+      },
+      {
+        "name": "Renew an existing loan",
+        "action": "I request renewal of my Atlas loan",
+        "examples": [
+          [
+            "my Atlas loan is due 10 May with no holds",
+            "its due date changes to 24 May"
+          ],
+          [
+            "another patron has placed a hold on Atlas",
+            "the original due date remains and the hold is explained"
+          ]
+        ]
+      },
+      {
+        "name": "Reserve a public workstation",
+        "action": "I request workstation 3 for 14:00",
+        "examples": [
+          [
+            "workstation 3 is available at 14:00",
+            "I receive a confirmation for workstation 3 at 14:00"
+          ],
+          [
+            "workstation 3 is already booked at 14:00",
+            "I see that slot is taken and receive no reservation"
+          ]
+        ]
+      }
+    ]
+  },
+  "shelf": {
+    "title": "Find a parcel at the pickup shelf",
+    "actor": "Parcel recipient",
+    "slug": "parcel-shelf",
+    "rules": [
+      {
+        "name": "Show the pickup location for the presented claim",
+        "action": "I enter my claim code at the kiosk",
+        "examples": [
+          [
+            "my parcel is waiting on shelf B4",
+            "the kiosk shows shelf B4"
+          ],
+          [
+            "my parcel is already collected",
+            "the kiosk shows the collection date and no shelf"
+          ],
+          [
+            "my claim code matches no parcel",
+            "the kiosk shows “Claim not found” and no shelf"
+          ]
+        ]
+      }
+    ]
+  },
+  "museum": {
+    "title": "Access museum visitor and collection services",
+    "actor": "Museum service user",
+    "slug": "museum-services",
+    "rules": [
+      {
+        "name": "Find an accessible entrance for a visit",
+        "action": "I request today's accessible entrance directions",
+        "examples": [
+          [
+            "the step-free North entrance is open",
+            "the map directs me to North"
+          ],
+          [
+            "North is flooded and East is accessible",
+            "the map directs me to East"
+          ],
+          [
+            "North opens at noon and all other entrances are closed",
+            "the map shows North and the noon opening time"
+          ],
+          [
+            "the East lift is down and South has a ramp",
+            "the map directs me to the South ramp"
+          ],
+          [
+            "only the staffed West entrance is accessible",
+            "the map gives the West entrance intercom instructions"
+          ],
+          [
+            "the museum is closed for the entire day",
+            "the map displays the next accessible visiting date"
+          ],
+          [
+            "construction blocks the usual route to North",
+            "the map provides the signed step-free detour"
+          ],
+          [
+            "no entrance can accommodate my stated chair width",
+            "the map gives the visitor assistance number"
+          ]
+        ]
+      },
+      {
+        "name": "Request a licence to publish a collection image",
+        "action": "I submit a publication request for image M14",
+        "examples": [
+          [
+            "my publication request contains all required details",
+            "I receive a reference for rights review"
+          ],
+          [
+            "M14 is already in the public domain",
+            "I receive the public-domain download and credit line"
+          ],
+          [
+            "M14 is embargoed until July",
+            "I see the embargo end date"
+          ],
+          [
+            "M14 is licensed only for educational use and my request is commercial",
+            "I see the use restriction"
+          ],
+          [
+            "M14 is managed by an external estate",
+            "I receive the estate's rights contact"
+          ],
+          [
+            "I have provided no publication territory",
+            "I am asked for the territory before submission"
+          ],
+          [
+            "I have provided no edition size",
+            "I am asked for the edition size before submission"
+          ],
+          [
+            "my identical request is already pending as L7",
+            "I see reference L7 and no second request is opened"
+          ],
+          [
+            "M14 has been withdrawn from licensing",
+            "I see the withdrawal notice and no request is opened"
+          ]
+        ]
+      }
+    ]
+  }
+}

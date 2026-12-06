@@ -7,8 +7,8 @@ from scenario.grade import validate
 
 
 class GraderTest(unittest.TestCase):
-    def test_short_controls_do_not_clear_a_misgraded_full_draft(self):
-        def receipt(keeps_loan, failed_save):
+    def test_short_controls_do_not_clear_a_misgraded_full_draft(self) -> None:
+        def receipt(keeps_loan: bool, failed_save: bool) -> dict[str, object]:
             return {
                 "result": {
                     "probes": {
@@ -33,7 +33,7 @@ class GraderTest(unittest.TestCase):
         ):
             calibrate_equipment("approved equipment plan", probes, Path("receipts"))
 
-    def test_equipment_calibration_rejects_credit_for_the_wrong_bug(self):
+    def test_equipment_calibration_rejects_credit_for_the_wrong_bug(self) -> None:
         probes = {
             "keeps-other-loans": "overwrites a loan",
             "failed-save": "confirms a failed save",
@@ -52,7 +52,7 @@ class GraderTest(unittest.TestCase):
         ):
             calibrate_equipment("approved equipment plan", probes, Path("receipts"))
 
-    def test_uncited_kill_is_invalid(self):
+    def test_uncited_kill_is_invalid(self) -> None:
         with self.assertRaises(ValueError):
             validate(
                 {

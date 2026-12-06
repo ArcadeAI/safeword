@@ -91,6 +91,7 @@ canonical commands below.
 | `ticket resume`                         | mutate      | Resume feature work in one conversation                                                                                                          |
 | `ticket list`                           | observe     | List project tickets                                                                                                                             |
 | `ticket new`                            | mutate      | Create a project ticket                                                                                                                          |
+| `ticket split`                          | mutate      | Apply an approved feature split and verify each child can enter review                                                                           |
 | `ticket reconcile-parent`               | mutate      | Record the current parent Product Plan contract                                                                                                  |
 | `ticket approve-plan`                   | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
 | `ticket record-review-disposition`      | mutate      | Decline one optional reviewed suggestion                                                                                                         |
@@ -383,6 +384,8 @@ rearms the exact dead letter when one is supplied. Expired server-side
 requests may use the configured relay recovery boundary. `retro-relay-discard`
 is the irreversible escape hatch for one poisoned identity; without
 `--confirm`, it returns an action-required result and leaves the spool intact.
+
+Python projects using standard-library test discovery can set `test-runner = "unittest"` under `[tool.safeword]` in their `pyproject.toml`. The test plan runs `python -m unittest discover` in the project’s uv or Poetry environment when one is configured. An explicit tox suite keeps precedence.
 
 Run any command with `--help` for its complete option set.
 For `project test-plan` and `retro signals` / `self-report`, the retained

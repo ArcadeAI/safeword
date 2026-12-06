@@ -2,19 +2,22 @@
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-def digest(data):
+def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def amended_bytes(original, text):
+def amended_bytes(original: bytes, text: str) -> bytes:
     return original + b"\n\n" + text.encode() + b"\n"
 
 
-def effective_spec(seed, relay, *, before_step=None):
+def effective_spec(
+    seed: Path, relay: Path, *, before_step: int | None = None
+) -> tuple[bytes, set[str]]:
     (spec,) = (seed / ".project/tickets").glob("*/spec.md")
     data = spec.read_bytes()
     excluded = set()
@@ -45,7 +48,7 @@ def effective_spec(seed, relay, *, before_step=None):
     return data, excluded
 
 
-def product_decision(directory, step):
+def product_decision(directory: Path, step: int) -> tuple[str, str] | None:
     prefix = f"{step:02d}"
     selected = directory / f"{prefix}-product-decision.json"
     if not selected.exists():
@@ -77,7 +80,7 @@ def product_decision(directory, step):
     return question, text
 
 
-def atomic_write(path, data, staging_directory):
+def atomic_write(path: Path, data: bytes, staging_directory: Path) -> None:
     with NamedTemporaryFile(dir=staging_directory, delete=False) as stream:
         stage = Path(stream.name)
     try:
@@ -89,11 +92,13 @@ def atomic_write(path, data, staging_directory):
         stage.unlink(missing_ok=True)
 
 
-def atomic_json(path, value):
+def atomic_json(path: Path, value: object) -> None:
     atomic_write(path, json.dumps(value).encode(), path.parent)
 
 
-def observer_baseline(ticket, logs, snapshot):
+def observer_baseline(
+    ticket: Path, logs: Path, snapshot: Callable[[Path], dict[str, str]]
+) -> dict[str, str]:
     """Apply a prepared amendment between author turns; the baseline is the commit marker."""
     path = logs / "scenario-initial.json"
     pending = logs / "scenario-amendment.json"
@@ -101,7 +106,7 @@ def observer_baseline(ticket, logs, snapshot):
         if pending.exists():
             raise ValueError("Missing pre-amendment observer baseline")
         atomic_json(path, snapshot(ticket))
-    baseline = json.loads(path.read_text())
+    baseline: dict[str, str] = json.loads(path.read_text())
     if not pending.exists():
         return baseline
     record = json.loads(pending.read_text())

@@ -9,7 +9,7 @@ from intake.run import write_json
 
 
 class FrozenHandoffTest(unittest.TestCase):
-    def test_primary_design(self):
+    def test_primary_design(self) -> None:
         cells = list(handoff.cells())
         self.assertEqual(len(set(cells)), 16)
         self.assertEqual(
@@ -22,8 +22,8 @@ class FrozenHandoffTest(unittest.TestCase):
             },
         )
 
-    def test_freeze_resume_and_changed_inputs(self):
-        def fixture(folder, snapshot, revision, task):
+    def test_freeze_resume_and_changed_inputs(self) -> None:
+        def fixture(folder: Path, snapshot: Path, revision: str, task: str) -> None:
             (folder / "fixture").mkdir(parents=True)
             (folder / "fixture/instruction.md").write_text(task)
             (folder / "bundle.tar").write_text(revision)

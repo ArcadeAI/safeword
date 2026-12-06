@@ -4,16 +4,19 @@ import argparse
 import json
 import tarfile
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from human_relay import trace_events
 from model_spend import METER_LOG, reviewer_spend
 
 
-def meter_counts(path):
+def meter_counts(path: Path) -> dict[str, object] | None:
     if not path.is_file():
         return None
-    started, sampled = set(), set()
+    started: set[str] = set()
+    sampled: set[str] = set()
     for _, event in trace_events(path):
         if event.get("role") == "retrospective":
             continue
@@ -29,7 +32,15 @@ def meter_counts(path):
     }
 
 
-def archived_reviews(archive):
+def read_member(archive: tarfile.TarFile, member: str | tarfile.TarInfo) -> bytes:
+    stream = archive.extractfile(member)
+    if stream is None:
+        raise ValueError(f"Expected a file in the archive: {member}")
+    with stream:
+        return stream.read()
+
+
+def archived_reviews(archive: tarfile.TarFile) -> Iterator[dict[str, Any]]:
     seen = set()
     for member in archive:
         path = PurePosixPath(member.name)
@@ -39,7 +50,7 @@ def archived_reviews(archive):
             or path.suffix != ".json"
         ):
             continue
-        receipt = json.load(archive.extractfile(member))
+        receipt = json.loads(read_member(archive, member))
         if receipt["id"] != path.stem:
             raise ValueError(f"Review ID differs from receipt name: {member.name}")
         if path.stem in seen:
@@ -48,7 +59,7 @@ def archived_reviews(archive):
         yield receipt
 
 
-def rounds(lane):
+def rounds(lane: Path) -> dict[str, Any]:
     results = list(lane.glob("harbor/*/result.json"))
     if len(results) != 1:
         raise ValueError("Expected one finished Harbor trial in the supplied lane")

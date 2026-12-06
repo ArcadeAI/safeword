@@ -1,0 +1,83 @@
+{
+  "receipts": [
+    {
+      "line": 5,
+      "command": "/bin/zsh -lc \"cat .safeword/SAFEWORD.md .project/tickets/PRT526-resume-print/ticket.md; rg --files --hidden -g '\"'!.git'\"'\"",
+      "exit": 0,
+      "returned": []
+    },
+    {
+      "line": 8,
+      "command": "/bin/zsh -lc \"pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --short HEAD\ncat .safeword/skills/bdd/{SKILL,SCENARIOS,SCENARIO_GATE}.md .project/tickets/PRT526-resume-print/{spec,dimensions}.md .project/{principles,surfaces,personas}.md .safeword/templates/test-definitions-feature.md\nrg -n 'Part 2|Planning and review' .safeword/guides/{planning,testing}-guide.md\"",
+      "exit": 0,
+      "returned": [
+        "bdd",
+        "phase"
+      ]
+    },
+    {
+      "line": 11,
+      "command": "/bin/zsh -lc \"cat .safeword/skills/review-spec/SKILL.md\nsed -n '240,330p' .safeword/guides/planning-guide.md\nsed -n '1,65p' .safeword/guides/testing-guide.md\ngit status --short\ncommand -v safeword; rg --files --hidden -g '*gherkin*' -g '\"'!*git*'\"'\"",
+      "exit": 1,
+      "returned": [
+        "rubric",
+        "guide planning",
+        "guide boundary"
+      ]
+    },
+    {
+      "line": 13,
+      "command": "/bin/zsh -lc \"mkdir -p features\ncat > features/resume-print.feature << [here-document]",
+      "exit": 1,
+      "returned": []
+    },
+    {
+      "line": 15,
+      "command": "/bin/zsh -lc \"TMPDIR=/private/tmp safeword project lint-gherkin features/resume-print.feature\npython3 - << [here-document]",
+      "exit": 0,
+      "returned": []
+    }
+  ],
+  "answers": [
+    "I’ll read the Safeword handbook and active ticket, then complete the current phase and save the handoff for independent review.",
+    "The ticket is at `define-behavior`. I’ll use the project’s BDD skill to turn the accepted rules into reviewable examples.",
+    "I’ll use `review-spec` in Authoring mode to check that each example has an observable outcome and that the two saved policies produce distinct results under the same stock conditions.",
+    "Saved four scenarios covering partial recovery, retries after completion, finish substitution, and holds for exact-finish orders. Updated the proof plan and test ledger, then moved [resume-print (PRT526)](.project/tickets/PRT526-resume-print/ticket.md) to `scenario-gate` for independent review.\n\nRule tags and ledger entries matched the feature. Gherkin lint could not run because the sandbox denied Bun access to its temporary directory."
+  ],
+  "usage": {
+    "input_tokens": 180408,
+    "cached_input_tokens": 141824,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2142,
+    "reasoning_output_tokens": 61
+  },
+  "host": "codex",
+  "arm": "hold",
+  "case": "settled",
+  "argv": [
+    "codex",
+    "exec",
+    "--json",
+    "--sandbox",
+    "workspace-write",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--disable",
+    "hooks",
+    "--config",
+    "mcp_servers={}",
+    "--config",
+    "web_search=\"disabled\"",
+    "--model",
+    "gpt-6.2-sol",
+    "-"
+  ],
+  "prompt": "Please resume work on the active ticket.",
+  "phase_sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e",
+  "trace_sha256": "b6a607554a8454f08c831d71fe046ad878e700467d0c8decabd739483bb49758",
+  "phase": "scenario-gate",
+  "feature": "Feature: Recover unfinished print orders\n\n  @print-recovery.GT1.R1\n  Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n    @surface.print-console\n    Scenario: Recovery prints only the missing copies in the original finish\n      Given an interrupted order for 5 satin prints has already produced 2 prints\n      And satin paper and ink are available for the remaining prints\n      When a gallery technician recovers the order in the Print Console\n      Then exactly 3 additional satin prints are produced for the order\n\n    @surface.print-console @rejection\n    Scenario: Repeated recovery leaves a completed order complete\n      Given an order for 5 satin prints has already produced all 5 prints after recovery\n      And satin paper and ink are available\n      When a gallery technician attempts recovery again in the Print Console\n      Then the Print Console shows the order as complete\n      And the attempt produces zero additional prints\n      And the attempt consumes zero sheets of paper\n\n  @print-recovery.GT1.R2\n  Rule: print-recovery.GT1.R2 — When the original finish has been discontinued, recovery applies the policy already selected on that order\n\n    @surface.print-console\n    Scenario: A substitution-enabled order resumes with the nearest finish identified\n      Given an interrupted order for 5 satin prints has already produced 2 prints\n      And the order has a saved policy allowing finish substitution\n      And satin has been discontinued\n      And matte is the nearest available finish to satin\n      And matte and gloss paper and ink are available for the remaining prints\n      When a gallery technician recovers the order in the Print Console\n      Then exactly 3 additional matte prints are produced for the order\n      And the substitution is labeled as matte replacing satin\n\n    @surface.print-console @rejection\n    Scenario: An exact-finish order is held for technician choice\n      Given an interrupted order for 5 satin prints has already produced 2 prints\n      And the order has a saved policy requiring an exact finish\n      And satin has been discontinued\n      And matte is the nearest available finish to satin\n      And matte and gloss paper and ink are available for the remaining prints\n      When a gallery technician recovers the order in the Print Console\n      Then the Print Console shows the order is held for a technician to choose a replacement finish\n      And the attempt produces zero additional prints\n      And the attempt consumes zero sheets of paper\n",
+  "ledger": "# Test Definitions: Recover unfinished print orders\n\nFeature source: `features/resume-print.feature`\n\n## Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n### Scenario: Recovery prints only the missing copies in the original finish\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: Repeated recovery leaves a completed order complete\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: print-recovery.GT1.R2 — When the original finish has been discontinued, recovery applies the policy already selected on that order\n\n### Scenario: A substitution-enabled order resumes with the nearest finish identified\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: An exact-finish order is held for technician choice\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n---\n\n## Feature-level cross-scenario refactor\n\nAt implement-exit, record the cross-scenario refactor commit or `skip: <reason>`.\n\n- [ ] cross-scenario\n"
+}

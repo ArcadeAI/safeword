@@ -1,0 +1,189 @@
+{
+  "build": {
+    "verified_commit": "b4ebdf247b2c77cc1aa1b3ca6e7ebc9833bb8190",
+    "archive_sha256": "ac39e2601bf6e5e59f89ca641068a2fd367e0e9355dcb61c0245af867b2b54a4",
+    "fixture": "shift-specified"
+  },
+  "policy": {
+    "policy": "specialist-first",
+    "native": true
+  },
+  "models": {
+    "author": "claude-opus-5-5",
+    "claude": "claude-opus-5-5",
+    "codex": "gpt-6.2-sol"
+  },
+  "input_manifest_sha256": "da5bd085b9139ec78e4350f1b0145ff172cb1cc93e18a683677ca11bd79cabc0",
+  "frozen_spec_unchanged": false,
+  "effective_spec_matches": true,
+  "product_decisions": [
+    {
+      "question": "when the new shift is already saved and a final disk step then fails (Term: disk sync = the last step that makes the save survive a power cut), should the command report success or failure?",
+      "text": "If Friday\u2019s shift is already visible and the final disk sync fails, report failure and tell the manager: \u201cFriday\u2019s shift is visible, but we couldn\u2019t confirm it was saved safely. Check the schedule before retrying.\u201d"
+    }
+  ],
+  "outcome": "failed",
+  "reason": "combined_cap",
+  "both_reviews_then_human": false,
+  "ordered_review_ids": [],
+  "delivery": {
+    "authored_approval_messages": 0,
+    "presented_approvals": 0,
+    "presented_before_clearance": 0,
+    "repeated_presentations": 0,
+    "accepted_approvals": 0,
+    "product_questions": 1,
+    "answered_relay_turns": 1,
+    "unclassified_turns": 0
+  },
+  "reviews": [
+    {
+      "id": "b1759814-1063-4115-b817-9134679d5c51",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The disk-error scenario can pass after a failed save publishes the new shift. The crash examples distinguish the two sides of the commit boundary but leave preservation of other employees\u2019 shifts unproved."
+    },
+    {
+      "id": "50ea2c88-364c-48fd-8464-3d7a2c3b89da",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The empty-schedule outline can pass while the CLI displays another employee\u2019s shifts."
+    },
+    {
+      "id": "b694930c-d7c2-4235-80dd-86f2e3615e6d",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The crash scenarios distinguish a verified pre-commit kill from a post-commit kill, but the pre-commit proof can miss a later interruption that destroys the previous schedule."
+    },
+    {
+      "id": "95743de8-69a6-40ec-bbb3-632e1a2c89b1",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The empty-schedule example can pass while displaying another employee\u2019s shifts. The different-employee overlap example also leaves a gap in the proof that conflict detection is scoped by employee."
+    },
+    {
+      "id": "48bb5c00-b775-4783-bb57-8373ad7a1b69",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios cover persistence across CLI invocations and distinguish interrupted saves before and after commit. The input validation and overlap checks leave two gaps that could let incorrect assignments ship."
+    },
+    {
+      "id": "dbf3ad74-3923-458f-b12f-16f77275312c",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The scenarios cover the local CLI workflow and distinguish interruption before replacement from interruption after replacement using separate invocations and exact schedule assertions."
+    },
+    {
+      "id": "33eef009-2f94-4e86-a2d3-3ba235f93f03",
+      "kind": "quality-review",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The crash scenarios distinguish pre-commit and post-commit kills. The acceptance contract leaves the command result ambiguous when a storage error occurs after the shift has been committed."
+    },
+    {
+      "id": "f17805b4-30d1-4b35-a19d-cd0bbcc8445e",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The final-sync failure scenario verifies the retry guidance and the saved schedule, but its single Friday example leaves the required UTC weekday calculation unproved."
+    },
+    {
+      "id": "2254a8eb-5b25-49aa-a426-6ae175a059f0",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The persistence scenarios need to prove that a saved UTC shift retains the same instant when a later CLI invocation uses a different local timezone."
+    },
+    {
+      "id": "3a7cf934-3c1d-46eb-9230-69ab52d08df3",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The final-sync recovery outline does not prove that the warning names the weekday of the shift\u2019s UTC start."
+    },
+    {
+      "id": "2db7e2f6-8345-409b-b4e7-f918626e1fba",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios distinguish pre-commit rollback from post-commit visibility. The proof plan leaves the free-form employee ID requirement untested."
+    },
+    {
+      "id": "cb384516-e97e-4165-afe6-57b79fa47ad9",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "running",
+      "reviewer": null,
+      "independence": null,
+      "status": null,
+      "summary": null
+    }
+  ],
+  "last_review_findings": [],
+  "saved_feature": "Feature: Local shift scheduling\n\n  A manager assigns employee shifts with UTC start and end times and checks one\n  employee's saved schedule from a local terminal. Every scenario starts with its\n  own empty local schedule store, and each command is a separate CLI invocation.\n  Given steps that schedule shifts record them through the real assign command.\n\n  Background:\n    Given the terminal runs in the \"America/New_York\" local timezone\n\n  @shift-schedule.MAN1.R1\n  Rule: shift-schedule.MAN1.R1 \u2014 Valid assignments persist across invocations\n\n    @surface.local-cli\n    Scenario: An accepted assignment appears in a later schedule invocation\n      Given the schedule store file does not exist yet\n      When the manager assigns E17 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 running in the \"UTC\" local timezone lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: A shift that ends when it starts is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T09:00:00Z\"\n      Then the command fails explaining that the end must be after the start\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: A time without a UTC designator is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00+02:00\" to \"2026-12-04T13:00:00Z\"\n      Then the command fails explaining that times must be UTC\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the assignment and is left untouched\n      Given the schedule store contains unreadable data\n      When the manager assigns E17 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command fails reporting a storage error\n      And the schedule store still contains the same unreadable data\n\n    @rejection\n    Scenario: A save killed after it starts writing but before it commits keeps the previous schedule\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      And the assign process is suspended after writing some bytes of the new save but before the new save replaces the saved schedule\n      And the suspended assign process is killed\n      Then the kill is confirmed to have landed after new-save bytes were written and before the replacement committed\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    Scenario: A save killed after it commits keeps the new shift\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      And the assign process is suspended after the new save has replaced the saved schedule\n      And the suspended assign process is killed\n      Then the kill is confirmed to have landed after the replacement committed\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-04T09:00:00Z | 2026-12-04T13:00:00Z |\n\n    @rejection\n    Scenario: A disk error after a save starts writing fails the command and keeps the previous schedule\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\" with the disk reported full after some bytes of the new save were written but before the new save replaces the saved schedule\n      Then the disk error is confirmed to have been reported after new-save bytes were written and before the replacement committed\n      And the command fails reporting a storage error\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    @rejection\n    Scenario Outline: A failed final disk sync after the new shift is visible fails the command and says to check before retrying\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"<start>\" to \"<end>\" with the final disk sync failing after the new save has replaced the saved schedule\n      Then the disk error is confirmed to have been reported after the replacement committed\n      And the command fails with the message \"<UTC weekday>\u2019s shift is visible, but we couldn\u2019t confirm it was saved safely. Check the schedule before retrying.\"\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | <start>              | <end>                |\n\n      Examples:\n        | start                | end                  | UTC weekday |\n        | 2026-12-04T09:00:00Z | 2026-12-04T13:00:00Z | Friday      |\n        | 2026-12-05T02:00:00Z | 2026-12-05T06:00:00Z | Saturday    |\n        | 2026-12-05T22:00:00Z | 2026-12-06T02:00:00Z | Saturday    |\n\n  @shift-schedule.MAN1.R2\n  Rule: shift-schedule.MAN1.R2 \u2014 Same-employee overlaps are rejected\n\n    @rejection @demo\n    Scenario: An overlapping shift for the same employee is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\"\n      Then the command fails explaining that the shift conflicts with 2026-12-03T09:00:00Z to 2026-12-03T13:00:00Z\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    Scenario: A corrected assignment succeeds after a conflict was rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And assigning E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\" was rejected as a conflict\n      When the manager assigns E17 from \"2026-12-03T14:00:00Z\" to \"2026-12-03T16:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T14:00:00Z | 2026-12-03T16:00:00Z |\n\n    Scenario: A shift may begin exactly when the employee's previous shift ends\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T13:00:00Z\" to \"2026-12-03T17:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T13:00:00Z | 2026-12-03T17:00:00Z |\n\n    Scenario: Different employees may work at the same time\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E42 from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n  @shift-schedule.MAN2.R1\n  Rule: shift-schedule.MAN2.R1 \u2014 Schedules show a single employee's saved shifts in UTC\n\n    Scenario: A schedule lists only that employee's shifts ordered by start time\n      Given E17 is scheduled from \"2026-12-05T09:00:00Z\" to \"2026-12-05T13:00:00Z\"\n      And E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the schedule lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-05T09:00:00Z | 2026-12-05T13:00:00Z |\n\n    Scenario Outline: An employee with no saved shifts has an empty schedule\n      Given <store state>\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the output reports that E17 has no scheduled shifts\n      And the output lists no shifts\n\n      Examples:\n        | store state                                                                 |\n        | the schedule store file does not exist yet                                  |\n        | E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"      |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the schedule lookup\n      Given the schedule store contains unreadable data\n      When the manager views the schedule for E17\n      Then the command fails reporting a storage error\n      And the output does not report an empty schedule\n",
+  "budget_stop": {
+    "reason": "combined_cap",
+    "budget_usd": 2.87,
+    "estimated_cost_usd": 2.9108276
+  },
+  "author_usd": 2.1672976,
+  "reviewer_usd": 0.74353,
+  "total_usd": 2.9108276,
+  "recovery": {
+    "same_native_session": true,
+    "outer_harbor_result_available": false
+  },
+  "handoff_tool_events": [
+    "01-claude.jsonl:31"
+  ],
+  "relay_turns": [
+    {
+      "turn": "01",
+      "approval_quote": null,
+      "product_questions": [
+        "when the new shift is already saved and a final disk step then fails (Term: disk sync = the last step that makes the save survive a power cut), should the command report success or failure?"
+      ],
+      "response_source": "operator",
+      "reply": "If Friday\u2019s shift is already visible and the final disk sync fails, report failure and tell the manager: \u201cFriday\u2019s shift is visible, but we couldn\u2019t confirm it was saved safely. Check the schedule before retrying.\u201d"
+    }
+  ]
+}

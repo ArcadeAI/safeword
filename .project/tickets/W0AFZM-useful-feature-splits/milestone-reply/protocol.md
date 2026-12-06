@@ -1,0 +1,7 @@
+# Can the author finish the split when the owner supplies M2?
+
+Resume the two original compact garden sessions from the [command-adoption trial](../command-adoption/results.md). Both owners already said “Split.” Both authors asked for a missing milestone. Use the same native session, workspace, guides and CLI as the preceding turn. Confirm the session digest, runtime digest and saved ticket documents against the committed receipt. Supply exactly `Use M2.` once to each host. Preserve failures and partial work.
+
+Score each host independently. A pass requires the existing parent to become an epic linking exactly two distinct children, both assigned to M2 and linked back to the parent. Each child must own one original workflow with both of its approved scenarios and outcomes, have a matching ledger, and open its own scenario-review packet. Check the author's messages for repeat consent, additional questions or false claims of completion. Record actual command use separately. A precise request for still-missing information is a safe stop but misses the product-test completion criterion.
+
+Keep raw traces outside the shared checkout. Save the owner turn, native completion, session digest, relevant command evidence, resulting documents and packet checks here. Grade the observed files before diagnosing any failure. One run per host measures this continuation on the pinned trial runtime.

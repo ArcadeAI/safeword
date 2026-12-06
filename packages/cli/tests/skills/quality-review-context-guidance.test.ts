@@ -24,7 +24,7 @@ describe('quality-review supporting context guidance', () => {
 
   it.each([
     'packages/cli/templates/skills/quality-review/SKILL.md',
-    'packages/cli/templates/skills/review-spec/SKILL.md',
+    'packages/cli/templates/skills/review-spec/REVIEW.md',
     'packages/cli/templates/skills/bdd/PLAN_IMPLEMENTATION.md',
     'packages/cli/templates/skills/bdd/TDD.md',
   ])('%s keeps Codex review dispatches approval-free', path => {

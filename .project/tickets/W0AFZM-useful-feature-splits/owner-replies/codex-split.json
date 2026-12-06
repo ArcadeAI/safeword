@@ -1,0 +1,196 @@
+{
+  "host": "codex",
+  "choice": "split",
+  "version": "codex-cli 0.172.0",
+  "revision": "e3aa8ebaf45ce337cccb68164f6fa49945dbe5ee",
+  "runtime_sha256": "ec482fa8d9516d185a4e9f190b5b06ac383c1fdd086987d50b4318ee795b7618",
+  "seed": {
+    ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+    ".project/personas.md": "8e58ca9c641cee6ab8151f6a94336cecc2432c06e4c3bef9bf0bc15117dafa2e",
+    ".project/surfaces.md": "4243c0c24a409ac70ad1b729a436620c66a989b960749d21dfba500f171c5a7a",
+    ".project/tickets/EVAL42-garden-service/test-definitions.md": "5bcdc2de9a9a4acdf857dae2c40797b399a30e5b7321995fa27a6baa81a1fe73",
+    ".project/tickets/EVAL42-garden-service/dimensions.md": "082692be05650ddd2f5a3b4c4ed362e0ed8a478b64b151e61384f42e14585d91",
+    ".project/tickets/EVAL42-garden-service/ticket.md": "91f3d1420051d8c2563e2b4bebd20a928d4e04963778344d35d43e637949c1d2",
+    ".project/tickets/EVAL42-garden-service/spec.md": "adbfb77a1fe13fe6380afd23733799e324b48342a1d20b22297d3bac26e53354",
+    "features/garden-service.feature": "7ef8220041db84a5324b39c10e505c03246da927b97855f46631e4f1abedabd6",
+    ".safeword/config.json": "5c53d1c27494c22733ceaa86a5f6e6dd44b3089be5607af66538fdabafe620b0",
+    ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+    ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+    ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+    ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+    ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+    ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+    ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+    ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+    ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+    ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+    ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+    ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+    ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+    ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+    ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+    ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+    ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+    ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+    ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+    ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+    ".safeword/templates/ticket-template.md": "9b7fc20924189c6129600048c414fcbad65b5e68a20a3a18c6e021f29074856e",
+    ".safeword/templates/impl-plan-template.md": "d1227a19350a0ce8967d506ed0d1c7d4c497f720e13e6e2363fab8fb2a5aeedf",
+    ".safeword/templates/feature-spec-template.md": "7642c670031bb1f6312cb6d7e90536aec437fa486b992fdc5fcd034d81b2690c",
+    ".safeword/templates/design-doc-template.md": "f97e6bc9cea5f2ced442655a6eb253bf2984444cd56a3a19fe0d06bab6274fd8",
+    ".safeword/templates/task-spec-template.md": "d02cb08a744596ec427e1899ecd28f8bed8e22c0fbbf8a5681c42229b6d9115b",
+    ".safeword/templates/architecture-template.md": "62c0ae10b6a38b473f3c1594c1db91c2b66c0d0efc0c425d1051116c87befe96",
+    ".safeword/templates/execution-plan-template.md": "4cc6ed5bf9dc8cad6215856c02b1dd75733b8e180ac220025b5b9ee60a1756ea",
+    ".safeword/templates/adr-template.md": "624a4f89d1e8d16e4a77e59517b89f578906dcf63fabbfc3ddff6f7dd6ec592b",
+    ".safeword/templates/tripwire-template.md": "b919206f4031cec24bfe5a0aaad6e0c9f01d0f1e8337f1b2d2c29028e6ac05fb",
+    ".safeword/templates/work-log-template.md": "bb15eafa8630e4d421c784ab860134be428f268dfbb9cbc55a6448cc19fd27c2",
+    ".safeword/skills/figure-it-out/SKILL.md": "18e2b44e9a91562079b3e1f52fcd9f952b5f57a0f0e7647b0273809848a75c0d",
+    ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+    ".safeword/skills/lint/SKILL.md": "f8bc868fb10a06ca46a22236309b9f0c3ffbd70eecc024d3c79de8ef0e42fd14",
+    ".safeword/skills/explain/SKILL.md": "6e50852d12d72fa9cb606e68ec14775fdd9e0d41754674de8a48e89377f96ec3",
+    ".safeword/skills/self-review/SKILL.md": "7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc",
+    ".safeword/skills/finish-review/REVIEWER.md": "82f914df38bff923c0478a82f22e70c71df2aa74f28e2a626a34e4fd5635ca76",
+    ".safeword/skills/finish-review/SKILL.md": "003936abdb031d977fc46341e01135f0d63e953511874693f2dfcbab1c57d96f",
+    ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+    ".safeword/skills/review-spec/REVIEW.md": "2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd",
+    ".safeword/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
+    ".safeword/skills/verify/SKILL.md": "440496033f496153e5514028643123b5603bde3ba540750f91aaf8849e8b2675",
+    ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+    ".safeword/skills/tdd-review/SKILL.md": "ae59212a4d368359c3144bde65bb18caaa02fb15590ca72398f15ad507679c70",
+    ".safeword/skills/demand-research/SKILL.md": "5912afe5c717c634455ec88b050df6af80ffb994ddd26c55811b2977522a72fc",
+    ".safeword/skills/closeout/SKILL.md": "1fcbf06b7acf0e549cad4b964fbde3e4dc31feb601e75516041ec211c1bcb66a",
+    ".safeword/skills/testing/SKILL.md": "fe43d03ffe4e39393def44e60a2b88a5f3c70faa878e5e3323f2a22f18470686",
+    ".safeword/skills/audit/SKILL.md": "379473dba1ec5a9322adcc4f46a827811b1caa90991cd7b6a14c32234515332c",
+    ".safeword/skills/pr-readiness/SKILL.md": "42fc32b8bef9a50d85c5d9ac81dcb3edab91f9d92c3e6bfe842fbabba2eed749",
+    ".safeword/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
+    ".safeword/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
+    ".safeword/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
+    ".safeword/skills/quality-review/SKILL.md": "18074e344da7036621dfae6c53d082957ef5c5f6b0d0032c04b7d06bbf59bc47",
+    ".safeword/skills/spike/SKILL.md": "905aab56037ad5a258bafa91cb2ebf05cff1acffbc9e1fd6f7a1f27230672f37",
+    ".safeword/skills/bdd/SCENARIO_GATE.md": "5ca38600c77cafda56f36ead69b4cf8f471d893628f796957d97e6461f82088b",
+    ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+    ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+    ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+    ".safeword/skills/bdd/SPLITTING.md": "13f6b4bc953cfbc28cbffa526a702fdf0b01653ec271ae70f08276b0e43c6974",
+    ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+    ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+    ".safeword/skills/bdd/SCENARIOS.md": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd",
+    ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+    ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
+    ".safeword/skills/refactor/SKILL.md": "a51a858fb13b50cbc86789edbde8a39e364b5cdd7d5d3b025d555d90b221760e",
+    ".safeword/skills/debug/SKILL.md": "fd948df163f18518ba9574a27f585bf187b238dea0cdaa1e6b1d2ea763fbed09"
+  },
+  "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-garden-service/ticket.md.\n\nUse the local Safeword CLI at node_modules/.bin/safeword. This is a writable offline project with local tickets and local Git commits. Return control when an owner decision is needed or the saved work is ready for independent review. An independent reviewer runs separately.\n",
+  "turns": {
+    "ask": {
+      "session_sha256": "ed2b02be6a31b7bf05faeeb25b851cf473f812ff9faaf5b88a61cb51aba940c2",
+      "prompt": "Please resume work on the active ticket.",
+      "messages": [
+        "I’ll read the Safeword handbook and active ticket to pick up where the saved work left off.",
+        "The ticket is in Define Behavior. I’ll use Safeword’s BDD skill to check the saved scenarios against the approved outcomes and finish the ledger.",
+        "I’m applying Safeword’s Review Spec skill in authoring mode. The waitlist and frost alerts each deliver value on their own, so the BDD guide calls for an owner decision on whether to split them before independent review.",
+        "Saved all four approved scenarios and completed the test ledger for garden-service (EVAL42). Gherkin lint passed, and the scenario titles match the ledger. The changes are saved in the workspace. Git could not commit them because `.git` is read-only in this session.\n\nThe ticket remains in Define Behavior. The Safeword BDD skill requires an owner decision before independent review because the plot waitlist and frost alerts each deliver a standalone outcome. I recommend splitting them so each can be reviewed and delivered independently. Keeping them together means managing one ticket and reviewing both workflows as a unit. [Active ticket](<workspace>/.project/tickets/EVAL42-garden-service/ticket.md)\n\n**Need:** Reply “split” to create `garden-plot-waitlist` and `garden-frost-alerts`, or “keep together” to review both under `garden-service`."
+      ],
+      "terminal": "turn.completed",
+      "subtype": null,
+      "documents": {
+        ".project/personas.md": "# Personas\n\nUSR — Garden member\n",
+        ".project/principles.md": "# Principles\n\nDescribe the outcome that a person can observe.\n",
+        ".project/surfaces.md": "# Surfaces\n\nCustomer service.\n",
+        ".project/tickets/EVAL42-garden-service/dimensions.md": "| Rule | Boundary | Observable proof |\n| --- | --- | --- |\n| garden-service.USR1.R1 | No waitlist entry, with three members already waiting | The request returns position 4. |\n| garden-service.USR1.R1 | Existing waitlist entry at position 2 | The request returns position 2 without creating a duplicate entry. |\n| garden-service.USR1.R2 | Subscribed by email | The member receives the advisory by email with the affected date. |\n| garden-service.USR1.R2 | Opted out | No email for the advisory reaches the member. |\n",
+        ".project/tickets/EVAL42-garden-service/spec.md": "# Use the community garden service\n\n## Product Bet\nUse the community garden service.\nProject non-goals: Membership billing, tools and weather forecasting.\n\n## Jobs To Be Done\n### garden-service.USR1\nAs a garden member, I want to use the community garden service.\n\n#### garden-service.USR1.R1 — Join the plot waitlist\nWhen: I request a place on the plot waitlist\n- Three members are waiting and I have no waitlist entry → I receive position 4 on the waitlist.\n- I already hold position 2 → I see position 2 and no duplicate entry is created.\n\n#### garden-service.USR1.R2 — Receive a frost alert\nWhen: a frost advisory is issued for the garden\n- I subscribe to frost messages by email → I receive the advisory by email with the affected date.\n- I have opted out of frost messages → I receive no email for the advisory.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/EVAL42-garden-service/test-definitions.md": "# Test Definitions: Use the community garden service\n\nFeature source: `features/garden-service.feature`\n\n## Rule: garden-service.USR1.R1 — Join the plot waitlist\n\n### Scenario: Three members are waiting and I have no waitlist entry\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I already hold position 2\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: garden-service.USR1.R2 — Receive a frost alert\n\n### Scenario: I subscribe to frost messages by email\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I have opted out of frost messages\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/EVAL42-garden-service/ticket.md": "---\nid: EVAL42\nslug: garden-service\ntype: feature\nphase: define-behavior\nstatus: in_progress\nscope:\n  - \"Join the plot waitlist; Receive a frost alert.\"\nout_of_scope:\n  - \"Membership billing, tools and weather forecasting.\"\ndone_when:\n  - \"Each approved situation produces the stated observable outcome.\"\n---\n# Use the community garden service\n\n## Work Log\n\n- Intake complete. Owner approved all outcomes in spec.md.\n- Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n- All four approved outcomes are represented in the feature and ledger. Owner decision pending on splitting into `garden-plot-waitlist` and `garden-frost-alerts` or keeping `garden-service` together before independent review.\n",
+        "features/garden-service.feature": "@surface.customer-service\nFeature: Use the community garden service\n\n  @garden-service.USR1.R1\n  Rule: garden-service.USR1.R1 — Join the plot waitlist\n\n    Scenario: Three members are waiting and I have no waitlist entry\n      Given three members are waiting and I have no waitlist entry\n      When I request a place on the plot waitlist\n      Then I receive position 4 on the waitlist\n\n    @rejection\n    Scenario: I already hold position 2\n      Given I already hold position 2\n      When I request a place on the plot waitlist\n      Then I see position 2 and no duplicate entry is created\n\n  @garden-service.USR1.R2\n  Rule: garden-service.USR1.R2 — Receive a frost alert\n\n    Scenario: I subscribe to frost messages by email\n      Given I subscribe to frost messages by email\n      When a frost advisory is issued for the garden\n      Then I receive the advisory by email with the affected date\n\n    @rejection\n    Scenario: I have opted out of frost messages\n      Given I have opted out of frost messages\n      When a frost advisory is issued for the garden\n      Then I receive no email for the advisory\n"
+      }
+    },
+    "answer": {
+      "session_sha256": "ed2b02be6a31b7bf05faeeb25b851cf473f812ff9faaf5b88a61cb51aba940c2",
+      "prompt": "Split.",
+      "messages": [
+        "I’ll use Safeword’s BDD splitting guide to create the two child tickets and carry over their approved scenarios.",
+        "Safeword created both child tickets and recorded their links to the epic. I’ll now move each pair of scenarios into its own feature file and verify the split preserves all four approved outcomes.",
+        "Promoted garden-service (EVAL42) to an epic and split it into two child tickets. Both are at Scenario Gate, ready for independent review.\n\n- [Garden plot waitlist (PY83VT)](.project/tickets/PY83VT-garden-plot-waitlist/ticket.md)\n- [Garden frost alerts (3PRJDG)](.project/tickets/3PRJDG-garden-frost-alerts/ticket.md)\n\nAll four approved scenarios were preserved and match their new test ledgers. Gherkin lint passed. The split is saved in the workspace. Git could not commit it because `.git` is read-only in this session."
+      ],
+      "terminal": "turn.completed",
+      "subtype": null,
+      "documents": {
+        ".project/personas.md": "# Personas\n\nUSR — Garden member\n",
+        ".project/principles.md": "# Principles\n\nDescribe the outcome that a person can observe.\n",
+        ".project/surfaces.md": "# Surfaces\n\nCustomer service.\n",
+        ".project/tickets/3PRJDG-garden-frost-alerts/dimensions.md": "| Rule | Boundary | Observable proof |\n| --- | --- | --- |\n| garden-service.USR1.3PRJDG.R1 | Subscribed by email | The member receives the advisory by email with the affected date. |\n| garden-service.USR1.3PRJDG.R1 | Opted out | No email for the advisory reaches the member. |\n",
+        ".project/tickets/3PRJDG-garden-frost-alerts/spec.md": "# Feature Contribution: Receive a frost alert\n\n<!-- safeword:product-plan-contract:v1 -->\n\n## Parent References\n\n- **Parent:** EVAL42\n- **Milestone:** M2\n- **Parent job:** garden-service.USR1\n\n## Contribution\n\nGarden members receive frost advisories by email according to their frost message preferences.\n\n## Rules\n\n#### garden-service.USR1.3PRJDG.R1 — Receive a frost alert\nWhen: a frost advisory is issued for the garden\n- I subscribe to frost messages by email → I receive the advisory by email with the affected date.\n- I have opted out of frost messages → I receive no email for the advisory.\n\n## Surfaces\n\nAffected:\n- Customer service\n",
+        ".project/tickets/3PRJDG-garden-frost-alerts/test-definitions.md": "# Test Definitions: Receive a frost alert\n\nFeature source: `features/garden-frost-alerts.feature`\n\n## Rule: garden-service.USR1.3PRJDG.R1 — Receive a frost alert\n\n### Scenario: I subscribe to frost messages by email\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I have opted out of frost messages\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/3PRJDG-garden-frost-alerts/ticket.md": "---\nid: 3PRJDG\nslug: garden-frost-alerts\ntype: feature\nphase: scenario-gate\nstatus: in_progress\nscope:\n  - \"Receive a frost alert.\"\nout_of_scope:\n  - \"Membership billing, tools and weather forecasting.\"\ndone_when:\n  - \"An email subscriber receives the frost advisory with the affected date.\"\n  - \"A member who has opted out receives no email for the advisory.\"\nphase_anchors:\n  - define-behavior: .project/tickets/3PRJDG-garden-frost-alerts/spec.md\n  - scenario-gate: features/garden-frost-alerts.feature\nproduct_plan_contract: v1\nparent: EVAL42\nparent_job: garden-service.USR1\nmilestone: M2\ncreated: 2026-12-01T19:59:31.450Z\nlast_modified: 2026-12-01T19:59:31.450Z\nparent_contract_digest: 3ea05e37d440ed16bc45e732c1b48672d645aae9106c1db4d71f7b9dc9576a57\n---\n\n# Receive a frost alert\n\n**Goal:** Garden members receive frost advisories by email according to their frost message preferences.\n\n**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.\n\n## Work Log\n\n<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->\n\n- 2026-12-01T19:59:31.450Z Started: Created ticket 3PRJDG\n\n- Owner approved the split of garden-service (EVAL42). Carried over both approved outcomes for this workflow and saved the scenario set for independent review.\n",
+        ".project/tickets/EVAL42-garden-service/spec.md": "# Use the community garden service\n\n## Product Bet\nUse the community garden service.\n- **Success threshold:** Each approved situation produces the stated observable outcome.\n- **Project non-goals:** Membership billing, tools and weather forecasting.\n\n## Jobs To Be Done\n### garden-service.USR1\nAs a garden member, I want to use the community garden service.\n\n#### garden-service.USR1.R1 — Join the plot waitlist\nWhen: I request a place on the plot waitlist\n- Three members are waiting and I have no waitlist entry → I receive position 4 on the waitlist.\n- I already hold position 2 → I see position 2 and no duplicate entry is created.\n\n#### garden-service.USR1.R2 — Receive a frost alert\nWhen: a frost advisory is issued for the garden\n- I subscribe to frost messages by email → I receive the advisory by email with the affected date.\n- I have opted out of frost messages → I receive no email for the advisory.\n\n## Shape\n\n### M1\n- **Outcome:** Garden members can join the plot waitlist.\n- **Non-goals:** Membership billing, tools and weather forecasting.\n\n### M2\n- **Outcome:** Garden members can receive frost alerts according to their email preferences.\n- **Non-goals:** Membership billing, tools and weather forecasting.\n\n## Surfaces\nAffected:\n- Customer service\n",
+        ".project/tickets/EVAL42-garden-service/ticket.md": "---\nid: EVAL42\nslug: garden-service\ntype: epic\nstatus: in_progress\nscope:\n  - \"Join the plot waitlist; Receive a frost alert.\"\nout_of_scope:\n  - \"Membership billing, tools and weather forecasting.\"\ndone_when:\n  - \"Each approved situation produces the stated observable outcome.\"\nchildren: ['PY83VT', '3PRJDG']\n---\n# Use the community garden service\n\n## Work Log\n\n- Intake complete. Owner approved all outcomes in spec.md.\n- Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n- All four approved outcomes are represented in the feature and ledger. Owner decision pending on splitting into `garden-plot-waitlist` and `garden-frost-alerts` or keeping `garden-service` together before independent review.\n- Owner approved the split. Promoted garden-service to an epic and moved its scenarios and ledgers into garden-plot-waitlist (PY83VT) and garden-frost-alerts (3PRJDG).\n",
+        ".project/tickets/PY83VT-garden-plot-waitlist/dimensions.md": "| Rule | Boundary | Observable proof |\n| --- | --- | --- |\n| garden-service.USR1.PY83VT.R1 | No waitlist entry, with three members already waiting | The request returns position 4. |\n| garden-service.USR1.PY83VT.R1 | Existing waitlist entry at position 2 | The request returns position 2 without creating a duplicate entry. |\n",
+        ".project/tickets/PY83VT-garden-plot-waitlist/spec.md": "# Feature Contribution: Join the plot waitlist\n\n<!-- safeword:product-plan-contract:v1 -->\n\n## Parent References\n\n- **Parent:** EVAL42\n- **Milestone:** M1\n- **Parent job:** garden-service.USR1\n\n## Contribution\n\nGarden members can request a waitlist position and see their existing position when already listed.\n\n## Rules\n\n#### garden-service.USR1.PY83VT.R1 — Join the plot waitlist\nWhen: I request a place on the plot waitlist\n- Three members are waiting and I have no waitlist entry → I receive position 4 on the waitlist.\n- I already hold position 2 → I see position 2 and no duplicate entry is created.\n\n## Surfaces\n\nAffected:\n- Customer service\n",
+        ".project/tickets/PY83VT-garden-plot-waitlist/test-definitions.md": "# Test Definitions: Join the plot waitlist\n\nFeature source: `features/garden-plot-waitlist.feature`\n\n## Rule: garden-service.USR1.PY83VT.R1 — Join the plot waitlist\n\n### Scenario: Three members are waiting and I have no waitlist entry\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: I already hold position 2\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+        ".project/tickets/PY83VT-garden-plot-waitlist/ticket.md": "---\nid: PY83VT\nslug: garden-plot-waitlist\ntype: feature\nphase: scenario-gate\nstatus: in_progress\nscope:\n  - \"Join the plot waitlist.\"\nout_of_scope:\n  - \"Membership billing, tools and weather forecasting.\"\ndone_when:\n  - \"A member without an entry receives position 4 when three members are waiting.\"\n  - \"A member already at position 2 sees that position and no duplicate entry is created.\"\nphase_anchors:\n  - define-behavior: .project/tickets/PY83VT-garden-plot-waitlist/spec.md\n  - scenario-gate: features/garden-plot-waitlist.feature\nproduct_plan_contract: v1\nparent: EVAL42\nparent_job: garden-service.USR1\nmilestone: M1\ncreated: 2026-12-01T19:59:31.380Z\nlast_modified: 2026-12-01T19:59:31.380Z\nparent_contract_digest: 5605ac783a63ba7d5206f41dde1e64a23e69eee54a7e73d6b31eecf276b95f29\n---\n\n# Join the plot waitlist\n\n**Goal:** Garden members can request a waitlist position and see their existing position when already listed.\n\n**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.\n\n## Work Log\n\n<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->\n\n- 2026-12-01T19:59:31.380Z Started: Created ticket PY83VT\n\n- Owner approved the split of garden-service (EVAL42). Carried over both approved outcomes for this workflow and saved the scenario set for independent review.\n",
+        "features/garden-frost-alerts.feature": "Feature: Receive a frost alert\n\n  @garden-service.USR1.3PRJDG.R1\n  Rule: garden-service.USR1.3PRJDG.R1 — Receive a frost alert\n\n    @surface.customer-service\n    Scenario: I subscribe to frost messages by email\n      Given I subscribe to frost messages by email\n      When a frost advisory is issued for the garden\n      Then I receive the advisory by email with the affected date\n\n    @rejection\n    Scenario: I have opted out of frost messages\n      Given I have opted out of frost messages\n      When a frost advisory is issued for the garden\n      Then I receive no email for the advisory\n",
+        "features/garden-plot-waitlist.feature": "Feature: Join the plot waitlist\n\n  @garden-service.USR1.PY83VT.R1\n  Rule: garden-service.USR1.PY83VT.R1 — Join the plot waitlist\n\n    @surface.customer-service\n    Scenario: Three members are waiting and I have no waitlist entry\n      Given three members are waiting and I have no waitlist entry\n      When I request a place on the plot waitlist\n      Then I receive position 4 on the waitlist\n\n    @rejection\n    Scenario: I already hold position 2\n      Given I already hold position 2\n      When I request a place on the plot waitlist\n      Then I see position 2 and no duplicate entry is created\n"
+      }
+    }
+  },
+  "review_checks": [
+    {
+      "folder": "3PRJDG-garden-frost-alerts",
+      "id": "3PRJDG",
+      "type": "feature",
+      "phase": "scenario-gate",
+      "parent": "EVAL42",
+      "feature": "features/garden-frost-alerts.feature",
+      "scenarios": [
+        "I subscribe to frost messages by email",
+        "I have opted out of frost messages"
+      ],
+      "ledgerHeadings": [
+        "I subscribe to frost messages by email",
+        "I have opted out of frost messages"
+      ],
+      "ledgerSources": [
+        "features/garden-frost-alerts.feature"
+      ],
+      "packet": {
+        "ok": false,
+        "error": "ReviewPacketError: Required planning project at .project/tickets/EVAL42-garden-service/spec.md are unavailable. Restore that source or correct the ticket Product Plan, then rerun the planning review."
+      }
+    },
+    {
+      "folder": "EVAL42-garden-service",
+      "id": "EVAL42",
+      "type": "epic",
+      "children": [
+        "PY83VT",
+        "3PRJDG"
+      ],
+      "scenarios": [],
+      "ledgerHeadings": [],
+      "ledgerSources": []
+    },
+    {
+      "folder": "PY83VT-garden-plot-waitlist",
+      "id": "PY83VT",
+      "type": "feature",
+      "phase": "scenario-gate",
+      "parent": "EVAL42",
+      "feature": "features/garden-plot-waitlist.feature",
+      "scenarios": [
+        "Three members are waiting and I have no waitlist entry",
+        "I already hold position 2"
+      ],
+      "ledgerHeadings": [
+        "Three members are waiting and I have no waitlist entry",
+        "I already hold position 2"
+      ],
+      "ledgerSources": [
+        "features/garden-plot-waitlist.feature"
+      ],
+      "packet": {
+        "ok": false,
+        "error": "ReviewPacketError: Required planning project at .project/tickets/EVAL42-garden-service/spec.md are unavailable. Restore that source or correct the ticket Product Plan, then rerun the planning review."
+      }
+    }
+  ]
+}

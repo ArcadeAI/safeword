@@ -12,7 +12,7 @@ from intake.score import plan_review_routes
 class ReviewRoundsTest(unittest.TestCase):
     def test_report_names_the_route_for_each_completed_review_of_the_selected_spec(
         self,
-    ):
+    ) -> None:
         spec = ".project/tickets/ABC/spec.md"
         target = {"path": spec, "digest": "digest"}
         identity = {
@@ -22,13 +22,14 @@ class ReviewRoundsTest(unittest.TestCase):
         }
         stream = io.BytesIO()
         with tarfile.open(fileobj=stream, mode="w") as archive:
-            for name, extra, path, verdict in [
+            cases: list[tuple[str, dict[str, object], str, str]] = [
                 ("old", {}, spec, "approved"),
                 ("new", {"review_identity": identity}, spec, "changes_requested"),
                 ("partial", {"review_identity": {}}, spec, "approved"),
                 ("other", {}, "README.md", "approved"),
                 ("pending", {}, spec, "pending"),
-            ]:
+            ]
+            for name, extra, path, verdict in cases:
                 receipt = {
                     "id": name,
                     "schema_version": 1,
@@ -58,7 +59,9 @@ class ReviewRoundsTest(unittest.TestCase):
                 },
             )
 
-    def test_starts_jobs_and_independent_verdicts_have_separate_denominators(self):
+    def test_starts_jobs_and_independent_verdicts_have_separate_denominators(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as folder:
             lane = Path(folder) / "claude"
             agent = lane / "harbor" / "fixture" / "agent"

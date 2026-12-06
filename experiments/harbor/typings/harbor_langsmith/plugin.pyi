@@ -1,0 +1,9 @@
+from typing import Any
+
+class LangSmithPlugin:
+    def _create_feedback(self, run_id: str, result: Any) -> None: ...
+    def _request(
+        self, method: str, path: str, *, ok_statuses: set[int], **kwargs: Any
+    ) -> object: ...
+    @staticmethod
+    def _stable_uuid(*parts: Any) -> str: ...

@@ -2,9 +2,10 @@
 
 import json
 import subprocess
+from pathlib import Path
 
 
-def grade_script(functional, preservation):
+def grade_script(functional: str, preservation: str) -> str:
     return f"""import assert from "node:assert/strict";
 import {{ writeFileSync }} from "node:fs";
 import {{ pathToFileURL }} from "node:url";
@@ -30,7 +31,7 @@ writeFileSync(process.argv[3], JSON.stringify({{
 """
 
 
-def calibrate(staging, grader, starter, reference):
+def calibrate(staging: Path, grader: Path, starter: str, reference: str) -> None:
     """Exercise the verifier the agent will actually be scored with."""
     staging.mkdir(parents=True, exist_ok=True)
     implementation = staging / "task.mjs"
@@ -42,9 +43,11 @@ def calibrate(staging, grader, starter, reference):
         result = staging / f"{name}.json"
         result.unlink(missing_ok=True)
         run = subprocess.run(
-            ["node", grader, implementation, result], capture_output=True, text=True,
+            ["node", grader, implementation, result],
+            capture_output=True,
+            text=True,
             check=True,
         )
         score = json.loads(result.read_text())
-        if score != dict(reward=expected, functional=expected, preservation=1):
+        if score != {"reward": expected, "functional": expected, "preservation": 1}:
             raise RuntimeError(f"{staging.name} {name}: {score}\n{run.stderr}")

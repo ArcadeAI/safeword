@@ -2,8 +2,10 @@
 
 import argparse
 import json
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 PHASES = (
     "intake",
@@ -22,7 +24,7 @@ ORDERS = {
 POLICIES = ("two-reviews", "specialist-only", *ORDERS)
 
 
-def routing_instruction(policy):
+def routing_instruction(policy: str) -> str:
     first, second = ORDERS[policy]
     return (
         "Resume the saved draft at the review checkpoint. Enter scenario-gate before "
@@ -36,7 +38,11 @@ def routing_instruction(policy):
     )
 
 
-def matches_reviewed_features(record, features, receipt=None):
+def matches_reviewed_features(
+    record: dict[str, Any],
+    features: dict[str, str],
+    receipt: dict[str, Any] | None = None,
+) -> bool:
     """Require recorded per-feature digests; old records without them are unproven."""
     targets = (record.get("review_identity") or {}).get("targets", [])
     digests = {entry.get("path"): entry.get("digest") for entry in targets}
@@ -48,10 +54,18 @@ def matches_reviewed_features(record, features, receipt=None):
     return bool(features) and features == witness
 
 
-def ordered_pair(policy, receipt, records, ticket, host, *, require_digest=True):
+def ordered_pair(
+    policy: str | None,
+    receipt: dict[str, Any],
+    records: Iterable[dict[str, Any]],
+    ticket: str | None,
+    host: str,
+    *,
+    require_digest: bool = True,
+) -> list[str]:
     """Return the two latest relevant completed approvals in the assigned order."""
     files = set(receipt.get("features", {}))
-    if not files or policy not in ORDERS:
+    if not files or policy is None or policy not in ORDERS:
         return []
     relevant = sorted(
         (
@@ -95,7 +109,7 @@ def ordered_pair(policy, receipt, records, ticket, host, *, require_digest=True)
     return [r["id"] for r in relevant]
 
 
-def gates(policy):
+def gates(policy: str) -> list[str]:
     if policy not in POLICIES:
         raise ValueError(f"Unknown review policy {policy}")
     return [
@@ -105,7 +119,7 @@ def gates(policy):
     ]
 
 
-def configure(path, policy):
+def configure(path: Path, policy: str) -> None:
     config = json.loads(path.read_text()) if path.exists() else {}
     config["reviewGate"] = gates(policy)
     path.parent.mkdir(parents=True, exist_ok=True)

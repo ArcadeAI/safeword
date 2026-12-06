@@ -866,7 +866,8 @@ describe('E2E: Phase-Aware Quality Review', () => {
 
       expect(result.reason).toContain('Phase: define-behavior');
       expect(result.reason).toContain('CONFIDENT');
-      expect(result.reason).toContain('AODI');
+      expect(result.reason).toContain('a falsifiable outcome for each Rule');
+      expect(result.reason).toContain('inherited from the parent');
     });
 
     it('Scenario 3: Shows implementation prompts during implement phase', () => {

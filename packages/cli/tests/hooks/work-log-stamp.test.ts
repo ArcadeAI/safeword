@@ -152,11 +152,15 @@ describe('appendWorkLogEntry', () => {
 describe('Rule: no bdd phase file instructs fabricating a timestamp', () => {
   const BDD_DIR = nodePath.resolve(import.meta.dirname, '../../templates/skills/bdd');
 
-  it.each(['DISCOVERY.md', 'PLAN_IMPLEMENTATION.md', 'SCENARIOS.md', 'TDD.md', 'VERIFY.md'])(
-    'Scenario: %s carries no {timestamp} transition template',
-    file => {
-      const content = readFileSync(nodePath.join(BDD_DIR, file), 'utf8');
-      expect(content).not.toMatch(/\{timestamp\} Complete:/);
-    },
-  );
+  it.each([
+    'DISCOVERY.md',
+    'PLAN_IMPLEMENTATION.md',
+    'SCENARIOS.md',
+    'SCENARIO_GATE.md',
+    'TDD.md',
+    'VERIFY.md',
+  ])('Scenario: %s carries no {timestamp} transition template', file => {
+    const content = readFileSync(nodePath.join(BDD_DIR, file), 'utf8');
+    expect(content).not.toMatch(/\{timestamp\} Complete:/);
+  });
 });

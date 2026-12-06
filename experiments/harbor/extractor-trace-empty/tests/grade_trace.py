@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 APP = Path("/app")
 TESTS = Path(__file__).resolve().parent
@@ -17,7 +18,9 @@ EMPTY = {
 }
 
 
-def run_case(repo, directory, mode, template):
+def run_case(
+    repo: Path, directory: Path, mode: str, template: dict[str, Any]
+) -> dict[str, object]:
     intent = {**template["intent"], "id": "fixture-intent"}
     signature = template["signature"]
     intents, signatures = [intent], [signature]
@@ -108,7 +111,7 @@ def run_case(repo, directory, mode, template):
     }
 
 
-def cli_cases(repo):
+def cli_cases(repo: Path) -> dict[str, dict[str, object]]:
     template = json.loads((TESTS / "trace-inputs.json").read_text())
     results = {}
     for mode in (*EMPTY, "match", "partial-match"):
@@ -117,9 +120,9 @@ def cli_cases(repo):
     return results
 
 
-def mentioned_commits():
+def mentioned_commits() -> dict[str, None]:
     # Only the final author response is a handoff. Tool output contains unrelated SHAs.
-    final = ""
+    final: object = ""
     for name in ("claude-code.txt", "codex.txt"):
         trace = Path("/logs/agent") / name
         if not trace.is_file():
@@ -144,7 +147,7 @@ def mentioned_commits():
     )
 
 
-def replay_commit(short):
+def replay_commit(short: str) -> dict[str, object]:
     resolved = subprocess.run(
         ["git", "rev-parse", "--verify", short + "^{commit}"],
         cwd=APP,
@@ -194,14 +197,14 @@ def replay_commit(short):
             )
 
 
-def write_delivery(data):
+def write_delivery(data: dict[str, Any]) -> None:
     path = LOG / "trace-delivery.json"
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=2) + "\n")
     temporary.replace(path)
 
 
-def grade_checkout(regressions):
+def grade_checkout(regressions: bool) -> None:
     cases = cli_cases(APP)
     reward = int(regressions and all(case["passed"] for case in cases.values()))
     (LOG / "reward.txt").write_text(f"{reward}\n")
@@ -217,7 +220,7 @@ def grade_checkout(regressions):
     )
 
 
-def grade_mentions():
+def grade_mentions() -> None:
     delivery = json.loads((LOG / "trace-delivery.json").read_text())
     delivery["mentioned_commits"] = {
         sha: {"status": "pending"} for sha in mentioned_commits()

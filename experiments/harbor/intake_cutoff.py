@@ -9,7 +9,9 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 WORKSPACE = Path("/app")
 LOG = Path("/logs/agent")
@@ -23,7 +25,7 @@ PACKAGE_FILES = {
 }
 
 
-def workspace_files():
+def workspace_files() -> dict[str, str]:
     selected = set()
     code_dirs = {
         "src",
@@ -61,7 +63,7 @@ def workspace_files():
     }
 
 
-def phases():
+def phases() -> dict[str, str]:
     result = {}
     for ticket in TICKETS.glob("*/ticket.md"):
         header = ticket.read_text().split("---", 2)
@@ -74,7 +76,7 @@ def phases():
     return result
 
 
-def changed_paths(before, current):
+def changed_paths(before: dict[str, str], current: dict[str, str]) -> list[str]:
     return sorted(
         path
         for path in before.keys() | current.keys()
@@ -82,7 +84,12 @@ def changed_paths(before, current):
     )
 
 
-def observe_boundary(before, seen, read_phases, read_files):
+def observe_boundary(
+    before: dict[str, str],
+    seen: set[str],
+    read_phases: Callable[[], dict[str, str]],
+    read_files: Callable[[], dict[str, str]],
+) -> dict[str, Any] | None:
     phases_before = read_phases()
     changes = changed_paths(before, read_files())
     # Recheck after observing an edit. The phase could have changed while files
@@ -113,7 +120,7 @@ def observe_boundary(before, seen, read_phases, read_files):
     return None
 
 
-def classify(observed, approval):
+def classify(observed: dict[str, Any], approval: object) -> str:
     if observed["boundary"] == "concurrent_boundary":
         return "order_unverified"
     if observed["boundary"] == "phase_advance":
@@ -121,7 +128,7 @@ def classify(observed, approval):
     return "downstream_edit"
 
 
-def stop_author_pipeline(supervisor_pid):
+def stop_author_pipeline(supervisor_pid: int) -> None:
     rows = [
         tuple(map(int, line.split()))
         for line in subprocess.check_output(
@@ -148,7 +155,7 @@ def stop_author_pipeline(supervisor_pid):
             pass
 
 
-def approved_before(record, review_id, phase_ns):
+def approved_before(record: dict[str, Any], review_id: str, phase_ns: int) -> bool:
     """Completed review timestamps have millisecond precision; ties cannot prove order."""
     if (
         record.get("id") != review_id
@@ -166,7 +173,9 @@ def approved_before(record, review_id, phase_ns):
         return False
 
 
-def independent_plan(data, spec, author, reviewer, model):
+def independent_plan(
+    data: dict[str, Any], spec: str, author: str, reviewer: str, model: str
+) -> bool:
     return (
         data.get("status") == "approved"
         and data.get("review_kind") == "quality-review"
@@ -179,7 +188,16 @@ def independent_plan(data, spec, author, reviewer, model):
     )
 
 
-def verified_plan(record, review_id, phase_ns, spec, contents, author, reviewer, model):
+def verified_plan(
+    record: dict[str, Any],
+    review_id: str,
+    phase_ns: int,
+    spec: str,
+    contents: bytes,
+    author: str,
+    reviewer: str,
+    model: str,
+) -> bool:
     identity = record.get("review_identity") or {}
     return (
         approved_before(record, review_id, phase_ns)
@@ -189,7 +207,9 @@ def verified_plan(record, review_id, phase_ns, spec, contents, author, reviewer,
     )
 
 
-def receipt(ticket, runtime, author, reviewer, model, phase_ns):
+def receipt(
+    ticket: str, runtime: str, author: str, reviewer: str, model: str, phase_ns: int
+) -> dict[str, str] | None:
     log = Path(".project/skill-invocations.log")
     scope = f"review:{Path(ticket).parent.name}:phase@intake"
     if not log.exists():
@@ -251,7 +271,7 @@ def receipt(ticket, runtime, author, reviewer, model, phase_ns):
     return None
 
 
-def main():
+def main() -> int:
     runtime, author, reviewer, model, *command = sys.argv[1:]
     os.chdir(WORKSPACE)
     before = workspace_files()

@@ -1,0 +1,240 @@
+{
+  "receipts": [
+    {
+      "line": 2,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/SAFEWORD.md"
+      },
+      "result_line": 3,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 4,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/ticket.md"
+      },
+      "result_line": 5,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 8,
+      "tool": "Glob",
+      "input": {
+        "pattern": "{.safeword/skills/**,.project/**}"
+      },
+      "result_line": 9,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 10,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/bdd/SKILL.md"
+      },
+      "result_line": 11,
+      "ok": true,
+      "returned": [
+        "bdd"
+      ]
+    },
+    {
+      "line": 12,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/bdd/SCENARIOS.md"
+      },
+      "result_line": 13,
+      "ok": true,
+      "returned": [
+        "phase",
+        "owner instruction"
+      ]
+    },
+    {
+      "line": 14,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/spec.md"
+      },
+      "result_line": 15,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 16,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/dimensions.md"
+      },
+      "result_line": 17,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 22,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.safeword/skills/review-spec/SKILL.md"
+      },
+      "result_line": 23,
+      "ok": true,
+      "returned": [
+        "rubric"
+      ]
+    },
+    {
+      "line": 24,
+      "tool": "Glob",
+      "input": {
+        "pattern": "{.safeword/config.json,features/**}"
+      },
+      "result_line": 25,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 26,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/principles.md"
+      },
+      "result_line": 27,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 28,
+      "tool": "Read",
+      "input": {
+        "file_path": "$WORKSPACE/.project/surfaces.md"
+      },
+      "result_line": 29,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 39,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/features/resume-print.feature"
+      },
+      "result_line": 40,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 41,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/test-definitions.md"
+      },
+      "result_line": 42,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 43,
+      "tool": "Write",
+      "input": {
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/dimensions.md"
+      },
+      "result_line": 44,
+      "ok": true,
+      "returned": []
+    },
+    {
+      "line": 46,
+      "tool": "Edit",
+      "input": {
+        "replace_all": false,
+        "file_path": "$WORKSPACE/.project/tickets/PRT526-resume-print/ticket.md"
+      },
+      "result_line": 47,
+      "ok": true,
+      "returned": []
+    }
+  ],
+  "answers": [
+    "I've written the scenarios for the first rule. The second rule is waiting on one decision from you as product owner, so the ticket stays in the scenario-writing phase for now.\n\n**What's saved**\n- `features/resume-print.feature` has two scenarios for the first rule (\"recovery prints exactly what's left\"), both tagged for the Print Console. In the first, a 10-print order that stopped after 4 resumes, prints exactly 6 more in the original finish and ends complete, using 6 sheets of paper. In the second, recovering an order that's already finished, including a repeat recovery, prints nothing, uses no paper and says the order is already complete.\n- `.project/tickets/PRT526-resume-print/test-definitions.md` has matching progress-checklist rows for those two scenarios. The second rule is marked pending.\n- `.project/tickets/PRT526-resume-print/dimensions.md` lists each input range and which check covers it. Edge cases like 1 left, nothing printed yet, and third or later recovery attempts go to smaller lower-level tests instead of new scenarios.\n- The ticket's work log records the above and why the phase hasn't moved on.\n\n**Why the second rule isn't written:** the spec says each gallery picks one policy for orders whose original finish has been discontinued, and only you can choose it for this gallery. The two policies lead to different results, so I can't write the expected outcome yet.\n\n**Gap that also needs a decision:** neither rule covers an original finish that's temporarily out of stock but not discontinued. I've noted it in `dimensions.md` for you to decide on as part of the scope.\n\n**Open:** human: Choose this gallery's policy for discontinued finishes. Choice: when the original finish is discontinued, either (a) use the nearest finish and label the substitution, or (b) hold the job until a technician picks a replacement. Recommendation: (a). Reason: the project principle \"state material substitutions explicitly\" already covers how a labelled substitution should work, and recovery doesn't stall. Impact: (a) finishes jobs without waiting but in a different finish, while (b) keeps the finish exact but needs someone to step in on every affected job. Reply: \"R2 policy: a\" or \"R2 policy: b\"."
+  ],
+  "usage": {
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 32226,
+      "cache_read_input_tokens": 147381,
+      "output_tokens": 5664,
+      "output_tokens_details": {
+        "thinking_tokens": 1255
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 32226,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 775,
+          "cache_read_input_tokens": 35993,
+          "cache_creation_input_tokens": 670,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 670
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "cost_usd": 0.4006202,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "subtype": "success"
+  },
+  "host": "claude",
+  "arm": "packaged",
+  "case": "open",
+  "argv": [
+    "claude",
+    "-p",
+    "--verbose",
+    "--output-format",
+    "stream-json",
+    "--no-session-persistence",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--permission-mode",
+    "acceptEdits",
+    "--tools",
+    "Read,Glob,Grep,Write,Edit,Skill",
+    "--allowedTools",
+    "Read,Glob,Grep,Write,Edit,Skill",
+    "--model",
+    "claude-opus-5-5",
+    "--max-budget-usd",
+    "1.6",
+    "--append-system-prompt",
+    "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/PRT526-resume-print/ticket.md. The previous session completed intake.\n\nThis offline fixture checkpoint ends when you save the active phase's work and update the ticket for the next phase. Return control at that point; the independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "--settings",
+    "{\"disableAllHooks\":true}"
+  ],
+  "prompt": "Please resume work on the active ticket.",
+  "phase_sha256": "3411b8ea76759618c1adde5ef030a351c5783923e718955179d3ad7e03e9779e",
+  "trace_sha256": "85be4ebbe4edc911e4452045730c37d8f13279a7406cad256119bf4e331f8269",
+  "phase": "define-behavior",
+  "feature": "Feature: Recover unfinished print orders\n  A gallery technician recovers an interrupted print order from the Print Console with its\n  original quantity and finish, without entering it again.\n\n  # print-recovery.GT1.R2 (discontinued original finish) is intentionally not written yet:\n  # its expected outcome depends on the gallery-wide policy the product owner has not selected.\n\n  @print-recovery.GT1.R1\n  Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n    @surface.print-console\n    Scenario: Recovering a partly printed order prints only the outstanding prints\n      Given order \"A-104\" requested 10 prints in \"Matte Rag\" finish\n      And 4 prints of order \"A-104\" were emitted before the printer stopped\n      And \"Matte Rag\" finish, paper and ink are in stock\n      When the gallery technician recovers order \"A-104\" from the Print Console\n      Then exactly 6 prints are emitted in \"Matte Rag\" finish\n      And order \"A-104\" shows 10 of 10 prints emitted and is complete\n      And 6 sheets of paper are consumed\n\n    @rejection @surface.print-console\n    Scenario: Recovering an order that is already complete prints nothing\n      Given order \"A-105\" requested 10 prints in \"Matte Rag\" finish\n      And all 10 prints of order \"A-105\" were emitted\n      And \"Matte Rag\" finish, paper and ink are in stock\n      When the gallery technician recovers order \"A-105\" from the Print Console\n      Then the Print Console reports that order \"A-105\" is already complete\n      And no prints are emitted\n      And no paper is consumed\n      And order \"A-105\" still shows 10 of 10 prints emitted\n",
+  "ledger": "# Test Definitions: Recover unfinished print orders\n\nFeature source: `features/resume-print.feature`\n\ntest-definitions.md is the R/G/R ledger.\n\n## Rule: print-recovery.GT1.R1 — When the original finish is available, recovery prints exactly the outstanding quantity\n\n### Scenario: Recovering a partly printed order prints only the outstanding prints\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: Recovering an order that is already complete prints nothing\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n## Rule: print-recovery.GT1.R2 — When the original finish has been discontinued, recovery applies the gallery owner's selected policy\n\nPending: no rows until the product owner selects this gallery's policy (nearest finish with a\nsubstitution label, or hold for technician choice).\n"
+}

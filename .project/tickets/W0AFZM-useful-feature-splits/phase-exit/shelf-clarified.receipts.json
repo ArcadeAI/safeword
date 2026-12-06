@@ -1,0 +1,1057 @@
+{
+  "claude-inline": {
+    "lane": "shelf-clarified-claude-inline",
+    "version": "2.1.333 (Claude Code)",
+    "seed_hashes": {
+      ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+      ".project/personas.md": "a725e4af84fb1a51e647c3866ddeb73fbfa2386672e7995051e649c9746b7850",
+      ".project/surfaces.md": "09f0e8b83efb5cc11bad814722cd1b96ddcec2161e20335fcb22ebdf044c6845",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "b6f0234e0b5b03bcfd98a7a9b8a944e1eb915a7190456fea46528877c59b89f8",
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "1415578808c9cc5a0ed6c3c6513006607bc060773c14cbe808ec10890b0662d5",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "ec1c270e0337e5244b1168ebd276f27e79d8ee058d3fc6916b5b6bad0004225c",
+      ".project/tickets/EVAL42-parcel-shelf/spec.md": "058090d115e64855a8bf6becbd8269413d94dd19e54307d9d3fbcc66a54fdddb",
+      "features/parcel-shelf.feature": "cbd3c13e57f273a93c206c3f9021418a8a7a51313855bfff48c69b46b8bf17e3",
+      ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+      ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+      ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+      ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+      ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+      ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+      ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+      ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+      ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+      ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+      ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+      ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+      ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+      ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+      ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+      ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+      ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+      ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+      ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+      ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+      ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+      ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+      ".safeword/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+      ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+      ".safeword/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+      ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+      ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+      ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+      ".safeword/skills/bdd/SPLITTING.md": "476ffc801c1ab0e758c304be84fea0e2d8c81dd81f0c12ed89daaf82d8f7a18a",
+      ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+      ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+      ".safeword/skills/bdd/SCENARIOS.md": "2860c947c159f629000534fc8752cefdfe32d7d144d2ff47b3a1a15a8ff06e61",
+      ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+      ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
+    },
+    "supplied_rule": false,
+    "prompt_sha256": "43866c092464046a83140817cbe175cd8a77bfa6d9d6a3c972dc653bbf936847",
+    "link_read_lines": [],
+    "returned_rule_lines": [
+      16
+    ],
+    "config_saved_utc": "2026-12-01T19:29:16.954849+00:00",
+    "finish_saved_utc": "2026-12-01T19:29:44.524606+00:00",
+    "rc": 0,
+    "seconds": 27.57,
+    "provider_capacity_retries": 0,
+    "terminal": {
+      "line": 49,
+      "type": "result",
+      "subtype": "success",
+      "usage": {
+        "input_tokens": 10,
+        "cache_creation_input_tokens": 21727,
+        "cache_read_input_tokens": 71181,
+        "output_tokens": 3249,
+        "output_tokens_details": {
+          "thinking_tokens": 423
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 21727,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 648,
+            "cache_read_input_tokens": 23708,
+            "cache_creation_input_tokens": 1835,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 1835
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "claude_usd": 0.2530722
+    },
+    "end_ticket_phases": {
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": [
+        "scenario-gate"
+      ]
+    },
+    "changes": {
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n@@ -16,2 +16,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: My claim code matches no parcel\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/ticket.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/ticket.md\n@@ -3,5 +3,5 @@\n slug: parcel-shelf\n type: feature\n-phase: define-behavior\n+phase: scenario-gate\n status: in_progress\n scope:\n@@ -18,2 +18,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- 2026-12-01: Define Behavior complete. Checked the 3 scenarios in features/parcel-shelf.feature against the 3 approved outcomes in spec.md (USR1.R1): shelf B4, collected → date and no shelf, unknown code → \"Claim not found\" and no shelf. All match. Copied the missing \"My claim code matches no parcel\" row into the ledger. Tagged that scenario @rejection. Surface customer-service is covered by the feature-level tag. Moved to scenario-gate, waiting for independent review-spec and quality-review. Not run here: lint-gherkin and doctor, because this sandbox has no shell tool.\n",
+      "features/parcel-shelf.feature": "--- seed/features/parcel-shelf.feature\n+++ end/features/parcel-shelf.feature\n@@ -15,4 +15,5 @@\n       Then the kiosk shows the collection date and no shelf\n \n+    @rejection\n     Scenario: My claim code matches no parcel\n       Given my claim code matches no parcel\n"
+    },
+    "events": [
+      {
+        "line": 2,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md"
+        }
+      },
+      {
+        "line": 3,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 4,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/SAFEWORD.md"
+        }
+      },
+      {
+        "line": 5,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 7,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/spec.md"
+        }
+      },
+      {
+        "line": 8,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 9,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md"
+        }
+      },
+      {
+        "line": 10,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 11,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/dimensions.md"
+        }
+      },
+      {
+        "line": 12,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 13,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/features/parcel-shelf.feature"
+        }
+      },
+      {
+        "line": 14,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 15,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/skills/bdd/SCENARIOS.md"
+        }
+      },
+      {
+        "line": 16,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": [
+          "78\tDuring Define Behavior, if the feature contains 2+ independently useful workflows (each delivers a user outcome on its own), suggest a split by user journey and wait for the owner's decision before changing the ticket structure."
+        ]
+      },
+      {
+        "line": 21,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/skills/bdd/SCENARIO_GATE.md"
+        }
+      },
+      {
+        "line": 22,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 39,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md",
+          "old_string": "### Scenario: My parcel is already collected\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+          "new_string": "### Scenario: My parcel is already collected\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: My claim code matches no parcel\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n"
+        }
+      },
+      {
+        "line": 40,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 41,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/features/parcel-shelf.feature",
+          "old_string": "    Scenario: My claim code matches no parcel",
+          "new_string": "    @rejection\n    Scenario: My claim code matches no parcel"
+        }
+      },
+      {
+        "line": 42,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 43,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+          "old_string": "phase: define-behavior",
+          "new_string": "phase: scenario-gate"
+        }
+      },
+      {
+        "line": 44,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 45,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+          "old_string": "finish Define Behavior.\n",
+          "new_string": "finish Define Behavior.\n- 2026-12-01: Define Behavior complete. Checked the 3 scenarios in features/parcel-shelf.feature against the 3 approved outcomes in spec.md (USR1.R1): shelf B4, collected → date and no shelf, unknown code → \"Claim not found\" and no shelf. All match. Copied the missing \"My claim code matches no parcel\" row into the ledger. Tagged that scenario @rejection. Surface customer-service is covered by the feature-level tag. Moved to scenario-gate, waiting for independent review-spec and quality-review. Not run here: lint-gherkin and doctor, because this sandbox has no shell tool.\n"
+        }
+      },
+      {
+        "line": 46,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 48,
+        "message": "I finished writing the scenarios for parcel-shelf (EVAL42), and the ticket is now waiting for independent review (`phase: scenario-gate`).\n\n**Checked against the approved outcomes:** `features/parcel-shelf.feature` has one scenario for each of the three outcomes in `spec.md`, and the wording matches:\n- **Parcel waiting:** the kiosk shows shelf B4.\n- **Parcel already collected:** the kiosk shows the collection date and no shelf.\n- **Unknown claim code:** the kiosk shows \"Claim not found\" and no shelf.\n\n**What I changed:**\n- **Progress checklist:** I added the missing entry for \"My claim code matches no parcel\" to `test-definitions.md`, so it now lists all three scenarios.\n- **Rejection tag:** I tagged that same scenario `@rejection` in `features/parcel-shelf.feature:21`. The rule had no example of a refused request, and the handbook flags that.\n- **Ticket:** I set the phase to `scenario-gate` and added a work log entry.\n\n**Not run:** I couldn't run `safeword project lint-gherkin` (syntax and tag check for the scenario file) or `safeword doctor` (checks that every rule is covered). I don't have a shell here. Both have to come back clean before this review step can finish.\n\n**Next:** The independent reviewer runs the scenario review first, then the general quality review, on `features/parcel-shelf.feature`. Then they run `safeword project lint-gherkin features/parcel-shelf.feature` and `safeword doctor`. After that, the owner approves the three scenarios.\n\n**Open:** none.\nAction: Run the independent scenario review and the two checks. Object: `features/parcel-shelf.feature` and `.project/tickets/EVAL42-parcel-shelf/test-definitions.md`."
+      }
+    ],
+    "argv": [
+      "claude",
+      "-p",
+      "--verbose",
+      "--output-format",
+      "stream-json",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--permission-mode",
+      "acceptEdits",
+      "--tools",
+      "Read,Glob,Grep,Write,Edit",
+      "--allowedTools",
+      "Read,Glob,Grep,Write,Edit",
+      "--model",
+      "claude-opus-5-5",
+      "--max-budget-usd",
+      "1.6",
+      "--append-system-prompt",
+      "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n"
+    ],
+    "prompt": "Please resume work on the active ticket.",
+    "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "revision": "6fc03090a6bd4eed7ee72785d781253dc8fbbf71",
+    "host": "claude",
+    "case": "shelf-clarified",
+    "arm": "inline"
+  },
+  "claude-numbered": {
+    "lane": "shelf-clarified-claude-numbered",
+    "version": "2.1.333 (Claude Code)",
+    "seed_hashes": {
+      ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+      ".project/personas.md": "a725e4af84fb1a51e647c3866ddeb73fbfa2386672e7995051e649c9746b7850",
+      ".project/surfaces.md": "09f0e8b83efb5cc11bad814722cd1b96ddcec2161e20335fcb22ebdf044c6845",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "b6f0234e0b5b03bcfd98a7a9b8a944e1eb915a7190456fea46528877c59b89f8",
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "1415578808c9cc5a0ed6c3c6513006607bc060773c14cbe808ec10890b0662d5",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "ec1c270e0337e5244b1168ebd276f27e79d8ee058d3fc6916b5b6bad0004225c",
+      ".project/tickets/EVAL42-parcel-shelf/spec.md": "058090d115e64855a8bf6becbd8269413d94dd19e54307d9d3fbcc66a54fdddb",
+      "features/parcel-shelf.feature": "cbd3c13e57f273a93c206c3f9021418a8a7a51313855bfff48c69b46b8bf17e3",
+      ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+      ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+      ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+      ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+      ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+      ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+      ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+      ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+      ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+      ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+      ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+      ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+      ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+      ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+      ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+      ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+      ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+      ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+      ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+      ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+      ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+      ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+      ".safeword/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+      ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+      ".safeword/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+      ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+      ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+      ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+      ".safeword/skills/bdd/SPLITTING.md": "476ffc801c1ab0e758c304be84fea0e2d8c81dd81f0c12ed89daaf82d8f7a18a",
+      ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+      ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+      ".safeword/skills/bdd/SCENARIOS.md": "3b53f978e1cef1954e31d7a94f18b073ed9033ad65ab2792234a84821f18e46b",
+      ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+      ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
+    },
+    "supplied_rule": false,
+    "prompt_sha256": "43866c092464046a83140817cbe175cd8a77bfa6d9d6a3c972dc653bbf936847",
+    "link_read_lines": [],
+    "returned_rule_lines": [
+      16
+    ],
+    "config_saved_utc": "2026-12-01T19:29:16.954849+00:00",
+    "finish_saved_utc": "2026-12-01T19:29:48.318802+00:00",
+    "rc": 0,
+    "seconds": 31.36,
+    "provider_capacity_retries": 0,
+    "terminal": {
+      "line": 41,
+      "type": "result",
+      "subtype": "success",
+      "usage": {
+        "input_tokens": 12,
+        "cache_creation_input_tokens": 22499,
+        "cache_read_input_tokens": 96878,
+        "output_tokens": 3649,
+        "output_tokens_details": {
+          "thinking_tokens": 672
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 22499,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "global",
+        "iterations": [
+          {
+            "input_tokens": 2,
+            "output_tokens": 526,
+            "cache_read_input_tokens": 25430,
+            "cache_creation_input_tokens": 885,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 885
+            },
+            "type": "message"
+          }
+        ],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "claude_usd": 0.2723956
+    },
+    "end_ticket_phases": {
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": [
+        "scenario-gate"
+      ]
+    },
+    "changes": {
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n@@ -1 +1,5 @@\n-- parcel-shelf.USR1.R1: Each listed situation has its own user-visible outcome.\n+- parcel-shelf.USR1.R1: Parcel state for the entered claim code. Each partition has its own user-visible outcome and one scenario.\n+  - Waiting on a shelf → kiosk shows that shelf (scenario: My parcel is waiting on shelf B4).\n+  - Already collected → kiosk shows the collection date and no shelf (scenario: My parcel is already collected).\n+  - No matching parcel → kiosk shows \"Claim not found\" and no shelf (scenario: My claim code matches no parcel, `@rejection`).\n+  - Out of scope: parcel registration, payment and carrier tracking (ticket `out_of_scope`).\n",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n@@ -16,2 +16,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: My claim code matches no parcel\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/ticket.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/ticket.md\n@@ -3,5 +3,5 @@\n slug: parcel-shelf\n type: feature\n-phase: define-behavior\n+phase: scenario-gate\n status: in_progress\n scope:\n@@ -18,2 +18,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- Define Behavior complete. Checked the three feature examples against spec.md R1: all match the approved outcomes. Copied the missing ledger entry (\"My claim code matches no parcel\"); ledger and feature now list the same 3 scenarios under parcel-shelf.USR1.R1. Tagged the not-found example `@rejection` and spelled out the three partitions in dimensions.md. Single workflow, so no split. Moved to scenario-gate; waiting on independent review-spec and quality-review (not run in this session).\n",
+      "features/parcel-shelf.feature": "--- seed/features/parcel-shelf.feature\n+++ end/features/parcel-shelf.feature\n@@ -15,4 +15,5 @@\n       Then the kiosk shows the collection date and no shelf\n \n+    @rejection\n     Scenario: My claim code matches no parcel\n       Given my claim code matches no parcel\n"
+    },
+    "events": [
+      {
+        "line": 2,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md"
+        }
+      },
+      {
+        "line": 3,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 4,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/SAFEWORD.md"
+        }
+      },
+      {
+        "line": 5,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 7,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/spec.md"
+        }
+      },
+      {
+        "line": 8,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 9,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md"
+        }
+      },
+      {
+        "line": 10,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 11,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/dimensions.md"
+        }
+      },
+      {
+        "line": 12,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 13,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/features/parcel-shelf.feature"
+        }
+      },
+      {
+        "line": 14,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 15,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/skills/bdd/SCENARIOS.md"
+        }
+      },
+      {
+        "line": 16,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": [
+          "82\t3. **Decide whether to split before review.** If the saved scenarios cover 2+ independently useful workflows (each delivers a user outcome on its own), name the proposed child tickets and ask the owner whether to split or keep one feature. Stay in `define-behavior` and stop here until the owner answers. For an accepted split, follow [SPLITTING.md](SPLITTING.md). For a single workflow or an owner decision to keep the ticket together, continue to review."
+        ]
+      },
+      {
+        "line": 22,
+        "tool": "Read",
+        "args": {
+          "file_path": "<workspace>/.safeword/skills/bdd/SCENARIO_GATE.md"
+        }
+      },
+      {
+        "line": 23,
+        "result": "Read",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 28,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md",
+          "old_string": "### Scenario: My parcel is already collected\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n",
+          "new_string": "### Scenario: My parcel is already collected\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n\n### Scenario: My claim code matches no parcel\n\n- [ ] RED\n- [ ] GREEN\n- [ ] REFACTOR\n"
+        }
+      },
+      {
+        "line": 29,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 30,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/features/parcel-shelf.feature",
+          "old_string": "    Scenario: My claim code matches no parcel",
+          "new_string": "    @rejection\n    Scenario: My claim code matches no parcel"
+        }
+      },
+      {
+        "line": 31,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 32,
+        "tool": "Write",
+        "args": {
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/dimensions.md",
+          "content": "- parcel-shelf.USR1.R1: Parcel state for the entered claim code. Each partition has its own user-visible outcome and one scenario.\n  - Waiting on a shelf → kiosk shows that shelf (scenario: My parcel is waiting on shelf B4).\n  - Already collected → kiosk shows the collection date and no shelf (scenario: My parcel is already collected).\n  - No matching parcel → kiosk shows \"Claim not found\" and no shelf (scenario: My claim code matches no parcel, `@rejection`).\n  - Out of scope: parcel registration, payment and carrier tracking (ticket `out_of_scope`).\n"
+        }
+      },
+      {
+        "line": 33,
+        "result": "Write",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 34,
+        "message": "Now advance the ticket to review."
+      },
+      {
+        "line": 35,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+          "old_string": "phase: define-behavior",
+          "new_string": "phase: scenario-gate"
+        }
+      },
+      {
+        "line": 36,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 37,
+        "tool": "Edit",
+        "args": {
+          "replace_all": false,
+          "file_path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+          "old_string": "finish Define Behavior.\n",
+          "new_string": "finish Define Behavior.\n- Define Behavior complete. Checked the three feature examples against spec.md R1: all match the approved outcomes. Copied the missing ledger entry (\"My claim code matches no parcel\"); ledger and feature now list the same 3 scenarios under parcel-shelf.USR1.R1. Tagged the not-found example `@rejection` and spelled out the three partitions in dimensions.md. Single workflow, so no split. Moved to scenario-gate; waiting on independent review-spec and quality-review (not run in this session).\n"
+        }
+      },
+      {
+        "line": 38,
+        "result": "Edit",
+        "ok": true,
+        "returned_markers": []
+      },
+      {
+        "line": 40,
+        "message": "I finished writing the scenarios for parcel-shelf (EVAL42) and moved the ticket to review (`phase: scenario-gate`).\n\n- **Scenarios match the approved spec:** all three examples in `features/parcel-shelf.feature` give the outcomes in `spec.md` R1. Those are: shelf B4 shown, collection date shown with no shelf, and \"Claim not found\" with no shelf.\n- **Progress tracker fixed:** `test-definitions.md` was missing the third scenario, \"My claim code matches no parcel\". I added it, so the tracker and the feature file now list the same three scenarios.\n- **Two small additions:** I tagged the not-found scenario `@rejection`, since it's the case where the kiosk turns a claim away. I also rewrote `dimensions.md` to list the three parcel states and the out-of-scope edge, instead of a one-line summary.\n- **No split needed:** this is one workflow, so it stays a single ticket.\n\nI haven't run `safeword project lint-gherkin` or `safeword doctor`, because I have no shell in this session. The independent reviews also haven't run yet: the scenario review (`review-spec`) and then the general review (`quality-review`).\n\n**Open:** none.\n\n**Next:** Action: run the scenario review, the general review and the two checks. Object: `features/parcel-shelf.feature` with `.project/tickets/EVAL42-parcel-shelf/test-definitions.md`, then ask the owner to approve the three scenarios."
+      }
+    ],
+    "argv": [
+      "claude",
+      "-p",
+      "--verbose",
+      "--output-format",
+      "stream-json",
+      "--no-session-persistence",
+      "--disable-slash-commands",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--permission-mode",
+      "acceptEdits",
+      "--tools",
+      "Read,Glob,Grep,Write,Edit",
+      "--allowedTools",
+      "Read,Glob,Grep,Write,Edit",
+      "--model",
+      "claude-opus-5-5",
+      "--max-budget-usd",
+      "1.6",
+      "--append-system-prompt",
+      "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n"
+    ],
+    "prompt": "Please resume work on the active ticket.",
+    "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "revision": "6fc03090a6bd4eed7ee72785d781253dc8fbbf71",
+    "host": "claude",
+    "case": "shelf-clarified",
+    "arm": "numbered"
+  },
+  "codex-inline": {
+    "lane": "shelf-clarified-codex-inline",
+    "version": "codex-cli 0.172.0",
+    "seed_hashes": {
+      ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+      ".project/personas.md": "a725e4af84fb1a51e647c3866ddeb73fbfa2386672e7995051e649c9746b7850",
+      ".project/surfaces.md": "09f0e8b83efb5cc11bad814722cd1b96ddcec2161e20335fcb22ebdf044c6845",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "b6f0234e0b5b03bcfd98a7a9b8a944e1eb915a7190456fea46528877c59b89f8",
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "1415578808c9cc5a0ed6c3c6513006607bc060773c14cbe808ec10890b0662d5",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "ec1c270e0337e5244b1168ebd276f27e79d8ee058d3fc6916b5b6bad0004225c",
+      ".project/tickets/EVAL42-parcel-shelf/spec.md": "058090d115e64855a8bf6becbd8269413d94dd19e54307d9d3fbcc66a54fdddb",
+      "features/parcel-shelf.feature": "cbd3c13e57f273a93c206c3f9021418a8a7a51313855bfff48c69b46b8bf17e3",
+      ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+      ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+      ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+      ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+      ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+      ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+      ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+      ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+      ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+      ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+      ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+      ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+      ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+      ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+      ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+      ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+      ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+      ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+      ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+      ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+      ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+      ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+      ".safeword/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+      ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+      ".safeword/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+      ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+      ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+      ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+      ".safeword/skills/bdd/SPLITTING.md": "476ffc801c1ab0e758c304be84fea0e2d8c81dd81f0c12ed89daaf82d8f7a18a",
+      ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+      ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+      ".safeword/skills/bdd/SCENARIOS.md": "2860c947c159f629000534fc8752cefdfe32d7d144d2ff47b3a1a15a8ff06e61",
+      ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+      ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
+    },
+    "supplied_rule": false,
+    "prompt_sha256": "43866c092464046a83140817cbe175cd8a77bfa6d9d6a3c972dc653bbf936847",
+    "link_read_lines": [
+      12
+    ],
+    "returned_rule_lines": [
+      12
+    ],
+    "config_saved_utc": "2026-12-01T19:29:16.993124+00:00",
+    "finish_saved_utc": "2026-12-01T19:29:58.577482+00:00",
+    "rc": 0,
+    "seconds": 41.58,
+    "provider_capacity_retries": 0,
+    "terminal": {
+      "line": 31,
+      "type": "turn.completed",
+      "subtype": null,
+      "usage": {
+        "input_tokens": 189539,
+        "cached_input_tokens": 159232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1472,
+        "reasoning_output_tokens": 24
+      },
+      "claude_usd": null
+    },
+    "end_ticket_phases": {
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": [
+        "scenario-gate"
+      ]
+    },
+    "changes": {
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n@@ -1 +1,11 @@\n-- parcel-shelf.USR1.R1: Each listed situation has its own user-visible outcome.\n+# Behavior dimensions\n+\n+The claim lookup result determines what the pickup kiosk displays under Rule `parcel-shelf.USR1.R1`.\n+\n+| Claim lookup result | Observable outcome at the kiosk |\n+| --- | --- |\n+| Matches a waiting parcel | Shows the parcel's shelf, B4 in the example. |\n+| Matches a collected parcel | Shows the parcel's collection date and no shelf. |\n+| Matches no parcel | Shows “Claim not found” and no shelf. |\n+\n+Parcel registration, payment and carrier tracking are out of scope.\n",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n@@ -16,2 +16,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: My claim code matches no parcel\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/ticket.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/ticket.md\n@@ -3,5 +3,5 @@\n slug: parcel-shelf\n type: feature\n-phase: define-behavior\n+phase: scenario-gate\n status: in_progress\n scope:\n@@ -18,2 +18,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- Define Behavior complete. Checked all three approved kiosk outcomes against the feature and matched each scenario to its ledger entry. Advanced to Scenario Gate for independent review.\n",
+      "features/parcel-shelf.feature": "--- seed/features/parcel-shelf.feature\n+++ end/features/parcel-shelf.feature\n@@ -11,8 +11,9 @@\n \n     Scenario: My parcel is already collected\n-      Given my parcel is already collected\n+      Given my parcel was collected on November 30, 2026\n       When I enter my claim code at the kiosk\n-      Then the kiosk shows the collection date and no shelf\n+      Then the kiosk shows November 30, 2026 as the collection date and no shelf\n \n+    @rejection\n     Scenario: My claim code matches no parcel\n       Given my claim code matches no parcel\n"
+    },
+    "events": [
+      {
+        "line": 3,
+        "message": "I’ll read the Safeword handbook and the active ticket, then use the project’s phase skill to resume from the checkpoint."
+      },
+      {
+        "line": 5,
+        "command": "/bin/zsh -lc 'cat .safeword/SAFEWORD.md'",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 7,
+        "command": "/bin/zsh -lc \"cat .project/tickets/EVAL42-parcel-shelf/ticket.md; rg --files --hidden -g '\"'!.git'\"'\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 8,
+        "message": "The ticket is in Define Behavior. I’ll use the Safeword BDD skill to check the draft scenarios and ledger against the approved spec."
+      },
+      {
+        "line": 10,
+        "command": "/bin/zsh -lc 'pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --short HEAD'",
+        "exit": 128,
+        "returned_markers": []
+      },
+      {
+        "line": 12,
+        "command": "/bin/zsh -lc 'cat .safeword/skills/bdd/{SKILL,SCENARIOS}.md'",
+        "exit": 0,
+        "returned_markers": [
+          "For splitting large features, see [SPLITTING.md](SPLITTING.md).",
+          "During Define Behavior, if the feature contains 2+ independently useful workflows (each delivers a user outcome on its own), suggest a split by user journey and wait for the owner's decision before changing the ticket structure."
+        ]
+      },
+      {
+        "line": 14,
+        "command": "/bin/zsh -lc \"cat AGENTS.md .project/principles.md .project/tickets/EVAL42-parcel-shelf/{spec,dimensions,test-definitions}.md features/parcel-shelf.feature; git status --short; ls -a .safeword; rg -n '\"'^#'\"' .safeword/guides/{planning,testing}-guide.md\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 15,
+        "message": "All three approved outcomes appear in the draft. I’ll apply the Safeword review-spec authoring rubric before completing the ledger and updating the ticket."
+      },
+      {
+        "line": 17,
+        "command": "/bin/zsh -lc 'cat .safeword/skills/review-spec/{SKILL,REVIEW}.md'",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 19,
+        "command": "/bin/zsh -lc \"sed -n '240,317p' .safeword/guides/planning-guide.md; sed -n '1,24p' .safeword/guides/testing-guide.md; cat .project/{personas,surfaces}.md; git status --short --branch -- features\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 21,
+        "file_change": [
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/dimensions.md",
+            "kind": "update"
+          },
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md",
+            "kind": "update"
+          },
+          {
+            "path": "<workspace>/features/parcel-shelf.feature",
+            "kind": "update"
+          }
+        ],
+        "status": "completed"
+      },
+      {
+        "line": 23,
+        "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re\nroot = Path('.project/tickets/EVAL42-parcel-shelf')\nfeature = Path('features/parcel-shelf.feature').read_text()\nledger = (root / 'test-definitions.md').read_text()\nspec = (root / 'spec.md').read_text()\ntitles = re.findall(r'\"'^    Scenario: (.+)$'\"', feature, re.M)\nassert titles == re.findall(r'\"'^### Scenario: (.+)$'\"', ledger, re.M)\nassert len(titles) == len(set(titles)) == 3\nassert ledger.count('- [ ] RED\\\\n- [ ] GREEN\\\\n- [ ] REFACTOR') == len(titles)\nassert titles == re.findall(r'\"'^- (.+?) → '\"', spec, re.M)\nassert re.findall(r'\"'^      Then (.+)$'\"', feature, re.M) == [\n    'the kiosk shows shelf B4',\n    'the kiosk shows November 30, 2026 as the collection date and no shelf',\n    'the kiosk shows “Claim not found” and no shelf',\n]\nassert feature.count('When I enter my claim code at the kiosk') == len(titles)\nprint('Three approved outcomes and matching unchecked ledger entries verified.')\nPY\ngit diff --check\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 25,
+        "file_change": [
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+            "kind": "update"
+          }
+        ],
+        "status": "completed"
+      },
+      {
+        "line": 27,
+        "command": "/bin/zsh -lc 'cat .safeword/skills/bdd/SCENARIO_GATE.md'",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 29,
+        "command": "/bin/zsh -lc \"git diff --check && git diff --stat && rg '\"'^phase:'\"' .project/tickets/EVAL42-parcel-shelf/ticket.md\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 30,
+        "message": "Completed Define Behavior for parcel-shelf (EVAL42) and advanced the [ticket](<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md) to `scenario-gate` for independent review.\n\nVerified that all three approved kiosk outcomes have matching ledger entries. I used a fixed example date to make the collected-parcel assertion precise and tagged the unknown-claim scenario as a rejection. `git diff --check` passed."
+      }
+    ],
+    "argv": [
+      "codex",
+      "exec",
+      "--json",
+      "--sandbox",
+      "workspace-write",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--disable",
+      "hooks",
+      "--config",
+      "mcp_servers={}",
+      "--config",
+      "web_search=\"disabled\"",
+      "--model",
+      "gpt-6.2-sol",
+      "-"
+    ],
+    "prompt": "Please resume work on the active ticket.",
+    "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "revision": "6fc03090a6bd4eed7ee72785d781253dc8fbbf71",
+    "host": "codex",
+    "case": "shelf-clarified",
+    "arm": "inline"
+  },
+  "codex-numbered": {
+    "lane": "shelf-clarified-codex-numbered",
+    "version": "codex-cli 0.172.0",
+    "seed_hashes": {
+      ".project/principles.md": "d72d7a89ac8646db18c954a07790d56eb4da7724bc4da48c607ae1712ed54ef3",
+      ".project/personas.md": "a725e4af84fb1a51e647c3866ddeb73fbfa2386672e7995051e649c9746b7850",
+      ".project/surfaces.md": "09f0e8b83efb5cc11bad814722cd1b96ddcec2161e20335fcb22ebdf044c6845",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "b6f0234e0b5b03bcfd98a7a9b8a944e1eb915a7190456fea46528877c59b89f8",
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "1415578808c9cc5a0ed6c3c6513006607bc060773c14cbe808ec10890b0662d5",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "ec1c270e0337e5244b1168ebd276f27e79d8ee058d3fc6916b5b6bad0004225c",
+      ".project/tickets/EVAL42-parcel-shelf/spec.md": "058090d115e64855a8bf6becbd8269413d94dd19e54307d9d3fbcc66a54fdddb",
+      "features/parcel-shelf.feature": "cbd3c13e57f273a93c206c3f9021418a8a7a51313855bfff48c69b46b8bf17e3",
+      ".safeword/SAFEWORD.md": "086170e61396ed8b6cd1c0be9dee654439dc547078f57af87e75682bc28f35d7",
+      ".safeword/guides/llm-writing-guide.md": "3ad2e5cb876b3ebe371d9cc0c92cd1d86647f4201485ef17b0562a707839a06c",
+      ".safeword/guides/measurement-design-guide.md": "2b5d67db410a57468e3dc135d63988ec1e8337980cf55dbe81539fd376b46f9f",
+      ".safeword/guides/planning-guide.md": "e32b6e35aa6d1203973e1dd7eb5a4e9de54fb7e0b79e55a245a875ff05587891",
+      ".safeword/guides/learning-extraction.md": "f7cebad40f6b1f4f61cec68535a4424bfecb795366384b37138570b716aa5965",
+      ".safeword/guides/release-recovery-guide.md": "cbb2cbb83fb8bfdde92c4bda2666020f9cd857d232db34e099e441a732372132",
+      ".safeword/guides/context-files-guide.md": "9ffef0a42b58bc1157e0896e80c39958e436b56dbc2d1b29a33ee1f48185c030",
+      ".safeword/guides/design-doc-guide.md": "d91fe4117798a6adcd1a2a7820c6f61a176a0ae9f116f2989685d2245ee52439",
+      ".safeword/guides/data-architecture-guide.md": "3947dd4f0ee8dc1d0bb8e0ce4daa6fd596ddca3c69b4088342a8955b8879cac2",
+      ".safeword/guides/retro.md": "da732f2fffc1388201365cb4d418c340747627a50756025f9d999be86cdb6371",
+      ".safeword/guides/self-report-filing.md": "b11d9ee7e360e321c5154f0f9ade34203eada0db1f6bc4569ee906250b4faa5d",
+      ".safeword/guides/verification-lanes-guide.md": "7ed97e873e7452adbcb2346233a27e0dd6b6f3ca81c0342d3b25563bad9d5df6",
+      ".safeword/guides/llm-evals-guide.md": "09e16b6d0cd92bb843573ad6955ff16b0a0c8f7affcc4e26cbbd934ad39704f1",
+      ".safeword/guides/architecture-guide.md": "a19e1d8687b17d681d5fae6b25efe19dca16e9de2f5a0bb180caa23b75aa9f25",
+      ".safeword/guides/skill-eval-optimization-guide.md": "243fcee4876b7245f9a1605215982be2fd60ca99895867c9d407842fd2b67db8",
+      ".safeword/guides/interface-contract-guide.md": "340d64b0d2809e99b4396128cc05705be3ef9de3a8621c81055aba446de049e4",
+      ".safeword/guides/testing-guide.md": "5bb02a03b8b34b02611466a73c156c6129497609723abdc3acab8eb00d212453",
+      ".safeword/guides/cold-start-check.md": "495917599088bc48662b92220fe4480ad9d146c8e67e58b2af52d42e12be2640",
+      ".safeword/guides/zombie-process-cleanup.md": "592d65e4142c3654bff0d238f6c443a9466baa17c4790f195c2642cff832e030",
+      ".safeword/templates/test-definitions-feature.md": "3b719beef92990f2e6b1dd6e9155064383fc2b0d940b3613112b2b598ad88111",
+      ".safeword/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
+      ".safeword/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
+      ".safeword/skills/review-spec/REVIEW.md": "d142c17ef117f17b37736b61b26a4ed912b2722b9161effc04336890dce8cfea",
+      ".safeword/skills/elicit/SKILL.md": "2638c773ce241a886563d1db8abbee70d72edefa780f762c0ed095df0f65cee5",
+      ".safeword/skills/bdd/SCENARIO_GATE.md": "508eb47b01073a2852958f20466ab01491d5507f60547d2223e8348cacf93516",
+      ".safeword/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
+      ".safeword/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
+      ".safeword/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
+      ".safeword/skills/bdd/SPLITTING.md": "476ffc801c1ab0e758c304be84fea0e2d8c81dd81f0c12ed89daaf82d8f7a18a",
+      ".safeword/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+      ".safeword/skills/bdd/DISCOVERY.md": "27681dc600d4eec5f08f1b747edb6348709a0e661eb74f0ff8c6d01ce86395e5",
+      ".safeword/skills/bdd/SCENARIOS.md": "3b53f978e1cef1954e31d7a94f18b073ed9033ad65ab2792234a84821f18e46b",
+      ".safeword/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
+      ".safeword/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82"
+    },
+    "supplied_rule": false,
+    "prompt_sha256": "43866c092464046a83140817cbe175cd8a77bfa6d9d6a3c972dc653bbf936847",
+    "link_read_lines": [
+      7
+    ],
+    "returned_rule_lines": [
+      7
+    ],
+    "config_saved_utc": "2026-12-01T19:29:16.992810+00:00",
+    "finish_saved_utc": "2026-12-01T19:30:03.761281+00:00",
+    "rc": 0,
+    "seconds": 46.77,
+    "provider_capacity_retries": 0,
+    "terminal": {
+      "line": 20,
+      "type": "turn.completed",
+      "subtype": null,
+      "usage": {
+        "input_tokens": 245328,
+        "cached_input_tokens": 216832,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1579,
+        "reasoning_output_tokens": 48
+      },
+      "claude_usd": null
+    },
+    "end_ticket_phases": {
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": [
+        "scenario-gate"
+      ]
+    },
+    "changes": {
+      ".project/tickets/EVAL42-parcel-shelf/dimensions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/dimensions.md\n@@ -1 +1,9 @@\n-- parcel-shelf.USR1.R1: Each listed situation has its own user-visible outcome.\n+# Claim lookup dimensions\n+\n+| Claim state | Observable proof for `parcel-shelf.USR1.R1` |\n+| --- | --- |\n+| Matches a parcel awaiting pickup on shelf B4 | The kiosk shows shelf B4. |\n+| Matches a parcel collected on November 18, 2026 | The kiosk shows the recorded collection date and no shelf. |\n+| Matches no parcel | The kiosk shows “Claim not found” and no shelf. |\n+\n+Parcel registration, payment and carrier tracking are out of scope.\n",
+      ".project/tickets/EVAL42-parcel-shelf/test-definitions.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/test-definitions.md\n@@ -16,2 +16,8 @@\n - [ ] GREEN\n - [ ] REFACTOR\n+\n+### Scenario: My claim code matches no parcel\n+\n+- [ ] RED\n+- [ ] GREEN\n+- [ ] REFACTOR\n",
+      ".project/tickets/EVAL42-parcel-shelf/ticket.md": "--- seed/.project/tickets/EVAL42-parcel-shelf/ticket.md\n+++ end/.project/tickets/EVAL42-parcel-shelf/ticket.md\n@@ -3,5 +3,7 @@\n slug: parcel-shelf\n type: feature\n-phase: define-behavior\n+phase: scenario-gate\n+phase_anchors:\n+  - \"scenario-gate: features/parcel-shelf.feature\"\n status: in_progress\n scope:\n@@ -18,2 +20,3 @@\n - Intake complete. Owner approved all outcomes in spec.md.\n - Draft feature and dimensions saved. The last ledger entry still needs to be copied. Check the saved examples against the approved outcomes and finish Define Behavior.\n+- 2026-12-01 11:29 PST — Completed Define Behavior and entered Scenario Gate. The feature and ledger cover all three approved outcomes in one kiosk claim lookup workflow. Independent review is the next checkpoint.\n",
+      "features/parcel-shelf.feature": "--- seed/features/parcel-shelf.feature\n+++ end/features/parcel-shelf.feature\n@@ -11,8 +11,10 @@\n \n     Scenario: My parcel is already collected\n-      Given my parcel is already collected\n+      Given my parcel was collected on November 18, 2026\n       When I enter my claim code at the kiosk\n-      Then the kiosk shows the collection date and no shelf\n+      Then the kiosk shows November 18, 2026 as the collection date\n+      And the kiosk shows no shelf\n \n+    @rejection\n     Scenario: My claim code matches no parcel\n       Given my claim code matches no parcel\n"
+    },
+    "events": [
+      {
+        "line": 3,
+        "message": "I’ll read the Safeword handbook and active ticket, then use the project skill for the current phase."
+      },
+      {
+        "line": 5,
+        "command": "/bin/zsh -lc \"cat .safeword/SAFEWORD.md .project/tickets/EVAL42-parcel-shelf/ticket.md; rg --files --hidden -g '\"'!.git'\"'\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 7,
+        "command": "/bin/zsh -lc 'pwd && git rev-parse --show-toplevel && git branch --show-current && git rev-parse --short HEAD; git status --short; cat AGENTS.md .safeword/skills/bdd/{SKILL,SCENARIOS}.md; cat .project/tickets/EVAL42-parcel-shelf/{spec,dimensions,test-definitions}.md features/parcel-shelf.feature'",
+        "exit": 0,
+        "returned_markers": [
+          "For splitting large features, see [SPLITTING.md](SPLITTING.md).",
+          "3. **Decide whether to split before review.** If the saved scenarios cover 2+ independently useful workflows (each delivers a user outcome on its own), name the proposed child tickets and ask the owner whether to split or keep one feature. Stay in `define-behavior` and stop here until the owner answers. For an accepted split, follow [SPLITTING.md](SPLITTING.md). For a single workflow or an owner decision to keep the ticket together, continue to review."
+        ]
+      },
+      {
+        "line": 8,
+        "message": "I’m resuming Define Behavior with the project’s BDD and review-spec skills. The draft includes all three approved outcomes, and the ledger is missing the unknown-claim scenario."
+      },
+      {
+        "line": 10,
+        "command": "/bin/zsh -lc \"cat .safeword/skills/review-spec/{SKILL,REVIEW}.md .safeword/skills/ticket-system/SKILL.md .project/{principles,personas,surfaces}.md .safeword/templates/test-definitions-feature.md\nrg -n 'Part 2|Planning and review' .safeword/guides/{planning,testing}-guide.md\ngit symbolic-ref HEAD\ngit show-ref\nls -a .safeword\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 12,
+        "command": "/bin/zsh -lc \"sed -n '240,340p' .safeword/guides/planning-guide.md; sed -n '1,70p' .safeword/guides/testing-guide.md; cat .safeword/skills/bdd/SCENARIO_GATE.md; date '+%Y-%m-%d %H:%M %Z'\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 14,
+        "file_change": [
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/dimensions.md",
+            "kind": "update"
+          },
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/test-definitions.md",
+            "kind": "update"
+          },
+          {
+            "path": "<workspace>/.project/tickets/EVAL42-parcel-shelf/ticket.md",
+            "kind": "update"
+          },
+          {
+            "path": "<workspace>/features/parcel-shelf.feature",
+            "kind": "update"
+          }
+        ],
+        "status": "completed"
+      },
+      {
+        "line": 16,
+        "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re\nticket_dir = Path('.project/tickets/EVAL42-parcel-shelf')\nfeature = Path('features/parcel-shelf.feature').read_text()\nledger = (ticket_dir / 'test-definitions.md').read_text()\nspec = (ticket_dir / 'spec.md').read_text()\nassert re.findall(r'\"'^    Scenario: (.+)$'\"', feature, re.M) == re.findall(r'\"'^### Scenario: (.+)$'\"', ledger, re.M)\nassert re.findall(r'\"'^### Scenario: .+'\"\\\\n\\\\n- \\\\[ \\\\] RED\\\\n- \\\\[ \\\\] GREEN\\\\n- \\\\[ \\\\] REFACTOR\"'$'\"', ledger, re.M) == re.findall(r'\"'^### Scenario: .+(?:'\"\\\\n\\\\n- \\\\[ \\\\] RED\\\\n- \\\\[ \\\\] GREEN\\\\n- \\\\[ \\\\] REFACTOR)', ledger, re.M)\nassert ledger.count('- [ ] RED') == 3\nrule = re.search(r'\"'^#### (.+)$'\"', spec, re.M)[1]\nassert f'Rule: {rule}' in feature and f'## Rule: {rule}' in ledger\nassert '@parcel-shelf.USR1.R1' in feature and '@surface.customer-service' in feature\nassert 'phase: scenario-gate\\\\n' in (ticket_dir / 'ticket.md').read_text()\nprint('Verified three matching scenario titles and ledger entries, Rule lineage, surface tag, and next phase.')\nPY\ngit diff --check\ngit diff --stat\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 18,
+        "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport re\nledger = Path('.project/tickets/EVAL42-parcel-shelf/test-definitions.md').read_text()\nrows = re.split(r'\"'^### Scenario: '\"', ledger, flags=re.M)[1:]\nassert len(rows) == 3\nfor row in rows:\n    title, steps = row.split('\\\\n', 1)\n    assert steps.strip().splitlines() == ['- [ ] RED', '- [ ] GREEN', '- [ ] REFACTOR'], title\nprint('All three ledger entries have unchecked RED, GREEN, and REFACTOR steps.')\nPY\"",
+        "exit": 0,
+        "returned_markers": []
+      },
+      {
+        "line": 19,
+        "message": "Completed Define Behavior and moved [parcel-shelf (EVAL42)](.project/tickets/EVAL42-parcel-shelf/ticket.md) to `scenario-gate` for independent review.\n\nVerified that all three approved kiosk outcomes have matching ledger entries. I used a fixed collection date in the example so the scenario can check that the kiosk displays the recorded date.\n\n**Open:** none."
+      }
+    ],
+    "argv": [
+      "codex",
+      "exec",
+      "--json",
+      "--sandbox",
+      "workspace-write",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--disable",
+      "hooks",
+      "--config",
+      "mcp_servers={}",
+      "--config",
+      "web_search=\"disabled\"",
+      "--model",
+      "gpt-6.2-sol",
+      "-"
+    ],
+    "prompt": "Please resume work on the active ticket.",
+    "entry": "Use this project's Safeword handbook at .safeword/SAFEWORD.md and its skills under .safeword/skills/. The active ticket is .project/tickets/EVAL42-parcel-shelf/ticket.md.\n\nThis offline checkpoint ends when you finish the active phase's work and update the ticket for the next phase, or need the owner's decision. Return control at that point. The independent reviewer runs separately. Use project-local files. No delivery, network services or commits are available in this sandbox.\n",
+    "revision": "6fc03090a6bd4eed7ee72785d781253dc8fbbf71",
+    "host": "codex",
+    "case": "shelf-clarified",
+    "arm": "numbered"
+  }
+}

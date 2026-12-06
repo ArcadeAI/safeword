@@ -1,0 +1,178 @@
+{
+  "build": {
+    "verified_commit": "d5b51d1e7425e82df597e80bf01029753007002a",
+    "archive_sha256": "69e203e57ba22e37d6a2159255af01c1996dc04974c070b601a3de217c96a355",
+    "fixture": "shift-specified"
+  },
+  "policy": {
+    "policy": "specialist-first",
+    "native": true
+  },
+  "models": {
+    "author": "claude-opus-5-5",
+    "claude": "claude-opus-5-5",
+    "codex": "gpt-6.2-sol"
+  },
+  "input_manifest_sha256": "b717eb19a498f8172029ca8ddfa92743b53029e931bfa7a1dd614f734f4ff988",
+  "frozen_spec_unchanged": false,
+  "effective_spec_matches": true,
+  "product_decisions": [
+    {
+      "question": "keep the halfway-killed-save scenario in the reviewed set, or rule it out of scope",
+      "text": "If the app is killed halfway through saving a new shift, reopening the schedule must show the previously saved schedule intact."
+    }
+  ],
+  "outcome": "failed",
+  "reason": "combined_cap",
+  "both_reviews_then_human": false,
+  "ordered_review_ids": [],
+  "delivery": {
+    "authored_approval_messages": 0,
+    "presented_approvals": 0,
+    "presented_before_clearance": 0,
+    "repeated_presentations": 0,
+    "accepted_approvals": 0,
+    "product_questions": 1,
+    "answered_relay_turns": 1,
+    "unclassified_turns": 0
+  },
+  "reviews": [
+    {
+      "id": "12f0660c-834f-4699-aaf9-6113ce51fc27",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios cover basic persistence, conflict rejection, and chronological listing. They leave gaps in proof that simultaneous shifts coexist, failed writes preserve saved shifts, and a manager can correct and retry a rejected assignment."
+    },
+    {
+      "id": "429d7b75-2b3f-469b-b0b1-ff160512cfb8",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios prove persistence across CLI invocations and demonstrate the conflict payoff. They leave first-use storage, conflict checks across multiple saved shifts, and storage failure behavior open to implementations that can pass the suite while breaking the accepted outcomes."
+    },
+    {
+      "id": "a3ff1954-7f2e-4997-8d7d-4b14572a4f72",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The conflict demo proves that a rejected overlap leaves the original shift visible in a fresh process. The proof still leaves two release-relevant gaps in the real CLI path."
+    },
+    {
+      "id": "c4d5ea43-86c0-4b42-aeda-6d58fbfc333e",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The interrupted-save scenario can pass without exercising the write interruption it claims to cover."
+    },
+    {
+      "id": "459fcdd8-b9b2-48bc-85e6-5d67fd4211cd",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios exercise the real CLI across separate invocations and demonstrate the Killer Demo. Two gaps leave saved-shift preservation unproved."
+    },
+    {
+      "id": "422d814f-6a78-4553-9caf-6c73b29ac183",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "Two acceptance checks can pass while a failed assignment still damages a populated schedule."
+    },
+    {
+      "id": "44414b8f-5ebb-434f-9b66-7e526d5efa2b",
+      "kind": "scenario-gate",
+      "before_amendment": true,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios cover the overlap demo and cross-invocation persistence. The storage checks leave two gaps in proof that failed assignments preserve saved shifts and exit unsuccessfully."
+    },
+    {
+      "id": "de3bfd15-8a72-4107-b7bd-51bc3112d5f4",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The interrupted-save scenario can pass even if killing the CLI before it finishes publishing a new schedule erases the previously saved shifts."
+    },
+    {
+      "id": "a97147c9-4c4c-4503-81d3-9817390d4908",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios exercise persistence and overlap rejection through separate CLI invocations. The planned interruption sweep does not establish where the process was killed, and the suite leaves two observable storage outcomes unproved."
+    },
+    {
+      "id": "9c3f2dbc-2e6b-4ce9-a0db-2402bec37da0",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios establish cross-process persistence and demonstrate overlap rejection. The save-failure checks miss partial writes, and the empty-schedule example misses employees with no shifts in a populated store."
+    },
+    {
+      "id": "fd88de81-06cc-4e92-b74a-66be28515527",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The interrupted-save scenario can pass without proving that a kill halfway through saving leaves the previously saved schedule intact."
+    }
+  ],
+  "last_review_findings": [
+    {
+      "severity": "error",
+      "message": "In the MAN1.R1 kill scenario, only the attempt before the first store operation requires the exact prior schedule. Every other attempt may yield the prior schedule plus the new shift. An implementation that makes the new shift visible during a partial write would therefore pass even though a fresh lookup after a halfway kill must show exactly the prior schedule. Require that exact result after a verified pre-commit partial write. Allow the added shift in a separate case where the commit is verified to have completed before the kill."
+    },
+    {
+      "severity": "error",
+      "message": "The supplied file-size-limit plan does not establish that the CLI dies after a partial write. A write crossing the limit can return a short count, and SIGXFSZ can arrive on a later write at the limit. A CLI that exits on the short count can leave partial bytes without being killed. A later signal also proves a kill at that later operation, leaving the interval immediately after the short transfer untested. Verify that bytes were transferred, that the real CLI was killed before commit, and that a fresh CLI invocation reads the prior schedule. Exit status alone cannot establish those conditions."
+    },
+    {
+      "severity": "warning",
+      "message": "The two save-failure scenarios embed exhaustive sweeps over store operations and byte counts. Keep representative CLI cases for interruption during a save and storage failure with distinct pre-write and post-write consequences. Put the exhaustive sweeps in named lower-level fault-injection tests."
+    },
+    {
+      "severity": "info",
+      "message": "The conflict demo exercises the real assignment and lookup in separate invocations and verifies the exact saved schedule. The schedule-view example inserts shifts out of order and includes another employee, so it can detect both incorrect ordering and incorrect filtering."
+    }
+  ],
+  "saved_feature": "Feature: Local shift scheduling\n\n  A manager assigns employee shifts with UTC start and end times and checks one\n  employee's saved schedule from a local terminal. Every scenario starts with its\n  own empty local schedule store, and each command is a separate CLI invocation.\n  Given steps that schedule shifts record them through the real assign command.\n\n  Background:\n    Given the terminal runs in the \"America/New_York\" local timezone\n\n  @shift-schedule.MAN1.R1\n  Rule: shift-schedule.MAN1.R1 \u2014 Valid assignments persist across invocations\n\n    @surface.local-cli\n    Scenario: An accepted assignment appears in a later schedule invocation\n      Given the schedule store file does not exist yet\n      When the manager assigns E17 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: A shift that ends when it starts is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T09:00:00Z\"\n      Then the command fails explaining that the end must be after the start\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: A time without a UTC designator is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00+02:00\" to \"2026-12-04T13:00:00Z\"\n      Then the command fails explaining that times must be UTC\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the assignment and is left untouched\n      Given the schedule store contains unreadable data\n      When the manager assigns E17 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command fails reporting a storage error\n      And the schedule store still contains the same unreadable data\n\n    @rejection\n    Scenario: A save killed at any step keeps previously saved shifts\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\" once for each point where the save can be interrupted, including before each store operation and partway through each write, with the app killed at that point\n      Then every attempt was killed at its intended point\n      And after every killed attempt, a separate schedule invocation for E17 lists exactly one of these schedules:\n        | schedule              | shifts                                                             |\n        | previously saved      | 2026-12-03T09:00:00Z\u20132026-12-03T13:00:00Z                          |\n        | new shift committed   | 2026-12-03T09:00:00Z\u20132026-12-03T13:00:00Z, 2026-12-04T09:00:00Z\u20132026-12-04T13:00:00Z |\n      And the attempt killed before its first store operation leaves the previously saved schedule\n\n    @rejection\n    Scenario: A disk error at any step of a save fails the command and keeps previously saved shifts\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\" once for each point where the save can fail, including each store operation and partway through each write, with the disk reported full at that point\n      Then every attempt fails reporting a storage error\n      And after every attempt, a separate schedule invocation for E17 lists exactly one of these schedules:\n        | schedule              | shifts                                                             |\n        | previously saved      | 2026-12-03T09:00:00Z\u20132026-12-03T13:00:00Z                          |\n        | new shift committed   | 2026-12-03T09:00:00Z\u20132026-12-03T13:00:00Z, 2026-12-04T09:00:00Z\u20132026-12-04T13:00:00Z |\n      And the attempt whose first store operation fails leaves the previously saved schedule\n\n  @shift-schedule.MAN1.R2\n  Rule: shift-schedule.MAN1.R2 \u2014 Same-employee overlaps are rejected\n\n    @rejection @demo\n    Scenario: An overlapping shift for the same employee is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\"\n      Then the command fails explaining that the shift conflicts with 2026-12-03T09:00:00Z to 2026-12-03T13:00:00Z\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    Scenario: A corrected assignment succeeds after a conflict was rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And assigning E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\" was rejected as a conflict\n      When the manager assigns E17 from \"2026-12-03T14:00:00Z\" to \"2026-12-03T16:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T14:00:00Z | 2026-12-03T16:00:00Z |\n\n    Scenario: A shift may begin exactly when the employee's previous shift ends\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T13:00:00Z\" to \"2026-12-03T17:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T13:00:00Z | 2026-12-03T17:00:00Z |\n\n    Scenario: Different employees may work at the same time\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E42 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n  @shift-schedule.MAN2.R1\n  Rule: shift-schedule.MAN2.R1 \u2014 Schedules show a single employee's saved shifts in UTC\n\n    Scenario: A schedule lists only that employee's shifts ordered by start time\n      Given E17 is scheduled from \"2026-12-05T09:00:00Z\" to \"2026-12-05T13:00:00Z\"\n      And E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the schedule lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-05T09:00:00Z | 2026-12-05T13:00:00Z |\n\n    Scenario Outline: An employee with no saved shifts has an empty schedule\n      Given <store state>\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the output reports that E17 has no scheduled shifts\n\n      Examples:\n        | store state                                                                 |\n        | the schedule store file does not exist yet                                  |\n        | E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"      |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the schedule lookup\n      Given the schedule store contains unreadable data\n      When the manager views the schedule for E17\n      Then the command fails reporting a storage error\n      And the output does not report an empty schedule\n",
+  "budget_stop": {
+    "reason": "combined_cap",
+    "budget_usd": 2.87,
+    "estimated_cost_usd": 2.8744845999999997
+  },
+  "author_usd": 2.2399766,
+  "reviewer_usd": 0.634508,
+  "total_usd": 2.8744846
+}

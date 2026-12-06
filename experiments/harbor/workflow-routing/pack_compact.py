@@ -1,13 +1,14 @@
 """Build the frozen Claude Code bundle used in the compact routing experiment."""
 
 import argparse
-import hashlib
 import io
 import json
-from pathlib import Path
 import re
 import subprocess
 import tarfile
+from pathlib import Path
+
+from bundle_io import encoded, read_asset, sha
 
 ROOT = Path(__file__).resolve().parent
 REVISION = "72165cde6"
@@ -17,17 +18,12 @@ HANDBOOK = "plugin/resources/SAFEWORD.md"
 SKILLS = ("plugin/skills/bdd/SKILL.md", "plugin/templates/skills/bdd/SKILL.md")
 
 
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
-
-
-def encoded(data):
-    return (json.dumps(data, indent=2) + "\n").encode()
-
-
-def skill_digest(payload):
+def skill_digest(payload: bytes) -> str:
     header, body = payload.decode()[4:].split("\n---\n", 1)
-    description = re.search(r"(?m)^description: ([^\n]+)(?:\n  [^\n]+)*", header)[0]
+    match = re.search(r"(?m)^description: ([^\n]+)(?:\n  [^\n]+)*", header)
+    if match is None:
+        raise ValueError("Missing skill description")
+    description = match[0]
     description = " ".join(line.strip() for line in description[13:].splitlines())
     if description.startswith('"'):
         description = json.loads(description)
@@ -35,7 +31,7 @@ def skill_digest(payload):
     return sha(json.dumps(contract, ensure_ascii=False, separators=(",", ":")).encode())
 
 
-def pack(output):
+def pack(output: Path) -> None:
     payload = subprocess.check_output(
         ["git", "archive", REVISION, "plugin", ".claude-plugin/marketplace.json"],
         cwd=ROOT.parents[2],
@@ -44,12 +40,12 @@ def pack(output):
     skill = (ROOT / "compact/BDD.md").read_bytes()
     replacements = {HANDBOOK: handbook, **dict.fromkeys(SKILLS, skill)}
     with tarfile.open(fileobj=io.BytesIO(payload)) as source:
-        inventory = json.load(source.extractfile(INVENTORY))
-        identity = json.load(source.extractfile(IDENTITY))
+        inventory = json.loads(read_asset(source, INVENTORY))
+        identity = json.loads(read_asset(source, IDENTITY))
         assets = {asset["path"]: asset for asset in inventory["assets"]}
         for path, content in replacements.items():
             asset = assets[path.removeprefix("plugin/")]
-            old = source.extractfile(path).read()
+            old = read_asset(source, path)
             if asset["sha256"] != sha(old):
                 raise ValueError(f"Original asset digest differs for {path}")
             asset["sha256"] = sha(content)
@@ -67,7 +63,9 @@ def pack(output):
                     member.size = len(content)
                     target.addfile(member, io.BytesIO(content))
                 else:
-                    target.addfile(member, source.extractfile(member) if member.isfile() else None)
+                    target.addfile(
+                        member, source.extractfile(member) if member.isfile() else None
+                    )
 
 
 if __name__ == "__main__":

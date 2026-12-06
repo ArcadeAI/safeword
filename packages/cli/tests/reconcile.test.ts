@@ -477,6 +477,7 @@ describe('Reconcile - Reconciliation Engine', () => {
       const upgraded = readFileSync(gitignorePath, 'utf8');
       expect(upgraded.match(/# Safeword - Local cache and transient state/gu)).toHaveLength(1);
       expect(upgraded).toContain('.safeword/state/reviews/');
+      expect(upgraded.split('\n')).toContain('.safeword/state/scenario-handoff/');
       expect(upgraded.split('\n')).toContain('node_modules/');
 
       await reconcile(SAFEWORD_SCHEMA, 'uninstall', createContext());

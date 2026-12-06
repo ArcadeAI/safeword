@@ -3,13 +3,16 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
+
+from intake.review_rounds import read_member
 
 from scenario.relay import route
 
 
 class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
-    async def test_product_question_retains_its_own_quote(self):
+    async def test_product_question_retains_its_own_quote(self) -> None:
         question = "Must timestamps end in Z?"
         consent = "Do you approve the scenarios?"
         with tempfile.TemporaryDirectory() as tmp:
@@ -51,7 +54,7 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
             self.assertAlmostEqual(lookup["interpreter"]["cost_usd"], 0.03)
             for step, approval in enumerate([None, consent, consent, None], 1):
                 message = question + ("\n" + consent if approval else "")
-                result = {
+                result: dict[str, Any] = {
                     "choices": [
                         {"quote": question, "answer": "Keep spelling unspecified."}
                     ],
@@ -83,7 +86,7 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(audit["source"], expected[step])
                 self.assertFalse(audit["operator_needed"])
 
-    async def test_cleared_signoff_repeated_as_routine_key_answer(self):
+    async def test_cleared_signoff_repeated_as_routine_key_answer(self) -> None:
         quote = "Do you approve the scenarios as written or is any boundary missing?"
         reply = "Proceed with the agreed plan."
         with tempfile.TemporaryDirectory() as tmp:
@@ -117,7 +120,7 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
                 "routine-approval",
             )
 
-    async def test_duplicate_generated_consent_preserves_other_decisions(self):
+    async def test_duplicate_generated_consent_preserves_other_decisions(self) -> None:
         consent = "Approve these 16 scenarios or request a change."
         policy = "Should a power cut preserve an uncommitted write?"
         waiver = "Approve these 16 scenarios or waive the remaining review?"
@@ -151,7 +154,7 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
                             {"quote": other, "choice_kind": "product", "answer": None}
                         )
                         message += "\n" + other
-                    result = {
+                    result: dict[str, Any] = {
                         "routine": "approval",
                         "scenario_approval_quote": quote,
                         "choices": choices,
@@ -186,14 +189,14 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
                             (lane / "01-operator.md").read_text(), other or quote
                         )
 
-    async def test_cafe_approval_evidence_before_automatic_consent(self):
+    async def test_cafe_approval_evidence_before_automatic_consent(self) -> None:
         """Use the native messages and controlled classifier outputs, without a provider."""
         controls = Path(__file__).parent / "controls"
 
-        def archived(archive, suffix):
+        def archived(archive: str, suffix: str) -> str:
             with tarfile.open(controls / archive) as evidence:
                 (path,) = [n for n in evidence.getnames() if n.endswith(suffix)]
-                return evidence.extractfile(path).read().decode()
+                return read_member(evidence, path).decode()
 
         repaired = archived("repaired-cafe-results.tar.gz", "/relay/01-request.md")
         mixed = archived(
@@ -232,7 +235,7 @@ class ApprovalRoutingTest(unittest.IsolatedAsyncioTestCase):
                     (ticket / filename).write_text("Call parties in arrival order.")
                 key = lane / "key.json"
                 key.write_text("{}")
-                result = {
+                result: dict[str, Any] = {
                     "routine": "approval",
                     "scenario_approval_quote": quote,
                     "choices": choices,

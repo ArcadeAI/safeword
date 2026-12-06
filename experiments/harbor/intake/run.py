@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any, TypedDict
 
 from .decisions import policy as decision_policy
 
@@ -37,15 +38,28 @@ BUNDLE_PATHS = (
 )
 
 
-def document(path):
+class ModelPricing(TypedDict):
+    models: dict[str, object]
+
+
+class ComparisonSnapshot(TypedDict):
+    models: dict[str, str]
+    versions: dict[str, str]
+    pricing: ModelPricing
+
+
+def document(path: Path) -> Any:
+    """Decode a JSON value. Callers supply the schema for the file they own."""
     return json.loads(path.read_text())
 
 
-def write_json(path, value):
+def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def materialize_fixture(snapshot, destination, task):
+def materialize_fixture(
+    snapshot: ComparisonSnapshot, destination: Path, task: str
+) -> None:
     if task in BUILTIN:
         shutil.copytree(HERE / "csv", destination)
         if task != "csv":
@@ -107,7 +121,7 @@ def materialize_fixture(snapshot, destination, task):
     dockerfile.write_text(text)
 
 
-def resolve_revision(revision):
+def resolve_revision(revision: str) -> str:
     return subprocess.check_output(
         ["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],
         cwd=HARBOR,
@@ -115,7 +129,7 @@ def resolve_revision(revision):
     ).strip()
 
 
-def prepare(directory, comparison, revision, task):
+def prepare(directory: Path, comparison: Path, revision: str, task: str) -> None:
     directory.parent.mkdir(parents=True, exist_ok=True)
     if directory.exists():
         raise FileExistsError(f"Choose a new comparison directory: {directory}")
@@ -127,7 +141,7 @@ def prepare(directory, comparison, revision, task):
         stage = Path(temp) / "prepared"
         stage.mkdir(mode=0o700)
         shutil.copyfile(comparison, stage / "comparison.json")
-        snapshot = document(stage / "comparison.json")
+        snapshot: ComparisonSnapshot = document(stage / "comparison.json")
         materialize_fixture(snapshot, stage / "fixture", task)
         bundle = stage / "bundle.tar"
         with bundle.open("wb") as archive:
@@ -146,12 +160,19 @@ def prepare(directory, comparison, revision, task):
         stage.rename(directory)
 
 
-def launch(directory, host, policy, budget, *, agent="intake.agent:IntakeAgent"):
+def launch(
+    directory: Path,
+    host: str,
+    policy: str,
+    budget: float,
+    *,
+    agent: str = "intake.agent:IntakeAgent",
+) -> None:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", policy):
         raise ValueError("Use an answer-key case name, without path separators")
     if not math.isfinite(budget) or budget <= 0:
         raise ValueError("Budget must be a positive, finite USD amount")
-    snapshot = document(directory / "comparison.json")
+    snapshot: ComparisonSnapshot = document(directory / "comparison.json")
     auth = (
         Path(os.environ["SAFEWORD_EVAL_CODEX_REVIEW_AUTH"])
         .expanduser()
@@ -234,7 +255,7 @@ def launch(directory, host, policy, budget, *, agent="intake.agent:IntakeAgent")
         )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
     setup = subs.add_parser("prepare")

@@ -145,7 +145,7 @@ Blog posts, tweets, marketing, and "I remember reading…" don't count for any t
 
 ## Guides
 
-Read the matching guide when its trigger fires:
+Read the matching guide when its trigger fires. For a feature ledger, go directly to **Part 2: Test Definitions** in the planning guide. For proof scope, use **Planning and review** in the testing guide.
 
 | Trigger                                                             | Guide                                                                       |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |

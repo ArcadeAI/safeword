@@ -5,20 +5,24 @@ import json
 import re
 import tarfile
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from human_relay import trace_events
 from intake_cutoff import verified_plan
 from report_trials import json_file, report, urls
 
-from .review_rounds import archived_reviews
+from .review_rounds import archived_reviews, read_member
 from .run import document, write_json
 
 
-def codex_activity(relay):
+def codex_activity(relay: Path) -> dict[str, Any]:
     """Codex reports completed items, including shell reads, instead of Claude tool blocks."""
-    counts = Counter()
-    errors, references, mentions = [], set(), set()
+    counts: Counter[str] = Counter()
+    errors: list[dict[str, Any]] = []
+    references: set[str] = set()
+    mentions: set[str] = set()
     turns = 0
     for trace in sorted(relay.glob("*-codex.jsonl")):
         for line, event in trace_events(trace):
@@ -73,7 +77,9 @@ def codex_activity(relay):
     }
 
 
-def plan_review_routes(archive, spec):
+def plan_review_routes(
+    archive: tarfile.TarFile, spec: str
+) -> dict[str, dict[str, str]]:
     """Describe completed reviews of this spec. The handoff grade checks currency separately."""
     routes = {}
     for record in archived_reviews(archive):
@@ -103,7 +109,9 @@ def plan_review_routes(archive, spec):
     return routes
 
 
-def trial_result(lane, build, models):
+def trial_result(
+    lane: Path, build: dict[str, Any], models: dict[str, str]
+) -> dict[str, Any]:
     host = lane.name
     results = list(lane.glob("harbor/*/result.json"))
     if len(results) != 1:
@@ -161,7 +169,7 @@ def trial_result(lane, build, models):
                 (item for item in archive if item.name == spec and item.isfile()), None
             )
             if member:
-                contents = archive.extractfile(member).read()
+                contents = read_member(archive, member)
                 if passed:
                     review_id = approval["review_id"]
                     record = archive.getmember(
@@ -172,7 +180,7 @@ def trial_result(lane, build, models):
                         boundary.get("phase_file_mtime_ns", boundary["at_epoch_ns"]),
                     )
                     if not record.isfile() or not verified_plan(
-                        json.load(archive.extractfile(record)),
+                        json.loads(read_member(archive, record)),
                         review_id,
                         deadline,
                         spec,
@@ -208,7 +216,9 @@ def trial_result(lane, build, models):
     }
 
 
-def score(directory, expected_cases, product=False):
+def score(
+    directory: Path, expected_cases: Sequence[str], product: bool = False
+) -> bool:
     build, models = (
         document(directory / "build.json"),
         document(directory / "comparison.json")["models"],
@@ -267,7 +277,10 @@ def score(directory, expected_cases, product=False):
             from .decisions import grade, policy
 
             spec = policy(lane.parent.name)
-            judgment = {"asked": "unclear", "plan_matches": "unclear"}
+            judgment: dict[str, object] = {
+                "asked": "unclear",
+                "plan_matches": "unclear",
+            }
             if spec and result.get("evidence"):
                 try:
                     plan = (
@@ -275,7 +288,7 @@ def score(directory, expected_cases, product=False):
                         if result.get("plan")
                         else ""
                     )
-                    judgment = grade(lane, plan, spec)
+                    judgment.update(grade(lane, plan, spec))
                 except (OSError, ValueError, TypeError, KeyError) as exc:
                     judgment["error"] = str(exc)
             requests = list((lane / "relay").glob("*-request.md"))
@@ -294,8 +307,9 @@ def score(directory, expected_cases, product=False):
                 else "unknown"
             )
             evaluation_cost = None
-            if audits_complete and judgment.get("evidence"):
-                meters = document(lane / judgment["evidence"])["meters"] + [
+            evidence = judgment.get("evidence")
+            if audits_complete and isinstance(evidence, str) and evidence:
+                meters = document(lane / evidence)["meters"] + [
                     r["interpreter"] for r in receipts if "interpreter" in r
                 ]
                 if all(isinstance(m.get("cost_usd"), (int, float)) for m in meters):
