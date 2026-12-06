@@ -19,11 +19,7 @@ earlier `Q-author-origin`, `architecture-author-origin`, and
 `crossModelReview` requirement in this plan. Earlier observations retain
 their original scope.
 
-Prove through the installed Stop hook that an authenticated current reduced
-review satisfies the opt-in architecture gate. Prove that stale and
-unapproved receipts are refused. Keep the separate native Stop, configured
-settings, continuation-limit, and lifecycle requirements. Keep the isolated
-wiring grader’s own model-pair check. The three source-level receipt controls do not replace the installed Stop proof.
+The opt-in architecture gate accepts a current authenticated reduced review and refuses stale or unapproved reviews. The [execution plan](execution-plan.md) owns the installed Stop and isolated-grader checks.
 
 ## Approach
 
@@ -58,12 +54,11 @@ must report the missing qualification without recommending an update.
 Keep the existing admission and stale-proof checks. Real CLI/TUI
 proof covers dispatch and effects outside the simulated probe's boundary.
 
-The accepted feature binds 2.4.1 in six OpenCode rows across the native
-catalogue and paired allow/deny outlines. Scenario review
-`95620ecc-325b-4226-91a7-e8357c983aa7` approved the current behavior. Execution
-Planning owns the concrete proof sequence and active fixture and runner updates.
-Cursor IDE qualification stays with XHMWSC. The amended approach awaits
-independent review.
+The November 23 review `95620ecc-325b-4226-91a7-e8357c983aa7` covered the historical 2.4.1 examples.
+
+### Current OpenCode target
+
+The ticket selects the current stable CLI and TUI. The [release registry](../../../packages/cli/src/lifecycle/host-releases.json) and the six current native feature rows select 2.4.5. The npm registry confirms the 2.4.5 CLI package uses the MIT license (December 6). Retain the existing plugin SDK 2.0.32 and Effect 4.0.1 unless actual compatibility testing establishes a need to change them. Supporting a second CLI release would add an unrequested compatibility promise. The [native qualification evidence](evidence-index.md#opencode-245-and-the-december-5-integration-with-main) records the limits of the CLI and TUI results. The historical scenario approval covers its original inputs; review `95bcc256-22a6-4872-afa3-376b6df114b0` approved the current feature.
 
 ### Current-release scope and remaining risk
 
@@ -523,8 +518,6 @@ Main commit da2778353 removed customer cross-model author capture. Retaining aut
 
 Use two independently approved bounded reviews for each frozen input pair. Keep the disposable Codex behavior test separate from normal native trust verification. Preserve exact reviewed package bytes, deadlines, model choices, limits and all failed attempts. The [original decisions and evidence](propagation-planning-history.md) retain the packet composition, worktree procedure and historical approvals.
 
-The raw-delta review for each of the 11 isolated Codex invocation setups includes the existing grader transport, calibration, and resource-checker tests, their four implementation helpers, and the calibration corpus. Both staged revisions must match the checkout for those files. The combined five-delivery propagation check has a 45-minute deadline. Each host keeps its own time limit.
-
 #### Historical OpenCode retarget (November 23)
 
 - **Decision:** Qualify OpenCode 2.4.1 with the existing adapter.
@@ -555,7 +548,7 @@ unavailable. [OpenCode plugin documentation](https://opencode.ai/docs/plugins/)
 
 **Decision: Native and portable packaging.** Choice: existing Codex native container and Cursor portable core plus non-overlapping native extension; current selected project hooks remain independently protected. Alternative: competing root-format hook package or duplicate project/native workflows — rejected for ambiguous authority. Existing source owners/renderers and current loader acceptance must prove the chosen packages; historical loader precedence is not current certification. Preserve root-relative resources, actual invocation/review provenance and user-owned config reconciliation.
 
-**Decision: Evidence and status.** Choice: existing trusted originating conformance writer, immutable package declaration and separate native activation with identity invalidation. Alternative: plugin-authored success, cross-version family renewal or new customer receipt/key — rejected for false current protection and unnecessary authority. Current exact release proof plus matching activation is necessary; a host version change cannot inherit old proof. The detailed registration/status, store lifecycle, concurrency and recovery contracts below remain binding. Security and the historical ordinary trusted-RED gap remain unresolved gates, not accepted risks.
+**Decision: Evidence and status.** Choice: existing trusted originating conformance writer, immutable package declaration and separate native activation with identity invalidation. Alternative: plugin-authored success, cross-version family renewal or new customer receipt/key — rejected for false current protection and unnecessary authority. Current exact release proof plus matching activation is necessary; a host version change cannot inherit old proof. The detailed registration/status, store lifecycle, concurrency and recovery contracts below remain binding. Evidence integrity and matching native activation remain required. Issue #9129 owns the deferred dependency audit. The [evidence index](evidence-index.md) records the approved historical RED exception for the ordinary-request scenario alone.
 
 #### Standard OpenCode release and installation
 
@@ -573,28 +566,9 @@ distinct, unsupported versions unverified and Desktop advisory.
 
 #### Narrow DOMPurify/Zod security update (2026-11-11)
 
-**Outstanding closeout gates:** The branch owner records the existing CI
-high-severity dependency audit and the current full audit against the final
-locked graph. Headless closeout and customer admission remain open while
-applicable full-audit findings remain unresolved. A passing CI threshold
-does not dispose of an applicable finding; a scope or risk exception
-requires a separate user decision. Before headless closeout, the branch owner
-also reconciles the open historical ordinary executable-RED receipts against
-the non-IDE proof ledger. A missing required receipt is resolved only by a
-genuine, independently approved failing run against the owned pre-fix
-boundary, or by an existing explicit, recorded disposition for that exact
-proof. Current passing runs cannot supply historical RED evidence. These
-gates do not prevent preparing or running the unattended diagnostic.
+The [November 11 decision](https://github.com/ArcadeAI/safeword/blob/bc83b2fe7fdaa28dd423fd05582b8039ec2a039d/.project/tickets/2ENRH5-consistent-host-contract/impl-plan.md#narrow-dompurifyzod-security-update-2026-11-11) records the original 3.4.17/4.6.6 trial and its historical rollback. Main superseded those resolutions.
 
-**Decision:** use the existing root `package.json` overrides and Bun lock owner for exactly DOMPurify3.4.13→3.4.17, Zod4.4.3→4.6.6 and removal of the redundant Astro-specific Zod4.6.5 record. Update the existing DOMPurify override and add the Zod override; their lock override metadata and these three package records are the complete authorized dependency delta. Zod is a minor upgrade within major4, not a patch-only change. The [explicit user approval](evidence/current-security-update-user-approval.json) is the authority, not an audit waiver. Other lock/dependency records, SDK2.0.32, Effect4.0.1, host pins, audit threshold and the existing two audit ignores remain fixed. This single exception supersedes earlier blanket lock-freeze statements only for these records; no older-host or Product/Gherkin/ledger scope changes.
-
-**Reason and alternatives:** the user selected a bounded security repair rather than leaving these versions unchanged or performing a blanket dependency upgrade. Reuse normal package resolution and existing CLI/website verification instead of a new version-tripwire test, resolver, audit exception or dependency framework. This is a reversible dependency selection, not a shared architecture or data-contract change; no new ADR or customer configuration is needed.
-
-**Riskiest assumption and proof:** one Zod4.6.6 resolution satisfies Astro/site generation and CLI/tooling schema consumers, while DOMPurify3.4.17 preserves Mermaid/site rendering. The proving case is the normal frozen install of the bounded candidate followed by CLI/workspace build and types, website build and Astro types, existing affected schema/CLI tests, and the unchanged exact CI high-severity audit. Passing compilation/build is limited compatibility evidence, not runtime sanitization, native-host, security-complete or full-suite proof. A compile/schema/build failure blocks the candidate; no source rewrite or extra dependency upgrade is pre-authorized to make it pass.
-
-**Evidence and confidence:** [disposable same-source compatibility](evidence/current-security-update-disposable-compatibility.json) and the [baseline comparison](evidence/current-security-update-lint-baseline-comparison.json) preserve exact historical checks and failures. Full lint remains unproved; matching failure class does not establish identical cause or waive final lint.
-
-**Security threshold and recovery:** retain the exact CI high-severity gate and its existing two ignores; do not equate its success with a clean unfiltered audit. Preserve full unfiltered findings, including the existing moderate risks, as open work without new suppression or risk acceptance. Final repository verification and existing security/admission obligations remain required. If the bounded candidate fails, restore only its exact archived package/lock delta and report the failing consumer; do not broaden the repair or alter host policy, limits, SDK/Effect or audit settings. Customer docs and new scenarios are inapplicable: no supported behavior or invocation changes.
+**Current decision (December 6).** Inherit main’s DOMPurify 3.5.0 and Zod 4.6.7, including their locked integrity values. Reverting to the trial versions would undo main’s updates. Existing CLI and website consumers must work with the inherited versions. If this branch introduces a different resolution, restore the affected entries from base `2552e9bf43` and investigate the failing consumer. The user deferred the outstanding dependency audit to [#9129](https://github.com/ArcadeAI/safeword/issues/9129). The [execution plan](execution-plan.md) owns the precise compatibility and evidence checks. The separate historical ordinary-request RED requirement remains subject to its recorded disposition.
 
 #### Shared architecture-gate owner and lane disposition (2026-11-11)
 
