@@ -155,7 +155,7 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "009f78315cbf0e4216231b962c20c5b1cdbb3af0a1ad41b4682ab00d1ebc88e8"
+      "sha256": "2257bb6e179a5eee01b82953d88248d51d37d26940c4f134a52abe340a337ec2"
     },
     {
       "path": "runtime/dispatch.js",
@@ -367,7 +367,7 @@
     },
     {
       "path": "runtime/hooks/lib/read-receipt.ts",
-      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
+      "sha256": "7b0e49f3d9aedbe2d17f1a47bc9727ad18aa334c1abd5cfa06c52db193a1fb95"
     },
     {
       "path": "runtime/hooks/lib/readiness-pointer.ts",
@@ -415,7 +415,7 @@
     },
     {
       "path": "runtime/hooks/lib/review-ledger.ts",
-      "sha256": "cf3dad9fe02dda34d8bfe150a20d5ecd89023338bc8c9619557ece0d35b6b650"
+      "sha256": "d909cfcea1283eacca9675bd69ca00b524ab1552d4686b98db409c5b0d404237"
     },
     {
       "path": "runtime/hooks/lib/review-receipt.ts",
@@ -479,7 +479,7 @@
     },
     {
       "path": "runtime/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
+      "sha256": "860fb5b69712e0b1bbac21fc5d307470b6c06659d1d4aee77e710093c6859059"
     },
     {
       "path": "runtime/hooks/lib/version.ts",
@@ -651,7 +651,7 @@
     },
     {
       "path": "runtime/hooks/write-review-stamp.ts",
-      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
+      "sha256": "a60ba043886b9da6ac0c4679a8d6f237636b19ff99de359ddcc664b14b892fa7"
     },
     {
       "path": "skills/audit/SKILL.md",
@@ -1375,7 +1375,7 @@
     },
     {
       "path": "templates/hooks/lib/read-receipt.ts",
-      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
+      "sha256": "7b0e49f3d9aedbe2d17f1a47bc9727ad18aa334c1abd5cfa06c52db193a1fb95"
     },
     {
       "path": "templates/hooks/lib/readiness-pointer.ts",
@@ -1423,7 +1423,7 @@
     },
     {
       "path": "templates/hooks/lib/review-ledger.ts",
-      "sha256": "cf3dad9fe02dda34d8bfe150a20d5ecd89023338bc8c9619557ece0d35b6b650"
+      "sha256": "d909cfcea1283eacca9675bd69ca00b524ab1552d4686b98db409c5b0d404237"
     },
     {
       "path": "templates/hooks/lib/review-receipt.ts",
@@ -1487,7 +1487,7 @@
     },
     {
       "path": "templates/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
+      "sha256": "860fb5b69712e0b1bbac21fc5d307470b6c06659d1d4aee77e710093c6859059"
     },
     {
       "path": "templates/hooks/lib/version.ts",
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "templates/hooks/write-review-stamp.ts",
-      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
+      "sha256": "a60ba043886b9da6ac0c4679a8d6f237636b19ff99de359ddcc664b14b892fa7"
     },
     {
       "path": "templates/personas-template.md",

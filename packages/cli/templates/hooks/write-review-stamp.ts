@@ -42,7 +42,7 @@ import {
   reviewGateAppliesToPhase,
   reviewScope,
 } from './lib/review-ledger.ts';
-import { readReviewReceipt } from './lib/read-receipt.ts';
+import { readCoverageStamp, readReviewReceipt } from './lib/read-receipt.ts';
 import {
   claimsCoordinatorVerdict,
   receiptGateVerdict,
@@ -74,6 +74,7 @@ Options:
   --reviewer-agent <agent>  Record claude, codex, cursor, or opencode as reviewer
   --independence <level>    Record cross-agent, reduced, degraded, or none
   --review-id <id>          Verify and record a coordinator review receipt
+  --coverage                Verify complete bounded implementation reviews
   --skip <reason>           Record a deliberate skip instead of a review
   -h, --help                Show this help message
 
@@ -242,7 +243,8 @@ const {
   independence,
   reviewId,
   skipReason,
-} = parseArguments(process.argv);
+} = parseArguments(process.argv.filter(token => token !== '--coverage'));
+const coverageRequested = process.argv.includes('--coverage');
 
 if (help) showHelp();
 
@@ -367,7 +369,26 @@ const logDirectory = nodePath.join(resolveNamespaceRoot(projectDirectory));
 const logFile = nodePath.join(logDirectory, 'skill-invocations.log');
 const { scope, label, claim } = resolveScope(resolveTicketFolder());
 
-if (reviewId !== undefined) {
+let aggregateSuffix = '';
+if (coverageRequested) {
+  if (
+    independence !== 'cross-agent' ||
+    reviewId ||
+    skipReason ||
+    claim.phase !== 'implement' ||
+    reviewerModel
+  )
+    fail('--coverage requires an independent implementation phase review');
+  const coverage = readCoverageStamp(
+    projectDirectory,
+    claim.ticketFolder,
+    authorAgent,
+    reviewerAgent,
+  );
+  if (!coverage.identity) fail(coverage.reason ?? 'Implementation coverage is incomplete');
+  aggregateSuffix = ` coverage-id:${coverage.identity}`;
+  process.stdout.write(`Contributing reviews: ${coverage.ids?.join(', ')}\n`);
+} else if (reviewId !== undefined) {
   const receipt = readReviewReceipt(reviewId, projectDirectory);
   if (receipt === undefined)
     fail(
@@ -400,7 +421,7 @@ if (reviewId !== undefined) {
 mkdirSync(logDirectory, { recursive: true });
 appendFileSync(
   logFile,
-  `${new Date().toISOString()} ${sessionId} ${formatReviewStamp(scope, skipReason, reviewerModel, authorAgent, reviewerAgent, independence, reviewId)}\n`,
+  `${new Date().toISOString()} ${sessionId} ${formatReviewStamp(scope, skipReason, reviewerModel, authorAgent, reviewerAgent, independence, reviewId)}${aggregateSuffix}\n`,
 );
 
 const kind = skipReason === undefined ? 'review' : `skip (${skipReason})`;
