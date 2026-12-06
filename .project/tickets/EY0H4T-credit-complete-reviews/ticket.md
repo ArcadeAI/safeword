@@ -6,6 +6,7 @@ phase: plan-execution
 phase_anchors:
   - scenario-gate: features/credit-complete-reviews.feature
   - plan-implementation: features/credit-complete-reviews.feature
+  - plan-execution: .project/tickets/EY0H4T-credit-complete-reviews/impl-plan.md
 status: in_progress
 scope:
   - Credit bounded independent implementation reviews whose combined current coverage satisfies the existing implementation gate.
