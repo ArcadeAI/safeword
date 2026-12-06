@@ -2,7 +2,7 @@
 id: 26FK42
 slug: resolve-disputed-plan-findings
 type: feature
-phase: scenario-gate
+phase: plan-implementation
 status: in_progress
 phase_anchors:
   - define-behavior: .project/tickets/26FK42-resolve-disputed-plan-findings/dimensions.md
@@ -34,7 +34,7 @@ parent: 82T411
 parent_job: plan-implementability.TBU5
 milestone: M2
 depends_on: [5F5ZZA]
-parent_contract_digest: 14f5ff452e2d4677538aa87f31ef91a6304878cf072fd0c7ec5a9bb23caea8ba
+parent_contract_digest: 97b37c25d463f4c1c409fb59f1252469739c52d85684b77571799690c443af4f
 ---
 
 # Resolve disputed plan findings without review loops
