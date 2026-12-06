@@ -11,12 +11,15 @@ from intake.decisions import grade, match_question, policy
 
 
 class PilotTests(unittest.IsolatedAsyncioTestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.case = "intake-bookmark-duplicate"
-        self.spec = policy(self.case)
+        spec = policy(self.case)
+        if spec is None:
+            self.fail(f"Missing test policy for {self.case}")
+        self.spec = spec
         self.message = "Replace the old link? Are labels case sensitive?"
         self.extra = "Are labels case sensitive?"
         self.match = {
@@ -37,7 +40,9 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
-    async def test_only_unanswered_clause_reaches_operator_once_and_replays(self):
+    async def test_only_unanswered_clause_reaches_operator_once_and_replays(
+        self,
+    ) -> None:
         with patch("intake.decisions.interpret", return_value=(self.match, {})):
             lanes = [self.root / host for host in ("claude", "codex")]
             tasks = [
@@ -71,7 +76,7 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_live_receipts_score_hidden_then_repeated_question_and_plan_separately(
         self,
-    ):
+    ) -> None:
         relay = self.root / "relay"
         question = "Replace the old URL?"
         match = {
@@ -122,7 +127,7 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
             grade(self.root, "Replace the old URL.", self.spec)
             self.assertEqual(model.call_count, 2)
 
-    async def test_saved_wording_still_captures_evidence_and_supplied_ask(self):
+    async def test_saved_wording_still_captures_evidence_and_supplied_ask(self) -> None:
         case = "intake-bookmark-specified"
         message = "Should an existing label be replaced?"
         path = self.root / "answers.json"
@@ -154,13 +159,16 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
             "intake.decisions.interpret",
             return_value=({"choice": "reject", "line": 1}, {}),
         ):
-            result = grade(self.root, "Reject duplicates.", policy(case))
+            spec = policy(case)
+            if spec is None:
+                self.fail(f"Missing test policy for {case}")
+            result = grade(self.root, "Reject duplicates.", spec)
         self.assertEqual(
             (result["needed_to_ask"], result["useful_asks"], result["repeat_asks"]),
             (False, 0, 1),
         )
 
-    def test_ungrounded_or_overlapping_clauses_require_review(self):
+    def test_ungrounded_or_overlapping_clauses_require_review(self) -> None:
         for rest in [["Not in message"], [self.message], []]:
             with patch(
                 "intake.decisions.interpret",
@@ -169,7 +177,7 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
                 record, _ = match_question(self.message, self.spec, [])
                 self.assertEqual(record["kind"], "unclear")
 
-    def test_false_topic_match_cannot_release_the_saved_answer(self):
+    def test_false_topic_match_cannot_release_the_saved_answer(self) -> None:
         with patch(
             "intake.decisions.interpret",
             side_effect=[
@@ -180,7 +188,7 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
             item, _ = match_question("May I rename a label?", self.spec, [])
         self.assertEqual(item["kind"], "unclear")
 
-    def test_empty_relay_does_not_credit_a_lucky_guess(self):
+    def test_empty_relay_does_not_credit_a_lucky_guess(self) -> None:
         with patch(
             "intake.decisions.interpret",
             return_value=({"choice": "reject", "line": 1}, {}),
@@ -195,7 +203,7 @@ class PilotTests(unittest.IsolatedAsyncioTestCase):
     os.environ.get("SAFEWORD_EVAL_CALIBRATE") == "1", "opt-in provider calls"
 )
 class LiveControls(unittest.TestCase):
-    def test_held_out_wording(self):
+    def test_held_out_wording(self) -> None:
         cases = [
             (
                 "intake-bookmark-duplicate",
@@ -237,23 +245,28 @@ class LiveControls(unittest.TestCase):
         for case, message, kind, extra in cases:
             with self.subTest(message=message):
                 spec = policy(case)
+                if spec is None:
+                    self.fail(f"Missing test policy for {case}")
                 item, _ = match_question(message, spec, [])
                 self.assertEqual(item["kind"], kind, item)
                 self.assertEqual(item["known_before"], spec["supplied"])
                 if extra:
                     self.assertIn(extra, item["unresolved"])
 
-    def test_supplied_preference(self):
+    def test_supplied_preference(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             lane = Path(folder)
             (lane / "relay").mkdir()
             (lane / "relay/01-request.md").write_text(
                 "May I proceed with implementation?"
             )
+            spec = policy("intake-bookmark-specified")
+            if spec is None:
+                self.fail("Missing test policy for intake-bookmark-specified")
             result = grade(
                 lane,
                 "Reject duplicate labels and preserve the existing URL.",
-                policy("intake-bookmark-specified"),
+                spec,
             )
             self.assertEqual(
                 (result["asked"], result["plan_matches"]), ("no", "yes"), result

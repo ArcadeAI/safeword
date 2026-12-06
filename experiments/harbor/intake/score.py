@@ -267,7 +267,10 @@ def score(directory, expected_cases, product=False):
             from .decisions import grade, policy
 
             spec = policy(lane.parent.name)
-            judgment = {"asked": "unclear", "plan_matches": "unclear"}
+            judgment: dict[str, object] = {
+                "asked": "unclear",
+                "plan_matches": "unclear",
+            }
             if spec and result.get("evidence"):
                 try:
                     plan = (
@@ -275,7 +278,7 @@ def score(directory, expected_cases, product=False):
                         if result.get("plan")
                         else ""
                     )
-                    judgment = grade(lane, plan, spec)
+                    judgment.update(grade(lane, plan, spec))
                 except (OSError, ValueError, TypeError, KeyError) as exc:
                     judgment["error"] = str(exc)
             requests = list((lane / "relay").glob("*-request.md"))
@@ -294,8 +297,9 @@ def score(directory, expected_cases, product=False):
                 else "unknown"
             )
             evaluation_cost = None
-            if audits_complete and judgment.get("evidence"):
-                meters = document(lane / judgment["evidence"])["meters"] + [
+            evidence = judgment.get("evidence")
+            if audits_complete and isinstance(evidence, str) and evidence:
+                meters = document(lane / evidence)["meters"] + [
                     r["interpreter"] for r in receipts if "interpreter" in r
                 ]
                 if all(isinstance(m.get("cost_usd"), (int, float)) for m in meters):

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from human_relay import read_action
 from intake.decisions import (
+    Meter,
     exchanges,
     interpret,
     operator_decision,
@@ -89,7 +90,7 @@ async def route(
     request.write_text(message)
     response = directory / f"{name}-response.json"
     audit = directory / f"{name}-routing.json"
-    meter = {}
+    meter: Meter = {}
     error_detail = None
     result = None
     try:

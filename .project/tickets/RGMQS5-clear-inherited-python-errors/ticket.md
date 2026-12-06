@@ -31,3 +31,12 @@ Both commands exit successfully under the existing strict settings, cover the sa
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-12-06T00:10:14.394Z Started: Created ticket RGMQS5
+
+### First cleanup batch
+
+The first PR covers intake fixture preparation, decision grading and the callers that consume their results. It leaves both strict checking configurations and the discovery rules intact. The full ticket stays open.
+
+- The root check fell from 1,248 errors in 64 files to 988 in 61, with 93 sources checked in both runs. Comparing the diagnostic messages and their frequency per path showed 260 removed and zero added.
+- The standalone workflow-routing check still reports 56 errors in four files. Some of those files also appear in the root check.
+- Harbor unittest discovery ran 133 tests with two skips. The intake prepare command produced a bookmark fixture with the supplied preference and an archive containing both native plugins.
+- Independent review flagged optional catalog lookups in two tests and untyped functions in the decision grader. This batch now checks those lookups and types the grader, including the inputs and results used by its callers.
