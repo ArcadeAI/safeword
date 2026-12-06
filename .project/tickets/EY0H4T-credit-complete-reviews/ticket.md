@@ -4,6 +4,7 @@ slug: credit-complete-reviews
 type: feature
 phase: plan-implementation
 phase_anchors:
+  - scenario-gate: features/credit-complete-reviews.feature
   - plan-implementation: features/credit-complete-reviews.feature
 status: in_progress
 scope:

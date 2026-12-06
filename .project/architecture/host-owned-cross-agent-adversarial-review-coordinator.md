@@ -3,6 +3,19 @@
 **Status:** Accepted
 **Date:** 2026-08-02
 
+**Proposed extension, 2026-12-05 (EY0H4T).** A capable implementation verifier may
+credit several independent bounded jobs together. The coordinator owns the
+authenticated attempt history, including unresolved adverse outcomes. Both stamp
+and resume recompute exact change, context, subject and policy coverage against
+that history. A tagged aggregate reference is distinct from a legacy job ID.
+Capability mismatch or unverifiable history holds exit. Portable old single-ID
+receipts retain their existing semantics. An archive is one logical changed
+path whose complete bounded member and metadata projections may require several
+jobs. Missing or unsupported members hold the parent open. Deletions require the
+baseline and explicit absence. Reassess this extension if older readers can
+misinterpret a new stamp, archive parsing loses information, or concurrent
+attempts cannot be authenticated completely.
+
 The host-owned coordinator snapshots bounded inputs, launches eligible local reviewers with structured arguments, and records the actual outcome. A neutral workspace gives reviewers the same immutable coordinator packet. Host-native delegation alone could not select the opposite agent deterministically. Direct provider calls would add credential handling to Safeword.
 
 **Superseded in part by the 2026-09-20 planning fallback decision.** [Authenticated continuation](authenticated-reduced-independence-planning-review-fallback.md) can finish a sealed planning review. [Current routing policy](independent-review-never-blocks.md) defines eligibility and reduced independence.
