@@ -7,7 +7,7 @@ import type {
   UnverifiedReviewerOutput,
 } from '../review/contract.js';
 import { validateExecutionPlanOutput } from '../review/execution-plan-output.js';
-import { reviewJobStatus } from '../review/job.js';
+import { reviewJobStatus, unresolvedPlanningCorrection } from '../review/job.js';
 
 type ExecutionPlanIdentityMismatch =
   | { readonly kind: 'mismatched_kind'; readonly actualKind: string }
@@ -37,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 interface ReviewData {
   readonly admission: Record<string, unknown>;
-  readonly diagnostic: Record<string, unknown> | undefined;
+  readonly current: Record<string, unknown> | undefined;
 }
 
 function reviewData(cwd: string, reviewId: string): ReviewData | undefined {
@@ -47,13 +47,13 @@ function reviewData(cwd: string, reviewId: string): ReviewData | undefined {
   if (!isRecord(status.data)) return undefined;
   // Keep legacy missing-verdict admission errors, but never infer diagnostic
   // currency from the authenticated-only view of a malformed receipt.
-  const diagnostic =
+  const validated =
     isRecord(current.data) &&
     current.data.command === 'review run' &&
     (current.data.status === 'approved' || current.data.status === 'changes_requested')
       ? current.data
       : undefined;
-  return { admission: status.data, diagnostic };
+  return { admission: status.data, current: validated };
 }
 
 function coversPlan(data: Record<string, unknown>, cwd: string, planPath: string): boolean {
@@ -122,9 +122,9 @@ function reviewCandidate(
 function candidateAdmission(
   input: Parameters<typeof executionPlanAdmission>[0],
   stamp: ReturnType<typeof parseReviewStamps>[number],
-  receiptData: Record<string, unknown> | undefined,
+  receipt: ReviewData,
 ): ExecutionPlanAdmission | undefined {
-  const candidate = reviewCandidate(input, stamp, receiptData);
+  const candidate = reviewCandidate(input, stamp, receipt.admission);
   if (candidate === undefined) return undefined;
   const { data, output, reviewId } = candidate;
   if (output.verdict === undefined) return { kind: 'missing_verdict' };
@@ -133,13 +133,15 @@ function candidateAdmission(
   }
   const independence = achievedIndependence(data, output, stamp);
   if (independence === undefined) return { kind: 'unearned_assurance' };
-  if (data.status !== 'approved') return { kind: 'not_admitted' };
+  if (receipt.current?.status !== 'approved') return { kind: 'not_admitted' };
   const validated = validateExecutionPlanOutput(
     output as unknown as UnverifiedReviewerOutput,
     input.definition,
     input.digest,
   );
   if (validated.kind !== 'approved') return { kind: 'not_admitted' };
+  const unresolved = unresolvedPlanningCorrection(input.cwd, reviewId);
+  if (unresolved !== undefined) return { kind: 'rejected', message: unresolved };
   return {
     kind: 'admitted',
     reviewId,
@@ -197,9 +199,10 @@ export function executionPlanAdmission(input: {
   let mismatch: ExecutionPlanIdentityMismatch | undefined;
   for (const stamp of candidates) {
     const data = stamp.reviewId === undefined ? undefined : reviewData(input.cwd, stamp.reviewId);
-    const admission = candidateAdmission(input, stamp, data?.admission);
+    if (data === undefined) continue;
+    const admission = candidateAdmission(input, stamp, data);
     if (admission !== undefined) return admission;
-    mismatch ??= identityMismatch(input, data?.diagnostic);
+    mismatch ??= identityMismatch(input, data.current);
   }
   return mismatch ?? { kind: 'not_admitted' };
 }

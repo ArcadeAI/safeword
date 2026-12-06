@@ -36237,6 +36237,9 @@ function acceptedBoundaryDigest(ticketContent, productSpec) {
   }
   return createHash24("sha256").update(JSON.stringify({ version: 1, scope, exclusions, parent: productBoundary })).digest("hex");
 }
+function isPendingReviewDecision(value) {
+  return isRecord6(value) && value.version === 2 && value.disposition === "unresolved-blocking" && typeof value.ticket_id === "string" && typeof value.review_id === "string" && typeof value.review_kind === "string" && Number.isSafeInteger(value.finding_number) && typeof value.finding_message === "string" && value.finding_fingerprint === reviewDispositionFindingFingerprint("error", value.finding_message) && typeof value.origin_agent === "string";
+}
 function isRecord6(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -36250,8 +36253,11 @@ function reviewDispositionContext(ticketContent, productSpec, reviewKind) {
     return;
   if (!Array.isArray(dispositions))
     throw new Error("The ticket review dispositions are invalid.");
+  const declines = dispositions.filter((value) => !isPendingReviewDecision(value));
+  if (declines.length === 0)
+    return;
   const current = acceptedBoundaryDigest(ticketContent, productSpec);
-  const records = dispositions.map((value) => {
+  const records = declines.map((value) => {
     if (!isRecord6(value) || value.version !== 1 || typeof value.review_kind !== "string" || typeof value.review_id !== "string" || value.disposition !== "declined" || typeof value.finding_fingerprint !== "string" || value.finding_severity !== "info" && value.finding_severity !== "warning" || typeof value.finding_message !== "string" || typeof value.accepted_boundary_digest !== "string" || typeof value.reason !== "string")
       throw new Error("The ticket review dispositions are invalid.");
     const fingerprint = reviewDispositionFindingFingerprint(value.finding_severity, value.finding_message);
@@ -53663,7 +53669,10 @@ function promptContract(kind, reviewer, planningPhase) {
     "Do not use tools or modify files. Return only one JSON object matching the packet result contract.",
     planningPhase === "product-plan" && kind === "quality-review" ? composeReviewRubric(PRODUCT_PLAN_REVIEW_RUBRIC) : reviewRubric(kind),
     `Keep schema_version and dispatch_id unchanged; set reviewer_agent to exactly "${reviewer}".`,
-    "Use verdict approve only when no finding has severity error; otherwise use request_changes. Include summary and findings."
+    "Use verdict approve only when no finding has severity error; otherwise use request_changes. Include summary and findings.",
+    ...["plan-implementation", "plan-execution"].includes(kind) ? [
+      "When pending_corrections is present, evaluate every original finding against the current accepted boundary, exact plan and cited before/after evidence. The author correction record is a claim, not proof of semantic sufficiency. Return one finding_resolutions row per original review_id and finding_fingerprint, with judgment addressed or unresolved and your exact grounded reason. A generic pass cannot resolve an omitted finding. An unresolved correction keeps an error finding and request_changes; name the author and next correction action. Do not arbitrate correctness without a corrected plan or review basis, change accepted scope, or treat a correction record as approval. With no pending corrections, return an empty finding_resolutions array."
+    ] : []
   ].join(`
 `);
 }
@@ -53765,6 +53774,73 @@ function semanticMarkdownIdentity(content) {
   const nodes = parseMarkdown(content);
   return identity2(normalizeNodes(nodes));
 }
+function plainDecision(nodes) {
+  return nodes.map((node) => plainDecisionNode(node)).join(" ").replaceAll(/\s+/gu, " ").trim();
+}
+function plainDecisionNode(node) {
+  if (node.type === "html" && onlyComments(node.value ?? ""))
+    return "";
+  if (node.type === "break")
+    return " ";
+  if (node.value !== undefined)
+    return node.value;
+  const separator = ["list", "listItem", "blockquote", "table", "tableRow", "tableCell"].includes(node.type) ? " " : "";
+  const text = node.children?.map((child) => plainDecisionNode(child)).join(separator) ?? "";
+  if (typeof node.url === "string")
+    return `${decisionCaption(node, text)} ${node.url}`;
+  return text;
+}
+function decisionCaption(node, text) {
+  return typeof node.alt === "string" ? node.alt : text;
+}
+function isCorrectionRecord(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    return false;
+  const record = value;
+  return record.version === 1 && typeof record.finding_fingerprint === "string" && /^[a-f\d]{64}$/u.test(record.finding_fingerprint) && ["review_id", "decision", "before", "after"].every((key) => typeof record[key] === "string" && record[key].trim() !== "");
+}
+function correctionRecords(nodes) {
+  return nodes.flatMap((node) => {
+    if (node.type !== "code" || node.lang !== "json")
+      return [];
+    try {
+      const value = JSON.parse(node.value ?? "");
+      const records = Array.isArray(value) ? value : [value];
+      return records.filter(isCorrectionRecord);
+    } catch {
+      return [];
+    }
+  });
+}
+function planningDecisionBasis(files) {
+  const decisions = {};
+  const corrections = [];
+  for (const file of files) {
+    const nodes = parseMarkdown(file.content);
+    const headings = nodes.flatMap((node, index) => node.type === "heading" && node.depth === 2 ? [{ index, name: headingText(node) }] : []);
+    for (const [index, heading] of headings.entries()) {
+      const end = headings[index + 1]?.index ?? nodes.length;
+      const body = nodes.slice(heading.index + 1, end);
+      if (heading.name === "Review corrections") {
+        corrections.push(...correctionRecords(body).map((record) => ({ ...record, path: file.path })));
+      } else {
+        const key = JSON.stringify([file.path, heading.name]);
+        decisions[key] = Object.hasOwn(decisions, key) ? "" : plainDecision(body);
+      }
+    }
+  }
+  return { decisions, corrections };
+}
+function hasPlanningCorrectionEvidence(basis, prior, finding) {
+  if (prior === undefined)
+    return false;
+  return basis.corrections.some((record) => {
+    const key = JSON.stringify([record.path, record.decision]);
+    const before = plainDecision(parseMarkdown(record.before));
+    const after = plainDecision(parseMarkdown(record.after));
+    return record.review_id === finding.reviewId && record.finding_fingerprint === finding.fingerprint && before !== "" && after !== "" && before !== after && prior[key] === before && basis.decisions[key] === after;
+  });
+}
 function nestedDefinitions(node) {
   if (node.type === "definition")
     return [node];
@@ -53804,7 +53880,7 @@ function semanticTicketIdentity(content, reviewKind) {
   const { metadata, body } = parseTicketMetadata(content);
   const retained = Object.fromEntries(Object.entries(metadata).filter(([key]) => !TICKET_BOOKKEEPING_KEYS.has(key)));
   if (reviewKind !== undefined && Array.isArray(metadata.review_dispositions)) {
-    const matching = metadata.review_dispositions.filter((value) => value !== null && typeof value === "object" && !Array.isArray(value) && value.review_kind === reviewKind);
+    const matching = metadata.review_dispositions.filter((value) => value !== null && typeof value === "object" && !Array.isArray(value) && !isPendingReviewDecision(value) && value.review_kind === reviewKind);
     if (matching.length > 0)
       retained.review_dispositions = matching;
   }
@@ -54243,6 +54319,7 @@ var init_planning_context_identity = __esm(() => {
   init_ticket_metadata();
   init_evidence_record();
   init_packet_error();
+  init_planning_accepted_boundary();
   init_planning_context_error();
   init_review_rubric();
   nodeTypes = new Set([
@@ -63161,6 +63238,9 @@ function requireExecutableRedAttestation(kind, attestation) {
     throw new ReviewPacketError("Trusted execution attestations are accepted only for executable-red review");
   }
 }
+function packetPendingCorrections(execution) {
+  return execution.pendingCorrections === undefined ? {} : { pending_corrections: execution.pendingCorrections };
+}
 function checkedExecutionAttestation(kind, execution) {
   if (kind !== "executable-red" || execution.allowMissingExecutableRedAttestation !== true) {
     requireExecutableRedAttestation(kind, execution.attestation);
@@ -63635,6 +63715,7 @@ function prepareReviewPacketUnsafe(cwd, kind, targets, context = [], execution =
     throw error;
   }
   const packet = {
+    ...packetPendingCorrections(execution),
     schema_version: 1,
     dispatch_id: randomUUID10(),
     kind,
@@ -64308,7 +64389,8 @@ function isPlanningReview(kind, planningPhase) {
 }
 function reviewOutputSchema(kind, planningPhase, dispatchId, hostAuthor) {
   const planningSchema = isPlanningReview(kind, planningPhase) ? PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE : REVIEW_OUTPUT_SCHEMA_SHAPE;
-  const schema = kind === "plan-execution" ? EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE : planningSchema;
+  const implementation = kind === "plan-implementation" ? CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE : planningSchema;
+  const schema = kind === "plan-execution" ? EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE : implementation;
   return JSON.stringify({
     ...schema,
     properties: {
@@ -64450,6 +64532,8 @@ function reviewerOutputKeys(kind) {
     "findings",
     "evidence_records"
   ]);
+  if (kind === "plan-implementation" || kind === "plan-execution")
+    keys.add("finding_resolutions");
   if (kind === "plan-execution") {
     keys.add("planning_destination");
     keys.add("execution_plan_record");
@@ -64466,8 +64550,13 @@ function hasValidEvidenceRecords(value) {
 function hasKindSpecificOutput(value, kind) {
   return kind !== "plan-execution" || (value.planning_destination === "plan-execution" || value.planning_destination === "plan-implementation") && Object.hasOwn(value, "execution_plan_record");
 }
+function hasValidFindingResolutions(value) {
+  if (value === undefined)
+    return true;
+  return Array.isArray(value) && value.every((row) => isRecord8(row) && Object.keys(row).length === 4 && typeof row.review_id === "string" && /^[a-f\d-]{36}$/u.test(row.review_id) && typeof row.finding_fingerprint === "string" && /^[a-f\d]{64}$/u.test(row.finding_fingerprint) && typeof row.judgment === "string" && ["addressed", "unresolved"].includes(row.judgment) && typeof row.reason === "string" && row.reason.trim() !== "");
+}
 function hasValidOutputExtensions(value, kind) {
-  return hasKindSpecificOutput(value, kind) && (value.evidence_records === undefined || hasValidEvidenceRecords(value.evidence_records));
+  return hasKindSpecificOutput(value, kind) && hasValidFindingResolutions(value.finding_resolutions) && (value.evidence_records === undefined || hasValidEvidenceRecords(value.evidence_records));
 }
 function hasValidReviewerOutputBody(value, kind) {
   if (!isRecord8(value))
@@ -65388,7 +65477,7 @@ function writeContractFile(kind, planningPhase, dispatchId) {
     }
   };
 }
-var REVIEW_OUTPUT_SCHEMA_SHAPE, EVIDENCE_RECORDS_SCHEMA, PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE, JSON_NULL2, REVIEW_OUTPUT_SCHEMA, EXECUTION_PLAN_PROOF_SPECIFICATION_SCHEMA, EXECUTION_PLAN_CHECKLIST_ITEM_SCHEMA, EXECUTION_PLAN_DELIVERY_DEFINITION_SCHEMA, EXECUTION_PLAN_RECORD_SCHEMA, EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE, CLAUDE_EFFORT_LEVELS, ARGUMENTS, HELP_ARGUMENTS, REQUIRED_CAPABILITIES, MAX_OUTPUT_BYTES, NULL_EXECUTION_PLAN_RECORD2, ReviewRuntimeError, DEFAULT_ATTEMPT_DEADLINE_MS = 120000, RUN_BOUND_MS = 270000, BACKGROUND_RUN_BOUND_MS = 1800000, BACKGROUND_ATTEMPT_DEADLINE_MS = 600000, CLEANUP_BUDGET_MS = 250, PROCESS_GROUP_POLL_INTERVAL_MS = 50, WINDOWS_CLEANUP_BUDGET_MS = 1000, reviewerStops;
+var REVIEW_OUTPUT_SCHEMA_SHAPE, EVIDENCE_RECORDS_SCHEMA, PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE, CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE, JSON_NULL2, REVIEW_OUTPUT_SCHEMA, EXECUTION_PLAN_PROOF_SPECIFICATION_SCHEMA, EXECUTION_PLAN_CHECKLIST_ITEM_SCHEMA, EXECUTION_PLAN_DELIVERY_DEFINITION_SCHEMA, EXECUTION_PLAN_RECORD_SCHEMA, EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE, CLAUDE_EFFORT_LEVELS, ARGUMENTS, HELP_ARGUMENTS, REQUIRED_CAPABILITIES, MAX_OUTPUT_BYTES, NULL_EXECUTION_PLAN_RECORD2, ReviewRuntimeError, DEFAULT_ATTEMPT_DEADLINE_MS = 120000, RUN_BOUND_MS = 270000, BACKGROUND_RUN_BOUND_MS = 1800000, BACKGROUND_ATTEMPT_DEADLINE_MS = 600000, CLEANUP_BUDGET_MS = 250, PROCESS_GROUP_POLL_INTERVAL_MS = 50, WINDOWS_CLEANUP_BUDGET_MS = 1000, reviewerStops;
 var init_runtime = __esm(() => {
   init_delivery_checklist();
   init_environment();
@@ -65444,6 +65533,27 @@ var init_runtime = __esm(() => {
       evidence_records: EVIDENCE_RECORDS_SCHEMA
     },
     required: [...REVIEW_OUTPUT_SCHEMA_SHAPE.required, "evidence_records"]
+  };
+  CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE = {
+    ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE,
+    properties: {
+      ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
+      finding_resolutions: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            review_id: { type: "string" },
+            finding_fingerprint: { type: "string" },
+            judgment: { type: "string", enum: ["addressed", "unresolved"] },
+            reason: { type: "string" }
+          },
+          required: ["review_id", "finding_fingerprint", "judgment", "reason"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: [...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.required, "finding_resolutions"]
   };
   JSON_NULL2 = JSON.parse("null");
   REVIEW_OUTPUT_SCHEMA = JSON.stringify(REVIEW_OUTPUT_SCHEMA_SHAPE);
@@ -65615,9 +65725,9 @@ var init_runtime = __esm(() => {
     ]
   };
   EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE = {
-    ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE,
+    ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE,
     properties: {
-      ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
+      ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE.properties,
       planning_destination: {
         type: "string",
         enum: ["plan-execution", "plan-implementation"]
@@ -65625,7 +65735,7 @@ var init_runtime = __esm(() => {
       execution_plan_record: EXECUTION_PLAN_RECORD_SCHEMA
     },
     required: [
-      ...PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE.required,
+      ...CORRECTION_REVIEW_OUTPUT_SCHEMA_SHAPE.required,
       "planning_destination",
       "execution_plan_record"
     ]
@@ -66479,6 +66589,7 @@ async function executePrimaryReview(input, reviewer, primaryModel, runDeadline) 
 }
 function freshReviewPacket(input) {
   return prepareReviewPacket(input.cwd, input.kind, input.targets, input.context, {
+    pendingCorrections: input.pendingCorrections,
     attestation: input.executionAttestation
   });
 }
@@ -66770,6 +66881,7 @@ async function runRemainingRoutes(input) {
     kind: input.kind,
     targets: input.targets,
     context: input.context,
+    pendingCorrections: input.pendingCorrections,
     executionAttestation: input.executionAttestation,
     progress: input.progress,
     author: input.author,
@@ -67011,7 +67123,7 @@ function isPlanningReviewRequest(input) {
     return true;
   if (input.kind !== "quality-review" || input.targets.length !== 1 || nodePath66.basename(input.targets[0] ?? "") !== "spec.md")
     return false;
-  const prepared = prepareReviewPacket(input.cwd, input.kind, input.targets, input.context);
+  const prepared = freshReviewPacket(input);
   try {
     return prepared.packet.planning_phase === "product-plan";
   } finally {
@@ -67040,7 +67152,7 @@ function planningReviewPolicyOff(input, author) {
   });
 }
 function selectRankedReview(input, author, configured) {
-  const productPacket = input.kind === "quality-review" ? prepareReviewPacket(input.cwd, input.kind, input.targets, input.context) : undefined;
+  const productPacket = input.kind === "quality-review" ? freshReviewPacket(input) : undefined;
   const productPlan = productPacket?.packet.planning_phase === "product-plan";
   const planning = isPlanningReview2(input.kind) || productPlan;
   const routes = planning ? planningRoutes(input.cwd, author, configured) : configured;
@@ -67182,6 +67294,7 @@ __export(exports_job, {
   cancelReviewJob: () => cancelReviewJob,
   completeReviewJob: () => completeReviewJob,
   executableRedGate: () => executableRedGate,
+  hasRecordedPlanningBasis: () => hasRecordedPlanningBasis,
   readReviewRouteProofs: () => readReviewRouteProofs,
   retrospectiveCloseTag: () => retrospectiveCloseTag,
   reviewJobStatus: () => reviewJobStatus,
@@ -67190,6 +67303,7 @@ __export(exports_job, {
   scenarioReviews: () => scenarioReviews,
   startReviewJob: () => startReviewJob,
   submitReviewContinuation: () => submitReviewContinuation,
+  unresolvedPlanningCorrection: () => unresolvedPlanningCorrection,
   validRetrospectiveCloseTag: () => validRetrospectiveCloseTag,
   withFileLock: () => withFileLock
 });
@@ -67370,7 +67484,8 @@ function reviewIdentity(cwd, kind, targets, context, options) {
     return {
       fingerprint: hash.digest("hex"),
       excludedTargets: prepared.excludedTargets,
-      reviewIdentity: planningIdentity
+      reviewIdentity: planningIdentity,
+      decisionBasis: ["plan-implementation", "plan-execution"].includes(kind) ? planningDecisionBasis(packet.logical_files) : undefined
     };
   } finally {
     prepared.cleanup();
@@ -67516,9 +67631,12 @@ function hasMatchingPlanningIdentity(candidate) {
     return true;
   return isPlanningReviewIdentity(identity) && identity.review_kind === candidate.kind && JSON.stringify(identity.targets.map((target) => target.path)) === JSON.stringify(candidate.targets);
 }
+function hasReviewJobContext(candidate) {
+  return isOptional(candidate.context, isStringArray) && isOptional(candidate.planning_decisions, isPlanningDecisions) && isOptional(candidate.pending_corrections, hasPendingCorrections) && hasMatchingPlanningIdentity(candidate);
+}
 function hasReviewJobIdentity(candidate) {
   const hasStrings = ["id", "source_fingerprint", "started_at", "updated_at"].every((key) => typeof candidate[key] === "string");
-  return candidate.schema_version === 1 && hasStrings && isStringArray(candidate.targets) && isOptional(candidate.context, isStringArray) && hasMatchingPlanningIdentity(candidate) && (candidate.kind === "executable-red" ? isRedExecutionRequest(candidate.execution) : candidate.execution === undefined) && isOptional(candidate.deadline_at, (value) => typeof value === "string" && Number.isFinite(Date.parse(value))) && isReviewKind(candidate.kind);
+  return candidate.schema_version === 1 && hasStrings && isStringArray(candidate.targets) && hasReviewJobContext(candidate) && (candidate.kind === "executable-red" ? isRedExecutionRequest(candidate.execution) : candidate.execution === undefined) && isOptional(candidate.deadline_at, (value) => typeof value === "string" && Number.isFinite(Date.parse(value))) && isReviewKind(candidate.kind);
 }
 function isRedExecutionRequest(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
@@ -67561,6 +67679,16 @@ function hasContinuationJobIdentity(record) {
 }
 function isOptional(value, predicate) {
   return value === undefined || predicate(value);
+}
+function hasPendingCorrections(value) {
+  return Array.isArray(value) && value.every((item) => {
+    const row = plainRecord2(item);
+    return row !== undefined && ["review_id", "finding_fingerprint", "finding_message", "origin_agent"].every((key) => typeof row[key] === "string") && Array.isArray(row.corrections);
+  });
+}
+function isPlanningDecisions(value) {
+  const record = plainRecord2(value);
+  return record !== undefined && Object.values(record).every((item) => typeof item === "string");
 }
 function isStringArray(value) {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -68080,16 +68208,32 @@ function canonicalReviewTargets(identity, requested) {
 }
 async function startReviewJob(input) {
   const context = input.context ?? [];
-  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = reviewIdentity(input.cwd, input.kind, input.targets, context, { execution: input.execution, planningContractUse: "dispatch" });
+  const {
+    fingerprint: sourceFingerprint,
+    reviewIdentity: planningIdentity,
+    decisionBasis
+  } = reviewIdentity(input.cwd, input.kind, input.targets, context, {
+    execution: input.execution,
+    planningContractUse: "dispatch"
+  });
   const targets = canonicalReviewTargets(planningIdentity, input.targets);
   mkdirSync16(jobsDirectory(input.cwd), { recursive: true, mode: 448 });
   const reserved = withFileLock(nodePath68.join(jobsDirectory(input.cwd), "start.lock"), () => {
+    const refusal = unchangedPlanningRefusal(input.cwd, input.kind, {
+      sourceFingerprint,
+      identity: planningIdentity,
+      decisionBasis
+    });
+    if (refusal !== undefined)
+      return { kind: "refused", result: refusal };
     const existing = runningJob(input.cwd, input.kind, sourceFingerprint) ?? reusableApprovedJob(input.cwd, input.kind, sourceFingerprint);
     if (existing !== undefined)
-      return { existing: true, record: existing };
+      return { kind: "existing", record: existing };
     const now = new Date().toISOString();
     const record = {
       schema_version: 1,
+      planning_decisions: decisionBasis?.decisions,
+      pending_corrections: pendingPlanningCorrections(input.cwd, planningIdentity, decisionBasis),
       id: randomUUID11(),
       state: "launching",
       kind: input.kind,
@@ -68104,10 +68248,10 @@ async function startReviewJob(input) {
       pid: process.pid
     };
     writeJob(input.cwd, record);
-    return { existing: false, record };
+    return { kind: "new", record };
   });
-  if (reserved.existing)
-    return currentResult(input.cwd, reserved.record);
+  if (reserved.kind !== "new")
+    return settledReservationResult(input.cwd, reserved);
   const record = reserved.record;
   const id = record.id;
   const entrypoint = cliEntrypoint();
@@ -68368,6 +68512,7 @@ function reviewJobWorkerInput(cwd, id) {
     targets: record.targets,
     context: record.context ?? [],
     execution: record.execution,
+    pendingCorrections: record.pending_corrections,
     sourceFingerprint: record.source_fingerprint
   };
 }
@@ -68450,6 +68595,142 @@ function readReviewRouteProofs(cwd) {
     }
   }
   return proofs.values().toArray();
+}
+function settledReservationResult(cwd, reservation) {
+  return reservation.kind === "refused" ? reservation.result : currentResult(cwd, reservation.record);
+}
+function samePlanningOwner(record, identity) {
+  const prior = record.review_identity;
+  return prior?.ticket_id === identity.ticket_id && prior.ticket_path === identity.ticket_path && JSON.stringify(record.targets) === JSON.stringify(identity.targets.map((target) => target.path));
+}
+function retryHasUncorrectedTarget(record, input) {
+  if (record.source_fingerprint === input.sourceFingerprint)
+    return true;
+  if (input.decisionBasis === undefined)
+    return false;
+  if (record.review_identity?.targets.some((target, index) => target.digest !== input.identity?.targets[index]?.digest))
+    return true;
+  return JSON.stringify(record.review_identity?.dependencies) === JSON.stringify(input.identity?.dependencies);
+}
+function recordedPlanningDisputes(cwd, identity) {
+  const { metadata } = parseTicketMetadata(readFileSync44(nodePath68.join(cwd, identity.ticket_path), "utf8"));
+  const records = Array.isArray(metadata.review_dispositions) ? metadata.review_dispositions : [];
+  return records.filter(isPendingReviewDecision).filter((record) => record.ticket_id === identity.ticket_id && record.review_kind === identity.review_kind && record.disposition === "unresolved-blocking");
+}
+function matchesPendingFinding(output, data, decision) {
+  const finding = output.findings[decision.finding_number - 1];
+  return finding?.severity === "error" && finding.message === decision.finding_message && reviewDispositionFindingFingerprint(finding.severity, finding.message) === decision.finding_fingerprint && output.reviewer_agent === decision.origin_agent && data.actual_reviewer === decision.origin_agent;
+}
+function authenticatedPendingFinding(cwd, identity, decision) {
+  try {
+    const original = readJob(cwd, decision.review_id);
+    const data = original.result?.data;
+    if (!samePlanningOwner(original, identity) || original.kind !== identity.review_kind || original.state !== "completed" || data?.status !== "changes_requested" || !hasValidReviewerOutputBody(data.reviewer_output, original.kind))
+      return;
+    const output = data.reviewer_output;
+    if (!matchesPendingFinding(output, data, decision))
+      return;
+    return {
+      review_id: original.id,
+      finding_fingerprint: decision.finding_fingerprint,
+      finding_message: decision.finding_message,
+      origin_agent: output.reviewer_agent,
+      corrections: []
+    };
+  } catch {
+    return;
+  }
+}
+function pendingPlanningCorrections(cwd, identity, basis) {
+  if (identity === undefined || basis === undefined)
+    return;
+  const findings = recordedPlanningDisputes(cwd, identity).flatMap((decision) => {
+    const finding = authenticatedPendingFinding(cwd, identity, decision);
+    if (finding === undefined)
+      return [];
+    return [
+      {
+        ...finding,
+        corrections: basis.corrections.filter((record) => record.review_id === decision.review_id && record.finding_fingerprint === decision.finding_fingerprint)
+      }
+    ];
+  });
+  return findings.length === 0 ? undefined : findings;
+}
+function freshResolutionCovers(fresh, finding, output) {
+  const supplied = fresh.pending_corrections?.some((row) => row.review_id === finding.review_id && row.finding_fingerprint === finding.finding_fingerprint && row.finding_message === finding.finding_message && row.origin_agent === finding.origin_agent);
+  if (supplied !== true)
+    return false;
+  const rows = output.finding_resolutions?.filter((row) => row.review_id === finding.review_id && row.finding_fingerprint === finding.finding_fingerprint) ?? [];
+  return rows.length === 1 && rows[0]?.judgment === "addressed";
+}
+function currentResolutionCovers(fresh, current, finding) {
+  if (current?.status !== "approved" || finding === undefined || !hasValidReviewerOutputBody(current.reviewer_output, fresh.kind))
+    return false;
+  return freshResolutionCovers(fresh, finding, current.reviewer_output);
+}
+function hasRecordedPlanningBasis(cwd, reviewId) {
+  return readJob(cwd, reviewId).planning_decisions !== undefined;
+}
+function unresolvedPlanningCorrection(cwd, reviewId) {
+  const fresh = readJob(cwd, reviewId);
+  const identity = fresh.review_identity;
+  if (identity === undefined || !["plan-implementation", "plan-execution"].includes(fresh.kind))
+    return;
+  const decisions = recordedPlanningDisputes(cwd, identity);
+  if (decisions.length === 0)
+    return;
+  const current = currentResult(cwd, fresh).data;
+  for (const decision of decisions) {
+    const finding = authenticatedPendingFinding(cwd, identity, decision);
+    if (currentResolutionCovers(fresh, current, finding))
+      continue;
+    return `The ${terminalSafeReviewerText(decision.origin_agent)} finding remains unresolved: ${terminalSafeReviewerText(decision.finding_message)} The author must obtain a fresh review that explicitly judges this correction for the current plan and accepted boundary.`;
+  }
+  return;
+}
+function unchangedPlanningRefusal(cwd, kind, input) {
+  if (input.identity === undefined || input.decisionBasis === undefined)
+    return;
+  for (const decision of recordedPlanningDisputes(cwd, input.identity)) {
+    const finding = authenticatedPendingFinding(cwd, input.identity, decision);
+    if (finding === undefined)
+      continue;
+    const original = readJob(cwd, finding.review_id);
+    if (retryHasUncorrectedTarget(original, input) && !hasPlanningCorrectionEvidence(input.decisionBasis, original.planning_decisions, {
+      reviewId: finding.review_id,
+      fingerprint: finding.finding_fingerprint
+    })) {
+      return planningRetryRefusal(kind, original, original.result?.data, { severity: "error", message: finding.finding_message });
+    }
+  }
+  return;
+}
+function planningRetryRefusal(kind, record, data, finding) {
+  const origin = typeof data.actual_reviewer === "string" ? data.actual_reviewer : data.reviewer_output.reviewer_agent;
+  const action = "Correct the plan or review basis before requesting a fresh review.";
+  return createResult({
+    state: "action_required",
+    findings: [
+      {
+        code: "PLANNING_REVIEW_UNCHANGED",
+        severity: "warning",
+        message: `The ${terminalSafeReviewerText(origin)} finding remains unresolved: ${terminalSafeReviewerText(finding.message)} The author must correct the plan or review basis before fresh review.`
+      }
+    ],
+    data: {
+      command: "review run",
+      status: "blocked",
+      review_id: record.id,
+      review_kind: kind,
+      finding: finding.message,
+      finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
+      origin_agent: origin,
+      action_owner: "author",
+      author_agent: data.author_agent,
+      action
+    }
+  });
 }
 function runningJob(cwd, kind, sourceFingerprint) {
   const directory = jobsDirectory(cwd);
@@ -68723,6 +69004,7 @@ var init_job = __esm(() => {
   init_execution_plan_output();
   init_intake_receipt();
   init_packet();
+  init_planning_accepted_boundary();
   init_planning_context_identity();
   init_planning_role_context();
   init_runtime();
@@ -91756,7 +92038,11 @@ function phaseReviewAdmission(input) {
     if (output.verdict !== "approve" || data.status !== "approved") {
       return { kind: "not_admitted" };
     }
-    return assuranceAdmission(candidate, stamp, input.label);
+    const assurance = assuranceAdmission(candidate, stamp, input.label);
+    if (assurance.kind !== "admitted")
+      return assurance;
+    const unresolved = unresolvedPlanningCorrection(input.cwd, stamp.reviewId);
+    return unresolved === undefined ? assurance : { kind: "rejected", message: unresolved };
   }
   return { kind: "not_admitted" };
 }
@@ -92276,7 +92562,27 @@ function currentBoundaryDigest(cwd, ticketPath, content) {
   const specPath = nodePath141.join(parent ?? nodePath141.dirname(ticketPath), "spec.md");
   return acceptedBoundaryDigest(content, readFileSync101(specPath, "utf8"));
 }
-function addDisposition(content, request, kind, finding, boundaryDigest) {
+function dispositionRecord(request, kind, finding, boundaryDigest, origin) {
+  return {
+    version: origin === undefined ? 1 : 2,
+    ...origin !== undefined && {
+      origin_agent: origin,
+      ticket_id: request.ticketId,
+      finding_number: Number(request.findingNumber),
+      dispute_class: request.disputeClass,
+      evidence: request.evidence
+    },
+    review_id: request.reviewId,
+    review_kind: kind,
+    finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
+    finding_severity: finding.severity,
+    finding_message: finding.message,
+    accepted_boundary_digest: boundaryDigest,
+    disposition: origin === undefined ? "declined" : "unresolved-blocking",
+    reason: request.reason
+  };
+}
+function addDisposition(content, entry) {
   const match = /^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/u.exec(content);
   if (match === null)
     throw new Error("The ticket has no valid frontmatter.");
@@ -92290,20 +92596,9 @@ function addDisposition(content, request, kind, finding, boundaryDigest) {
   if (existing !== undefined && !Array.isArray(existing))
     throw new Error("The ticket review dispositions are invalid.");
   const records = Array.isArray(existing) ? existing : [];
-  document2.set("review_dispositions", [
-    ...records,
-    {
-      version: 1,
-      review_id: request.reviewId,
-      review_kind: kind,
-      finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
-      finding_severity: finding.severity,
-      finding_message: finding.message,
-      accepted_boundary_digest: boundaryDigest,
-      disposition: "declined",
-      reason: request.reason
-    }
-  ]);
+  if (entry.disposition === "unresolved-blocking" && records.some((record) => isRecord13(record) && record.disposition === "unresolved-blocking" && record.review_id === entry.review_id && record.finding_fingerprint === entry.finding_fingerprint))
+    return content;
+  document2.set("review_dispositions", [...records, entry]);
   return `${match[1]}${document2.toString({ lineWidth: 0 }).trimEnd()}${match[3]}${content.slice(match[0].length)}`;
 }
 async function confirm(finding, boundaryDigest, reason) {
@@ -92319,19 +92614,20 @@ Decline reason: ${reason}
     prompt.close();
   }
 }
-function selectedFinding(data, findingNumber, expectedTarget) {
+function selectedFinding(data, findingNumber, expectedTarget, blocking) {
   const targets = data.review_targets;
   const output = data.reviewer_output;
   const findings = isRecord13(output) ? output.findings : undefined;
   const index = Number(findingNumber) - 1;
   const finding = Array.isArray(findings) ? findings[index] : undefined;
-  if (!Array.isArray(targets) || targets.length !== 1 || targets[0] !== expectedTarget || !Number.isSafeInteger(index) || !isRecord13(finding) || finding.severity !== "info" && finding.severity !== "warning" || typeof finding.message !== "string" || finding.message.trim() === "")
+  if (!Array.isArray(targets) || targets.length !== 1 || targets[0] !== expectedTarget || !Number.isSafeInteger(index) || !isRecord13(finding) || finding.severity !== "error" && finding.severity !== "info" && finding.severity !== "warning" || blocking !== (finding.severity === "error") || typeof finding.message !== "string" || finding.message.trim() === "")
     return;
   return { severity: finding.severity, message: finding.message };
 }
-function currentReview2(cwd, reviewId) {
+function currentReview2(cwd, reviewId, blocking) {
   const data = reviewJobStatus(cwd, reviewId).data;
-  return isRecord13(data) && data.status === "approved" && isPlanningKind(data.review_kind) && isRecord13(data.review_identity) ? data : undefined;
+  const expectedStatus = blocking ? "changes_requested" : "approved";
+  return isRecord13(data) && data.status === expectedStatus && (!blocking || data.review_kind !== "quality-review" && typeof data.actual_reviewer === "string") && isPlanningKind(data.review_kind) && isRecord13(data.review_identity) ? data : undefined;
 }
 function writeUnavailable(message) {
   return createResult({
@@ -92340,11 +92636,21 @@ function writeUnavailable(message) {
     data: { command, status: "pending" }
   });
 }
-function writeDisposition(request, ticketPath, kind, finding, before, boundaryDigest) {
+function replaceTicket(ticketPath, content) {
+  const temporary = `${ticketPath}.${randomUUID20()}.tmp`;
+  try {
+    writeFileSync39(temporary, content, { flag: "wx", mode: statSync16(ticketPath).mode & 511 });
+    renameSync19(temporary, ticketPath);
+  } finally {
+    if (existsSync69(temporary))
+      unlinkSync9(temporary);
+  }
+}
+function writeDisposition(request, ticketPath, kind, finding, before, boundaryDigest, origin) {
   const lockPath = `${ticketPath}.review-disposition.lock`;
   try {
     return withFileLock(lockPath, () => {
-      if (readFileSync101(ticketPath, "utf8") !== before || currentBoundaryDigest(request.cwd, ticketPath, before) !== boundaryDigest || currentReview2(request.cwd, request.reviewId) === undefined)
+      if (readFileSync101(ticketPath, "utf8") !== before || currentBoundaryDigest(request.cwd, ticketPath, before) !== boundaryDigest || currentReview2(request.cwd, request.reviewId, request.disputeClass !== undefined) === undefined)
         return createResult({
           state: "action_required",
           findings: [
@@ -92356,20 +92662,23 @@ function writeDisposition(request, ticketPath, kind, finding, before, boundaryDi
           ],
           data: { command, status: "pending", review_id: request.reviewId }
         });
-      const next = addDisposition(before, request, kind, finding, boundaryDigest);
-      const temporary = `${ticketPath}.${randomUUID20()}.tmp`;
-      try {
-        writeFileSync39(temporary, next, { flag: "wx", mode: statSync16(ticketPath).mode & 511 });
-        renameSync19(temporary, ticketPath);
-      } finally {
-        if (existsSync69(temporary))
-          unlinkSync9(temporary);
-      }
+      const next = addDisposition(before, dispositionRecord(request, kind, finding, boundaryDigest, origin));
+      if (next !== before)
+        replaceTicket(ticketPath, next);
       return createResult({
-        state: "changed",
-        changed: true,
+        state: origin === undefined ? "changed" : "action_required",
+        changed: next !== before,
+        ...origin !== undefined && {
+          findings: [
+            {
+              code: "UNRESOLVED_BLOCKING_FINDING",
+              severity: "warning",
+              message: "The plan remains unapproved. Correct the plan or review basis and request a fresh review."
+            }
+          ]
+        },
         effects: {
-          files: [
+          files: next === before ? [] : [
             {
               kind: "update",
               target: nodePath141.relative(request.cwd, ticketPath),
@@ -92379,7 +92688,13 @@ function writeDisposition(request, ticketPath, kind, finding, before, boundaryDi
         },
         data: {
           command,
-          status: "recorded",
+          status: origin === undefined ? "recorded" : "pending",
+          ...origin !== undefined && {
+            disposition: "unresolved-blocking",
+            origin_agent: origin,
+            finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
+            action_owner: "author"
+          },
           ticket_id: request.ticketId,
           review_id: request.reviewId
         }
@@ -92390,7 +92705,10 @@ function writeDisposition(request, ticketPath, kind, finding, before, boundaryDi
     return writeUnavailable(`The ticket or lock could not be updated atomically: ${reason}. Check the ticket before retrying.`);
   }
 }
-async function recordReviewDisposition(request) {
+function needsConfirmation(request) {
+  return request.noInput || !process20.stdin.isTTY || !process20.stderr.isTTY;
+}
+function invalidRequest(request) {
   if (request.reason.trim() === "") {
     return createResult({
       state: "failed",
@@ -92404,6 +92722,37 @@ async function recordReviewDisposition(request) {
       data: { command }
     });
   }
+  if ((request.disputeClass !== undefined || request.evidence !== undefined) && (!["correctness", "relevance"].includes(request.disputeClass ?? "") || !request.evidence?.trim())) {
+    return createResult({
+      state: "failed",
+      errors: [
+        {
+          code: "INVALID_BLOCKING_DISPUTE",
+          message: "Supply correctness or relevance and cite the accepted requirement or plan text with --evidence.",
+          retryable: false
+        }
+      ]
+    });
+  }
+  return;
+}
+function missingReview(request) {
+  return createResult({
+    state: "action_required",
+    findings: [
+      {
+        code: "REVIEW_NOT_CURRENT",
+        message: request.disputeClass === undefined ? "The named review is not an authenticated current planning approval." : "Select a current authenticated Implementation or Execution Plan review that requested changes.",
+        severity: "warning"
+      }
+    ],
+    data: { command, status: "pending", review_id: request.reviewId }
+  });
+}
+async function recordReviewDisposition(request) {
+  const invalid = invalidRequest(request);
+  if (invalid !== undefined)
+    return invalid;
   const directory = resolveTicketDirectory(request.cwd, request.ticketId);
   const ticketPath = directory === undefined ? undefined : nodePath141.join(directory, "ticket.md");
   if (ticketPath === undefined || !existsSync69(ticketPath)) {
@@ -92415,18 +92764,19 @@ async function recordReviewDisposition(request) {
       data: { command }
     });
   }
-  const data = currentReview2(request.cwd, request.reviewId);
-  if (data === undefined) {
+  const data = currentReview2(request.cwd, request.reviewId, request.disputeClass !== undefined);
+  if (data === undefined)
+    return missingReview(request);
+  if (request.disputeClass !== undefined && !hasRecordedPlanningBasis(request.cwd, request.reviewId)) {
     return createResult({
       state: "action_required",
       findings: [
         {
-          code: "REVIEW_NOT_CURRENT",
-          message: "The named review is not an authenticated current planning approval.",
-          severity: "warning"
+          code: "REVIEW_DISPUTE_BASELINE_MISSING",
+          severity: "warning",
+          message: "Run a fresh review of this plan to capture its current decisions, then record the dispute against that review."
         }
-      ],
-      data: { command, status: "pending", review_id: request.reviewId }
+      ]
     });
   }
   const kind = data.review_kind;
@@ -92437,21 +92787,21 @@ async function recordReviewDisposition(request) {
   }[kind];
   const targetPath = nodePath141.join(nodePath141.dirname(ticketPath), targetName);
   const expectedTarget = toReviewPath(nodePath141.relative(request.cwd, targetPath));
-  const selected = selectedFinding(data, request.findingNumber, expectedTarget);
+  const selected = selectedFinding(data, request.findingNumber, expectedTarget, request.disputeClass !== undefined);
   if (selected === undefined) {
     return createResult({
       state: "failed",
       errors: [
         {
           code: "INVALID_REVIEW_FINDING",
-          message: "Select one warning or info finding from this ticket\u2019s authenticated review.",
+          message: request.disputeClass === undefined ? "Select one warning or info finding from this ticket\u2019s authenticated review." : "Select an error from this ticket\u2019s authenticated plan review.",
           retryable: false
         }
       ],
       data: { command }
     });
   }
-  if (request.noInput || !process20.stdin.isTTY || !process20.stderr.isTTY)
+  if (request.disputeClass === undefined && needsConfirmation(request))
     return pending(request, kind, selected);
   const before = readFileSync101(ticketPath, "utf8");
   let boundaryDigest;
@@ -92470,6 +92820,8 @@ async function recordReviewDisposition(request) {
       data: { command }
     });
   }
+  if (request.disputeClass !== undefined)
+    return writeDisposition({ ...request, ticketId: data.review_identity.ticket_id }, ticketPath, kind, selected, before, boundaryDigest, data.actual_reviewer);
   if (!await confirm(selected, boundaryDigest, request.reason))
     return pending(request, kind, selected);
   return writeDisposition(request, ticketPath, kind, selected, before, boundaryDigest);
@@ -92531,8 +92883,8 @@ function reviewData(cwd, reviewId) {
   const status = reviewJobStatus(cwd, reviewId, { allowMalformedReviewerOutput: true });
   if (!isRecord14(status.data))
     return;
-  const diagnostic = isRecord14(current.data) && current.data.command === "review run" && (current.data.status === "approved" || current.data.status === "changes_requested") ? current.data : undefined;
-  return { admission: status.data, diagnostic };
+  const validated = isRecord14(current.data) && current.data.command === "review run" && (current.data.status === "approved" || current.data.status === "changes_requested") ? current.data : undefined;
+  return { admission: status.data, current: validated };
 }
 function coversPlan(data, cwd, planPath) {
   const targets = data.review_targets;
@@ -92570,8 +92922,8 @@ function reviewCandidate2(input, stamp, data) {
   }
   return { reviewId: stamp.reviewId, data, output: data.reviewer_output };
 }
-function candidateAdmission(input, stamp, receiptData) {
-  const candidate = reviewCandidate2(input, stamp, receiptData);
+function candidateAdmission(input, stamp, receipt) {
+  const candidate = reviewCandidate2(input, stamp, receipt.admission);
   if (candidate === undefined)
     return;
   const { data, output, reviewId } = candidate;
@@ -92583,11 +92935,14 @@ function candidateAdmission(input, stamp, receiptData) {
   const independence = achievedIndependence(data, output, stamp);
   if (independence === undefined)
     return { kind: "unearned_assurance" };
-  if (data.status !== "approved")
+  if (receipt.current?.status !== "approved")
     return { kind: "not_admitted" };
   const validated = validateExecutionPlanOutput(output, input.definition, input.digest);
   if (validated.kind !== "approved")
     return { kind: "not_admitted" };
+  const unresolved = unresolvedPlanningCorrection(input.cwd, reviewId);
+  if (unresolved !== undefined)
+    return { kind: "rejected", message: unresolved };
   return {
     kind: "admitted",
     reviewId,
@@ -92624,10 +92979,12 @@ function executionPlanAdmission(input) {
   let mismatch;
   for (const stamp of candidates) {
     const data = stamp.reviewId === undefined ? undefined : reviewData(input.cwd, stamp.reviewId);
-    const admission = candidateAdmission(input, stamp, data?.admission);
+    if (data === undefined)
+      continue;
+    const admission = candidateAdmission(input, stamp, data);
     if (admission !== undefined)
       return admission;
-    mismatch ??= identityMismatch(input, data?.diagnostic);
+    mismatch ??= identityMismatch(input, data.current);
   }
   return mismatch ?? { kind: "not_admitted" };
 }
@@ -101122,6 +101479,7 @@ async function runReviewWorker(invocation) {
       kind: persistedInput.kind,
       targets: persistedInput.targets,
       context: persistedInput.context,
+      pendingCorrections: persistedInput.pendingCorrections,
       executionAttestation: attestation,
       progress: invocation.progress
     });
@@ -101885,6 +102243,8 @@ async function recordReviewDispositionHandler(invocation) {
     ticketId,
     reviewId,
     findingNumber,
+    disputeClass: stringOption(invocation.options, "disputeClass"),
+    evidence: stringOption(invocation.options, "evidence"),
     reason,
     noInput: invocation.noInput
   });
@@ -102546,11 +102906,16 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket record-review-disposition", "Decline one optional reviewed suggestion", "mutate", {
+  command2("ticket record-review-disposition", "Decline an optional suggestion or dispute a blocking plan finding", "mutate", {
     promptPolicy: "confirm",
     syntax: "record-review-disposition <ticketId> <reviewId> <findingNumber>",
     commandOptions: [
-      { flags: "--reason <reason>", description: "Explain why the suggestion is declined" }
+      { flags: "--reason <reason>", description: "Explain the decline or disagreement" },
+      {
+        flags: "--dispute-class <class>",
+        description: "Record a blocking correctness or relevance dispute"
+      },
+      { flags: "--evidence <text>", description: "Cite the accepted requirement or plan text" }
     ]
   }),
   command2("ticket planning-contract-check", "Check active planning author-copy integrity", "observe", {

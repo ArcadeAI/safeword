@@ -93,7 +93,7 @@ canonical commands below.
 | `ticket new`                            | mutate      | Create a project ticket                                                                                                                          |
 | `ticket reconcile-parent`               | mutate      | Record the current parent Product Plan contract                                                                                                  |
 | `ticket approve-plan`                   | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
-| `ticket record-review-disposition`      | mutate      | Decline one optional reviewed suggestion                                                                                                         |
+| `ticket record-review-disposition`      | mutate      | Decline an optional suggestion or dispute a blocking plan finding                                                                                |
 | `ticket planning-contract-check`        | observe     | Check active planning author-copy integrity                                                                                                      |
 | `ticket delivery-checklist`             | observe     | Report feature delivery readiness                                                                                                                |
 | `ticket execution-prerequisite`         | observe     | Check whether feature execution planning is admitted                                                                                             |
@@ -142,6 +142,24 @@ Use `safeword capabilities --json --no-input` to discover command effects,
 prompt and network policy, aliases, schema versions, and executable fixtures.
 The published result contract is available as
 `safeword/schemas/cli-result-v1.json`.
+
+## Dispute a blocking plan finding
+
+For a current Implementation or Execution Plan review that requested changes, cite the
+accepted requirement or plan text and explain the disagreement.
+
+```sh
+safeword ticket record-review-disposition TICKET REVIEW_ID 1 --dispute-class correctness --reason "The plan covers this case" --evidence "Only current approval advances" --no-input
+```
+
+Use `correctness` or `relevance`. The command saves the finding on its ticket and
+returns its fingerprint. The author can continue independent tickets while this
+plan awaits correction. To request review of a changed decision, add a JSON
+object under a level-two `Review corrections` heading in the plan, in a fenced
+`json` block. Set `version` to 1 and include the original `review_id`,
+`finding_fingerprint`, the level-two decision heading in `decision`, and its
+original and corrected text in `before` and `after`. The fresh reviewer must
+explicitly judge that finding addressed before the plan can advance.
 
 ## Feature execution prerequisite
 

@@ -8,7 +8,7 @@ import { parseDocument } from 'yaml';
 
 import { type CliResult, createResult } from '../cli-protocol/result.js';
 import { terminalSafeReviewerText } from '../review/coordinator.js';
-import { reviewJobStatus, withFileLock } from '../review/job.js';
+import { hasRecordedPlanningBasis, reviewJobStatus, withFileLock } from '../review/job.js';
 import { toReviewPath } from '../review/packet.js';
 import {
   acceptedBoundaryDigest,
@@ -19,7 +19,7 @@ import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 
 const command = 'ticket record-review-disposition';
 type PlanningReviewKind = 'quality-review' | 'plan-implementation' | 'plan-execution';
-type Finding = { readonly severity: 'info' | 'warning'; readonly message: string };
+type Finding = { readonly severity: 'info' | 'warning' | 'error'; readonly message: string };
 
 export interface RecordReviewDispositionRequest {
   readonly cwd: string;
@@ -27,6 +27,8 @@ export interface RecordReviewDispositionRequest {
   readonly reviewId: string;
   readonly findingNumber: string;
   readonly reason: string;
+  readonly disputeClass?: string;
+  readonly evidence?: string;
   readonly noInput: boolean;
 }
 
@@ -74,13 +76,34 @@ function currentBoundaryDigest(cwd: string, ticketPath: string, content: string)
   return acceptedBoundaryDigest(content, readFileSync(specPath, 'utf8'));
 }
 
-function addDisposition(
-  content: string,
+function dispositionRecord(
   request: RecordReviewDispositionRequest,
   kind: PlanningReviewKind,
   finding: Finding,
   boundaryDigest: string,
-): string {
+  origin?: string,
+) {
+  return {
+    version: origin === undefined ? 1 : 2,
+    ...(origin !== undefined && {
+      origin_agent: origin,
+      ticket_id: request.ticketId,
+      finding_number: Number(request.findingNumber),
+      dispute_class: request.disputeClass,
+      evidence: request.evidence,
+    }),
+    review_id: request.reviewId,
+    review_kind: kind,
+    finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
+    finding_severity: finding.severity,
+    finding_message: finding.message,
+    accepted_boundary_digest: boundaryDigest,
+    disposition: origin === undefined ? 'declined' : 'unresolved-blocking',
+    reason: request.reason,
+  };
+}
+
+function addDisposition(content: string, entry: ReturnType<typeof dispositionRecord>): string {
   const match = /^(---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/u.exec(content);
   if (match === null) throw new Error('The ticket has no valid frontmatter.');
   const document = parseDocument(match[2] ?? '', { uniqueKeys: true });
@@ -91,20 +114,18 @@ function addDisposition(
   if (existing !== undefined && !Array.isArray(existing))
     throw new Error('The ticket review dispositions are invalid.');
   const records = Array.isArray(existing) ? existing : [];
-  document.set('review_dispositions', [
-    ...records,
-    {
-      version: 1,
-      review_id: request.reviewId,
-      review_kind: kind,
-      finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
-      finding_severity: finding.severity,
-      finding_message: finding.message,
-      accepted_boundary_digest: boundaryDigest,
-      disposition: 'declined',
-      reason: request.reason,
-    },
-  ]);
+  if (
+    entry.disposition === 'unresolved-blocking' &&
+    records.some(
+      record =>
+        isRecord(record) &&
+        record.disposition === 'unresolved-blocking' &&
+        record.review_id === entry.review_id &&
+        record.finding_fingerprint === entry.finding_fingerprint,
+    )
+  )
+    return content;
+  document.set('review_dispositions', [...records, entry]);
   return `${match[1]}${document.toString({ lineWidth: 0 }).trimEnd()}${match[3]}${content.slice(match[0].length)}`;
 }
 
@@ -127,6 +148,7 @@ function selectedFinding(
   data: Record<string, unknown>,
   findingNumber: string,
   expectedTarget: string,
+  blocking: boolean,
 ): Finding | undefined {
   const targets = data.review_targets;
   const output = data.reviewer_output;
@@ -139,7 +161,10 @@ function selectedFinding(
     targets[0] !== expectedTarget ||
     !Number.isSafeInteger(index) ||
     !isRecord(finding) ||
-    (finding.severity !== 'info' && finding.severity !== 'warning') ||
+    (finding.severity !== 'error' &&
+      finding.severity !== 'info' &&
+      finding.severity !== 'warning') ||
+    blocking !== (finding.severity === 'error') ||
     typeof finding.message !== 'string' ||
     finding.message.trim() === ''
   )
@@ -147,10 +172,17 @@ function selectedFinding(
   return { severity: finding.severity, message: finding.message };
 }
 
-function currentReview(cwd: string, reviewId: string): Record<string, unknown> | undefined {
+function currentReview(
+  cwd: string,
+  reviewId: string,
+  blocking: boolean,
+): Record<string, unknown> | undefined {
   const data = reviewJobStatus(cwd, reviewId).data;
+  const expectedStatus = blocking ? 'changes_requested' : 'approved';
   return isRecord(data) &&
-    data.status === 'approved' &&
+    data.status === expectedStatus &&
+    (!blocking ||
+      (data.review_kind !== 'quality-review' && typeof data.actual_reviewer === 'string')) &&
     isPlanningKind(data.review_kind) &&
     isRecord(data.review_identity)
     ? data
@@ -165,6 +197,16 @@ function writeUnavailable(message: string): CliResult {
   });
 }
 
+function replaceTicket(ticketPath: string, content: string): void {
+  const temporary = `${ticketPath}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, content, { flag: 'wx', mode: statSync(ticketPath).mode & 0o777 });
+    renameSync(temporary, ticketPath);
+  } finally {
+    if (existsSync(temporary)) unlinkSync(temporary);
+  }
+}
+
 // eslint-disable-next-line max-params -- Keep the captured CAS inputs explicit at the write boundary.
 function writeDisposition(
   request: RecordReviewDispositionRequest,
@@ -173,6 +215,7 @@ function writeDisposition(
   finding: Finding,
   before: string,
   boundaryDigest: string,
+  origin?: string,
 ): CliResult {
   const lockPath = `${ticketPath}.review-disposition.lock`;
   try {
@@ -180,7 +223,8 @@ function writeDisposition(
       if (
         readFileSync(ticketPath, 'utf8') !== before ||
         currentBoundaryDigest(request.cwd, ticketPath, before) !== boundaryDigest ||
-        currentReview(request.cwd, request.reviewId) === undefined
+        currentReview(request.cwd, request.reviewId, request.disputeClass !== undefined) ===
+          undefined
       )
         return createResult({
           state: 'action_required',
@@ -194,29 +238,48 @@ function writeDisposition(
           ],
           data: { command, status: 'pending', review_id: request.reviewId },
         });
-      const next = addDisposition(before, request, kind, finding, boundaryDigest);
-      const temporary = `${ticketPath}.${randomUUID()}.tmp`;
-      try {
-        writeFileSync(temporary, next, { flag: 'wx', mode: statSync(ticketPath).mode & 0o777 });
-        renameSync(temporary, ticketPath);
-      } finally {
-        if (existsSync(temporary)) unlinkSync(temporary);
-      }
+      const next = addDisposition(
+        before,
+        dispositionRecord(request, kind, finding, boundaryDigest, origin),
+      );
+      if (next !== before) replaceTicket(ticketPath, next);
       return createResult({
-        state: 'changed',
-        changed: true,
-        effects: {
-          files: [
+        state: origin === undefined ? 'changed' : 'action_required',
+        changed: next !== before,
+        ...(origin !== undefined && {
+          findings: [
             {
-              kind: 'update',
-              target: nodePath.relative(request.cwd, ticketPath),
-              operation: 'write',
+              code: 'UNRESOLVED_BLOCKING_FINDING',
+              severity: 'warning' as const,
+              message:
+                'The plan remains unapproved. Correct the plan or review basis and request a fresh review.',
             },
           ],
+        }),
+        effects: {
+          files:
+            next === before
+              ? []
+              : [
+                  {
+                    kind: 'update',
+                    target: nodePath.relative(request.cwd, ticketPath),
+                    operation: 'write',
+                  },
+                ],
         },
         data: {
           command,
-          status: 'recorded',
+          status: origin === undefined ? 'recorded' : 'pending',
+          ...(origin !== undefined && {
+            disposition: 'unresolved-blocking',
+            origin_agent: origin,
+            finding_fingerprint: reviewDispositionFindingFingerprint(
+              finding.severity,
+              finding.message,
+            ),
+            action_owner: 'author',
+          }),
           ticket_id: request.ticketId,
           review_id: request.reviewId,
         },
@@ -230,10 +293,11 @@ function writeDisposition(
   }
 }
 
-// eslint-disable-next-line complexity -- Preserve distinct pending and failed outcomes at the public command boundary.
-export async function recordReviewDisposition(
-  request: RecordReviewDispositionRequest,
-): Promise<CliResult> {
+function needsConfirmation(request: RecordReviewDispositionRequest): boolean {
+  return request.noInput || !process.stdin.isTTY || !process.stderr.isTTY;
+}
+
+function invalidRequest(request: RecordReviewDispositionRequest): CliResult | undefined {
   if (request.reason.trim() === '') {
     return createResult({
       state: 'failed',
@@ -247,6 +311,49 @@ export async function recordReviewDisposition(
       data: { command },
     });
   }
+  if (
+    (request.disputeClass !== undefined || request.evidence !== undefined) &&
+    (!['correctness', 'relevance'].includes(request.disputeClass ?? '') ||
+      !request.evidence?.trim())
+  ) {
+    return createResult({
+      state: 'failed',
+      errors: [
+        {
+          code: 'INVALID_BLOCKING_DISPUTE',
+          message:
+            'Supply correctness or relevance and cite the accepted requirement or plan text with --evidence.',
+          retryable: false,
+        },
+      ],
+    });
+  }
+  return undefined;
+}
+
+function missingReview(request: RecordReviewDispositionRequest): CliResult {
+  return createResult({
+    state: 'action_required',
+    findings: [
+      {
+        code: 'REVIEW_NOT_CURRENT',
+        message:
+          request.disputeClass === undefined
+            ? 'The named review is not an authenticated current planning approval.'
+            : 'Select a current authenticated Implementation or Execution Plan review that requested changes.',
+        severity: 'warning',
+      },
+    ],
+    data: { command, status: 'pending', review_id: request.reviewId },
+  });
+}
+
+// eslint-disable-next-line complexity -- Preserve distinct pending and failed outcomes at the public command boundary.
+export async function recordReviewDisposition(
+  request: RecordReviewDispositionRequest,
+): Promise<CliResult> {
+  const invalid = invalidRequest(request);
+  if (invalid !== undefined) return invalid;
   const directory = resolveTicketDirectory(request.cwd, request.ticketId);
   const ticketPath = directory === undefined ? undefined : nodePath.join(directory, 'ticket.md');
   if (ticketPath === undefined || !existsSync(ticketPath)) {
@@ -258,18 +365,22 @@ export async function recordReviewDisposition(
       data: { command },
     });
   }
-  const data = currentReview(request.cwd, request.reviewId);
-  if (data === undefined) {
+  const data = currentReview(request.cwd, request.reviewId, request.disputeClass !== undefined);
+  if (data === undefined) return missingReview(request);
+  if (
+    request.disputeClass !== undefined &&
+    !hasRecordedPlanningBasis(request.cwd, request.reviewId)
+  ) {
     return createResult({
       state: 'action_required',
       findings: [
         {
-          code: 'REVIEW_NOT_CURRENT',
-          message: 'The named review is not an authenticated current planning approval.',
+          code: 'REVIEW_DISPUTE_BASELINE_MISSING',
           severity: 'warning',
+          message:
+            'Run a fresh review of this plan to capture its current decisions, then record the dispute against that review.',
         },
       ],
-      data: { command, status: 'pending', review_id: request.reviewId },
     });
   }
   const kind = data.review_kind as PlanningReviewKind;
@@ -280,21 +391,29 @@ export async function recordReviewDisposition(
   }[kind];
   const targetPath = nodePath.join(nodePath.dirname(ticketPath), targetName);
   const expectedTarget = toReviewPath(nodePath.relative(request.cwd, targetPath));
-  const selected = selectedFinding(data, request.findingNumber, expectedTarget);
+  const selected = selectedFinding(
+    data,
+    request.findingNumber,
+    expectedTarget,
+    request.disputeClass !== undefined,
+  );
   if (selected === undefined) {
     return createResult({
       state: 'failed',
       errors: [
         {
           code: 'INVALID_REVIEW_FINDING',
-          message: 'Select one warning or info finding from this ticket’s authenticated review.',
+          message:
+            request.disputeClass === undefined
+              ? 'Select one warning or info finding from this ticket’s authenticated review.'
+              : 'Select an error from this ticket’s authenticated plan review.',
           retryable: false,
         },
       ],
       data: { command },
     });
   }
-  if (request.noInput || !process.stdin.isTTY || !process.stderr.isTTY)
+  if (request.disputeClass === undefined && needsConfirmation(request))
     return pending(request, kind, selected);
   const before = readFileSync(ticketPath, 'utf8');
   let boundaryDigest: string;
@@ -314,6 +433,16 @@ export async function recordReviewDisposition(
       data: { command },
     });
   }
+  if (request.disputeClass !== undefined)
+    return writeDisposition(
+      { ...request, ticketId: (data.review_identity as { ticket_id: string }).ticket_id },
+      ticketPath,
+      kind,
+      selected,
+      before,
+      boundaryDigest,
+      data.actual_reviewer as string,
+    );
   if (!(await confirm(selected, boundaryDigest, request.reason)))
     return pending(request, kind, selected);
   return writeDisposition(request, ticketPath, kind, selected, before, boundaryDigest);

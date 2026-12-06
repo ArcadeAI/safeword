@@ -7,6 +7,7 @@ import { type CliResult, createResult, type Effect, type Finding } from '../cli-
 import { readFrontmatterScalar } from '../utils/frontmatter.js';
 import { retryCommand } from './command.js';
 import type {
+  PlanningCorrectionFinding,
   RedExecutionAttestation,
   ReviewAgent,
   ReviewAuthor,
@@ -43,6 +44,7 @@ import { withReviewScope } from './scope.js';
 type ReviewProgress = Pick<ProgressReporter, 'start' | 'heartbeat'>;
 
 type ReviewRunInput = {
+  readonly pendingCorrections?: readonly PlanningCorrectionFinding[];
   readonly cwd: string;
   readonly kind: ReviewKind;
   readonly targets: readonly string[];
@@ -1294,6 +1296,7 @@ async function executePrimaryReview(
 /** A new packet (fresh dispatch id) for the run's targets, context and execution attestation. */
 function freshReviewPacket(input: ReviewRunInput): ReturnType<typeof prepareReviewPacket> {
   return prepareReviewPacket(input.cwd, input.kind, input.targets, input.context, {
+    pendingCorrections: input.pendingCorrections,
     attestation: input.executionAttestation,
   });
 }
@@ -1748,6 +1751,7 @@ async function runRemainingRoutes(
         kind: input.kind,
         targets: input.targets,
         context: input.context,
+        pendingCorrections: input.pendingCorrections,
         executionAttestation: input.executionAttestation,
         progress: input.progress,
         author: input.author,
@@ -2046,7 +2050,7 @@ function isPlanningReviewRequest(input: ReviewRunInput): boolean {
     nodePath.basename(input.targets[0] ?? '') !== 'spec.md'
   )
     return false;
-  const prepared = prepareReviewPacket(input.cwd, input.kind, input.targets, input.context);
+  const prepared = freshReviewPacket(input);
   try {
     return prepared.packet.planning_phase === 'product-plan';
   } finally {
@@ -2082,10 +2086,7 @@ function selectRankedReview(
   author: SupportedReviewAuthor,
   configured: readonly ReviewRoute[] | undefined,
 ): Pick<RankedRun, 'routes' | 'planning' | 'prepared'> | undefined {
-  const productPacket =
-    input.kind === 'quality-review'
-      ? prepareReviewPacket(input.cwd, input.kind, input.targets, input.context)
-      : undefined;
+  const productPacket = input.kind === 'quality-review' ? freshReviewPacket(input) : undefined;
   const productPlan = productPacket?.packet.planning_phase === 'product-plan';
   const planning = isPlanningReview(input.kind) || productPlan;
   const routes = planning ? planningRoutes(input.cwd, author, configured) : configured;

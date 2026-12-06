@@ -386,6 +386,8 @@ async function recordReviewDispositionHandler(invocation: CommandInvocation): Pr
     ticketId: ticketId as string,
     reviewId: reviewId as string,
     findingNumber: findingNumber as string,
+    disputeClass: stringOption(invocation.options, 'disputeClass'),
+    evidence: stringOption(invocation.options, 'evidence'),
     reason,
     noInput: invocation.noInput,
   });

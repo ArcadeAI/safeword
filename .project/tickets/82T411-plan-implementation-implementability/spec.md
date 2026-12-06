@@ -340,20 +340,20 @@
 
 **Persona:** Technical Builder (TBU)
 
-> When a plan author and reviewer disagree about a finding, I want the dispute
-> routed to an authority that did not create it, so work reaches an honest
-> per-finding terminal result without reviewer-owned scope or silent
-> redispatch.
+> When a plan author and reviewer disagree about a finding, I want the
+> disagreement recorded and its effect on progress made explicit, so optional
+> advice does not delay work and unresolved correctness is never approved or
+> silently retried.
 
 #### plan-implementability.TBU5.R1 — The reviewer that raised a disputed finding cannot be the sole adjudicator of that finding
 
-#### plan-implementability.TBU5.R2 — Disputes are typed before routing: scope and optional strengthening belong to the user, review currency is resolved from bound provenance, and correctness or relevance requires a fresh adjudicator applying the accepted contract and scope
+#### plan-implementability.TBU5.R2 — Disputes are typed before routing: scope changes belong to the user, review currency is resolved from bound provenance, and an author records its disagreement and supporting accepted requirement or plan text; nonblocking advice does not stop progress, while a disputed blocking correctness or relevance finding remains unresolved and cannot approve the plan
 
 #### plan-implementability.TBU5.R3 — A dispute over whether a finding is optional strengthening applies the baseline nonblocking rule in TBU4.R15; the dispute itself cannot make the finding blocking, and only user acceptance can change the scope boundary
 
 #### plan-implementability.TBU5.R4 — A headless or cloud flow never invents human authority or waits indefinitely for an unavailable person; it records the unresolved disposition, preserves the nonblocking invocation behavior and approval gate in TBU1.R16, and never reports an unresolved correctness finding as approved
 
-#### plan-implementability.TBU5.R5 — Each disputed finding reaches a typed terminal result—upheld, reclassified, rejected, pending user-owned scope decision, or unresolved after available independent routes—without an arbitrary correctness-pass cap, silent redispatch, or silent scope expansion; this job does not claim to bound every future author-correct-re-review cycle
+#### plan-implementability.TBU5.R5 — Each disputed finding has an explicit recorded disposition and recovery action: nonblocking advice may proceed, a user-owned scope decision may remain pending, and disputed blocking correctness stays unresolved until the plan or review basis is materially corrected and freshly reviewed; unchanged work is not silently redispatched, scope never expands silently, and no fixed correctness-pass cap is imposed
 
 ### plan-implementability.NTB1 — Recover from a planning gate without reading code
 

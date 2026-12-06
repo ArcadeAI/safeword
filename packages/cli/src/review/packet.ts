@@ -38,6 +38,7 @@ import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 import type {
   ExecutionPlanDeliveryDefinition,
   PlanContractPair,
+  PlanningCorrectionFinding,
   RedExecutionAttestation,
   ReviewKind,
   ReviewPacket,
@@ -693,12 +694,19 @@ function requireExecutableRedAttestation(
 export type PlanningContractUse = 'dispatch' | 'currency';
 
 interface ReviewPacketExecution {
+  readonly pendingCorrections?: readonly PlanningCorrectionFinding[];
   /** Trusted status reconstruction only; never serialized or accepted from CLI input. */
   readonly planningContractUse?: PlanningContractUse;
   readonly attestation?: RedExecutionAttestation;
   readonly planContract?: PlanContractPair;
   /** Fingerprint preparation only: no review is dispatched from this packet. */
   readonly allowMissingExecutableRedAttestation?: boolean;
+}
+
+function packetPendingCorrections(execution: ReviewPacketExecution): Partial<ReviewPacket> {
+  return execution.pendingCorrections === undefined
+    ? {}
+    : { pending_corrections: execution.pendingCorrections };
 }
 
 function checkedExecutionAttestation(
@@ -1383,6 +1391,7 @@ function prepareReviewPacketUnsafe(
     throw error;
   }
   const packet: ReviewPacket = {
+    ...packetPendingCorrections(execution),
     schema_version: 1,
     dispatch_id: randomUUID(),
     kind,

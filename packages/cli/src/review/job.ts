@@ -30,6 +30,7 @@ import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 import { retryCommand } from './command.js';
 import {
   isReviewKind,
+  type PlanningCorrectionFinding,
   type RedExecutionRequest,
   type ReviewerOutput,
   type ReviewFailure,
@@ -38,12 +39,20 @@ import {
   type ReviewPacketFile,
   type SupportedReviewAuthor,
 } from './contract.js';
-import { hostContinuationCompletion } from './coordinator.js';
+import { hostContinuationCompletion, terminalSafeReviewerText } from './coordinator.js';
 import { validateExecutionPlanOutput } from './execution-plan-output.js';
 import { intakeReceipt, needsIndependentIntakeReview } from './intake-receipt.js';
 import { type PlanningContractUse, prepareReviewPacket, toReviewPath } from './packet.js';
 import {
+  isPendingReviewDecision,
+  type PendingReviewDecision,
+  reviewDispositionFindingFingerprint,
+} from './planning-accepted-boundary.js';
+import {
   createPlanningReviewIdentity,
+  hasPlanningCorrectionEvidence,
+  type PlanningDecisionBasis,
+  planningDecisionBasis,
   productParentContextIdentity,
 } from './planning-context-identity.js';
 import { isPlanningReviewIdentity, type PlanningReviewIdentity } from './planning-role-context.js';
@@ -67,6 +76,8 @@ interface ReviewJobRecord {
   readonly execution?: RedExecutionRequest;
   readonly source_fingerprint: string;
   readonly review_identity?: PlanningReviewIdentity;
+  readonly planning_decisions?: Readonly<Record<string, string>>;
+  readonly pending_corrections?: readonly PlanningCorrectionFinding[];
   readonly started_at: string;
   readonly updated_at: string;
   readonly deadline_at?: string;
@@ -279,6 +290,7 @@ function reviewIdentity(
   fingerprint: string;
   excludedTargets: readonly string[];
   reviewIdentity?: PlanningReviewIdentity;
+  decisionBasis?: PlanningDecisionBasis;
 } {
   const { execution, planningContractUse } = options;
   // A GREEN receipt is bound to the reviewed scenario's ledger block, not just
@@ -330,6 +342,9 @@ function reviewIdentity(
       fingerprint: hash.digest('hex'),
       excludedTargets: prepared.excludedTargets,
       reviewIdentity: planningIdentity,
+      decisionBasis: ['plan-implementation', 'plan-execution'].includes(kind)
+        ? planningDecisionBasis(packet.logical_files)
+        : undefined,
     };
   } finally {
     prepared.cleanup();
@@ -539,6 +554,15 @@ function hasMatchingPlanningIdentity(candidate: Record<string, unknown>): boolea
   );
 }
 
+function hasReviewJobContext(candidate: Record<string, unknown>): boolean {
+  return (
+    isOptional(candidate.context, isStringArray) &&
+    isOptional(candidate.planning_decisions, isPlanningDecisions) &&
+    isOptional(candidate.pending_corrections, hasPendingCorrections) &&
+    hasMatchingPlanningIdentity(candidate)
+  );
+}
+
 function hasReviewJobIdentity(candidate: Record<string, unknown>): boolean {
   const hasStrings = ['id', 'source_fingerprint', 'started_at', 'updated_at'].every(
     key => typeof candidate[key] === 'string',
@@ -547,8 +571,7 @@ function hasReviewJobIdentity(candidate: Record<string, unknown>): boolean {
     candidate.schema_version === 1 &&
     hasStrings &&
     isStringArray(candidate.targets) &&
-    isOptional(candidate.context, isStringArray) &&
-    hasMatchingPlanningIdentity(candidate) &&
+    hasReviewJobContext(candidate) &&
     (candidate.kind === 'executable-red'
       ? isRedExecutionRequest(candidate.execution)
       : candidate.execution === undefined) &&
@@ -629,6 +652,27 @@ function hasContinuationJobIdentity(record: Record<string, unknown>): boolean {
 
 function isOptional(value: unknown, predicate: (candidate: unknown) => boolean): boolean {
   return value === undefined || predicate(value);
+}
+
+function hasPendingCorrections(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(item => {
+      const row = plainRecord(item);
+      return (
+        row !== undefined &&
+        ['review_id', 'finding_fingerprint', 'finding_message', 'origin_agent'].every(
+          key => typeof row[key] === 'string',
+        ) &&
+        Array.isArray(row.corrections)
+      );
+    })
+  );
+}
+
+function isPlanningDecisions(value: unknown): boolean {
+  const record = plainRecord(value);
+  return record !== undefined && Object.values(record).every(item => typeof item === 'string');
 }
 
 function isStringArray(value: unknown): value is string[] {
@@ -1347,23 +1391,32 @@ export async function startReviewJob(input: {
   readonly progress?: Pick<ProgressReporter, 'heartbeat' | 'managed' | 'start'>;
 }): Promise<CliResult> {
   const context = input.context ?? [];
-  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = reviewIdentity(
-    input.cwd,
-    input.kind,
-    input.targets,
-    context,
-    { execution: input.execution, planningContractUse: 'dispatch' },
-  );
+  const {
+    fingerprint: sourceFingerprint,
+    reviewIdentity: planningIdentity,
+    decisionBasis,
+  } = reviewIdentity(input.cwd, input.kind, input.targets, context, {
+    execution: input.execution,
+    planningContractUse: 'dispatch',
+  });
   const targets = canonicalReviewTargets(planningIdentity, input.targets);
   mkdirSync(jobsDirectory(input.cwd), { recursive: true, mode: 0o700 });
   const reserved = withFileLock(nodePath.join(jobsDirectory(input.cwd), 'start.lock'), () => {
+    const refusal = unchangedPlanningRefusal(input.cwd, input.kind, {
+      sourceFingerprint,
+      identity: planningIdentity,
+      decisionBasis,
+    });
+    if (refusal !== undefined) return { kind: 'refused' as const, result: refusal };
     const existing =
       runningJob(input.cwd, input.kind, sourceFingerprint) ??
       reusableApprovedJob(input.cwd, input.kind, sourceFingerprint);
-    if (existing !== undefined) return { existing: true as const, record: existing };
+    if (existing !== undefined) return { kind: 'existing' as const, record: existing };
     const now = new Date().toISOString();
     const record: ReviewJobRecord = {
       schema_version: 1,
+      planning_decisions: decisionBasis?.decisions,
+      pending_corrections: pendingPlanningCorrections(input.cwd, planningIdentity, decisionBasis),
       id: randomUUID(),
       state: 'launching',
       kind: input.kind,
@@ -1378,9 +1431,9 @@ export async function startReviewJob(input: {
       pid: process.pid,
     };
     writeJob(input.cwd, record);
-    return { existing: false as const, record };
+    return { kind: 'new' as const, record };
   });
-  if (reserved.existing) return currentResult(input.cwd, reserved.record);
+  if (reserved.kind !== 'new') return settledReservationResult(input.cwd, reserved);
   const record = reserved.record;
   const id = record.id;
   const entrypoint = cliEntrypoint();
@@ -1690,6 +1743,7 @@ export function reviewJobWorkerInput(
   readonly targets: readonly string[];
   readonly context: readonly string[];
   readonly execution?: RedExecutionRequest;
+  readonly pendingCorrections?: readonly PlanningCorrectionFinding[];
   readonly sourceFingerprint: string;
 } {
   const record = withJobLock(cwd, id, () => {
@@ -1710,6 +1764,7 @@ export function reviewJobWorkerInput(
     targets: record.targets,
     context: record.context ?? [],
     execution: record.execution,
+    pendingCorrections: record.pending_corrections,
     sourceFingerprint: record.source_fingerprint,
   };
 }
@@ -1829,6 +1884,256 @@ export function readReviewRouteProofs(cwd: string): readonly ReviewRouteProof[] 
     }
   }
   return proofs.values().toArray();
+}
+
+function settledReservationResult(
+  cwd: string,
+  reservation:
+    | { readonly kind: 'refused'; readonly result: CliResult }
+    | { readonly kind: 'existing'; readonly record: ReviewJobRecord },
+): CliResult {
+  return reservation.kind === 'refused'
+    ? reservation.result
+    : currentResult(cwd, reservation.record);
+}
+
+interface PlanningRetryInputs {
+  readonly sourceFingerprint: string;
+  readonly identity: PlanningReviewIdentity | undefined;
+  readonly decisionBasis: PlanningDecisionBasis | undefined;
+}
+
+function samePlanningOwner(record: ReviewJobRecord, identity: PlanningReviewIdentity): boolean {
+  const prior = record.review_identity;
+  return (
+    prior?.ticket_id === identity.ticket_id &&
+    prior.ticket_path === identity.ticket_path &&
+    JSON.stringify(record.targets) === JSON.stringify(identity.targets.map(target => target.path))
+  );
+}
+
+function retryHasUncorrectedTarget(record: ReviewJobRecord, input: PlanningRetryInputs): boolean {
+  if (record.source_fingerprint === input.sourceFingerprint) return true;
+  if (input.decisionBasis === undefined) return false;
+  if (
+    record.review_identity?.targets.some(
+      (target, index) => target.digest !== input.identity?.targets[index]?.digest,
+    )
+  )
+    return true;
+  // Arbitrary raw context is not a material change to the typed planning basis.
+  return (
+    JSON.stringify(record.review_identity?.dependencies) ===
+    JSON.stringify(input.identity?.dependencies)
+  );
+}
+
+function recordedPlanningDisputes(
+  cwd: string,
+  identity: PlanningReviewIdentity,
+): PendingReviewDecision[] {
+  const { metadata } = parseTicketMetadata(
+    readFileSync(nodePath.join(cwd, identity.ticket_path), 'utf8'),
+  );
+  const records = Array.isArray(metadata.review_dispositions) ? metadata.review_dispositions : [];
+  return records
+    .filter(isPendingReviewDecision)
+    .filter(
+      record =>
+        record.ticket_id === identity.ticket_id &&
+        record.review_kind === identity.review_kind &&
+        record.disposition === 'unresolved-blocking',
+    );
+}
+
+function matchesPendingFinding(
+  output: ReviewerOutput,
+  data: Record<string, unknown>,
+  decision: PendingReviewDecision,
+): boolean {
+  const finding = output.findings[decision.finding_number - 1];
+  return (
+    finding?.severity === 'error' &&
+    finding.message === decision.finding_message &&
+    reviewDispositionFindingFingerprint(finding.severity, finding.message) ===
+      decision.finding_fingerprint &&
+    output.reviewer_agent === decision.origin_agent &&
+    data.actual_reviewer === decision.origin_agent
+  );
+}
+
+function authenticatedPendingFinding(
+  cwd: string,
+  identity: PlanningReviewIdentity,
+  decision: PendingReviewDecision,
+): PlanningCorrectionFinding | undefined {
+  try {
+    const original = readJob(cwd, decision.review_id);
+    const data = original.result?.data as Record<string, unknown> | undefined;
+    if (
+      !samePlanningOwner(original, identity) ||
+      original.kind !== identity.review_kind ||
+      original.state !== 'completed' ||
+      data?.status !== 'changes_requested' ||
+      !hasValidReviewerOutputBody(data.reviewer_output, original.kind)
+    )
+      return undefined;
+    const output = data.reviewer_output as ReviewerOutput;
+    if (!matchesPendingFinding(output, data, decision)) return undefined;
+    return {
+      review_id: original.id,
+      finding_fingerprint: decision.finding_fingerprint,
+      finding_message: decision.finding_message,
+      origin_agent: output.reviewer_agent,
+      corrections: [],
+    };
+  } catch {
+    return undefined; // Copied or unauthenticated history can display pending, never resolve it.
+  }
+}
+
+function pendingPlanningCorrections(
+  cwd: string,
+  identity: PlanningReviewIdentity | undefined,
+  basis: PlanningDecisionBasis | undefined,
+): readonly PlanningCorrectionFinding[] | undefined {
+  if (identity === undefined || basis === undefined) return undefined;
+  const findings = recordedPlanningDisputes(cwd, identity).flatMap(decision => {
+    const finding = authenticatedPendingFinding(cwd, identity, decision);
+    if (finding === undefined) return [];
+    return [
+      {
+        ...finding,
+        corrections: basis.corrections.filter(
+          record =>
+            record.review_id === decision.review_id &&
+            record.finding_fingerprint === decision.finding_fingerprint,
+        ),
+      },
+    ];
+  });
+  return findings.length === 0 ? undefined : findings;
+}
+
+function freshResolutionCovers(
+  fresh: ReviewJobRecord,
+  finding: PlanningCorrectionFinding,
+  output: ReviewerOutput,
+): boolean {
+  const supplied = fresh.pending_corrections?.some(
+    row =>
+      row.review_id === finding.review_id &&
+      row.finding_fingerprint === finding.finding_fingerprint &&
+      row.finding_message === finding.finding_message &&
+      row.origin_agent === finding.origin_agent,
+  );
+  if (supplied !== true) return false;
+  const rows =
+    output.finding_resolutions?.filter(
+      row =>
+        row.review_id === finding.review_id &&
+        row.finding_fingerprint === finding.finding_fingerprint,
+    ) ?? [];
+  return rows.length === 1 && rows[0]?.judgment === 'addressed';
+}
+
+function currentResolutionCovers(
+  fresh: ReviewJobRecord,
+  current: Record<string, unknown> | undefined,
+  finding: PlanningCorrectionFinding | undefined,
+): boolean {
+  if (
+    current?.status !== 'approved' ||
+    finding === undefined ||
+    !hasValidReviewerOutputBody(current.reviewer_output, fresh.kind)
+  )
+    return false;
+  return freshResolutionCovers(fresh, finding, current.reviewer_output as ReviewerOutput);
+}
+
+/** Existing authenticated jobs own resolution; a generic current pass grants nothing. */
+export function hasRecordedPlanningBasis(cwd: string, reviewId: string): boolean {
+  return readJob(cwd, reviewId).planning_decisions !== undefined;
+}
+
+export function unresolvedPlanningCorrection(cwd: string, reviewId: string): string | undefined {
+  const fresh = readJob(cwd, reviewId);
+  const identity = fresh.review_identity;
+  if (identity === undefined || !['plan-implementation', 'plan-execution'].includes(fresh.kind))
+    return undefined;
+  const decisions = recordedPlanningDisputes(cwd, identity);
+  if (decisions.length === 0) return undefined;
+  const current = currentResult(cwd, fresh).data as Record<string, unknown> | undefined;
+  for (const decision of decisions) {
+    const finding = authenticatedPendingFinding(cwd, identity, decision);
+    if (currentResolutionCovers(fresh, current, finding)) continue;
+    return `The ${terminalSafeReviewerText(decision.origin_agent)} finding remains unresolved: ${terminalSafeReviewerText(decision.finding_message)} The author must obtain a fresh review that explicitly judges this correction for the current plan and accepted boundary.`;
+  }
+  return undefined;
+}
+
+/** Only a recorded dispute on this plan can change ordinary retry policy. */
+function unchangedPlanningRefusal(
+  cwd: string,
+  kind: ReviewKind,
+  input: PlanningRetryInputs,
+): CliResult | undefined {
+  if (input.identity === undefined || input.decisionBasis === undefined) return undefined;
+  for (const decision of recordedPlanningDisputes(cwd, input.identity)) {
+    const finding = authenticatedPendingFinding(cwd, input.identity, decision);
+    if (finding === undefined) continue;
+    const original = readJob(cwd, finding.review_id);
+    if (
+      retryHasUncorrectedTarget(original, input) &&
+      !hasPlanningCorrectionEvidence(input.decisionBasis, original.planning_decisions, {
+        reviewId: finding.review_id,
+        fingerprint: finding.finding_fingerprint,
+      })
+    ) {
+      return planningRetryRefusal(
+        kind,
+        original,
+        original.result?.data as Record<string, unknown>,
+        { severity: 'error', message: finding.finding_message },
+      );
+    }
+  }
+  return undefined;
+}
+
+function planningRetryRefusal(
+  kind: ReviewKind,
+  record: ReviewJobRecord,
+  data: Record<string, unknown>,
+  finding: ReviewerOutput['findings'][number],
+): CliResult {
+  const origin =
+    typeof data.actual_reviewer === 'string'
+      ? data.actual_reviewer
+      : (data.reviewer_output as ReviewerOutput).reviewer_agent;
+  const action = 'Correct the plan or review basis before requesting a fresh review.';
+  return createResult({
+    state: 'action_required',
+    findings: [
+      {
+        code: 'PLANNING_REVIEW_UNCHANGED',
+        severity: 'warning',
+        message: `The ${terminalSafeReviewerText(origin)} finding remains unresolved: ${terminalSafeReviewerText(finding.message)} The author must correct the plan or review basis before fresh review.`,
+      },
+    ],
+    data: {
+      command: 'review run',
+      status: 'blocked',
+      review_id: record.id,
+      review_kind: kind,
+      finding: finding.message,
+      finding_fingerprint: reviewDispositionFindingFingerprint(finding.severity, finding.message),
+      origin_agent: origin,
+      action_owner: 'author',
+      author_agent: data.author_agent,
+      action,
+    },
+  });
 }
 
 function runningJob(

@@ -30,6 +30,7 @@ const review = vi.hoisted(() => ({
 
 vi.mock('../../src/review/job.js', () => ({
   reviewJobStatus: () => review.result,
+  unresolvedPlanningCorrection: () => {},
   startReviewJob: (input: unknown) => {
     review.starts.push(input);
     const result = review.compatibilityResult;
@@ -168,7 +169,7 @@ function fixture(options: { plan?: string; designApprovalGate?: boolean } = {}):
     recovery: [],
     nextActions: [],
     data: {
-      command: 'review status',
+      command: 'review run',
       status: 'approved',
       author_agent: 'codex',
       actual_reviewer: 'claude',
