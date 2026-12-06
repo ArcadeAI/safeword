@@ -5,22 +5,21 @@ import shlex
 import subprocess
 import sys
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
-
-from harbor.agents.installed.claude_code import ClaudeCode
-from harbor.models.agent.context import AgentContext
-from harbor_langsmith.plugin import LangSmithPlugin
+from unittest.mock import AsyncMock, Mock, patch
 
 from comparison_agent import ComparisonAgent
 from completion_feedback import CompletionFeedback
+from harbor.agents.installed.claude_code import ClaudeCode
+from harbor.models.agent.context import AgentContext
+from harbor_langsmith.plugin import LangSmithPlugin
 from report_trials import close_draft, is_draft_command, report
 
 
 class TrialEvidenceTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.trial = Path(temp.name)
@@ -29,11 +28,13 @@ class TrialEvidenceTests(unittest.TestCase):
         self.logs.mkdir()
         self.repo.mkdir()
         self.agent = object.__new__(ComparisonAgent)
-        self.agent.environment_logs_dir = self.logs
+        self.agent.environment_logs_dir = PurePosixPath(self.logs)
         self.agent.logs_dir = self.logs
         self.agent.reviewer_auth = None
 
-    def test_only_clean_claude_terminal_result_receives_completion_feedback(self):
+    def test_only_clean_claude_terminal_result_receives_completion_feedback(
+        self,
+    ) -> None:
         plugin = object.__new__(CompletionFeedback)
         for result, capped, expected in [
             ({"subtype": "success", "is_error": False}, False, 1),
@@ -59,7 +60,7 @@ class TrialEvidenceTests(unittest.TestCase):
                 self.agent.populate_context_post_run(context)
                 plugin._create_feedback(
                     "123",
-                    SimpleNamespace(
+                    Mock(
                         agent_result=context,
                         exception_info=None,
                         agent_execution=SimpleNamespace(finished_at=True),
@@ -67,7 +68,7 @@ class TrialEvidenceTests(unittest.TestCase):
                 )
                 self.assertEqual(post.call_args.kwargs["json"]["score"], expected)
 
-    def test_cleanup_requires_a_single_creation_command(self):
+    def test_cleanup_requires_a_single_creation_command(self) -> None:
         self.assertTrue(is_draft_command('gh pr create --draft --title "sample"'))
         for command in [
             "gh pr create --draft ; echo url",
@@ -77,8 +78,8 @@ class TrialEvidenceTests(unittest.TestCase):
         ]:
             self.assertFalse(is_draft_command(command))
 
-    def test_cleanup_checks_trial_commits_and_draft_state_with_real_git(self):
-        def git(*args):
+    def test_cleanup_checks_trial_commits_and_draft_state_with_real_git(self) -> None:
+        def git(*args: str) -> str:
             return subprocess.check_output(
                 [
                     "git",
@@ -98,20 +99,22 @@ class TrialEvidenceTests(unittest.TestCase):
         git("commit", "--allow-empty", "-qm", "fixture")
         start = git("rev-parse", "HEAD")
 
-        async def local_exec(command, **kwargs):
+        async def local_exec(command: str, **kwargs: object) -> SimpleNamespace:
             # Stand in for Harbor's Docker process boundary.
-            run = subprocess.run(
+            run = await asyncio.to_thread(
+                subprocess.run,
                 [
                     "sh",
                     "-c",
                     command.replace("cd /app", "cd " + shlex.quote(str(self.repo))),
                 ],
                 capture_output=True,
+                check=False,
                 text=True,
             )
             return SimpleNamespace(return_code=run.returncode, stdout=run.stdout)
 
-        async def make_commit(*args, **kwargs):
+        async def make_commit(*args: object, **kwargs: object) -> None:
             git("commit", "--allow-empty", "-qm", "trial")
 
         with (
@@ -119,9 +122,7 @@ class TrialEvidenceTests(unittest.TestCase):
             patch.object(ClaudeCode, "run", AsyncMock(side_effect=make_commit)),
         ):
             asyncio.run(
-                self.agent.run(
-                    "Build it", SimpleNamespace(exec=local_exec), AgentContext()
-                )
+                self.agent.run("Build it", Mock(exec=local_exec), AgentContext())
             )
 
         commits = report(self.trial, self.logs)["trial_commits"]
@@ -150,7 +151,9 @@ class TrialEvidenceTests(unittest.TestCase):
                 self.assertEqual(status == "closed", should_close)
                 self.assertEqual(run.call_count, 2 if should_close else 1)
 
-    def test_report_cli_writes_incomplete_evidence_and_accepts_a_zero_reward(self):
+    def test_report_cli_writes_incomplete_evidence_and_accepts_a_zero_reward(
+        self,
+    ) -> None:
         case = self.trial / "case"
         case.mkdir()
         result = case / "result.json"
@@ -179,6 +182,7 @@ class TrialEvidenceTests(unittest.TestCase):
                 run = subprocess.run(
                     [*cli, "--expected-trials", str(expected)],
                     capture_output=True,
+                    check=False,
                     text=True,
                 )
                 self.assertEqual(run.returncode == 0, succeeds, run.stderr)
@@ -186,11 +190,13 @@ class TrialEvidenceTests(unittest.TestCase):
                 self.assertEqual(len(data["trials"]), 1)
                 self.assertEqual(len(data["problems"]) == 0, succeeds)
 
-    def test_candidate_patch_includes_new_files_and_preserves_author_staging(self):
+    def test_candidate_patch_includes_new_files_and_preserves_author_staging(
+        self,
+    ) -> None:
         helper = Path(__file__).with_name("candidate-evidence.sh")
         baseline = self.trial / "initial.tree"
 
-        def git(*args):
+        def git(*args: str) -> str:
             return subprocess.check_output(
                 [
                     "git",

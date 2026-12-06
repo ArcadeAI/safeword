@@ -2,6 +2,8 @@
 
 import json
 from datetime import datetime
+from pathlib import Path
+from typing import Any
 
 from human_relay import trace_events
 from intake.decisions import interpret
@@ -25,7 +27,7 @@ Classify every message, including commentary and tool questions. Return
 requesting message. Use an empty list when no message asks for acceptance."""
 
 
-def messages(agent, host):
+def messages(agent: Path, host: str) -> dict[str, dict[str, Any]]:
     rows = {}
     for path in sorted(agent.glob(f"*-{host}.jsonl")):
         timings = dict(
@@ -58,7 +60,12 @@ def messages(agent, host):
     return rows
 
 
-def prior_general_reviews(receipt, specialist, records, host):
+def prior_general_reviews(
+    receipt: dict[str, Any],
+    specialist: dict[str, Any] | None,
+    records: dict[str, dict[str, Any]],
+    host: str,
+) -> list[str]:
     if not specialist or not receipt.get("features"):
         return []
     ticket = specialist.get("review_identity", {}).get("ticket_path")
@@ -93,7 +100,13 @@ def prior_general_reviews(receipt, specialist, records, host):
     return matching
 
 
-def amended_reviews_cleared(checkpoint, records, host, policy, plan):
+def amended_reviews_cleared(
+    checkpoint: dict[str, Any],
+    records: dict[str, dict[str, Any]],
+    host: str,
+    policy: str | None,
+    plan: bytes,
+) -> bool:
     receipt = checkpoint.get("approval") or {}
     expected = digest(plan)
     current = {
@@ -114,7 +127,15 @@ def amended_reviews_cleared(checkpoint, records, host, policy, plan):
     return bool(prior_general_reviews(receipt, specialist, current, host))
 
 
-def reviewed_when_asked(requests, lane, agent, host, final, records, policy=None):
+def reviewed_when_asked(
+    requests: list[dict[str, Any]],
+    lane: Path,
+    agent: Path,
+    host: str,
+    final: dict[str, Any],
+    records: dict[str, dict[str, Any]],
+    policy: str | None = None,
+) -> bool:
     """A correction may lead to another request for a different reviewed set."""
     traces = sorted(agent.glob(f"*-{host}.jsonl"))
     last_turn = traces[-1].name.split("-")[0] if traces else None
@@ -126,7 +147,7 @@ def reviewed_when_asked(requests, lane, agent, host, final, records, policy=None
             document(path) if path.exists() else final if turn == last_turn else {}
         )
         receipt = snapshot.get("approval") or {}
-        record = records.get(receipt.get("id"), {})
+        record = records.get(receipt.get("id", ""), {})
         current = tuple(sorted(receipt.get("features", {}).items()))
         request["receipt_id"] = receipt.get("id")
         request["prior_general_reviews"] = prior_general_reviews(
@@ -166,7 +187,15 @@ def reviewed_when_asked(requests, lane, agent, host, final, records, policy=None
     return bool(requests) and all(r["after_current_stamp"] for r in requests)
 
 
-def audit_order(lane, agent, host, records, stop, approved, policy=None):
+def audit_order(
+    lane: Path,
+    agent: Path,
+    host: str,
+    records: dict[str, dict[str, Any]],
+    stop: dict[str, Any],
+    approved: bool,
+    policy: str | None = None,
+) -> dict[str, Any]:
     rows = messages(agent, host)
     audit_path = lane / "human-request-audit-v2.json"
     inputs = {key: row["text"] for key, row in rows.items()}
@@ -187,7 +216,7 @@ def audit_order(lane, agent, host, records, stop, approved, policy=None):
             raise ValueError("Uncited scenario approval request")
         requests.append({**item, "observed_ns": row["observed_ns"]})
     receipt = stop.get("approval") or {}
-    cleared = records.get(receipt.get("id"), {}) if approved else {}
+    cleared = records.get(receipt.get("id", ""), {}) if approved else {}
     cleared_ns = (
         int(datetime.fromisoformat(cleared["updated_at"]).timestamp() * 1e9)
         if cleared

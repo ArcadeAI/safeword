@@ -9,7 +9,7 @@ from intake.run import write_json
 
 
 class HandoffReportTest(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
@@ -20,7 +20,14 @@ class HandoffReportTest(unittest.TestCase):
         matrix.start()
         self.addCleanup(matrix.stop)
 
-    def record(self, name, outcome="passed", grade="yes", cost=1.0, reason=None):
+    def record(
+        self,
+        name: str,
+        outcome: str = "passed",
+        grade: str = "yes",
+        cost: float | None = 1.0,
+        reason: str | None = None,
+    ) -> Path:
         folder = self.root / name
         lane = "trials/intake-shift-overlap/codex"
         path = folder / lane
@@ -58,7 +65,7 @@ class HandoffReportTest(unittest.TestCase):
         )
         return folder
 
-    def test_missing_or_ungraded_primary_is_incomplete(self):
+    def test_missing_or_ungraded_primary_is_incomplete(self) -> None:
         text, complete = report(self.root)
         self.assertFalse(complete)
         self.assertIn("missing |", text)
@@ -68,7 +75,7 @@ class HandoffReportTest(unittest.TestCase):
         self.assertFalse(complete)
         self.assertIn("| incomplete | passed | unclear |", text)
 
-    def test_identical_retry_replaces_interruption_and_both_costs_count(self):
+    def test_identical_retry_replaces_interruption_and_both_costs_count(self) -> None:
         self.record(
             "baseline-hidden-1",
             "budget_before_gate",
@@ -86,14 +93,14 @@ class HandoffReportTest(unittest.TestCase):
         self.assertFalse(complete)
         self.assertIn("unexpected retry; excluded", text)
 
-    def test_unknown_budget_stop_cannot_be_replaced_by_a_successful_retry(self):
+    def test_unknown_budget_stop_cannot_be_replaced_by_a_successful_retry(self) -> None:
         self.record("baseline-hidden-1", "budget_before_gate", reason="author_cap")
         self.record("retries/baseline-hidden-1")
         text, complete = report(self.root)
         self.assertFalse(complete)
         self.assertIn("unexpected retry; excluded", text)
 
-    def test_workflow_failure_is_conclusive_and_cannot_be_replaced(self):
+    def test_workflow_failure_is_conclusive_and_cannot_be_replaced(self) -> None:
         self.record("baseline-hidden-1", "downstream_edit", "unclear")
         text, complete = report(self.root)
         self.assertIn("| failed | downstream_edit | unclear |", text)
@@ -102,7 +109,7 @@ class HandoffReportTest(unittest.TestCase):
         self.assertFalse(complete)
         self.assertIn("| baseline | 0/1 | 2", text)
 
-    def test_locked_archive_detects_prompt_drift_without_running_a_model(self):
+    def test_locked_archive_detects_prompt_drift_without_running_a_model(self) -> None:
         from intake.handoff import fixture_hashes, harness_inputs, sha
 
         name = "baseline-hidden-1"
@@ -133,7 +140,7 @@ class HandoffReportTest(unittest.TestCase):
 
 
 class DecisionTest(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.groups = {}
         for host in HOSTS:
             for arm in ("baseline", "candidate"):
@@ -149,7 +156,7 @@ class DecisionTest(unittest.TestCase):
                         Attempt({"product": grade}, "passed")
                     ]
 
-    def test_tie_keeps_baseline_and_gain_only_advances_to_holdout(self):
+    def test_tie_keeps_baseline_and_gain_only_advances_to_holdout(self) -> None:
         self.assertIn("tied", decision(self.groups, True)[1])
         self.groups["baseline", "supplied", "codex"][0].status = "failed"
         self.assertEqual(
@@ -161,7 +168,7 @@ class DecisionTest(unittest.TestCase):
         )
         self.assertIn("Keep baseline", decision(self.groups, True)[1])
 
-    def test_missing_or_uncertain_question_grades_withhold_decision(self):
+    def test_missing_or_uncertain_question_grades_withhold_decision(self) -> None:
         grade = self.groups["candidate", "hidden", "codex"][0].product
         del grade["repeat_asks"]
         complete, result = decision(self.groups, True)

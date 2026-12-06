@@ -2,13 +2,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from scenario.approval_order import audit_order
 
 
 class ApprovalOrderTest(unittest.TestCase):
-    def test_same_signed_off_draft_requires_one_request_after_clearance(self):
+    def test_same_signed_off_draft_requires_one_request_after_clearance(self) -> None:
         prompt = "Do you approve these scenarios?"
         stop = {
             "outcome": "passed",
@@ -95,7 +96,7 @@ class ApprovalOrderTest(unittest.TestCase):
                 self.assertEqual(result["passed"], expected)
                 self.assertEqual(result["specialist_rejected_earlier_version"], ["old"])
 
-    def test_product_feedback_can_lead_to_approval_of_a_new_reviewed_set(self):
+    def test_product_feedback_can_lead_to_approval_of_a_new_reviewed_set(self) -> None:
         from scenario.approval_order import reviewed_when_asked
 
         with tempfile.TemporaryDirectory() as directory:
@@ -108,7 +109,7 @@ class ApprovalOrderTest(unittest.TestCase):
             for step, rid in enumerate(records, 1):
                 trace = lane / f"{step:02d}-codex.jsonl"
                 trace.touch()
-                snapshot = {
+                snapshot: dict[str, Any] = {
                     "approval": {
                         "id": rid,
                         "features": {"f.feature": rid},
@@ -131,7 +132,7 @@ class ApprovalOrderTest(unittest.TestCase):
 
 
 class PriorReviewRevisionTest(unittest.TestCase):
-    def test_general_review_must_match_saved_revision_and_ticket(self):
+    def test_general_review_must_match_saved_revision_and_ticket(self) -> None:
         from scenario.approval_order import prior_general_reviews
 
         receipt = {
@@ -143,7 +144,7 @@ class PriorReviewRevisionTest(unittest.TestCase):
             "review_identity": {"ticket_path": "ticket"},
             "started_at": "2026-01-01T02:00:00Z",
         }
-        general = {
+        general: dict[str, Any] = {
             "id": "general",
             "kind": "quality-review",
             "state": "completed",

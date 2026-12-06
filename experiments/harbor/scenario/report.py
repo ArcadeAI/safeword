@@ -4,10 +4,11 @@ import argparse
 from pathlib import Path
 
 from intake.run import document
+
 from .approval_delivery import delivery_audit
 
 
-def row(path):
+def row(path: Path) -> list[object]:
     evidence = document(path)
     quality = (evidence["quality"] or {}).get("result")
     if quality:
@@ -70,7 +71,7 @@ def row(path):
     ]
 
 
-def main():
+def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("receipts", nargs="+", type=Path)
     args = cli.parse_args()
@@ -97,7 +98,9 @@ def main():
         "Operator turns",
         "Author + review",
     ]
-    for values in (columns, ["---"] * len(columns), *(row(p) for p in args.receipts)):
+    rows: list[list[object]] = [list(columns), ["---"] * len(columns)]
+    rows.extend(row(p) for p in args.receipts)
+    for values in rows:
         print("| " + " | ".join(map(str, values)) + " |")
 
 

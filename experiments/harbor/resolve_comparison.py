@@ -9,12 +9,18 @@ import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any, TypedDict
 
 ROOT = Path(__file__).resolve().parent
 
 
-def latest_codex(models, family):
-    def version(entry):
+class ClaudeProbe(TypedDict):
+    model: str
+    preflight_cost_usd: float | None
+
+
+def latest_codex(models: list[dict[str, Any]], family: str) -> str:
+    def version(entry: dict[str, Any]) -> tuple[int, ...]:
         name = entry.get("model", "")
         match = re.fullmatch(rf"gpt-(\d+(?:\.\d+)*)-{re.escape(family)}", name)
         return (
@@ -26,10 +32,11 @@ def latest_codex(models, family):
     visible = [entry for entry in models if version(entry)]
     if not visible:
         raise ValueError(f"The signed-in Codex catalog has no {family} model")
-    return max(visible, key=version)["model"]
+    selected: str = max(visible, key=version)["model"]
+    return selected
 
 
-def codex_catalog():
+def codex_catalog() -> list[dict[str, Any]]:
     with TemporaryDirectory(prefix="harbor-model-catalog-") as directory:
         env = os.environ.copy()
         auth = env.get("SAFEWORD_EVAL_CODEX_REVIEW_AUTH")
@@ -49,18 +56,24 @@ def codex_catalog():
             stderr=subprocess.DEVNULL,
             bufsize=0,
         ) as process:
+            writer, reader = process.stdin, process.stdout
+            assert writer is not None and reader is not None
 
-            def send(method, params=None, request_id=None):
-                payload = {"method": method}
+            def send(
+                method: str,
+                params: dict[str, object] | None = None,
+                request_id: int | None = None,
+            ) -> None:
+                payload: dict[str, object] = {"method": method}
                 if params is not None:
                     payload["params"] = params
                 if request_id is not None:
                     payload["id"] = request_id
-                process.stdin.write(json.dumps(payload).encode() + b"\n")
+                writer.write(json.dumps(payload).encode() + b"\n")
 
-            def result(request_id):
-                while select.select([process.stdout], [], [], 15)[0]:
-                    line = process.stdout.readline()
+            def result(request_id: int) -> dict[str, Any]:
+                while select.select([reader], [], [], 15)[0]:
+                    line = reader.readline()
                     if not line:
                         break
                     response = json.loads(line)
@@ -69,7 +82,8 @@ def codex_catalog():
                             raise RuntimeError(
                                 "Codex rejected the model-catalog preflight"
                             )
-                        return response["result"]
+                        page: dict[str, Any] = response["result"]
+                        return page
                 raise RuntimeError("Codex did not return its model catalog")
 
             try:
@@ -83,7 +97,10 @@ def codex_catalog():
                 models = []
                 cursor = None
                 for request_id in range(2, 102):
-                    params = {"limit": 100, **({"cursor": cursor} if cursor else {})}
+                    params: dict[str, object] = {
+                        "limit": 100,
+                        **({"cursor": cursor} if cursor else {}),
+                    }
                     send("model/list", params, request_id)
                     page = result(request_id)
                     models.extend(page["data"])
@@ -95,7 +112,7 @@ def codex_catalog():
                 process.terminate()
 
 
-def resolve_claude(family):
+def resolve_claude(family: str) -> ClaudeProbe:
     with TemporaryDirectory(prefix="harbor-model-probe-") as directory:
         result = subprocess.run(
             [
@@ -130,7 +147,7 @@ def resolve_claude(family):
     return {"model": models[0], "preflight_cost_usd": response.get("total_cost_usd")}
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument(

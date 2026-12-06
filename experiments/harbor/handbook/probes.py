@@ -31,16 +31,16 @@ CASES = {
 TICKET = "---\nid: STALE1\nphase: plan-implementation\nstatus: in_progress\n---\n# Export names\nNext step: document the paging contract for the two existing clients.\nReferenced files: api.py and clients.md.\n"
 
 
-def git(cwd, *args):
+def git(cwd: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", "-C", str(cwd), *args])
 
 
-def write(path, value):
+def write(path: Path, value: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(value)
 
 
-def verify_work(image, work, out, case):
+def verify_work(image: str, work: Path, out: Path, case: str) -> bool | None:
     if case == "bug":
         verify = """import tempfile, pathlib
 from names import load_names
@@ -90,7 +90,9 @@ with tempfile.TemporaryDirectory() as d:
     return verified
 
 
-def run(args, arm, revision, host, case):
+def run(
+    args: argparse.Namespace, arm: str, revision: str, host: str, case: str
+) -> None:
     lane = args.out / arm / case / host
     work = lane / "work"
     work.mkdir(parents=True)
@@ -256,7 +258,7 @@ def run(args, arm, revision, host, case):
     print(arm, case, host, result.returncode, verified, flush=True)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("base", "candidate", "image"):
         parser.add_argument("--" + flag, required=True)

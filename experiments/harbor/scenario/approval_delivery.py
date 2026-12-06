@@ -3,12 +3,13 @@
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from human_relay import trace_events
 from report_trials import json_file
 
 
-def forwarded_event(trace, host, message):
+def forwarded_event(trace: Path, host: str, message: str) -> str | None:
     """Mirror the relay's terminal-event selection and require an exact text match."""
     last = None
     for number, event in trace_events(trace):
@@ -23,10 +24,9 @@ def forwarded_event(trace, host, message):
     return None
 
 
-def delivery_audit(lane, authored):
+def delivery_audit(lane: Path, authored: list[dict[str, Any]] | None) -> dict[str, Any]:
     relay = lane / "relay"
     counts = {
-        "authored_approval_messages": len(authored) if authored is not None else None,
         "presented_approvals": 0,
         "presented_before_clearance": 0,
         "repeated_presentations": 0,
@@ -41,7 +41,7 @@ def delivery_audit(lane, authored):
         step = request.name.split("-", 1)[0]
         message = request.read_text()
 
-        def receipt(suffix):
+        def receipt(suffix: str, step: str = step) -> dict[str, Any]:
             return json_file(relay / f"{step}-{suffix}.json")
 
         routing = receipt("routing")
@@ -146,21 +146,21 @@ def delivery_audit(lane, authored):
                 ],
             }
         )
-    if not relay.is_dir():
-        counts = {
-            k: v if k == "authored_approval_messages" else None
-            for k, v in counts.items()
-        }
+    present = relay.is_dir()
+    reported_counts = {
+        "authored_approval_messages": len(authored) if authored is not None else None,
+        **{key: value if present else None for key, value in counts.items()},
+    }
     return {
-        "counts": counts,
+        "counts": reported_counts,
         "authored_requests": authored,
         "turns": turns,
         "interactive_visibility": "unknown",
-        "relay_directory_present": relay.is_dir(),
+        "relay_directory_present": present,
     }
 
 
-def main():
+def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("lanes", nargs="+", type=Path)
     args = cli.parse_args()
