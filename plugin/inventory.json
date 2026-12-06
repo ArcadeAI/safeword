@@ -155,7 +155,7 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "4fbd231a7929c858e265427fecff751b38b46f668d6de5c7432ba88faa565885"
+      "sha256": "28bc94ba58b7c05b18939ab3a0453c9cae1a1886d55dcf896c0c64f543808381"
     },
     {
       "path": "runtime/dispatch.js",
