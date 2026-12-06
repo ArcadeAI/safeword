@@ -17,7 +17,11 @@ import {
   assertActivePlanningAuthorCopy,
   PlanningContractCopyError,
 } from '../planning/author-copy.js';
-import { appendDesignDecision, currentDesignDecision } from '../review/approval-ledger.js';
+import {
+  appendDesignDecision,
+  currentDesignDecision,
+  type DesignApprovalBasis,
+} from '../review/approval-ledger.js';
 import { reviewJobStatus } from '../review/job.js';
 import { phaseReviewAdmission } from '../review/phase-admission.js';
 import { planningTicketOwner } from '../review/planning-ticket-owner.js';
@@ -53,7 +57,7 @@ interface ApprovalContext {
   readonly digest: string;
 }
 
-function planDigest(content: string): string {
+function planDigest(content: Buffer): string {
   return createHash('sha256').update(content).digest('hex');
 }
 
@@ -65,16 +69,16 @@ function readContext(cwd: string, ticketId: string): ApprovalContext {
   if (!existsSync(ticketPath) || !existsSync(planPath)) {
     throw new Error(`Ticket "${ticketId}" needs ticket.md and impl-plan.md.`);
   }
-  const plan = readFileSync(planPath, 'utf8');
+  const planBytes = readFileSync(planPath);
   return {
     cwd,
     ticketId,
     ticketDirectory,
     ticketPath,
     planPath,
-    plan,
+    plan: planBytes.toString('utf8'),
     ledgerPath: nodePath.join(resolveNamespaceRoot(cwd), 'skill-invocations.log'),
-    digest: planDigest(plan),
+    digest: planDigest(planBytes),
   };
 }
 
@@ -97,10 +101,12 @@ function designApprovalEnabled(cwd: string): boolean {
 
 type AchievedReviewIndependence = 'cross-agent' | 'reduced' | 'degraded';
 
-function currentReview(
-  context: ApprovalContext,
-):
-  | { readonly ok: true; readonly independence: AchievedReviewIndependence }
+function currentReview(context: ApprovalContext):
+  | {
+      readonly ok: true;
+      readonly independence: AchievedReviewIndependence;
+      readonly basis?: DesignApprovalBasis;
+    }
   | { readonly ok: false; readonly reason: string } {
   const ticket = readFileSync(context.ticketPath, 'utf8');
   if (
@@ -131,7 +137,11 @@ function currentReview(
     label: 'Implementation Plan',
   });
   if (admission.kind === 'admitted') {
-    return { ok: true, independence: admission.provenance.independence };
+    return {
+      ok: true,
+      independence: admission.provenance.independence,
+      basis: admission.provenance.approvalBasis,
+    };
   }
   if (admission.kind === 'rejected' || admission.kind === 'unearned_assurance') {
     return { ok: false, reason: admission.message };
@@ -373,19 +383,29 @@ function advanceToExecutionPlanning(context: ApprovalContext): string[] {
 
 function reconcilePhaseWithCurrentDecision(
   context: ApprovalContext,
+  basis: DesignApprovalBasis,
 ):
   | { readonly decision: 'approved' | 'declined'; readonly changedFiles: readonly string[] }
   | undefined {
   const changedFiles = new Set<string>();
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const decision = currentDesignDecision(context.ledgerPath, context.ticketId, context.digest);
+    if (presentedApproachDrift(context, basis) !== undefined) return undefined;
+    const decision = currentDesignDecision(
+      context.ledgerPath,
+      context.ticketId,
+      context.digest,
+      basis,
+    );
     if (decision === undefined) return undefined;
     if (decision === 'approved') {
       for (const target of advanceToExecutionPlanning(context)) changedFiles.add(target);
     } else if (replaceTicketPhase(context, 'plan-execution', 'plan-implementation')) {
       changedFiles.add(nodePath.relative(context.cwd, context.ticketPath));
     }
-    if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest) === decision) {
+    if (
+      currentDesignDecision(context.ledgerPath, context.ticketId, context.digest, basis) ===
+      decision
+    ) {
       return { decision, changedFiles: [...changedFiles] };
     }
   }
@@ -464,19 +484,25 @@ function settledDecisionChanges(
 
 function settleInteractiveDecision(
   context: ApprovalContext,
+  basis: DesignApprovalBasis,
   accepted: boolean,
-  ledgerTarget: string,
   achievedIndependence: AchievedReviewIndependence,
   returnedToPlanning = false,
 ): CliResult {
+  const ledgerTarget = nodePath.relative(context.cwd, context.ledgerPath);
   const submittedStatus = accepted ? 'approved' : 'declined';
   interruptApprovalForTest('before-decision');
-  const appended = appendDesignDecision(context.ledgerPath, {
-    authorityRef: 'interactive-cli',
-    decision: submittedStatus,
-    planDigest: context.digest,
-    ticket: context.ticketId,
-  });
+  const appended = appendDesignDecision(
+    context.ledgerPath,
+    {
+      basis,
+      authorityRef: 'interactive-cli',
+      decision: submittedStatus,
+      planDigest: context.digest,
+      ticket: context.ticketId,
+    },
+    () => presentedApproachDrift(context, basis) === undefined,
+  );
   if (appended.status === 'pending') {
     return result(
       context,
@@ -487,7 +513,7 @@ function settleInteractiveDecision(
     );
   }
   interruptApprovalForTest('after-decision');
-  const reconciled = reconcilePhaseWithCurrentDecision(context);
+  const reconciled = reconcilePhaseWithCurrentDecision(context, basis);
   if (reconciled === undefined) {
     return result(
       context,
@@ -519,12 +545,16 @@ function settleInteractiveDecision(
 
 function currentApprovalResult(
   context: ApprovalContext,
+  basis: DesignApprovalBasis,
   achievedIndependence: AchievedReviewIndependence,
 ): CliResult | undefined {
-  if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest) !== 'approved') {
+  if (
+    currentDesignDecision(context.ledgerPath, context.ticketId, context.digest, basis) !==
+    'approved'
+  ) {
     return undefined;
   }
-  const reconciled = reconcilePhaseWithCurrentDecision(context);
+  const reconciled = reconcilePhaseWithCurrentDecision(context, basis);
   if (reconciled?.decision !== 'approved') {
     return result(
       context,
@@ -548,7 +578,10 @@ function currentApprovalResult(
  * authority, confirm the plan still has those bytes and its review is still current
  * (a bound planning dependency may have changed while the prompt was open).
  */
-function presentedApproachDrift(context: ApprovalContext): string | undefined {
+function presentedApproachDrift(
+  context: ApprovalContext,
+  basis: DesignApprovalBasis,
+): string | undefined {
   const planPath = nodePath.relative(context.cwd, context.planPath);
   const recovery = `No decision was recorded. Obtain a current Implementation Plan review, then rerun safeword ticket approve-plan ${context.ticketId}.`;
   let current: ApprovalContext;
@@ -565,15 +598,22 @@ function presentedApproachDrift(context: ApprovalContext): string | undefined {
   if (!review.ok) {
     return `The Implementation Plan review stopped being current while the approval prompt was open: ${review.reason} ${recovery}`;
   }
+  if (
+    review.basis?.contextDigest !== basis.contextDigest ||
+    review.basis.contractDigest !== basis.contractDigest ||
+    review.basis.contextVersion !== basis.contextVersion
+  )
+    return `Accepted requirements or the planning contract changed while the approval prompt was open. ${recovery}`;
   return undefined;
 }
 
 function presentedApproachRefusal(
   context: ApprovalContext,
+  basis: DesignApprovalBasis,
   achievedIndependence: AchievedReviewIndependence,
   returnedToPlanning: boolean,
 ): CliResult | undefined {
-  const drift = presentedApproachDrift(context);
+  const drift = presentedApproachDrift(context, basis);
   if (drift === undefined) return undefined;
   return result(
     context,
@@ -597,7 +637,6 @@ async function approve(context: ApprovalContext, noInput: boolean): Promise<CliR
   }
 
   const ledgerTarget = nodePath.relative(context.cwd, context.ledgerPath);
-  const ticketTarget = nodePath.relative(context.cwd, context.ticketPath);
   if (!approvalRequired) {
     appendReceipt(context, 'not-required');
     const advanced = advanceToExecutionPlanning(context);
@@ -606,7 +645,26 @@ async function approve(context: ApprovalContext, noInput: boolean): Promise<CliR
     });
   }
 
-  const existingApproval = currentApprovalResult(context, review.independence);
+  return approveWithCurrentReview(context, noInput, review);
+}
+
+async function approveWithCurrentReview(
+  context: ApprovalContext,
+  noInput: boolean,
+  review: Extract<ReturnType<typeof currentReview>, { ok: true }>,
+): Promise<CliResult> {
+  const basis = review.basis;
+  if (basis === undefined) {
+    return result(
+      context,
+      'pending',
+      [],
+      'Obtain a current Implementation Plan review that binds the accepted requirements and contract before approving the approach.',
+    );
+  }
+  const ledgerTarget = nodePath.relative(context.cwd, context.ledgerPath);
+  const ticketTarget = nodePath.relative(context.cwd, context.ticketPath);
+  const existingApproval = currentApprovalResult(context, basis, review.independence);
   if (existingApproval !== undefined) return existingApproval;
 
   const returnedToPlanning = replaceTicketPhase(context, 'plan-execution', 'plan-implementation');
@@ -624,14 +682,8 @@ async function approve(context: ApprovalContext, noInput: boolean): Promise<CliR
 
   const accepted = await askForApproval(context.plan);
   return (
-    presentedApproachRefusal(context, review.independence, returnedToPlanning) ??
-    settleInteractiveDecision(
-      context,
-      accepted,
-      ledgerTarget,
-      review.independence,
-      returnedToPlanning,
-    )
+    presentedApproachRefusal(context, basis, review.independence, returnedToPlanning) ??
+    settleInteractiveDecision(context, basis, accepted, review.independence, returnedToPlanning)
   );
 }
 

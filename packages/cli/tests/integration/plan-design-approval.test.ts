@@ -145,7 +145,6 @@ const PLAN = [
   'Revisit when the approval authority changes.',
   '',
 ].join('\n');
-const PLAN_DIGEST = createHash('sha256').update(PLAN).digest('hex');
 
 const PTY_RUNNER = String.raw`
 import errno, os, pty, select, sys
@@ -212,7 +211,7 @@ function convertToCurrentPlanning(project: Fixture): void {
   writePlanningInventories(project.root);
   writeImplementationRoleInputs(
     project.root,
-    `.project/tickets/${TICKET_FOLDER}/impl-plan.md`,
+    nodePath.relative(project.root, nodePath.join(project.ticketDirectory, 'impl-plan.md')),
     'review-the-approach.feature',
   );
 }
@@ -220,7 +219,7 @@ function convertToCurrentPlanning(project: Fixture): void {
 function fixture(
   designApprovalGate: boolean,
   reviewState: ReviewState = 'approved',
-  native: boolean | 'unsupported-task' = false,
+  native: boolean | 'unsupported-task' = designApprovalGate,
 ): Fixture {
   const root = mkdtempSync(nodePath.join(tmpdir(), 'safeword-plan-approval-'));
   fixtures.push(root);
@@ -313,7 +312,11 @@ function fixture(
   const reviewId = payload.data?.review_id;
   if (reviewId === undefined)
     throw new Error(`Implementation Plan review failed: ${reviewed.stdout}`);
-  const scope = reviewScope(TICKET_FOLDER, 'impl-plan', hashArtifact(PLAN));
+  const scope = reviewScope(
+    TICKET_FOLDER,
+    'impl-plan',
+    hashArtifact(fixturePlan({ ticketDirectory })),
+  );
   const existingLedger = readFileSync(ledgerPath, 'utf8');
   writeFileSync(
     ledgerPath,
@@ -382,10 +385,19 @@ function reviewEnvironment(project: Fixture): Record<string, string> {
   return { SAFEWORD_REVIEW_KEY_ROOT: nodePath.join(project.root, '.review-keys') };
 }
 
+function fixturePlan(project: Pick<Fixture, 'ticketDirectory'>): string {
+  return readFileSync(nodePath.join(project.ticketDirectory, 'impl-plan.md'), 'utf8');
+}
+
+function fixturePlanDigest(project: Fixture): string {
+  return createHash('sha256').update(fixturePlan(project)).digest('hex');
+}
+
 function decisionPayloads(path: string): Record<string, unknown>[] {
-  return approvalEvents(path).map(line =>
-    JSON.parse(line.slice(line.indexOf(' design-decision:') + ' design-decision:'.length)),
-  ) as Record<string, unknown>[];
+  return approvalEvents(path).map(line => JSON.parse(line.slice(line.indexOf('{')))) as Record<
+    string,
+    unknown
+  >[];
 }
 
 function appendCurrentReview(project: Fixture, plan: string): string {
@@ -488,8 +500,15 @@ function addReviewedTicket(project: Fixture, ticketId: string, suffix: string): 
     ].join('\n'),
   );
   writeFileSync(nodePath.join(directory, 'spec.md'), '# Product Plan\n');
-  const plan = `${PLAN}\n${suffix}\n`;
-  writeFileSync(nodePath.join(directory, 'impl-plan.md'), plan);
+  writeFileSync(nodePath.join(directory, 'impl-plan.md'), `${PLAN}\n${suffix}\n`);
+  if (readFileSync(project.ticketPath, 'utf8').includes('product_plan_contract: v1')) {
+    convertToCurrentPlanning({
+      ...project,
+      ticketPath: nodePath.join(directory, 'ticket.md'),
+      ticketDirectory: directory,
+    });
+  }
+  const plan = fixturePlan({ ticketDirectory: directory });
   const reviewId = runImplementationReview(project, folder);
   const scope = reviewScope(folder, 'impl-plan', hashArtifact(plan));
   writeFileSync(
@@ -696,7 +715,7 @@ describe('a declined design returns to Implementation Planning', () => {
     );
     const events = approvalEvents(project.ledgerPath);
     expect(events).toHaveLength(1);
-    expect(events[0]).toContain(`"planDigest":"${PLAN_DIGEST}"`);
+    expect(events[0]).toContain(`"planDigest":"${fixturePlanDigest(project)}"`);
     expect(events[0]).toContain('"decision":"declined"');
   });
 });
@@ -730,7 +749,8 @@ async function approveRepairedImplementation(
     ['--json', '--no-input', 'ticket', 'approve-plan', TICKET_ID],
     { cwd: project.root, env: reviewEnvironment(project) },
   );
-  if (humanGate && changedApproach) {
+  // A material discovery changes the reviewed context even if plan bytes are unchanged.
+  if (humanGate) {
     expect(implementationApproved.exitCode, implementationApproved.stdout).toBe(2);
     expect(phase(project.ticketPath)).toBe('plan-implementation');
     const freshHumanDecision = runApprovalInPty(project, 'y');
@@ -738,7 +758,7 @@ async function approveRepairedImplementation(
     expect(decisionPayloads(project.ledgerPath)).toHaveLength(2);
   } else {
     expect(implementationApproved.exitCode, implementationApproved.stdout).toBe(0);
-    expect(decisionPayloads(project.ledgerPath)).toHaveLength(humanGate ? 1 : 0);
+    expect(decisionPayloads(project.ledgerPath)).toHaveLength(0);
   }
   return freshReviewId;
 }
@@ -802,6 +822,23 @@ function recordPhaseChange(project: Fixture, from: string, to: string): void {
   });
   expect(hook.status, hook.stderr).toBe(0);
   expect(readFileSync(project.ticketPath, 'utf8')).toContain(`Phase: ${from} → ${to}`);
+}
+
+function prepareDiscoveryApproval(project: Fixture, native: boolean | 'unsupported-task'): void {
+  if (native !== true) {
+    expect(
+      appendDesignDecision(project.ledgerPath, {
+        ticket: TICKET_ID,
+        authorityRef: 'interactive-cli',
+        planDigest: fixturePlanDigest(project),
+        decision: 'approved',
+      }),
+    ).toMatchObject({ status: 'written' });
+    return;
+  }
+  const approved = runApprovalInPty(project, 'y');
+  expect(approved.status, approved.stdout).toBe(0);
+  recordPhaseChange(project, 'plan-execution', 'plan-implementation');
 }
 
 describe('implementation-time discoveries return to the affected planning phase', () => {
@@ -883,17 +920,7 @@ describe('implementation-time discoveries return to the affected planning phase'
       { native, changedApproach },
     ) => {
       const project = fixture(humanGate, 'approved', native);
-      if (humanGate) {
-        const approved = runApprovalInPty(project, 'y');
-        expect(approved.status, approved.stdout).toBe(0);
-        writeFileSync(
-          project.ticketPath,
-          readFileSync(project.ticketPath, 'utf8').replace(
-            'phase: plan-execution',
-            'phase: plan-implementation',
-          ),
-        );
-      }
+      if (humanGate) prepareDiscoveryApproval(project, native);
       writeFileSync(
         project.ticketPath,
         readFileSync(project.ticketPath, 'utf8').replace(
@@ -1047,7 +1074,7 @@ describe('implementation-time discoveries return to the affected planning phase'
 describe('an accepted design enters Execution Planning', () => {
   it('binds the approval to the exact approach bytes before advancing', () => {
     const project = fixture(true);
-    const digest = PLAN_DIGEST;
+    const digest = fixturePlanDigest(project);
 
     const result = runApprovalInPty(project, 'y');
 
@@ -1070,6 +1097,8 @@ describe('an approval answers only the approach bytes it presented', () => {
   it('refuses a yes when the approach changes while the prompt is open', () => {
     const project = fixture(true);
     const planPath = nodePath.join(project.ticketDirectory, 'impl-plan.md');
+    const originalPlan = fixturePlan(project);
+    const originalDigest = fixturePlanDigest(project);
 
     const result = runApprovalInPty(project, 'y', {
       PTY_RUNNER_APPEND_BEFORE_ANSWER: planPath,
@@ -1077,9 +1106,9 @@ describe('an approval answers only the approach bytes it presented', () => {
 
     expect(result.status).toBe(2);
     expect(result.stdout).toContain('Approve this reviewed Implementation Plan?');
-    expect(readFileSync(planPath, 'utf8')).not.toBe(PLAN);
+    expect(readFileSync(planPath, 'utf8')).not.toBe(originalPlan);
     expect(result.stdout).toContain('changed while the approval prompt was open');
-    expect(result.stdout).toContain(PLAN_DIGEST);
+    expect(result.stdout).toContain(originalDigest);
     expect(result.stdout).not.toContain('Approved approach:');
     expect(approvalEvents(project.ledgerPath)).toHaveLength(0);
     expect(phase(project.ticketPath)).toBe('plan-implementation');
@@ -1088,6 +1117,7 @@ describe('an approval answers only the approach bytes it presented', () => {
   it('refuses a yes when a reviewed planning dependency changes while the prompt is open', () => {
     const project = fixture(true);
     const planPath = nodePath.join(project.ticketDirectory, 'impl-plan.md');
+    const originalPlan = fixturePlan(project);
 
     const result = runApprovalInPty(project, 'y', {
       PTY_RUNNER_APPEND_BEFORE_ANSWER: nodePath.join(project.ticketDirectory, 'spec.md'),
@@ -1095,7 +1125,7 @@ describe('an approval answers only the approach bytes it presented', () => {
 
     expect(result.status).toBe(2);
     expect(result.stdout).toContain('Approve this reviewed Implementation Plan?');
-    expect(readFileSync(planPath, 'utf8')).toBe(PLAN);
+    expect(readFileSync(planPath, 'utf8')).toBe(originalPlan);
     expect(result.stdout).toContain(
       'The Implementation Plan review stopped being current while the approval prompt was open',
     );
@@ -1112,7 +1142,7 @@ describe('an approval answers only the approach bytes it presented', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('Approved approach:');
     expect(decisionPayloads(project.ledgerPath)).toMatchObject([
-      { decision: 'approved', planDigest: PLAN_DIGEST },
+      { decision: 'approved', planDigest: fixturePlanDigest(project) },
     ]);
     expect(phase(project.ticketPath)).toBe('plan-execution');
   });
@@ -1389,7 +1419,126 @@ describe('a review-blocked design is never presented for human approval', () => 
   });
 });
 
+async function admitApprovalChecklist(project: Fixture, plan: string): Promise<void> {
+  const folder = `.project/tickets/${TICKET_FOLDER}`;
+  writeFileSync(nodePath.join(project.ticketDirectory, 'execution-plan.md'), plan);
+  const feature = 'features/review-the-approach.feature';
+  const env = {
+    ...reviewEnvironment(project),
+    PATH: `${installBlockingReviewer()}:/usr/bin:/bin`,
+    SAFEWORD_AGENT_RUNTIME: 'codex',
+    SAFEWORD_REVIEW_FOREGROUND_MS: '5000',
+    SAFEWORD_REVIEW_FAKE_EXECUTION_PLAN_RECORD: JSON.stringify(executionPlanRecord(plan, true)),
+  };
+
+  for (const [kind, target, context] of [
+    ['scenario-gate', feature, [`${folder}/spec.md`]],
+    ['plan-execution', `${folder}/execution-plan.md`, [`${folder}/impl-plan.md`, feature]],
+  ] as const) {
+    const result = await runCli(
+      ['--json', 'review', 'run', kind, target, ...context.flatMap(path => ['--context', path])],
+      { cwd: project.root, env },
+    );
+    expect(result.exitCode, result.stdout).toBe(0);
+    const { review_id: id } = JSON.parse(result.stdout).data;
+    writeFileSync(
+      project.ledgerPath,
+      `${readFileSync(project.ledgerPath, 'utf8')}2026-09-11T00:03:00.000Z fixture review:${TICKET_FOLDER}:phase@${kind} author:codex reviewer:claude independence:cross-agent review-id:${id}\n`,
+    );
+  }
+}
+
+it('withdraws and renews human authority at the public Execution and checklist gates', async () => {
+  const project = fixture(true);
+  const originalPlan = fixturePlan(project);
+  const digest = fixturePlanDigest(project);
+  const checklist = replanExecutionPlan('approval freshness').replace(
+    /^\| item-11 .*$/mu,
+    () =>
+      `| item-11 | completion evidence | Human design approval | human | | pending_human | missing | | design-approval:${TICKET_ID}:${digest} |`,
+  );
+  const options = { cwd: project.root, env: reviewEnvironment(project) };
+  const inspect = async (command: string) => {
+    const result = await runCli(['--json', 'ticket', command, TICKET_ID], options);
+    return JSON.parse(result.stdout);
+  };
+
+  const expectAccepted = async () => {
+    const execution = await inspect('execution-prerequisite');
+    const delivery = await inspect('delivery-checklist');
+    expect(execution.data.prerequisite_status).toBe('satisfied');
+    expect(delivery.data.pending_human_items).toEqual([]);
+  };
+
+  expect(runApprovalInPty(project, 'y').status).toBe(0);
+  await admitApprovalChecklist(project, checklist);
+  await expectAccepted();
+
+  writeFileSync(
+    project.ticketPath,
+    readFileSync(project.ticketPath, 'utf8').replace(
+      'scope: review one approach',
+      'scope: review one approach with an accepted offline recovery requirement',
+    ),
+  );
+  expect(await reviewStatus(project, appendCurrentReview(project, originalPlan))).toBe('approved');
+  await admitApprovalChecklist(project, checklist);
+  expect(fixturePlan(project)).toBe(originalPlan);
+
+  const refused = await inspect('execution-prerequisite');
+  expect
+    .soft(refused.findings.map(({ code }: { code: string }) => code))
+    .toEqual(['missing_accepted_approach']);
+  expect
+    .soft(refused.next_actions)
+    .toContainEqual(
+      expect.objectContaining({ command: `safeword ticket approve-plan ${TICKET_ID}` }),
+    );
+  const pending = await inspect('delivery-checklist');
+  expect
+    .soft(pending.data.pending_human_items, 'delivery checklist reuses the earlier approval')
+    .toEqual(['item-11']);
+
+  expect(runApprovalInPty(project, 'y').status).toBe(0);
+  await expectAccepted();
+});
+
 describe('human design authority follows approach currency', () => {
+  it('requires renewed human approval after accepted requirements change', async () => {
+    const project = fixture(true, 'approved', true);
+    const planPath = nodePath.join(project.ticketDirectory, 'impl-plan.md');
+    const approvedPlan = readFileSync(planPath, 'utf8');
+    expect(runApprovalInPty(project, 'y').status).toBe(0);
+    expect(approvalEvents(project.ledgerPath)).toHaveLength(1);
+
+    recordPhaseChange(project, 'plan-execution', 'plan-implementation');
+    writeFileSync(
+      project.ticketPath,
+      readFileSync(project.ticketPath, 'utf8').replace(
+        'scope: review one approach',
+        'scope: review one approach with an accepted offline recovery requirement',
+      ),
+    );
+    expect(await reviewStatus(project, project.reviewId ?? '')).toBe('stale');
+    const renewedReview = appendCurrentReview(project, approvedPlan);
+    expect(await reviewStatus(project, renewedReview)).toBe('approved');
+    expect(readFileSync(planPath, 'utf8')).toBe(approvedPlan);
+
+    const options = { cwd: project.root, env: reviewEnvironment(project) };
+    const approval = await runCli(
+      ['--json', '--no-input', 'ticket', 'approve-plan', TICKET_ID],
+      options,
+    );
+
+    expect
+      .soft(
+        JSON.parse(approval.stdout).data.approval_status,
+        'earlier human approval stays current',
+      )
+      .toBe('pending');
+    expect.soft(phase(project.ticketPath)).toBe('plan-implementation');
+  });
+
   it('reuses approval for unchanged approach bytes without prompting again', () => {
     const project = fixture(true);
     expect(runApprovalInPty(project, 'y').status).toBe(0);
@@ -1405,7 +1554,10 @@ describe('human design authority follows approach currency', () => {
   it('requires a new decision after the approach bytes change', () => {
     const project = fixture(true);
     expect(runApprovalInPty(project, 'y').status).toBe(0);
-    const changedPlan = `${PLAN}\nA newly decided authorization boundary.\n`;
+    const changedPlan = fixturePlan(project).replace(
+      '## Approach',
+      '## Approach\n\nA newly decided authorization boundary.',
+    );
     writeFileSync(nodePath.join(project.ticketDirectory, 'impl-plan.md'), changedPlan);
     appendCurrentReview(project, changedPlan);
 
@@ -1425,7 +1577,10 @@ describe('human design authority follows approach currency', () => {
   it('enters Execution Planning when the changed approach is approved', () => {
     const project = fixture(true);
     expect(runApprovalInPty(project, 'y').status).toBe(0);
-    const changedPlan = `${PLAN}\nA newly approved authorization boundary.\n`;
+    const changedPlan = fixturePlan(project).replace(
+      '## Approach',
+      '## Approach\n\nA newly approved authorization boundary.',
+    );
     writeFileSync(nodePath.join(project.ticketDirectory, 'impl-plan.md'), changedPlan);
     appendCurrentReview(project, changedPlan);
 
@@ -1593,7 +1748,7 @@ syncBuiltinESMExports();
 
   it('records a fresh approval after an earlier approval was superseded', () => {
     const project = fixture(true);
-    const digest = PLAN_DIGEST;
+    const digest = fixturePlanDigest(project);
     const identity = (decision: 'approved' | 'declined') => ({
       authorityRef: 'interactive-cli',
       decision,
@@ -1690,7 +1845,10 @@ describe('a completed Execution Plan cannot preserve stale design approval', () 
       nodePath.join(project.ticketDirectory, 'execution-plan.md'),
       '# Execution Plan\n\n**Status:** complete\n',
     );
-    const changedPlan = `${PLAN}\nA changed decision after execution planning.\n`;
+    const changedPlan = fixturePlan(project).replace(
+      '## Approach',
+      '## Approach\n\nA changed decision after execution planning.',
+    );
     writeFileSync(nodePath.join(project.ticketDirectory, 'impl-plan.md'), changedPlan);
     appendCurrentReview(project, changedPlan);
 

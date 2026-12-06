@@ -1,10 +1,35 @@
+import { createHash } from 'node:crypto';
 import nodePath from 'node:path';
 
 import { parseReviewStamps } from '../../templates/hooks/lib/review-ledger.js';
+import type { DesignApprovalBasis } from './approval-ledger.js';
 import type { ReviewKind } from './contract.js';
 import { reviewJobStatus, unresolvedPlanningCorrection } from './job.js';
+import { isPlanningReviewIdentity } from './planning-role-context.js';
+
+function fullApprovalBasis(value: unknown): DesignApprovalBasis | undefined {
+  if (!isPlanningReviewIdentity(value) || value.review_kind !== 'plan-implementation')
+    return undefined;
+  return {
+    contractDigest: value.canonical_contract_digest,
+    contextVersion: value.schema_version,
+    contextDigest: createHash('sha256')
+      .update(
+        JSON.stringify([
+          value.dependencies
+            .map(({ role, path, semantic_digest }) => JSON.stringify([role, path, semantic_digest]))
+            .toSorted((a, b) => a.localeCompare(b, 'en')),
+          value.absences
+            .map(({ role, reason, authority }) => JSON.stringify([role, reason, authority]))
+            .toSorted((a, b) => a.localeCompare(b, 'en')),
+        ]),
+      )
+      .digest('hex'),
+  };
+}
 
 export interface ReviewProvenance {
+  readonly approvalBasis?: DesignApprovalBasis;
   readonly authorAgent: string;
   readonly reviewerAgent: string;
   readonly independence: 'cross-agent' | 'reduced' | 'degraded';
@@ -62,13 +87,13 @@ function reviewCandidate(
   return { data, output: data.reviewer_output };
 }
 
-function isCurrentReceipt(cwd: string, reviewId: string): boolean {
-  const current = reviewJobStatus(cwd, reviewId);
-  return (
-    isRecord(current.data) &&
-    current.data.command === 'review run' &&
-    ['approved', 'changes_requested'].includes(String(current.data.status))
-  );
+function currentReceiptData(cwd: string, reviewId: string): Record<string, unknown> | undefined {
+  const { data } = reviewJobStatus(cwd, reviewId);
+  return isRecord(data) &&
+    data.command === 'review run' &&
+    ['approved', 'changes_requested'].includes(String(data.status))
+    ? data
+    : undefined;
 }
 
 function assuranceMatches(
@@ -120,12 +145,14 @@ function assuranceAdmission(
       message: `The recorded assurance disagrees with the authenticated ${label} review.`,
     };
   }
+  const approvalBasis = fullApprovalBasis(data.review_identity);
   return {
     kind: 'admitted',
     provenance: {
       authorAgent,
       reviewerAgent,
       independence,
+      ...(approvalBasis !== undefined && { approvalBasis }),
     },
   };
 }
@@ -148,7 +175,8 @@ export function phaseReviewAdmission(input: {
     if (stamp.reviewId === undefined) continue;
     const candidate = reviewCandidate(input, stamp.reviewId);
     if (candidate === undefined) continue;
-    if (!isCurrentReceipt(input.cwd, stamp.reviewId)) return { kind: 'not_admitted' };
+    const current = currentReceiptData(input.cwd, stamp.reviewId);
+    if (current === undefined) return { kind: 'not_admitted' };
     const { data, output } = candidate;
     if (output.verdict === 'request_changes') {
       return { kind: 'rejected', message: rejectionMessage(output, input.label) };
@@ -156,7 +184,11 @@ export function phaseReviewAdmission(input: {
     if (output.verdict !== 'approve' || data.status !== 'approved') {
       return { kind: 'not_admitted' };
     }
-    const assurance = assuranceAdmission(candidate, stamp, input.label);
+    const assurance = assuranceAdmission(
+      { ...candidate, data: { ...data, review_identity: current.review_identity } },
+      stamp,
+      input.label,
+    );
     if (assurance.kind !== 'admitted') return assurance;
     const unresolved = unresolvedPlanningCorrection(input.cwd, stamp.reviewId);
     return unresolved === undefined ? assurance : { kind: 'rejected', message: unresolved };

@@ -16,7 +16,20 @@ import nodePath from 'node:path';
 
 export type DesignDecision = 'approved' | 'declined';
 
+export interface DesignApprovalBasis {
+  readonly contractDigest: string;
+  readonly contextDigest: string;
+  readonly contextVersion: 1;
+}
+
+function basisKey(basis: DesignApprovalBasis | undefined): string {
+  return basis === undefined
+    ? ''
+    : JSON.stringify([basis.contextVersion, basis.contractDigest, basis.contextDigest]);
+}
+
 interface DecisionIdentity {
+  readonly basis?: DesignApprovalBasis;
   readonly authorityRef: string;
   readonly decision: DesignDecision;
   readonly planDigest: string;
@@ -27,7 +40,7 @@ interface DecisionEvent extends DecisionIdentity {
   readonly appendPosition: number;
   readonly fencingGeneration: number;
   readonly idempotencyKey: string;
-  readonly kind: 'design-decision';
+  readonly kind: 'design-decision' | 'design-decision:v2';
   readonly phase: 'plan-implementation';
   readonly timestamp: string;
 }
@@ -117,7 +130,7 @@ function lockTimeoutMs(): number {
 }
 
 const decisionLinePattern =
-  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli design-decision:(\{.*\})$/u;
+  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli (design-decision(?::v2)?):(\{.*\})$/u;
 const deliveryProofLinePattern =
   /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli delivery-proof:v1:(\{.*\})$/u;
 const deliveryCompatibilityLinePattern =
@@ -135,6 +148,17 @@ function isPositiveInteger(value: unknown): value is number {
   return Number.isSafeInteger(value) && Number(value) > 0;
 }
 
+function validDecisionBasis(event: DecisionEvent): boolean {
+  if (event.kind === 'design-decision') return event.basis === undefined;
+  return (
+    event.kind === 'design-decision:v2' &&
+    event.basis?.contextVersion === 1 &&
+    isSha256(event.basis.contractDigest) &&
+    isSha256(event.basis.contextDigest) &&
+    isSha256(event.planDigest)
+  );
+}
+
 function isDecisionEvent(event: DecisionEvent): boolean {
   const decisionIsKnown = event.decision === 'approved' || event.decision === 'declined';
   const identityIsComplete =
@@ -143,7 +167,7 @@ function isDecisionEvent(event: DecisionEvent): boolean {
     typeof event.authorityRef === 'string' &&
     typeof event.idempotencyKey === 'string';
   return (
-    event.kind === 'design-decision' &&
+    validDecisionBasis(event) &&
     event.phase === 'plan-implementation' &&
     decisionIsKnown &&
     identityIsComplete &&
@@ -156,8 +180,10 @@ function parseDecisionEvent(line: string): DecisionEvent | undefined {
   const match = decisionLinePattern.exec(line);
   if (match === null) return undefined;
   try {
-    const event = JSON.parse(match[2] ?? '') as DecisionEvent;
-    return isDecisionEvent(event) && event.timestamp === match[1] ? event : undefined;
+    const event = JSON.parse(match[3] ?? '') as DecisionEvent;
+    return isDecisionEvent(event) && event.kind === match[2] && event.timestamp === match[1]
+      ? event
+      : undefined;
   } catch {
     return undefined;
   }
@@ -297,6 +323,7 @@ function decisionIdempotencyKey(identity: DecisionIdentity, supersedesPosition: 
         identity.decision,
         identity.authorityRef,
         supersedesPosition,
+        ...(identity.basis === undefined ? [] : ['plan-implementation', basisKey(identity.basis)]),
       ]),
     )
     .digest('hex');
@@ -339,9 +366,13 @@ function matchingDecisionState(
   events: readonly DecisionEvent[],
   ticket: string,
   planDigest: string,
+  basis?: DesignApprovalBasis,
 ): { readonly current?: DecisionEvent; readonly highestPosition: number } {
   const matching = events.filter(
-    event => event.ticket === ticket && event.planDigest === planDigest,
+    event =>
+      event.ticket === ticket &&
+      event.planDigest === planDigest &&
+      basisKey(event.basis) === basisKey(basis),
   );
   const highestPosition = Math.max(0, ...matching.map(event => event.appendPosition));
   const current = matching.filter(event => event.appendPosition === highestPosition);
@@ -491,9 +522,21 @@ function staleFenceForTest(fencePath: string, generation: number): void {
   }
 }
 
+function decisionRecord(ledger: string, event: DecisionEvent): string {
+  const { timestamp, ticket, decision, planDigest } = event;
+  const receipt = `${timestamp} cli human-approval:${decision} ${JSON.stringify({
+    ticket,
+    phase: event.phase,
+    planDigest,
+  })}`;
+  const separator = ledger === '' || ledger.endsWith('\n') ? '' : '\n';
+  return `${ledger}${separator}${timestamp} cli ${event.kind}:${JSON.stringify(event)}\n${receipt}\n`;
+}
+
 export function appendDesignDecision(
   ledgerPath: string,
   identity: DecisionIdentity,
+  validateBasis: () => boolean = () => true,
 ): AppendDecisionResult {
   mkdirSync(nodePath.dirname(ledgerPath), { recursive: true });
   const lockPath = `${ledgerPath}.approval-lock`;
@@ -501,10 +544,16 @@ export function appendDesignDecision(
   const owner = acquireLock(lockPath);
   if (owner === undefined) return { status: 'pending' };
   try {
+    if (!validateBasis()) return { status: 'pending' };
     const ledger = existsSync(ledgerPath) ? readFileSync(ledgerPath, 'utf8') : '';
     const events = decisionEvents(ledger);
     const positioned = positionedEvents(ledger);
-    const matching = matchingDecisionState(events, identity.ticket, identity.planDigest);
+    const matching = matchingDecisionState(
+      events,
+      identity.ticket,
+      identity.planDigest,
+      identity.basis,
+    );
     if (matchesCurrentIdentity(matching.current, identity)) return { status: 'existing' };
     const key = decisionIdempotencyKey(identity, matching.highestPosition);
     const currentGeneration = readGeneration(fencePath, positioned);
@@ -522,21 +571,11 @@ export function appendDesignDecision(
       appendPosition,
       fencingGeneration: generation,
       idempotencyKey: key,
-      kind: 'design-decision',
+      kind: identity.basis === undefined ? 'design-decision' : 'design-decision:v2',
       phase: 'plan-implementation',
       timestamp,
     };
-    const receipt = `${timestamp} cli human-approval:${identity.decision} ${JSON.stringify({
-      ticket: identity.ticket,
-      phase: 'plan-implementation',
-      planDigest: identity.planDigest,
-    })}`;
-    const separator = ledger === '' || ledger.endsWith('\n') ? '' : '\n';
-    atomicReplace(
-      ledgerPath,
-      `${ledger}${separator}${timestamp} cli design-decision:${JSON.stringify(event)}\n${receipt}\n`,
-      owner.token,
-    );
+    atomicReplace(ledgerPath, decisionRecord(ledger, event), owner.token);
     return { status: 'written' };
   } catch {
     return { status: 'pending' };
@@ -699,6 +738,7 @@ export function currentDesignDecision(
   ledgerPath: string,
   ticket: string,
   planDigest: string,
+  basis?: DesignApprovalBasis,
 ): DesignDecision | undefined {
   if (!existsSync(ledgerPath)) return undefined;
   let events: DecisionEvent[];
@@ -707,5 +747,5 @@ export function currentDesignDecision(
   } catch {
     return undefined;
   }
-  return matchingDecisionState(events, ticket, planDigest).current?.decision;
+  return matchingDecisionState(events, ticket, planDigest, basis).current?.decision;
 }

@@ -28,6 +28,7 @@ import {
 } from '../review/approval-ledger.js';
 import type { ExecutionPlanDeliveryDefinition, ExecutionPlanRecord } from '../review/contract.js';
 import { startReviewJob } from '../review/job.js';
+import { phaseReviewAdmission } from '../review/phase-admission.js';
 import { resolveNamespaceRoot } from '../utils/configured-paths.js';
 import { readFrontmatterScalar } from '../utils/frontmatter.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
@@ -395,10 +396,20 @@ function designApprovalSatisfied(context: DeliveryContext, item: DeliveryCheckli
   const digest = item.evidence.slice(prefix.length);
   const implementationPlan = nodePath.join(context.ticketDirectory, 'impl-plan.md');
   if (!existsSync(implementationPlan)) return false;
-  const currentDigest = sha256(readFileSync(implementationPlan, 'utf8'));
+  const currentDigest = createHash('sha256').update(readFileSync(implementationPlan)).digest('hex');
+  if (digest !== currentDigest || !existsSync(context.ledgerPath)) return false;
+  const admission = phaseReviewAdmission({
+    cwd: context.cwd,
+    ticketDirectory: context.ticketDirectory,
+    kind: 'plan-implementation',
+    target: implementationPlan,
+    ledger: readFileSync(context.ledgerPath, 'utf8'),
+    label: 'Implementation Plan',
+  });
+  const basis = admission.kind === 'admitted' ? admission.provenance.approvalBasis : undefined;
   return (
-    digest === currentDigest &&
-    currentDesignDecision(context.ledgerPath, context.ticketId, digest) === 'approved'
+    basis !== undefined &&
+    currentDesignDecision(context.ledgerPath, context.ticketId, digest, basis) === 'approved'
   );
 }
 

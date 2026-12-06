@@ -129,20 +129,6 @@ function designApprovalRequired(cwd: string): boolean {
   }
 }
 
-function designDecisionAccepted(input: {
-  readonly cwd: string;
-  readonly ledgerPath: string;
-  readonly ticketId: string;
-  readonly implementationPath: string;
-}): boolean {
-  if (!designApprovalRequired(input.cwd)) return true;
-  if (!existsSync(input.implementationPath)) return false;
-  const planDigest = createHash('sha256')
-    .update(readFileSync(input.implementationPath, 'utf8'))
-    .digest('hex');
-  return currentDesignDecision(input.ledgerPath, input.ticketId, planDigest) === 'approved';
-}
-
 function contractedFeature(ticketDirectory: string, phase: string | undefined): boolean {
   if (phase !== 'implement' && phase !== 'verify') return true;
   return (
@@ -243,7 +229,11 @@ function approachPrerequisite(
   context: PrerequisiteContext,
   reviewed: ReviewProvenance | undefined,
 ): MissingPrerequisite | undefined {
-  if (reviewed !== undefined && designDecisionAccepted(context)) return undefined;
+  if (
+    reviewed !== undefined &&
+    ['approved', 'not_required'].includes(designDecisionState(context, reviewed))
+  )
+    return undefined;
   return {
     code: 'missing_accepted_approach',
     message: 'An accepted implementation approach is required before execution.',
@@ -440,11 +430,24 @@ function stableTicketScope(ticket: string): Record<string, string | readonly str
   };
 }
 
-function designDecisionState(context: PrerequisiteContext): string {
+function designDecisionState(
+  context: PrerequisiteContext,
+  reviewed: ReviewProvenance | undefined,
+): string {
   if (!designApprovalRequired(context.cwd)) return 'not_required';
   if (!existsSync(context.implementationPath)) return 'missing_plan';
-  const planDigest = digest(readFileSync(context.implementationPath, 'utf8'));
-  return currentDesignDecision(context.ledgerPath, context.ticketId, planDigest) ?? 'pending';
+  if (reviewed?.approvalBasis === undefined) return 'pending';
+  const planDigest = createHash('sha256')
+    .update(readFileSync(context.implementationPath))
+    .digest('hex');
+  return (
+    currentDesignDecision(
+      context.ledgerPath,
+      context.ticketId,
+      planDigest,
+      reviewed.approvalBasis,
+    ) ?? 'pending'
+  );
 }
 
 function applicableIdentityInput(
@@ -471,7 +474,7 @@ function applicableIdentityInput(
       implementation: reviews.implementation ?? 'missing',
       execution: reviews.execution ?? 'missing',
     },
-    human_design_decision: designDecisionState(context),
+    human_design_decision: designDecisionState(context, reviews.implementation),
   };
 }
 

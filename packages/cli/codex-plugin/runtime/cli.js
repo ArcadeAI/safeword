@@ -91494,6 +91494,9 @@ import {
   writeSync as writeSync4
 } from "fs";
 import nodePath138 from "path";
+function basisKey(basis) {
+  return basis === undefined ? "" : JSON.stringify([basis.contextVersion, basis.contractDigest, basis.contextDigest]);
+}
 function lockTimeoutMs() {
   const configured = Number(process.env.SAFEWORD_APPROVAL_LOCK_TIMEOUT_MS);
   return Number.isFinite(configured) && configured >= 1 && configured <= 30000 ? configured : LOCK_TIMEOUT_MS;
@@ -91507,18 +91510,23 @@ function isNonblankString(value) {
 function isPositiveInteger(value) {
   return Number.isSafeInteger(value) && Number(value) > 0;
 }
+function validDecisionBasis(event) {
+  if (event.kind === "design-decision")
+    return event.basis === undefined;
+  return event.kind === "design-decision:v2" && event.basis?.contextVersion === 1 && isSha2564(event.basis.contractDigest) && isSha2564(event.basis.contextDigest) && isSha2564(event.planDigest);
+}
 function isDecisionEvent(event) {
   const decisionIsKnown = event.decision === "approved" || event.decision === "declined";
   const identityIsComplete = typeof event.ticket === "string" && typeof event.planDigest === "string" && typeof event.authorityRef === "string" && typeof event.idempotencyKey === "string";
-  return event.kind === "design-decision" && event.phase === "plan-implementation" && decisionIsKnown && identityIsComplete && isPositiveInteger(event.appendPosition) && isPositiveInteger(event.fencingGeneration);
+  return validDecisionBasis(event) && event.phase === "plan-implementation" && decisionIsKnown && identityIsComplete && isPositiveInteger(event.appendPosition) && isPositiveInteger(event.fencingGeneration);
 }
 function parseDecisionEvent(line) {
   const match = decisionLinePattern.exec(line);
   if (match === null)
     return;
   try {
-    const event = JSON.parse(match[2] ?? "");
-    return isDecisionEvent(event) && event.timestamp === match[1] ? event : undefined;
+    const event = JSON.parse(match[3] ?? "");
+    return isDecisionEvent(event) && event.kind === match[2] && event.timestamp === match[1] ? event : undefined;
   } catch {
     return;
   }
@@ -91603,7 +91611,8 @@ function decisionIdempotencyKey(identity, supersedesPosition) {
     identity.planDigest,
     identity.decision,
     identity.authorityRef,
-    supersedesPosition
+    supersedesPosition,
+    ...identity.basis === undefined ? [] : ["plan-implementation", basisKey(identity.basis)]
   ])).digest("hex");
 }
 function deliveryIdempotencyKey(identity) {
@@ -91629,8 +91638,8 @@ function deliveryCompatibilityIdempotencyKey(identity) {
     identity.sourceReviewId
   ])).digest("hex");
 }
-function matchingDecisionState(events, ticket, planDigest) {
-  const matching = events.filter((event) => event.ticket === ticket && event.planDigest === planDigest);
+function matchingDecisionState(events, ticket, planDigest, basis) {
+  const matching = events.filter((event) => event.ticket === ticket && event.planDigest === planDigest && basisKey(event.basis) === basisKey(basis));
   const highestPosition = Math.max(0, ...matching.map((event) => event.appendPosition));
   const current = matching.filter((event) => event.appendPosition === highestPosition);
   return { current: current.length === 1 ? current[0] : undefined, highestPosition };
@@ -91751,7 +91760,21 @@ function lockStillOwned(lockPath, fencePath, owner) {
 function staleFenceForTest(fencePath, generation) {
   if (false) {}
 }
-function appendDesignDecision(ledgerPath, identity) {
+function decisionRecord(ledger, event) {
+  const { timestamp, ticket, decision, planDigest } = event;
+  const receipt = `${timestamp} cli human-approval:${decision} ${JSON.stringify({
+    ticket,
+    phase: event.phase,
+    planDigest
+  })}`;
+  const separator = ledger === "" || ledger.endsWith(`
+`) ? "" : `
+`;
+  return `${ledger}${separator}${timestamp} cli ${event.kind}:${JSON.stringify(event)}
+${receipt}
+`;
+}
+function appendDesignDecision(ledgerPath, identity, validateBasis = () => true) {
   mkdirSync28(nodePath138.dirname(ledgerPath), { recursive: true });
   const lockPath = `${ledgerPath}.approval-lock`;
   const fencePath = `${ledgerPath}.approval-fence`;
@@ -91759,10 +91782,12 @@ function appendDesignDecision(ledgerPath, identity) {
   if (owner === undefined)
     return { status: "pending" };
   try {
+    if (!validateBasis())
+      return { status: "pending" };
     const ledger = existsSync67(ledgerPath) ? readFileSync99(ledgerPath, "utf8") : "";
     const events = decisionEvents(ledger);
     const positioned = positionedEvents(ledger);
-    const matching = matchingDecisionState(events, identity.ticket, identity.planDigest);
+    const matching = matchingDecisionState(events, identity.ticket, identity.planDigest, identity.basis);
     if (matchesCurrentIdentity(matching.current, identity))
       return { status: "existing" };
     const key = decisionIdempotencyKey(identity, matching.highestPosition);
@@ -91784,21 +91809,11 @@ function appendDesignDecision(ledgerPath, identity) {
       appendPosition,
       fencingGeneration: generation,
       idempotencyKey: key,
-      kind: "design-decision",
+      kind: identity.basis === undefined ? "design-decision" : "design-decision:v2",
       phase: "plan-implementation",
       timestamp
     };
-    const receipt = `${timestamp} cli human-approval:${identity.decision} ${JSON.stringify({
-      ticket: identity.ticket,
-      phase: "plan-implementation",
-      planDigest: identity.planDigest
-    })}`;
-    const separator = ledger === "" || ledger.endsWith(`
-`) ? "" : `
-`;
-    atomicReplace(ledgerPath, `${ledger}${separator}${timestamp} cli design-decision:${JSON.stringify(event)}
-${receipt}
-`, owner.token);
+    atomicReplace(ledgerPath, decisionRecord(ledger, event), owner.token);
     return { status: "written" };
   } catch {
     return { status: "pending" };
@@ -91919,7 +91934,7 @@ function readDeliveryCompatibilities(ledgerPath, identity) {
     return [];
   }
 }
-function currentDesignDecision(ledgerPath, ticket, planDigest) {
+function currentDesignDecision(ledgerPath, ticket, planDigest, basis) {
   if (!existsSync67(ledgerPath))
     return;
   let events;
@@ -91928,18 +91943,31 @@ function currentDesignDecision(ledgerPath, ticket, planDigest) {
   } catch {
     return;
   }
-  return matchingDecisionState(events, ticket, planDigest).current?.decision;
+  return matchingDecisionState(events, ticket, planDigest, basis).current?.decision;
 }
 var LOCK_RETRY_MS = 10, LOCK_TIMEOUT_MS = 2000, LOCK_LEASE_MS = 1e4, waiter, decisionLinePattern, deliveryProofLinePattern, deliveryCompatibilityLinePattern;
 var init_approval_ledger = __esm(() => {
   waiter = new Int32Array(new SharedArrayBuffer(4));
-  decisionLinePattern = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli design-decision:(\{.*\})$/u;
+  decisionLinePattern = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli (design-decision(?::v2)?):(\{.*\})$/u;
   deliveryProofLinePattern = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli delivery-proof:v1:(\{.*\})$/u;
   deliveryCompatibilityLinePattern = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) cli delivery-compatibility:v1:(\{.*\})$/u;
 });
 
 // src/review/phase-admission.ts
+import { createHash as createHash49 } from "crypto";
 import nodePath139 from "path";
+function fullApprovalBasis(value) {
+  if (!isPlanningReviewIdentity(value) || value.review_kind !== "plan-implementation")
+    return;
+  return {
+    contractDigest: value.canonical_contract_digest,
+    contextVersion: value.schema_version,
+    contextDigest: createHash49("sha256").update(JSON.stringify([
+      value.dependencies.map(({ role, path, semantic_digest }) => JSON.stringify([role, path, semantic_digest])).toSorted((a, b) => a.localeCompare(b, "en")),
+      value.absences.map(({ role, reason, authority }) => JSON.stringify([role, reason, authority])).toSorted((a, b) => a.localeCompare(b, "en"))
+    ])).digest("hex")
+  };
+}
 function isRecord12(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -91967,9 +91995,9 @@ function reviewCandidate(input, reviewId) {
   }
   return { data, output: data.reviewer_output };
 }
-function isCurrentReceipt(cwd, reviewId) {
-  const current = reviewJobStatus(cwd, reviewId);
-  return isRecord12(current.data) && current.data.command === "review run" && ["approved", "changes_requested"].includes(String(current.data.status));
+function currentReceiptData(cwd, reviewId) {
+  const { data } = reviewJobStatus(cwd, reviewId);
+  return isRecord12(data) && data.command === "review run" && ["approved", "changes_requested"].includes(String(data.status)) ? data : undefined;
 }
 function assuranceMatches(candidate, stamp, independence) {
   const { data, output } = candidate;
@@ -92011,12 +92039,14 @@ function assuranceAdmission(candidate, stamp, label) {
       message: `The recorded assurance disagrees with the authenticated ${label} review.`
     };
   }
+  const approvalBasis = fullApprovalBasis(data.review_identity);
   return {
     kind: "admitted",
     provenance: {
       authorAgent,
       reviewerAgent,
-      independence
+      independence,
+      ...approvalBasis !== undefined && { approvalBasis }
     }
   };
 }
@@ -92029,7 +92059,8 @@ function phaseReviewAdmission(input) {
     const candidate = reviewCandidate(input, stamp.reviewId);
     if (candidate === undefined)
       continue;
-    if (!isCurrentReceipt(input.cwd, stamp.reviewId))
+    const current = currentReceiptData(input.cwd, stamp.reviewId);
+    if (current === undefined)
       return { kind: "not_admitted" };
     const { data, output } = candidate;
     if (output.verdict === "request_changes") {
@@ -92038,7 +92069,7 @@ function phaseReviewAdmission(input) {
     if (output.verdict !== "approve" || data.status !== "approved") {
       return { kind: "not_admitted" };
     }
-    const assurance = assuranceAdmission(candidate, stamp, input.label);
+    const assurance = assuranceAdmission({ ...candidate, data: { ...data, review_identity: current.review_identity } }, stamp, input.label);
     if (assurance.kind !== "admitted")
       return assurance;
     const unresolved = unresolvedPlanningCorrection(input.cwd, stamp.reviewId);
@@ -92049,6 +92080,7 @@ function phaseReviewAdmission(input) {
 var init_phase_admission = __esm(() => {
   init_review_ledger();
   init_job();
+  init_planning_role_context();
 });
 
 // src/utils/planning-contract-copy-failure.ts
@@ -92071,7 +92103,7 @@ var init_planning_contract_copy_failure = __esm(() => {
 });
 
 // src/commands/plan-approval.ts
-import { createHash as createHash49, randomUUID as randomUUID19 } from "crypto";
+import { createHash as createHash50, randomUUID as randomUUID19 } from "crypto";
 import {
   appendFileSync as appendFileSync5,
   existsSync as existsSync68,
@@ -92089,7 +92121,7 @@ function interruptApprovalForTest(boundary) {
   }
 }
 function planDigest(content) {
-  return createHash49("sha256").update(content).digest("hex");
+  return createHash50("sha256").update(content).digest("hex");
 }
 function readContext2(cwd, ticketId) {
   const ticketDirectory = resolveTicketDirectory(cwd, ticketId);
@@ -92100,16 +92132,16 @@ function readContext2(cwd, ticketId) {
   if (!existsSync68(ticketPath) || !existsSync68(planPath)) {
     throw new Error(`Ticket "${ticketId}" needs ticket.md and impl-plan.md.`);
   }
-  const plan = readFileSync100(planPath, "utf8");
+  const planBytes = readFileSync100(planPath);
   return {
     cwd,
     ticketId,
     ticketDirectory,
     ticketPath,
     planPath,
-    plan,
+    plan: planBytes.toString("utf8"),
     ledgerPath: nodePath140.join(resolveNamespaceRoot2(cwd), "skill-invocations.log"),
-    digest: planDigest(plan)
+    digest: planDigest(planBytes)
   };
 }
 function designApprovalEnabled(cwd) {
@@ -92150,7 +92182,11 @@ function currentReview(context) {
     label: "Implementation Plan"
   });
   if (admission.kind === "admitted") {
-    return { ok: true, independence: admission.provenance.independence };
+    return {
+      ok: true,
+      independence: admission.provenance.independence,
+      basis: admission.provenance.approvalBasis
+    };
   }
   if (admission.kind === "rejected" || admission.kind === "unearned_assurance") {
     return { ok: false, reason: admission.message };
@@ -92326,10 +92362,12 @@ function advanceToExecutionPlanning(context) {
     ...ticketChanged ? [nodePath140.relative(context.cwd, context.ticketPath)] : []
   ];
 }
-function reconcilePhaseWithCurrentDecision(context) {
+function reconcilePhaseWithCurrentDecision(context, basis) {
   const changedFiles = new Set;
   for (let attempt = 0;attempt < 3; attempt += 1) {
-    const decision = currentDesignDecision(context.ledgerPath, context.ticketId, context.digest);
+    if (presentedApproachDrift(context, basis) !== undefined)
+      return;
+    const decision = currentDesignDecision(context.ledgerPath, context.ticketId, context.digest, basis);
     if (decision === undefined)
       return;
     if (decision === "approved") {
@@ -92338,7 +92376,7 @@ function reconcilePhaseWithCurrentDecision(context) {
     } else if (replaceTicketPhase(context, "plan-execution", "plan-implementation")) {
       changedFiles.add(nodePath140.relative(context.cwd, context.ticketPath));
     }
-    if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest) === decision) {
+    if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest, basis) === decision) {
       return { decision, changedFiles: [...changedFiles] };
     }
   }
@@ -92395,20 +92433,22 @@ async function askForApproval(plan) {
 function settledDecisionChanges(ledgerTarget, appended, changedFiles) {
   return [...new Set([...appended === "written" ? [ledgerTarget] : [], ...changedFiles])];
 }
-function settleInteractiveDecision(context, accepted, ledgerTarget, achievedIndependence, returnedToPlanning = false) {
+function settleInteractiveDecision(context, basis, accepted, achievedIndependence, returnedToPlanning = false) {
+  const ledgerTarget = nodePath140.relative(context.cwd, context.ledgerPath);
   const submittedStatus = accepted ? "approved" : "declined";
   interruptApprovalForTest("before-decision");
   const appended = appendDesignDecision(context.ledgerPath, {
+    basis,
     authorityRef: "interactive-cli",
     decision: submittedStatus,
     planDigest: context.digest,
     ticket: context.ticketId
-  });
+  }, () => presentedApproachDrift(context, basis) === undefined);
   if (appended.status === "pending") {
     return result4(context, "pending", returnedToPlanning ? [nodePath140.relative(context.cwd, context.ticketPath)] : [], "Human design authority could not be recorded safely; approval remains pending.", { achievedIndependence });
   }
   interruptApprovalForTest("after-decision");
-  const reconciled = reconcilePhaseWithCurrentDecision(context);
+  const reconciled = reconcilePhaseWithCurrentDecision(context, basis);
   if (reconciled === undefined) {
     return result4(context, "pending", settledDecisionChanges(ledgerTarget, appended.status, returnedToPlanning ? [nodePath140.relative(context.cwd, context.ticketPath)] : []), "The current human design decision changed while the ticket phase was being reconciled; approval remains pending.", { achievedIndependence });
   }
@@ -92419,17 +92459,17 @@ function settleInteractiveDecision(context, accepted, ledgerTarget, achievedInde
     ...returnedToPlanning ? [nodePath140.relative(context.cwd, context.ticketPath)] : []
   ]), status === "approved" ? `Approved approach: ${planPath} at ${context.digest}.` : `Declined approach: ${planPath}. It remains in Implementation Planning for repair.`, { severity: status === "approved" ? "info" : "warning", achievedIndependence });
 }
-function currentApprovalResult(context, achievedIndependence) {
-  if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest) !== "approved") {
+function currentApprovalResult(context, basis, achievedIndependence) {
+  if (currentDesignDecision(context.ledgerPath, context.ticketId, context.digest, basis) !== "approved") {
     return;
   }
-  const reconciled = reconcilePhaseWithCurrentDecision(context);
+  const reconciled = reconcilePhaseWithCurrentDecision(context, basis);
   if (reconciled?.decision !== "approved") {
     return result4(context, "pending", reconciled?.changedFiles ?? [], "The current human design decision changed while the ticket phase was being reconciled; approval remains pending.", { achievedIndependence });
   }
   return result4(context, "approved", reconciled.changedFiles, `Existing approval remains current for ${nodePath140.relative(context.cwd, context.planPath)} at ${context.digest}.`, { severity: "info", achievedIndependence });
 }
-function presentedApproachDrift(context) {
+function presentedApproachDrift(context, basis) {
   const planPath = nodePath140.relative(context.cwd, context.planPath);
   const recovery = `No decision was recorded. Obtain a current Implementation Plan review, then rerun safeword ticket approve-plan ${context.ticketId}.`;
   let current;
@@ -92446,10 +92486,12 @@ function presentedApproachDrift(context) {
   if (!review.ok) {
     return `The Implementation Plan review stopped being current while the approval prompt was open: ${review.reason} ${recovery}`;
   }
+  if (review.basis?.contextDigest !== basis.contextDigest || review.basis.contractDigest !== basis.contractDigest || review.basis.contextVersion !== basis.contextVersion)
+    return `Accepted requirements or the planning contract changed while the approval prompt was open. ${recovery}`;
   return;
 }
-function presentedApproachRefusal(context, achievedIndependence, returnedToPlanning) {
-  const drift = presentedApproachDrift(context);
+function presentedApproachRefusal(context, basis, achievedIndependence, returnedToPlanning) {
+  const drift = presentedApproachDrift(context, basis);
   if (drift === undefined)
     return;
   return result4(context, "pending", returnedToPlanning ? [nodePath140.relative(context.cwd, context.ticketPath)] : [], drift, { achievedIndependence });
@@ -92466,7 +92508,6 @@ async function approve(context, noInput) {
     return result4(context, "pending", [], review.reason);
   }
   const ledgerTarget = nodePath140.relative(context.cwd, context.ledgerPath);
-  const ticketTarget = nodePath140.relative(context.cwd, context.ticketPath);
   if (!approvalRequired) {
     appendReceipt(context, "not-required");
     const advanced = advanceToExecutionPlanning(context);
@@ -92474,7 +92515,16 @@ async function approve(context, noInput) {
       achievedIndependence: review.independence
     });
   }
-  const existingApproval = currentApprovalResult(context, review.independence);
+  return approveWithCurrentReview(context, noInput, review);
+}
+async function approveWithCurrentReview(context, noInput, review) {
+  const basis = review.basis;
+  if (basis === undefined) {
+    return result4(context, "pending", [], "Obtain a current Implementation Plan review that binds the accepted requirements and contract before approving the approach.");
+  }
+  const ledgerTarget = nodePath140.relative(context.cwd, context.ledgerPath);
+  const ticketTarget = nodePath140.relative(context.cwd, context.ticketPath);
+  const existingApproval = currentApprovalResult(context, basis, review.independence);
   if (existingApproval !== undefined)
     return existingApproval;
   const returnedToPlanning = replaceTicketPhase(context, "plan-execution", "plan-implementation");
@@ -92483,7 +92533,7 @@ async function approve(context, noInput) {
     return result4(context, "pending", [ledgerTarget, ...returnedToPlanning ? [ticketTarget] : []], "Human design approval is pending; the ticket remains in Implementation Planning.", { achievedIndependence: review.independence });
   }
   const accepted = await askForApproval(context.plan);
-  return presentedApproachRefusal(context, review.independence, returnedToPlanning) ?? settleInteractiveDecision(context, accepted, ledgerTarget, review.independence, returnedToPlanning);
+  return presentedApproachRefusal(context, basis, review.independence, returnedToPlanning) ?? settleInteractiveDecision(context, basis, accepted, review.independence, returnedToPlanning);
 }
 async function approvePlanResult(cwd, ticketId, options) {
   try {
@@ -93000,11 +93050,11 @@ var init_delivery_admission = __esm(() => {
 
 // src/execution-plan/delivery-compatibility.ts
 import { spawnSync as spawnSync22 } from "child_process";
-import { createHash as createHash50 } from "crypto";
+import { createHash as createHash51 } from "crypto";
 import { mkdirSync as mkdirSync30, writeFileSync as writeFileSync40 } from "fs";
 import nodePath143 from "path";
 function sha25610(value) {
-  return createHash50("sha256").update(value).digest("hex");
+  return createHash51("sha256").update(value).digest("hex");
 }
 function relativePathspec(projectRoot, path) {
   const relative = nodePath143.relative(projectRoot, nodePath143.resolve(path));
@@ -93248,7 +93298,7 @@ var init_delivery_proof = __esm(() => {
 });
 
 // src/commands/delivery-checklist.ts
-import { createHash as createHash51 } from "crypto";
+import { createHash as createHash52 } from "crypto";
 import { existsSync as existsSync70, readFileSync as readFileSync102 } from "fs";
 import nodePath145 from "path";
 function findingResult(command, code, message, recovery) {
@@ -93260,7 +93310,7 @@ function findingResult(command, code, message, recovery) {
   });
 }
 function sha25611(value) {
-  return createHash51("sha256").update(value).digest("hex");
+  return createHash52("sha256").update(value).digest("hex");
 }
 function designApprovalEnabled2(cwd) {
   const path = nodePath145.join(cwd, ".safeword", "config.json");
@@ -93487,8 +93537,19 @@ function designApprovalSatisfied(context, item) {
   const implementationPlan = nodePath145.join(context.ticketDirectory, "impl-plan.md");
   if (!existsSync70(implementationPlan))
     return false;
-  const currentDigest = sha25611(readFileSync102(implementationPlan, "utf8"));
-  return digest === currentDigest && currentDesignDecision(context.ledgerPath, context.ticketId, digest) === "approved";
+  const currentDigest = createHash52("sha256").update(readFileSync102(implementationPlan)).digest("hex");
+  if (digest !== currentDigest || !existsSync70(context.ledgerPath))
+    return false;
+  const admission = phaseReviewAdmission({
+    cwd: context.cwd,
+    ticketDirectory: context.ticketDirectory,
+    kind: "plan-implementation",
+    target: implementationPlan,
+    ledger: readFileSync102(context.ledgerPath, "utf8"),
+    label: "Implementation Plan"
+  });
+  const basis = admission.kind === "admitted" ? admission.provenance.approvalBasis : undefined;
+  return basis !== undefined && currentDesignDecision(context.ledgerPath, context.ticketId, digest, basis) === "approved";
 }
 function readiness(context) {
   const contributorItems = context.items.filter((item) => item.owner === "contributor");
@@ -94006,12 +94067,13 @@ var init_delivery_checklist2 = __esm(() => {
   init_delivery_proof();
   init_approval_ledger();
   init_job();
+  init_phase_admission();
   init_configured_paths();
   init_product_plan_contract();
 });
 
 // src/execution-plan/execution-prerequisite.ts
-import { createHash as createHash52 } from "crypto";
+import { createHash as createHash53 } from "crypto";
 import { existsSync as existsSync71, readFileSync as readFileSync103 } from "fs";
 import nodePath146 from "path";
 function successful(status, achievedIndependence, inputIdentity, executionPlanArtifact) {
@@ -94068,14 +94130,6 @@ function designApprovalRequired(cwd) {
   } catch {
     return true;
   }
-}
-function designDecisionAccepted(input) {
-  if (!designApprovalRequired(input.cwd))
-    return true;
-  if (!existsSync71(input.implementationPath))
-    return false;
-  const planDigest = createHash52("sha256").update(readFileSync103(input.implementationPath, "utf8")).digest("hex");
-  return currentDesignDecision(input.ledgerPath, input.ticketId, planDigest) === "approved";
 }
 function contractedFeature(ticketDirectory, phase) {
   if (phase !== "implement" && phase !== "verify")
@@ -94138,7 +94192,7 @@ function scenarioPrerequisite(context, reviewed) {
   };
 }
 function approachPrerequisite(context, reviewed) {
-  if (reviewed !== undefined && designDecisionAccepted(context))
+  if (reviewed !== undefined && ["approved", "not_required"].includes(designDecisionState(context, reviewed)))
     return;
   return {
     code: "missing_accepted_approach",
@@ -94284,7 +94338,7 @@ function checklistPrerequisite(context, inspection) {
   };
 }
 function digest6(content) {
-  return createHash52("sha256").update(content).digest("hex");
+  return createHash53("sha256").update(content).digest("hex");
 }
 function fileDigest2(path) {
   return path !== undefined && existsSync71(path) ? digest6(readFileSync103(path, "utf8")) : "missing";
@@ -94299,13 +94353,15 @@ function stableTicketScope(ticket) {
     done_when: field("done_when")
   };
 }
-function designDecisionState(context) {
+function designDecisionState(context, reviewed) {
   if (!designApprovalRequired(context.cwd))
     return "not_required";
   if (!existsSync71(context.implementationPath))
     return "missing_plan";
-  const planDigest = digest6(readFileSync103(context.implementationPath, "utf8"));
-  return currentDesignDecision(context.ledgerPath, context.ticketId, planDigest) ?? "pending";
+  if (reviewed?.approvalBasis === undefined)
+    return "pending";
+  const planDigest = createHash53("sha256").update(readFileSync103(context.implementationPath)).digest("hex");
+  return currentDesignDecision(context.ledgerPath, context.ticketId, planDigest, reviewed.approvalBasis) ?? "pending";
 }
 function applicableIdentityInput(context, executionPlan, reviews) {
   return {
@@ -94320,7 +94376,7 @@ function applicableIdentityInput(context, executionPlan, reviews) {
       implementation: reviews.implementation ?? "missing",
       execution: reviews.execution ?? "missing"
     },
-    human_design_decision: designDecisionState(context)
+    human_design_decision: designDecisionState(context, reviews.implementation)
   };
 }
 function authorizationInputIdentity(input) {
@@ -96087,7 +96143,7 @@ var init_scenario_handoff = __esm(() => {
 });
 
 // src/review/scenario-handoff.ts
-import { createHash as createHash53 } from "crypto";
+import { createHash as createHash54 } from "crypto";
 import { existsSync as existsSync82, mkdirSync as mkdirSync34, readFileSync as readFileSync109, realpathSync as realpathSync27, statSync as statSync19 } from "fs";
 import path18 from "path";
 function readOptional(file) {
@@ -96423,7 +96479,7 @@ function scenarioHandoff(cwd, identity, action, text = "") {
     return fallback;
   }
 }
-var hash = (bytes) => createHash53("sha256").update(bytes).digest("hex");
+var hash = (bytes) => createHash54("sha256").update(bytes).digest("hex");
 var init_scenario_handoff2 = __esm(() => {
   init_active_ticket();
   init_namespace_root();
