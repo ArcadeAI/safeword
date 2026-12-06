@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "761c25019fdcc5e1ecbe16a22305575c2edc2c14f6ee0e8d016a358c579d9ad0"
+      "sha256": "aef6fca85c96024c1c4c306b69dabdab108ab85f7a29e2d449a248c8707f9bad"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "bb99ccd872fee777b38b9f1bff40b3976a37738684c6d8424b68ea1f3abd9520"
+      "sha256": "a3b1e492428919786133fdcae7e25aa1f6de13427cae799342536e22b29df90b"
     },
     {
       "path": "runtime/event-groups.json",
@@ -804,8 +804,8 @@
     },
     {
       "path": "skills/testing/SKILL.md",
-      "sha256": "f1167960d453558ec078b9cc0617255d48bed714c971e3f6e790afd7d6005199",
-      "skill_sha256": "1333a596aed7530ffb5896b011de684ea39eff4d728f3bbb74263cf4f10e68b3"
+      "sha256": "99bf9d155aa5a228073465f9e262c7a338544a7424fd3c23cb669004ccc42f60",
+      "skill_sha256": "394238059603d0c38c9dbbc8ffb5db3150e00a368983ebd889c42699e5e3519a"
     },
     {
       "path": "skills/ticket-system/SKILL.md",
@@ -1831,7 +1831,7 @@
     },
     {
       "path": "templates/skills/testing/SKILL.md",
-      "sha256": "b4064665accd10a693f921215d5288023e0cf36ab4748f0aa425f969b8fed96c"
+      "sha256": "7ad38dbf86a40c82bb92329d2c798d402c1ff2c59bea87b151c6800dd3974a6f"
     },
     {
       "path": "templates/skills/ticket-system/SKILL.md",

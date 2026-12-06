@@ -3673,7 +3673,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/self-review/SKILL.md": "7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc",
         ".claude/skills/spike/SKILL.md": "905aab56037ad5a258bafa91cb2ebf05cff1acffbc9e1fd6f7a1f27230672f37",
         ".claude/skills/tdd-review/SKILL.md": "23a479e777a6e475a411807f411190bddc0b414d0f11d6b2c562a32d81082cc6",
-        ".claude/skills/testing/SKILL.md": "b4064665accd10a693f921215d5288023e0cf36ab4748f0aa425f969b8fed96c",
+        ".claude/skills/testing/SKILL.md": "7ad38dbf86a40c82bb92329d2c798d402c1ff2c59bea87b151c6800dd3974a6f",
         ".claude/skills/ticket-system/SKILL.md": "5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800",
         ".claude/skills/verify/SKILL.md": "440496033f496153e5514028643123b5603bde3ba540750f91aaf8849e8b2675"
       },

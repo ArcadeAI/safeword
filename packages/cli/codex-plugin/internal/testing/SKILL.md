@@ -72,7 +72,7 @@ Fallback (lowest scope):
 - Multiple modules must cooperate → integration or E2E
 - "If this breaks, users notice immediately" → E2E
 
-Use the decision tree, bug detection matrix, and edge cases in this skill.
+When choosing test scope, read “When to Use Each Test Type” in the installed `../../templates/guides/testing-guide.md` for the decision table and edge cases. Use “Bug Detection Matrix” in the same guide to match the test to the failure it must catch.
 
 ---
 
@@ -181,16 +181,6 @@ Write one test → run it → verify it fails (or passes for characterization) �
 
 ---
 
-## Patterns
-
-### Test Data Builders
-
-### Async Testing — Never Use Arbitrary Timeouts
-
-### Descriptive Test Names
-
----
-
 ## Working Around An Upstream Bug? Ship A Tripwire
 
 When you pin a dependency to dodge someone else's bug, the workaround is
@@ -205,7 +195,8 @@ Assert the pin, never the bug — a test that reproduces the bug goes green when
 upstream fixes it, silently, leaving the dead workaround behind.
 
 Warranted when removal depends on someone else's release _and_ the failure
-mode is silent. Apply the upstream-workaround tripwire rules in this skill.
+mode is silent. Read “Upstream Workaround Tripwires” in the installed
+`../../templates/guides/testing-guide.md` for the test header and verification lane.
 
 ---
 

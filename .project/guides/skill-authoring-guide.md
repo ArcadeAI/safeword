@@ -285,6 +285,6 @@ Without schema registration, templates are orphaned and never installed by `safe
 
 1. Add `.claude/skills/{name}/SKILL.md` → `skills/{name}/SKILL.md` to `ownedFiles`, and `{name}/SKILL.md` to `CURSOR_SHARED_SKILL_FILES` (Cursor reads `.safeword/skills/`).
 2. For a Cursor rule, add native discovery mechanics (name, activation flag, optional globs, reference and skill) to `CURSOR_RULE_WRAPPERS` in `src/cursor-wrappers.ts`. The referenced canonical skill or phase guide owns its `description` frontmatter; never author another description in the adapter. Rule pairs are derived automatically. Declare action-only Cursor skills in `CURSOR_ACTION_SKILLS`; use the [Command Authoring Guide](./command-authoring-guide.md#schema-registration-safeword-specific) for command identities. Run the wrapper generator; generated `.mdc` and command content is not another authoring surface. Claude skills provide their own slash commands.
-3. Regenerate the Claude and Codex plugins (Codex parity comes from `templates/skills/`): `bun packages/cli/scripts/check-generated-surfaces.ts --fix`.
+3. Run `scripts/dev bun packages/cli/scripts/check-generated-surfaces.ts --fix` from the repository root to regenerate the Claude and Codex plugins.
 
 See [Schema Registration Guide](./../guides/schema-registration-guide.md) for the full list of template types and their schema mappings.

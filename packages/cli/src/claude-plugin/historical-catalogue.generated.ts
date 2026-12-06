@@ -68,7 +68,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/tdd-review/SKILL.md':
         '23a479e777a6e475a411807f411190bddc0b414d0f11d6b2c562a32d81082cc6',
       '.claude/skills/testing/SKILL.md':
-        'b4064665accd10a693f921215d5288023e0cf36ab4748f0aa425f969b8fed96c',
+        '7ad38dbf86a40c82bb92329d2c798d402c1ff2c59bea87b151c6800dd3974a6f',
       '.claude/skills/ticket-system/SKILL.md':
         '5a8ce171c60dc7ab07d641dc66d43ae3730d1a2401df86a02250ce82cf53a800',
       '.claude/skills/verify/SKILL.md':
