@@ -624,6 +624,10 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'ticket coding-authorization': codingAuthorizationHandler,
   'ticket record-delivery-proof': recordDeliveryProofHandler,
   'review run': reviewRunHandler,
+  'review coverage': async invocation => {
+    const { implementationCoverage } = await import('../review/implementation-coverage.js');
+    return implementationCoverage(invocation);
+  },
   'review gate executable-red': executableRedGateHandler,
   'review gate retrospective': retrospectiveGateHandler,
   'review observe retrospective': retrospectiveObserveHandler,

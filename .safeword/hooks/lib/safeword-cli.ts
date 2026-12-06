@@ -304,11 +304,15 @@ export function askTrustedSafeword<T>(
   projectDirectory: string,
   question: readonly string[],
   interpret: (run: { status: number | null; stdout: string }) => T | undefined,
+  deadline?: number,
 ): TrustedAnswer<T> {
   if (projectWritablePluginCli(projectDirectory) !== undefined) return { kind: 'refused' };
   const candidates = trustedSafewordClis(projectDirectory);
   if (candidates.length === 0) return { kind: 'missing' };
   for (const cli of candidates) {
+    const timeout =
+      deadline === undefined ? (cli.downloads === true ? 30_000 : 5000) : deadline - Date.now();
+    if (timeout <= 0) break;
     const run = spawnSync(
       cli.command,
       [...cli.args, '--json', '--no-input', '--cwd', projectDirectory, ...question],
@@ -317,7 +321,8 @@ export function askTrustedSafeword<T>(
         env: trustedEnvironment(projectDirectory),
         encoding: 'utf8',
         // A first `bun x` run may download the pinned package.
-        timeout: cli.downloads === true ? 30_000 : 5000,
+        timeout,
+        ...(deadline !== undefined && { killSignal: 'SIGKILL' as const }),
       },
     );
     const value = interpret({ status: run.status, stdout: run.stdout ?? '' });

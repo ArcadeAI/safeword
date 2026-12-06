@@ -90,6 +90,46 @@ describe('stamp verification checks recent receipts first within the shared budg
     expect(verifiedStamps(stamps, project, scope)).toEqual(stamps);
   });
 
+  it.each([6240, 20_000])(
+    'shares the hook budget when aggregate verification takes %i ms',
+    delay => {
+      const identity = 'a'.repeat(64);
+      const current = {
+        ...stamp('unused'),
+        scope: 'BUDGET-reader:phase@implement',
+        coverageId: identity,
+      };
+      const older = { ...current, coverageId: 'b'.repeat(64) };
+      let calls = 0;
+      vi.mocked(spawnSync).mockImplementation((_program, args, options) => {
+        if (!(args as string[]).includes('coverage')) return { status: 1, stdout: '' } as never;
+        calls++;
+        const timeout = (options as { timeout: number }).timeout;
+        vi.setSystemTime(Date.now() + Math.min(delay, timeout));
+        if (delay > timeout) return { stdout: '', error: new Error('ETIMEDOUT') } as never;
+        return {
+          status: 0,
+          stdout: JSON.stringify({
+            data: {
+              command: 'review coverage',
+              coverage_version: 1,
+              status: 'complete',
+              identity,
+              routes: [{ author: 'codex', reviewer: 'claude' }],
+              review_ids: ['approved'],
+            },
+          }),
+        } as never;
+      });
+      const started = Date.now();
+      expect(verifiedStamps([older, current], project, current.scope)).toEqual(
+        delay < 12_000 ? [current] : [],
+      );
+      expect(Date.now() - started).toBe(Math.min(delay, 12_000));
+      expect(calls).toBe(1);
+    },
+  );
+
   it('falls through an invalid latest entry to an older valid approval within budget', () => {
     responses.latest = { status: 'stale' };
     expect(verifiedStamps([stamp('valid'), stamp('latest')], project, scope)).toEqual([
