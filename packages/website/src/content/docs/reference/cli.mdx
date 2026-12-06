@@ -49,80 +49,82 @@ canonical commands below.
 
 {/* safeword:generated-cli-commands:start */}
 
-| Command                                 | Effect      | Purpose                                                                                                                                          |
-| --------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `status`                                | observe     | Report project health and the next action                                                                                                        |
-| `conformance`                           | mutate      | Prove a selected agent integration against its real host                                                                                         |
-| `install`                               | mutate      | Install Safeword for this project and selected agents                                                                                            |
-| `plan`                                  | plan        | Preview reconciliation effects                                                                                                                   |
-| `doctor`                                | observe     | Diagnose project configuration                                                                                                                   |
-| `uninstall`                             | destructive | Deactivate selected Safeword project and agent state; preserve authored content; reinstall to recover                                            |
-| `project sync-config`                   | mutate      | Regenerate dependency-cruiser configuration                                                                                                      |
-| `project architecture`                  | mutate      | Refresh generated architecture state                                                                                                             |
-| `project sync-learnings`                | mutate      | Refresh the project learning index                                                                                                               |
-| `project sync-tickets`                  | mutate      | Refresh project ticket indexes                                                                                                                   |
-| `project codify`                        | mutate      | Generate a test skeleton from ticket behavior                                                                                                    |
-| `project test-plan`                     | observe     | Describe repository test commands                                                                                                                |
-| `project test`                          | mutate      | Run repository test commands                                                                                                                     |
-| `project test-execution status`         | observe     | Show the effective test execution preference                                                                                                     |
-| `project test-execution remote status`  | observe     | Show managed remote-test workflow status                                                                                                         |
-| `project test-execution remote setup`   | mutate      | Install the managed remote-test workflow                                                                                                         |
-| `project test-execution remote disable` | mutate      | Remove the managed remote-test workflow                                                                                                          |
-| `project lint-gherkin`                  | observe     | Validate executable feature files                                                                                                                |
-| `project pr-ready`                      | mutate      | Promote the PR verified in the selected worktree                                                                                                 |
-| `project audit-scope`                   | observe     | Print the packaged audit scope shell contract                                                                                                    |
-| `project record-skill-invocation`       | mutate      | Record current-run workflow proof                                                                                                                |
-| `project runtime`                       | destructive | Run an allowlisted packaged helper with the helper arguments after --                                                                            |
-| `project retro-drain`                   | mutate      | Drain acknowledged retro drafts from a spool                                                                                                     |
-| `project review-knowledge`              | observe     | Resolve the principles, personas, and surfaces sources for a review                                                                              |
-| `project public-retros`                 | mutate      | Turn silent public retrospective collection on or off                                                                                            |
-| `project namespace-root`                | observe     | Print the resolved project-knowledge namespace root                                                                                              |
-| `tracker sync`                          | mutate      | Synchronize tickets with the configured tracker                                                                                                  |
-| `tracker connect`                       | mutate      | Connect a project to a tracker                                                                                                                   |
-| `codex migrate`                         | destructive | Deactivate proven legacy Codex hooks after creating a recovery backup                                                                            |
-| `codex bootstrap`                       | mutate      | Keep the project Codex plugin available                                                                                                          |
-| `codex status`                          | observe     | Report Codex plugin and migration state                                                                                                          |
-| `claude status`                         | observe     | Report Claude plugin and migration state                                                                                                         |
-| `claude cleanup`                        | destructive | Deactivate verified legacy Claude assets while preserving a recoverable backup                                                                   |
-| `claude recover`                        | mutate      | Restore recognized Claude state from its cleanup backup without replacing unrelated content                                                      |
-| `codex clean-guidance`                  | destructive | Deactivate exact legacy Safeword profile guidance, preserve unrelated content, and retain a recovery backup                                      |
-| `codex recover`                         | destructive | Restore backed-up legacy Codex state without replacing unrelated current content                                                                 |
-| `ticket pause`                          | mutate      | Pause feature work in one conversation                                                                                                           |
-| `ticket resume`                         | mutate      | Resume feature work in one conversation                                                                                                          |
-| `ticket list`                           | observe     | List project tickets                                                                                                                             |
-| `ticket new`                            | mutate      | Create a project ticket                                                                                                                          |
-| `ticket reconcile-parent`               | mutate      | Record the current parent Product Plan contract                                                                                                  |
-| `ticket approve-plan`                   | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
-| `ticket record-review-disposition`      | mutate      | Decline an optional suggestion or dispute a blocking plan finding                                                                                |
-| `ticket planning-contract-check`        | observe     | Check active planning author-copy integrity                                                                                                      |
-| `ticket delivery-checklist`             | observe     | Report feature delivery readiness                                                                                                                |
-| `ticket execution-prerequisite`         | observe     | Check whether feature execution planning is admitted                                                                                             |
-| `ticket coding-authorization`           | observe     | Check whether current reviewed plans authorize coding                                                                                            |
-| `ticket record-delivery-proof`          | mutate      | Run and retain one reviewed delivery proof                                                                                                       |
-| `review run`                            | mutate      | Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors |
-| `review status`                         | mutate      | Collect a durable independent review                                                                                                             |
-| `review advance-intake`                 | mutate      | Record the approved Product Plan and enter scenario definition                                                                                   |
-| `review continue`                       | mutate      | Complete a sealed planning review continuation                                                                                                   |
-| `review gate executable-red`            | observe     | Check whether a scenario may claim GREEN                                                                                                         |
-| `review observe retrospective`          | mutate      | Observe isolated historical Electron proof without granting credit                                                                               |
-| `review gate retrospective`             | observe     | Check approved legacy proof receipts                                                                                                             |
-| `review attest retrospective`           | mutate      | Replay one approved legacy proof before checking its row                                                                                         |
-| `review attest retrospective-close`     | mutate      | Replay approved legacy proofs for closing                                                                                                        |
-| `review gate retrospective-close`       | observe     | Check the current approved legacy closing proof                                                                                                  |
-| `review cancel`                         | mutate      | Cancel a durable independent review                                                                                                              |
-| `review routes set`                     | mutate      | Set ranked review routes                                                                                                                         |
-| `review routes list`                    | observe     | List effective ranked review routes                                                                                                              |
-| `review routes reset`                   | mutate      | Reset ranked review routes                                                                                                                       |
-| `review-pr inspect`                     | mutate      | Inspect bounded pull-request evidence as untrusted data                                                                                          |
-| `review-pr invalidate`                  | mutate      | Remove an obsolete advisory route                                                                                                                |
-| `review-pr readiness`                   | mutate      | Publish readiness; verdict is in data.outcome                                                                                                    |
-| `review-pr publish`                     | mutate      | Publish a validated advisory result                                                                                                              |
-| `retro run`                             | mutate      | Extract and file session findings                                                                                                                |
-| `retro signals`                         | observe     | Inspect locally captured runtime signals                                                                                                         |
-| `retro reconcile`                       | mutate      | Reconcile open retro findings                                                                                                                    |
-| `retro-relay-retry`                     | mutate      | List durable relay requests or rearm one dead letter without changing its identity                                                               |
-| `retro-relay-discard`                   | destructive | Permanently discard one poisoned relay identity and its source reservation                                                                       |
-| `capabilities`                          | observe     | Describe the public machine interface                                                                                                            |
+| Command                                   | Effect      | Purpose                                                                                                                                          |
+| ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `status`                                  | observe     | Report project health and the next action                                                                                                        |
+| `conformance`                             | mutate      | Prove a selected agent integration against its real host                                                                                         |
+| `install`                                 | mutate      | Install Safeword for this project and selected agents                                                                                            |
+| `plan`                                    | plan        | Preview reconciliation effects                                                                                                                   |
+| `doctor`                                  | observe     | Diagnose project configuration                                                                                                                   |
+| `uninstall`                               | destructive | Deactivate selected Safeword project and agent state; preserve authored content; reinstall to recover                                            |
+| `project sync-config`                     | mutate      | Regenerate dependency-cruiser configuration                                                                                                      |
+| `project architecture`                    | mutate      | Refresh generated architecture state                                                                                                             |
+| `project sync-learnings`                  | mutate      | Refresh the project learning index                                                                                                               |
+| `project sync-tickets`                    | mutate      | Refresh project ticket indexes                                                                                                                   |
+| `project codify`                          | mutate      | Generate a test skeleton from ticket behavior                                                                                                    |
+| `project test-plan`                       | observe     | Describe repository test commands                                                                                                                |
+| `project test`                            | mutate      | Run repository test commands                                                                                                                     |
+| `project test-execution status`           | observe     | Show the effective test execution preference                                                                                                     |
+| `project test-execution remote status`    | observe     | Show managed remote-test workflow status                                                                                                         |
+| `project test-execution remote setup`     | mutate      | Install the managed remote-test workflow                                                                                                         |
+| `project test-execution remote disable`   | mutate      | Remove the managed remote-test workflow                                                                                                          |
+| `project lint-gherkin`                    | observe     | Validate executable feature files                                                                                                                |
+| `project activate-approval-compatibility` | mutate      | Inventory existing approvals for a coordinated upgrade                                                                                           |
+| `project pr-ready`                        | mutate      | Promote the PR verified in the selected worktree                                                                                                 |
+| `project audit-scope`                     | observe     | Print the packaged audit scope shell contract                                                                                                    |
+| `project record-skill-invocation`         | mutate      | Record current-run workflow proof                                                                                                                |
+| `project runtime`                         | destructive | Run an allowlisted packaged helper with the helper arguments after --                                                                            |
+| `project retro-drain`                     | mutate      | Drain acknowledged retro drafts from a spool                                                                                                     |
+| `project review-knowledge`                | observe     | Resolve the principles, personas, and surfaces sources for a review                                                                              |
+| `project public-retros`                   | mutate      | Turn silent public retrospective collection on or off                                                                                            |
+| `project namespace-root`                  | observe     | Print the resolved project-knowledge namespace root                                                                                              |
+| `tracker sync`                            | mutate      | Synchronize tickets with the configured tracker                                                                                                  |
+| `tracker connect`                         | mutate      | Connect a project to a tracker                                                                                                                   |
+| `codex migrate`                           | destructive | Deactivate proven legacy Codex hooks after creating a recovery backup                                                                            |
+| `codex bootstrap`                         | mutate      | Keep the project Codex plugin available                                                                                                          |
+| `codex status`                            | observe     | Report Codex plugin and migration state                                                                                                          |
+| `claude status`                           | observe     | Report Claude plugin and migration state                                                                                                         |
+| `claude cleanup`                          | destructive | Deactivate verified legacy Claude assets while preserving a recoverable backup                                                                   |
+| `claude recover`                          | mutate      | Restore recognized Claude state from its cleanup backup without replacing unrelated content                                                      |
+| `codex clean-guidance`                    | destructive | Deactivate exact legacy Safeword profile guidance, preserve unrelated content, and retain a recovery backup                                      |
+| `codex recover`                           | destructive | Restore backed-up legacy Codex state without replacing unrelated current content                                                                 |
+| `ticket pause`                            | mutate      | Pause feature work in one conversation                                                                                                           |
+| `ticket resume`                           | mutate      | Resume feature work in one conversation                                                                                                          |
+| `ticket list`                             | observe     | List project tickets                                                                                                                             |
+| `ticket new`                              | mutate      | Create a project ticket                                                                                                                          |
+| `ticket reconcile-parent`                 | mutate      | Record the current parent Product Plan contract                                                                                                  |
+| `ticket approve-plan`                     | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
+| `ticket record-review-disposition`        | mutate      | Decline an optional suggestion or dispute a blocking plan finding                                                                                |
+| `ticket planning-contract-check`          | observe     | Check active planning author-copy integrity                                                                                                      |
+| `ticket return-to-planning`               | mutate      | Retire older approval before returning an in-flight feature to planning                                                                          |
+| `ticket delivery-checklist`               | observe     | Report feature delivery readiness                                                                                                                |
+| `ticket execution-prerequisite`           | observe     | Check whether feature execution planning is admitted                                                                                             |
+| `ticket coding-authorization`             | observe     | Check whether current reviewed plans authorize coding                                                                                            |
+| `ticket record-delivery-proof`            | mutate      | Run and retain one reviewed delivery proof                                                                                                       |
+| `review run`                              | mutate      | Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors |
+| `review status`                           | mutate      | Collect a durable independent review                                                                                                             |
+| `review advance-intake`                   | mutate      | Record the approved Product Plan and enter scenario definition                                                                                   |
+| `review continue`                         | mutate      | Complete a sealed planning review continuation                                                                                                   |
+| `review gate executable-red`              | observe     | Check whether a scenario may claim GREEN                                                                                                         |
+| `review observe retrospective`            | mutate      | Observe isolated historical Electron proof without granting credit                                                                               |
+| `review gate retrospective`               | observe     | Check approved legacy proof receipts                                                                                                             |
+| `review attest retrospective`             | mutate      | Replay one approved legacy proof before checking its row                                                                                         |
+| `review attest retrospective-close`       | mutate      | Replay approved legacy proofs for closing                                                                                                        |
+| `review gate retrospective-close`         | observe     | Check the current approved legacy closing proof                                                                                                  |
+| `review cancel`                           | mutate      | Cancel a durable independent review                                                                                                              |
+| `review routes set`                       | mutate      | Set ranked review routes                                                                                                                         |
+| `review routes list`                      | observe     | List effective ranked review routes                                                                                                              |
+| `review routes reset`                     | mutate      | Reset ranked review routes                                                                                                                       |
+| `review-pr inspect`                       | mutate      | Inspect bounded pull-request evidence as untrusted data                                                                                          |
+| `review-pr invalidate`                    | mutate      | Remove an obsolete advisory route                                                                                                                |
+| `review-pr readiness`                     | mutate      | Publish readiness; verdict is in data.outcome                                                                                                    |
+| `review-pr publish`                       | mutate      | Publish a validated advisory result                                                                                                              |
+| `retro run`                               | mutate      | Extract and file session findings                                                                                                                |
+| `retro signals`                           | observe     | Inspect locally captured runtime signals                                                                                                         |
+| `retro reconcile`                         | mutate      | Reconcile open retro findings                                                                                                                    |
+| `retro-relay-retry`                       | mutate      | List durable relay requests or rearm one dead letter without changing its identity                                                               |
+| `retro-relay-discard`                     | destructive | Permanently discard one poisoned relay identity and its source reservation                                                                       |
+| `capabilities`                            | observe     | Describe the public machine interface                                                                                                            |
 
 {/* safeword:generated-cli-commands:end */}
 
@@ -160,6 +162,37 @@ object under a level-two `Review corrections` heading in the plan, in a fenced
 `finding_fingerprint`, the level-two decision heading in `decision`, and its
 original and corrected text in `before` and `after`. The fresh reviewer must
 explicitly judge that finding addressed before the plan can advance.
+
+## Return an in-flight feature to planning
+
+For an open feature in Implementation or Verification, use
+`safeword ticket return-to-planning <ID> --phase <destination>`.
+Choose `scenario-gate` for Scenario Review or `plan-implementation` for
+Implementation Planning. Requesting `plan-execution` returns the ticket to
+Implementation Planning so its reviewed design can be approved before execution planning.
+
+For a ticket in the compatibility inventory, this command records retirement
+of the original approval before changing the phase. If the CLI reports that the
+phase update is outstanding, retry the same command with the same destination.
+The retry reuses the recorded retirement. Restoring old ticket contents cannot
+restore that approval. A new approval follows the current review and operator
+decision process.
+
+Claude Code and Codex direct planning-phase edits and opaque ticket saves to this
+command when a ticket may carry a historical approval. For an ordinary work
+note, preserve the existing phase in a complete ticket save. If the CLI reports
+unavailable approval evidence, recover that evidence before retrying the return.
+
+During a coordinated migration, `safeword project activate-approval-compatibility`
+captures eligible in-flight approvals for the rollout. Repeating activation reuses
+the original inventory, including its omissions. If activation stops after the
+marker is written, retry activation to finish the inventory. A ticket change
+during capture also stops publication. Finish the edit and run the activation
+command again to take a fresh snapshot. A later release with a different rollout
+identity captures its own inventory and excludes previously retired approvals. Inventory publication
+alone grants no execution, completion or merge authority. Before activating a
+project, its rollout owner must confirm that all active writers and any rollback
+version preserve retirement.
 
 ## Feature execution prerequisite
 
