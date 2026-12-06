@@ -1,6 +1,6 @@
 ---
 generator: safeword-architecture
-fingerprint: f52706a980296dacffbf4f81db9b97e0c87bb96f7f5088ed50b468165582e999
+fingerprint: 5057b6d85be55f12ae9ddb8ade5685882a791a5c6adf8c843bdd9f8606bbcc98
 ---
 
 # Architecture
@@ -85,8 +85,6 @@ Host-side relay for Claude's turn-ending messages in a Harbor trial.
 
 Harbor intake workflows and test cases.
 
-> ⚠ stale: structure changed since this section was reconciled.
-
 ### intake_cutoff
 
 <!-- reconciled: 38c80b611748e1a267482c3d7477589c73a676fdbdd43bd9e72490a2c5a682cd -->
@@ -144,8 +142,6 @@ Resolve signed-in models and freeze their rates for one Harbor comparison.
 <!-- seeded-purpose: 5b8f44d27f9bfd708532676291c09205dd5ab30eadf08fb01f455f92968e0ac8 -->
 
 Harbor scenario workflows and test cases.
-
-> ⚠ stale: structure changed since this section was reconciled.
 
 ### test_decision_pilot
 

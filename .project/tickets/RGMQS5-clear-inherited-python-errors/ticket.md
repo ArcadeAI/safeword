@@ -48,3 +48,9 @@ The remaining changes cover the Harbor agents, relay, reporting, grading, fixtur
 - Both completion commands exited zero. The root checked its previous 93 sources and six additional declaration files. Workflow routing checked its three original scripts and a shared bundle reader.
 - The Harbor test suite discovered 133 tests, with its two live-model controls skipped. The workflow-routing prepare command calibrated each starter and reference against the actual grader. The compact plugin archive matched the pre-change archive byte for byte.
 - Review the interfaces and observable behavior of the direct PR diff. The work changes how missing required archive members, malformed inputs and absent expected values are reported. Stored receipts and frozen archives remain inputs to the tests.
+
+### Findings from verification
+
+Four independent Claude reviews approved the Python changes. The suggested archive compatibility check compared the old and new native policy readers on the same three inputs. Both returned the legacy policy for an old hook, selected specialist-first for a new hook, and raised a missing-member error for an absent hook. The unchanged GEPA cost reader still expects a non-null agent result. Neither paid live control ran.
+
+The delivery audit found GHSA-3924-r96c-gp9w in minimatch 11.0.8 and filelock advisories in both Python locks. The JavaScript override now selects 11.0.10 and both Python locks select 4.3.3. Bun and both uv audits passed after these updates. The project architecture generator refreshed Harbor's entry and its drift check passed. Independent review of the five-file verification patch approved it.
