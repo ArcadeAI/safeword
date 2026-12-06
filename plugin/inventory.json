@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "5dad0e3804c0a5907cb3ce878e296d152ab40f6d015a31c1a4ba88631b011e36"
+      "sha256": "8ce4d4e5905a2af50d57c60c6a479dc4f1ea2c0630a0913b2c8fc8d3f84b254d"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "f562519c69bc852f4fae9d52da582cfcff35970e1a868d904aa7e26a34d6eaff"
+      "sha256": "bb99ccd872fee777b38b9f1bff40b3976a37738684c6d8424b68ea1f3abd9520"
     },
     {
       "path": "runtime/event-groups.json",
@@ -764,8 +764,8 @@
     },
     {
       "path": "skills/quality-review/SKILL.md",
-      "sha256": "1ae1d3eaf8bcf4e24cc488d6d7d14a71ee9fb5f7f37952ca8ed60a28646b7cdc",
-      "skill_sha256": "4d447f89e78e4c209c4f08d3071bafa33f5eb04745969d7ff5c3029309f0d751"
+      "sha256": "e4044b76dff906cd6cfe349c4e17ac122bd724334a7c6aa60bc97542f807939c",
+      "skill_sha256": "1b88da4eed2fb5cc5b402467339320ddd3a84b23a9f25c87e86e88fff911ce7f"
     },
     {
       "path": "skills/refactor/SKILL.md",
@@ -1799,7 +1799,7 @@
     },
     {
       "path": "templates/skills/quality-review/SKILL.md",
-      "sha256": "d13a1063287be5662aea2ba3883daab4af5a5887932a07852984f777efa29ba9"
+      "sha256": "92b71b9aea6e3e588d25ab052ace14dfa5d8f41f6ba4a9a53f8a0fa94b5b1a8d"
     },
     {
       "path": "templates/skills/refactor/SKILL.md",

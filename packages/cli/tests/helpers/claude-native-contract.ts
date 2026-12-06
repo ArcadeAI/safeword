@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import nodePath from 'node:path';
+import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
 
 import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
@@ -49,6 +50,7 @@ function sessionArguments(sessionId?: string, resume = false): string[] {
 }
 
 export interface ClaudeNativeEvent {
+  isSynthetic?: boolean;
   type: string;
   subtype?: string;
   session_id?: string;
@@ -140,6 +142,17 @@ export class ClaudeNativeContractActor {
     );
   }
 
+  private activationSession(event: ClaudeNativeEvent): string | undefined {
+    if (event.type !== 'system' || event.subtype !== 'init') return undefined;
+    const plugins = event.plugins?.filter(plugin => plugin.name === 'safeword');
+    assert.equal(plugins?.length, 1);
+    const plugin = plugins[0];
+    assert.ok(plugin);
+    assert.equal(realpathSync(plugin.path), realpathSync(this.fixture.runtimePath));
+    assert.ok(event.session_id);
+    return event.session_id;
+  }
+
   async prepare(
     expectedPackage = nodePath.resolve(import.meta.dirname, '../../../../plugin'),
   ): Promise<void> {
@@ -165,6 +178,67 @@ export class ClaudeNativeContractActor {
     );
     assert.equal(realpathSync(plugin.installPath), realpathSync(this.fixture.installedPath));
     console.log(`Claude ${hostReleases.claude.version} native evidence: ${this.directory}`);
+  }
+
+  hasSuccessfulPrompt(session: string): boolean {
+    return this.observations().some(
+      row =>
+        row.input.session_id === session &&
+        row.input.hook_event_name === 'UserPromptSubmit' &&
+        row.status === 0,
+    );
+  }
+
+  /** This upgrade completes at prompt activation, before any model reply is needed. */
+  async observePromptActivation(capture: string): Promise<void> {
+    const pending = execute(
+      this.fixture.binary,
+      [
+        '-p',
+        'Reply with OK.',
+        '--output-format',
+        'stream-json',
+        '--verbose',
+        '--dangerously-skip-permissions',
+        '--max-turns',
+        '8',
+        '--tools',
+        '',
+      ],
+      { cwd: this.project, env: this.environment, timeout: 240_000, maxBuffer: 8 * 1024 * 1024 },
+    );
+    const outcome = Promise.allSettled([pending]);
+    const captured: string[] = [];
+    pending.child.stdin?.end();
+    assert.ok(pending.child.stdout);
+    const lines = createInterface({ input: pending.child.stdout });
+    let session: string | undefined;
+    let activated = false;
+    try {
+      for await (const line of lines) {
+        captured.push(line);
+        const event = JSON.parse(line) as ClaudeNativeEvent;
+        session ??= this.activationSession(event);
+        if (session && this.hasSuccessfulPrompt(session)) {
+          activated = true;
+          break;
+        }
+      }
+    } finally {
+      lines.close();
+      pending.child.kill();
+      const [result] = await outcome;
+      const stderr =
+        result.status === 'fulfilled'
+          ? result.value.stderr
+          : (result.reason as { stderr?: string }).stderr;
+      writeFileSync(
+        nodePath.join(this.directory, `${capture}-events.jsonl`),
+        `${captured.join('\n')}\n`,
+      );
+      writeFileSync(nodePath.join(this.directory, `${capture}-stderr.log`), stderr ?? '');
+    }
+    assert.ok(activated, 'Native Claude did not confirm same-session prompt activation');
   }
 
   async turn(

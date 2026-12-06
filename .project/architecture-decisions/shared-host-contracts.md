@@ -69,6 +69,7 @@ A project workspace bootstrap loads the enrolled package set. Shared legacy
 hooks and reachable resources remain available for unenrolled clones and existing
 cloud project-hook use. A local session/epoch gate selects exactly one dispatch
 authority after native registration proof; loading failure retains legacy authority.
+The engineering-only Cursor CLI direct-load lane has no replacement cutover. Its existing guard continues deciding every delivered event while its lifecycle controller and installed startup hook establish enrollment and observed-session identity. Neither adds a second binding or retires a guard. Missing or stale observation gives no native enrollment claim. The CLI cannot claim exclusive ownership for competing bindings. Any future migration of a direct-load guard needs a separately verified replacement. See the [direct-load continuity decision](../tickets/2ENRH5-consistent-host-contract/cursor-cli-continuity.md).
 Retirement of shared compatibility resources needs a separate project-wide
 migration decision. Cursor's existing project-only architecture is superseded
 only in this local proved native path when implemented; existing behavior remains

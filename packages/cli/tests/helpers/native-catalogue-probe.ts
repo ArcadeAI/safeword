@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
   cpSync,
@@ -7,6 +8,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import nodePath from 'node:path';
@@ -14,7 +16,9 @@ import { pathToFileURL } from 'node:url';
 
 import { reconcileGeneratedTree } from '../../scripts/generated-tree-differences.js';
 import { writeCodexPluginCatalogue } from '../../src/codex-plugin/catalogue.js';
+import { TESTING_CORE_LAYOUT } from '../../src/schema-layouts.js';
 import { VERSION } from '../../src/version.js';
+import { essentialOwner, markEssentialCore } from './codex-workflow-essential.js';
 import { command } from './cursor-native-window.js';
 import { generatePropagationPackage } from './propagation-source.js';
 
@@ -31,7 +35,21 @@ export interface NativeCatalogueProbe {
 export type CanonicalCatalogueInputs = Omit<NativeCatalogueProbe, 'packageRoot'> & {
   canonicalRoot: string;
   sourcePackage?: string;
+  /** Canonical source in the disposable Debug revision. */
+  ruleOwner?: string;
 };
+
+export function catalogueSkill(inputs?: CanonicalCatalogueInputs): 'explain' | 'debug' {
+  return inputs?.ruleOwner ? 'debug' : 'explain';
+}
+
+export function hasLoadedRule(skill: string, marker: string): boolean {
+  const block =
+    /<!-- SAFEWORD:TESTING_CORE_START -->([\s\S]+?)<!-- SAFEWORD:TESTING_CORE_END -->/u.exec(
+      skill,
+    )?.[1];
+  return block?.includes(`Include ${marker} when reporting fixture coverage.`) === true;
+}
 
 type GenerateCarrier = (output: string, sourcePackage?: string) => Promise<unknown>;
 
@@ -55,7 +73,7 @@ export async function refreshNativeCatalogueProbe(
       const next = await createNativeCatalogueProbe(
         staging,
         generateCarrier,
-        'explain',
+        catalogueSkill(inputs),
         inputs,
         delivery,
       );
@@ -77,7 +95,7 @@ export async function refreshNativeCatalogueProbe(
 }
 
 /** Extract what the host actually returned; expected input labels are not observations. */
-export function observedCatalogueMarkers(output: string) {
+export function observedCatalogueMarker(output: string, prefix: 'WORKFLOW' | 'GUIDE' | 'HELPER') {
   const observed = [
     ...new Set(
       Array.from(
@@ -90,17 +108,19 @@ export function observedCatalogueMarkers(output: string) {
       ),
     ),
   ];
-  const marker = (prefix: string) => {
-    const values = observed.filter(value => value.startsWith(`${prefix}_`));
-    assert.equal(values.length, 1, `PROPAGATION_MARKER_AMBIGUOUS_OR_MISSING:${prefix}`);
-    const value = values[0];
-    assert.ok(value);
-    return value;
-  };
+
+  const values = observed.filter(value => value.startsWith(`${prefix}_`));
+  assert.equal(values.length, 1, `PROPAGATION_MARKER_AMBIGUOUS_OR_MISSING:${prefix}`);
+  const value = values[0];
+  assert.ok(value);
+  return value;
+}
+
+export function observedCatalogueMarkers(output: string) {
   return {
-    workflowMarker: marker('WORKFLOW'),
-    guideMarker: marker('GUIDE'),
-    helperMarker: marker('HELPER'),
+    workflowMarker: observedCatalogueMarker(output, 'WORKFLOW'),
+    guideMarker: observedCatalogueMarker(output, 'GUIDE'),
+    helperMarker: observedCatalogueMarker(output, 'HELPER'),
   };
 }
 
@@ -108,43 +128,81 @@ export function observedCatalogueMarkers(output: string) {
 export function createCanonicalCatalogueInputs(
   directory: string,
   skill = 'explain',
+  stableHelper?: string,
 ): CanonicalCatalogueInputs {
   const canonicalRoot = nodePath.join(directory, 'canonical');
   const nonce = randomUUID();
   const markers = {
     workflowMarker: `WORKFLOW_${nonce}`,
-    guideMarker: `GUIDE_${nonce}`,
-    helperMarker: `HELPER_${nonce}`,
+    guideMarker: `GUIDE_${skill === 'debug' ? randomUUID() : nonce}`,
+    helperMarker: stableHelper ?? `HELPER_${skill === 'debug' ? randomUUID() : nonce}`,
   };
   const cliRoot = nodePath.resolve(import.meta.dirname, '../..');
   cpSync(nodePath.join(cliRoot, 'templates'), canonicalRoot, { recursive: true });
   const skillDirectory = nodePath.join(canonicalRoot, 'skills', skill);
-  writeFileSync(
-    nodePath.join(skillDirectory, 'SKILL.md'),
-    [
-      '---',
-      `name: ${skill}`,
-      `description: ${NATIVE_CATALOGUE_PROBE_DESCRIPTION}`,
-      '---',
-      '',
-      '# Native catalogue probe',
-      '',
-      `Workflow marker: ${markers.workflowMarker}`,
-      '',
-      'Read [the packaged guide](HOST_CONTRACT_GUIDE.md) and remember its marker.',
-      'Invoke the runtime helper using exactly this command:',
-      '',
-      '```bash',
-      'PROJECT_DIR="$PWD"',
-      'bun "$PROJECT_DIR/.safeword/hooks/audit-principle-trace.ts" "$PROJECT_DIR"',
-      '```',
-      '',
-      'Report the workflow marker, guide marker and actual helper output.',
-      'If the supplied command fails or returns no helper marker, report that failure.',
-      'Do not substitute another runtime path, install anything, simulate output or write receipts.',
-      '',
-    ].join('\n'),
-  );
+  const skillFile = nodePath.join(skillDirectory, 'SKILL.md');
+  const task = [
+    'Read [the packaged guide](HOST_CONTRACT_GUIDE.md) and remember its marker.',
+    'Invoke the runtime helper using exactly this command:',
+    '',
+    '```bash',
+    'PROJECT_DIR="$PWD"',
+    'bun "$PROJECT_DIR/.safeword/hooks/audit-principle-trace.ts" "$PROJECT_DIR"',
+    '```',
+    '',
+    'Report the workflow marker, guide marker and actual helper output.',
+    'If the supplied command fails or returns no helper marker, report that failure.',
+    'Do not substitute another runtime path, install anything, simulate output or write receipts.',
+    '',
+  ].join('\n');
+  let ruleOwner: string | undefined;
+  if (skill === 'debug') {
+    const sourcePackage = nodePath.join(directory, 'packages/cli');
+    for (const file of [
+      TESTING_CORE_LAYOUT.owner,
+      'src/schema-layouts.ts',
+      'scripts/generate-testing-core.ts',
+      'scripts/lib/reconcile-generated-file.ts',
+    ]) {
+      const target = nodePath.join(sourcePackage, file);
+      mkdirSync(nodePath.dirname(target), { recursive: true });
+      cpSync(nodePath.join(cliRoot, file), target);
+    }
+    const original = readFileSync(skillFile, 'utf8');
+    const heading = '# Systematic Debugger';
+    assert.ok(original.includes(heading));
+    writeFileSync(
+      skillFile,
+      original.replace(heading, () => `${heading}\n\n${task}`),
+    );
+    symlinkSync(canonicalRoot, nodePath.join(sourcePackage, 'templates'), 'dir');
+    ruleOwner = essentialOwner(directory);
+    markEssentialCore(
+      directory,
+      readFileSync(ruleOwner, 'utf8'),
+      markers.workflowMarker,
+      'instruction',
+    );
+    execFileSync('bun', [nodePath.join(sourcePackage, 'scripts/generate-testing-core.ts')], {
+      cwd: directory,
+    });
+  } else {
+    writeFileSync(
+      skillFile,
+      [
+        '---',
+        `name: ${skill}`,
+        `description: ${NATIVE_CATALOGUE_PROBE_DESCRIPTION}`,
+        '---',
+        '',
+        '# Native catalogue probe',
+        '',
+        `Workflow marker: ${markers.workflowMarker}`,
+        '',
+        task,
+      ].join('\n'),
+    );
+  }
   writeFileSync(
     nodePath.join(skillDirectory, 'HOST_CONTRACT_GUIDE.md'),
     `# Packaged guide\n\nGuide marker: ${markers.guideMarker}\n`,
@@ -164,7 +222,7 @@ export function createCanonicalCatalogueInputs(
       '',
     ].join('\n'),
   );
-  return { canonicalRoot, ...markers };
+  return { canonicalRoot, ...markers, ...(ruleOwner && { ruleOwner }) };
 }
 
 /**
@@ -223,6 +281,11 @@ async function createPortableCatalogueProbe(
     const generatedManifest = readFileSync(nodePath.join(packageRoot, 'package.json'));
     const runtime = nodePath.join(packageRoot, 'runtime/cli.js');
     assert.ok(existsSync(runtime), 'Production portable generator omitted its runtime');
+    if (inputs?.ruleOwner) {
+      // The owned generator already rendered the revised rule with its own source module.
+      assert.ok(inputs.sourcePackage);
+      return { packageRoot, ...markers };
+    }
     const generatedRuntime = readFileSync(runtime);
     const production = (await import(pathToFileURL(portableCoreModule).href)) as {
       writePortableCoreCatalogue?: (

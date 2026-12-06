@@ -7,6 +7,7 @@ import { validatedResourceRevision } from '../../src/codex-plugin/resource-revis
 import { TESTING_CORE_LAYOUT } from '../../src/schema-layouts.js';
 import { completeResourceSegments, resourceReadPosition } from './codex-resource-segments.js';
 import { correlatedToolCommands } from './codex-review-receipt.js';
+import { storedResourceRead } from './codex-stored-read.js';
 
 export type Rollout = Parameters<typeof matchedReads>[0];
 export interface NativeTurn {
@@ -203,15 +204,13 @@ function fullBodyReads(evidence: ResourceEvidence, target: string, marker: strin
   return ids.filter(id => successful.has(id));
 }
 
-function segmentedBody(evidence: ResourceEvidence, target: string, body: string) {
-  return evidence.events
-    ? completeResourceSegments(
-        { entries: evidence.entries, events: evidence.events },
-        target,
-        body,
-        evidence.afterEntryIndex,
-      )
-    : undefined;
+function additionalBodyReads(evidence: ResourceEvidence, target: string, body: string) {
+  if (!evidence.events) return [];
+  const turn = { entries: evidence.entries, events: evidence.events };
+  return [
+    completeResourceSegments(turn, target, body, evidence.afterEntryIndex),
+    ...storedResourceRead(turn, target, body, evidence.afterEntryIndex ?? -1),
+  ].filter(value => value !== undefined);
 }
 
 export function resourceLoad(
@@ -244,8 +243,7 @@ export function resourceLoad(
       callIds: ids,
       entryIndex: Math.min(...ids.map(id => resourceReadPosition(entries, id).end)),
     });
-  const segments = segmentedBody(evidence, target, body);
-  if (segments) candidates.push(segments);
+  candidates.push(...additionalBodyReads(evidence, target, body));
   if (nativeSkill) {
     const contexts = entries
       .slice(evidence.afterEntryIndex + 1)

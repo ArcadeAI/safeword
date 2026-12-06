@@ -11,7 +11,7 @@ import {
   OpenCodeNativeWriteActor,
 } from './opencode-native-write.js';
 
-function assertOptionalRegistrationStatus(
+export function assertOptionalRegistrationStatus(
   status: OpenCodeNativeStatus,
   runtime: 'CLI' | 'TUI',
 ): void {
@@ -39,7 +39,7 @@ function assertOptionalRegistrationStatus(
 export async function proveOpenCodeOptionalRegistration(
   fixture: OpenCodeNativeFixture,
   runtime: 'CLI' | 'TUI',
-): Promise<void> {
+) {
   assert.ok(fixture.v2CandidatePackage);
   const root = mkdtempSync(nodePath.join(fixture.runsDirectory, 'opencode-registration-'));
   const source = nodePath.join(root, 'candidate');
@@ -177,6 +177,8 @@ export async function proveOpenCodeOptionalRegistration(
   await allowed.attempt();
   allowed.assertOutcome();
 
-  assertOptionalRegistrationStatus(await actor.publicStatus(), runtime);
+  const status = await actor.publicStatus();
+  assertOptionalRegistrationStatus(status, runtime);
   console.log(`OpenCode ${runtime} optional registration preserves shared guard: ${directory}`);
+  return { status };
 }

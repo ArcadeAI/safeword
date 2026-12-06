@@ -11,7 +11,7 @@ import {
   OpenCodeNativeWriteActor,
 } from './opencode-native-write.js';
 
-function assertRequiredRegistrationStatus(
+export function assertRequiredRegistrationStatus(
   status: OpenCodeNativeStatus,
   runtime: 'CLI' | 'TUI',
   error: string,
@@ -35,7 +35,7 @@ function assertRequiredRegistrationStatus(
 export async function proveOpenCodeHostSchemaRejection(
   fixture: OpenCodeNativeFixture,
   runtime: 'CLI' | 'TUI',
-): Promise<void> {
+) {
   assert.ok(fixture.v2CandidatePackage);
   const root = mkdtempSync(nodePath.join(fixture.runsDirectory, 'opencode-host-schema-'));
   const source = nodePath.join(root, 'candidate');
@@ -135,8 +135,10 @@ export async function proveOpenCodeHostSchemaRejection(
   await valid.attempt();
   valid.assertOutcome();
 
-  assertRequiredRegistrationStatus(await actor.publicStatus(), runtime, error);
+  const status = await actor.publicStatus();
+  assertRequiredRegistrationStatus(status, runtime, error);
   console.log(
     `OpenCode ${runtime} required host-schema rejection and valid guard passed: ${directory}`,
   );
+  return { status, error };
 }

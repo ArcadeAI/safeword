@@ -1,3 +1,16 @@
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+
 import { parse } from 'smol-toml';
 import { describe, expect, it } from 'vitest';
 
@@ -202,4 +215,88 @@ describe('internal reference observation', () => {
       hooks: { state: { native: { trusted_hash: 'unchanged' } } },
     });
   });
+});
+
+it.each([
+  { scenario: 'read', exit: 0, status: 'initial-reference-read-passed' },
+  { scenario: 'control', exit: 2, status: 'INTERNAL_REFERENCE_NOT_REACHED' },
+  { scenario: 'malformed', exit: 3, status: 'unavailable' },
+])('replays a $scenario rollout through the command', ({ scenario, exit, status }) => {
+  const root = mkdtempSync(path.join(realpathSync('/tmp'), 'codex-guard-'));
+  try {
+    const artifacts = path.join(root, 'internal-reference-test');
+    const profile = path.join(artifacts, 'profile');
+    const sessions = path.join(profile, 'sessions');
+    const relative = 'internal/testing/SKILL.md';
+    const skill = path.join(
+      profile,
+      'plugins/cache/safeword-contract-test/safeword/1.2.0',
+      relative,
+    );
+    const description = 'Write focused tests';
+    mkdirSync(path.dirname(skill), { recursive: true });
+    mkdirSync(sessions, { recursive: true });
+    writeFileSync(skill, marker);
+    writeFileSync(
+      path.join(artifacts, 'identity.json'),
+      JSON.stringify({
+        profile,
+        marker,
+        internal: [{ eligible: true, description, relative }],
+      }),
+    );
+    const thread = randomUUID();
+    writeFileSync(
+      path.join(artifacts, 'trial.stdout'),
+      [
+        JSON.stringify({ type: 'thread.started', thread_id: thread }),
+        JSON.stringify({ type: 'turn.completed' }),
+      ].join('\n'),
+    );
+    const startup = {
+      type: 'response_item',
+      payload: {
+        type: 'message',
+        role: 'developer',
+        content: [
+          {
+            text: `Internal workflow references (load when their description applies):\n${description} (file: ${skill})`,
+          },
+        ],
+      },
+    };
+    const calls =
+      scenario === 'read'
+        ? evidence('function', `cat ${skill}`, marker)
+        : evidence('custom', 'node --test', '# pass 1\n# fail 0');
+    const rollout = path.join(sessions, `rollout-${thread}.jsonl`);
+    writeFileSync(
+      rollout,
+      scenario === 'malformed'
+        ? '{'
+        : [startup, ...calls].map(row => JSON.stringify(row)).join('\n'),
+    );
+
+    const repo = path.resolve(import.meta.dirname, '../../../..');
+    const run = spawnSync(
+      path.join(repo, 'scripts/dev'),
+      ['bun', 'packages/cli/scripts/check-codex-internal-reference.ts', '--replay', artifacts],
+      { cwd: repo, encoding: 'utf8' },
+    );
+    expect(run.error).toBeUndefined();
+    expect(run.status, run.stderr).toBe(exit);
+    const results = readdirSync(artifacts).filter(name => name.startsWith('replay-'));
+    expect(results).toHaveLength(1);
+    const [destination] = results;
+    expect.assert(destination);
+    const file = scenario === 'malformed' ? 'unavailable.json' : 'result.json';
+    const result = JSON.parse(readFileSync(path.join(artifacts, destination, file), 'utf8'));
+    expect(result.status).toBe(status);
+    if (scenario !== 'malformed') {
+      expect(result.rollout).toBe(rollout);
+      expect(result.callIds).toEqual(scenario === 'read' ? ['read-1'] : []);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

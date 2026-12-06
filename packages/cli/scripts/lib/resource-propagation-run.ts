@@ -29,6 +29,7 @@ import {
 } from '../../tests/helpers/headless-codex-propagation.js';
 import {
   type CanonicalCatalogueInputs,
+  catalogueSkill,
   createCanonicalCatalogueInputs,
 } from '../../tests/helpers/native-catalogue-probe.js';
 import { OpenCodeNativeCatalogueActor } from '../../tests/helpers/opencode-native-catalogue.js';
@@ -263,11 +264,19 @@ export async function prepareNativeResourceActor(
 const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
 
 /** Fixed revisions for the whole invocation, including any normal human trust wait. */
-export function prepareNativePropagationInputs(directory: string, joined: boolean) {
+export function prepareNativePropagationInputs(
+  directory: string,
+  joined: boolean,
+  skill: 'explain' | 'debug' = 'explain',
+) {
   for (const name of ['previous', 'current', ...(joined ? ['policy'] : [])])
     mkdirSync(nodePath.join(directory, name));
-  const previous = createCanonicalCatalogueInputs(nodePath.join(directory, 'previous'));
-  const current = createCanonicalCatalogueInputs(nodePath.join(directory, 'current'));
+  const previous = createCanonicalCatalogueInputs(nodePath.join(directory, 'previous'), skill);
+  const current = createCanonicalCatalogueInputs(
+    nodePath.join(directory, 'current'),
+    skill,
+    skill === 'debug' ? previous.helperMarker : undefined,
+  );
   if (!joined) return { previous, current };
   const policyRoot = nodePath.join(directory, 'policy/canonical');
   cpSync(previous.canonicalRoot, policyRoot, { recursive: true });
@@ -442,7 +451,7 @@ function fixtureHashes(bindings: Record<string, string>) {
 function prepareHeadlessPropagation() {
   const { file, bindings } = fixtureBindings(propagationLanes(headless));
   const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-native-propagation-'));
-  const { previous, current, policy } = prepareNativePropagationInputs(directory, true);
+  const { previous, current, policy } = prepareNativePropagationInputs(directory, true, 'debug');
   assert.ok(policy);
   const pairs = stageHeadlessCodexPropagation(codexFixture(bindings), [
     previous,
@@ -550,10 +559,11 @@ function recordPropagationInputs(
         policy_marker: policy?.marker,
         canonical: [previous, ...(policy ? [policy.inputs] : []), current].map(inputs => ({
           ...inputs,
+          ...(inputs.ruleOwner && { ruleOwnerSha256: sha256(inputs.ruleOwner) }),
           files: Object.fromEntries(
             [
-              'skills/explain/SKILL.md',
-              'skills/explain/HOST_CONTRACT_GUIDE.md',
+              `skills/${catalogueSkill(inputs)}/SKILL.md`,
+              `skills/${catalogueSkill(inputs)}/HOST_CONTRACT_GUIDE.md`,
               'hooks/audit-principle-trace.ts',
               propagationVerificationOwner,
             ].map(path => [path, sha256(nodePath.join(inputs.canonicalRoot, path))]),
@@ -630,7 +640,10 @@ export async function runNativeResourcePropagation(
     );
   const result = {
     ...propagation,
-    ...(reviewed && { codex_execution: 'reviewed-isolated-behavior' }),
+    ...(reviewed && {
+      codex_execution: 'reviewed-isolated-behavior',
+      codex_handoff_model: 'scripted',
+    }),
   };
   writeFileSync(
     nodePath.join(directory, 'resource-results.json'),

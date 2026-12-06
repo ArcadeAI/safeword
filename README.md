@@ -39,7 +39,7 @@ bunx safeword@latest install --agents=cursor
 bunx safeword@latest install --agents=claude,codex,opencode,cursor
 ```
 
-OpenCode is opt-in. Safeword bundles its OpenCode 2.4.5 plugin and enrolls the selected project in the OpenCode profile. The plugin provides the commands, agents, and skills.
+OpenCode is opt-in. Safeword bundles its OpenCode 2 plugin and enrolls the selected project in the OpenCode profile. The plugin provides the commands, agents, and skills.
 
 ```bash
 bunx safeword@latest install --agents=opencode

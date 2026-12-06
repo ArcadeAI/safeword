@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
+import { TESTING_CORE_LAYOUT } from '../../src/schema-layouts.js';
 import { bundleInventory, nativeHooks } from './codex-internal-workflows.js';
 import { assertCodexGuardFixture, type CodexGuardFixture } from './codex-native-continuation.js';
 import {
@@ -67,6 +68,11 @@ export function stageHeadlessCodexPropagation(
           cpSync(revision.canonicalRoot, path.join(source, 'packages/cli/templates'), {
             recursive: true,
           });
+          if (revision.ruleOwner)
+            cpSync(
+              revision.ruleOwner,
+              path.join(source, 'packages/cli', TESTING_CORE_LAYOUT.owner),
+            );
           return { source, revision };
         },
         profile,
@@ -122,16 +128,24 @@ export class ReviewedCodexPropagation {
     this.initialStages = readStages(fixture, pairs, artifacts);
     const revision = (stage: Stage): CanonicalCatalogueInputs => {
       const canonicalRoot = path.join(stage.source, 'packages/cli/templates');
+      const debug = existsSync(path.join(canonicalRoot, 'skills/debug/HOST_CONTRACT_GUIDE.md'));
+      const skill = debug ? 'debug' : 'explain';
       const markers = observedCatalogueMarkers(
         [
-          'skills/explain/SKILL.md',
-          'skills/explain/HOST_CONTRACT_GUIDE.md',
+          `skills/${skill}/SKILL.md`,
+          `skills/${skill}/HOST_CONTRACT_GUIDE.md`,
           'hooks/audit-principle-trace.ts',
         ]
           .map(file => readFileSync(path.join(canonicalRoot, file), 'utf8'))
           .join('\n'),
       );
-      return { ...markers, canonicalRoot };
+      return {
+        ...markers,
+        canonicalRoot,
+        ...(debug && {
+          ruleOwner: path.join(stage.source, 'packages/cli', TESTING_CORE_LAYOUT.owner),
+        }),
+      };
     };
     const [previous, policy, current] = this.initialStages;
     this.revisions = [revision(previous), revision(policy), revision(current)];

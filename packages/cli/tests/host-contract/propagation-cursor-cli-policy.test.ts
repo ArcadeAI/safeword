@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   mkdirSync,
@@ -21,7 +22,7 @@ import {
 } from '../../scripts/lib/resource-propagation-run.js';
 import { readSessionActiveTicket } from '../../templates/hooks/lib/quality-state.js';
 import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
-import { CursorCliCatalogueActor } from '../helpers/cursor-cli-catalogue.js';
+import { CursorCliCatalogueActor, cursorReadContent } from '../helpers/cursor-cli-catalogue.js';
 import { createCanonicalCatalogueInputs } from '../helpers/native-catalogue-probe.js';
 import { preparePropagationCompletion } from '../helpers/propagation-policy-case.js';
 import {
@@ -130,6 +131,7 @@ it.each(process.platform === 'darwin' ? ['portable-sh', 'macos-zsh'] : ['portabl
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 const args = process.argv.slice(2);
 import { writeFileSync } from 'node:fs';
 writeFileSync(${JSON.stringify(nodePath.join(root, 'vendor-environment.json'))}, JSON.stringify({ config: process.env.CURSOR_CONFIG_DIR, data: process.env.CURSOR_DATA_DIR }));
@@ -315,3 +317,27 @@ console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false
   },
   120_000,
 );
+
+it('resolves a complete Cursor blob read only against the installed bytes', () => {
+  const root = mkdtempSync(nodePath.join(tmpdir(), 'cursor-read-'));
+  try {
+    const file = nodePath.join(root, 'SKILL.md');
+    const content = 'Header\nRule\n';
+    writeFileSync(file, content);
+    const read = {
+      path: file,
+      contentBlobId: createHash('sha256').update(content).digest('base64'),
+      exceededLimit: false,
+      readRange: { startLine: 1, endLine: 3 },
+    };
+    expect(cursorReadContent(read, file)).toBe(content);
+    expect(cursorReadContent({ ...read, readRange: { startLine: 1, endLine: 1 } }, file)).toBe('');
+    expect(cursorReadContent({ ...read, exceededLimit: true }, file)).toBe('');
+    expect(cursorReadContent({ ...read, path: 'another-file' }, file)).toBe('');
+    writeFileSync(file, 'new revision');
+    expect(cursorReadContent(read, file)).toBe('');
+    expect(cursorReadContent({ content }, file)).toBe(content);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

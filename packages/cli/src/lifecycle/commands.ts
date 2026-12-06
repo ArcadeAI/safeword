@@ -79,7 +79,8 @@ function normalizedProjectInstallAction(
   const unifiedInstall = /^safeword install --agents=(claude|codex)$/u.exec(action.command);
   if (unifiedInstall === null || surface.name !== 'project') return undefined;
   const target = surfaceByName.get(unifiedInstall[1] ?? '');
-  if (target === undefined) return surface.result.changed ? [action] : [];
+  if (target === undefined)
+    return surfaceByName.size === 1 && surface.result.changed ? [action] : [];
   if (target.result.state !== 'failed') return [];
   return [{ ...action, command: retryInstallCommand(target.name, surface.result) }];
 }

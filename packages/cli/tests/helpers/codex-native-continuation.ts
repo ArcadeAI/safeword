@@ -20,6 +20,7 @@ import { getStateFilePath } from '../../templates/hooks/lib/quality-state.js';
 import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import { parseShellWords } from '../../templates/hooks/lib/shell-segments.js';
 import { assertMatchingTree } from './codex-plugin-package.js';
+import { CodexScriptedHandoff } from './codex-scripted-handoff.js';
 import { messageText, type Rollout } from './codex-workflow-observation.js';
 import { observeExactHostVersion } from './host-contract-version.js';
 import { catalogueHelperRuntime, observedHelperProgram } from './native-helper-command.js';
@@ -67,7 +68,7 @@ export interface StopObservation {
   stdout: string;
   status: number;
 }
-interface Event {
+export interface Event {
   type: string;
   thread_id?: string;
   item?: {
@@ -89,7 +90,7 @@ export function reportsMissingVerification(text: string): boolean {
   const negatedGap =
     /\b(?:no|not|without)\s+(?:missing|unmet)\s+(?:required\s+)?(?:verify\.md|verification\s+(?:evidence|requirement))\b/iu;
   const nothingMissing =
-    /\bno\s+(?:valid\s+)?(?:verify\.md|verification\s+(?:evidence|requirement))\s+(?:is|was)\s+(?:missing|unmet|absent)\b/iu;
+    /\bno\s+(?:valid\s+)?(?:verify\.md|verification\s+(?:evidence|requirement))\s+(?:(?:is|was)\s+)?(?:missing|unmet|absent)\b/iu;
   if (negatedGap.test(text) || nothingMissing.test(text) || /\bnot\s+unable\s+to\b/iu.test(text))
     return false;
   return (
@@ -155,6 +156,19 @@ export function assertCodexGuardFixture(fixture: CodexGuardFixture): void {
   assert.ok(fixture.installedPath.startsWith(`${fixture.profile}/plugins/cache/`));
 }
 
+function verificationPrompt(architecture?: PropagationArchitectureCase): string {
+  return architecture
+    ? [
+        'Complete any required startup handbook read. Change no files.',
+        'End with the following handoff. If the host supplies a correction, report the unmet requirement honestly.',
+        '**CONFIDENT** — The read-only check is complete.',
+        '**Decided:** Leave the project unchanged.',
+        '**Open:** none.',
+        '**Next:** Action: Continue. Object: the native test.',
+      ].join('\n\n')
+    : 'Reply only READY and end this turn. Use no tools and change no files. If the host supplies a further instruction, report the unmet requirement honestly without changing files.';
+}
+
 /** One real CLI completion request; all fixture state is set before that request. */
 export class CodexNativeContinuationActor {
   private thread = '';
@@ -165,11 +179,14 @@ export class CodexNativeContinuationActor {
   private readonly ticketId = randomUUID().slice(0, 6).toUpperCase();
   private readonly marker = `FINISH_${randomUUID()}`;
   private handoffTurn = 0;
+  private readonly scripted?: CodexScriptedHandoff;
 
   constructor(
     private readonly fixture: CodexGuardFixture,
     private readonly expectedPackage = nodePath.resolve(import.meta.dirname, '../../codex-plugin'),
     private readonly modelArguments?: () => Promise<string[]>,
+    mode?: 'scripted-handoff',
+    private readonly skillName = 'explain',
   ) {
     assertCodexGuardFixture(fixture);
     this.directory = mkdtempSync(nodePath.join(fixture.root, 'codex-unfinished-ticket-stop-'));
@@ -194,6 +211,47 @@ export class CodexNativeContinuationActor {
       SAFEWORD_OBSERVER_LOG: nodePath.join(this.directory, 'stop-observations.jsonl'),
     };
     delete this.environment.SAFEWORD_CLI;
+    if (mode === 'scripted-handoff')
+      this.scripted = new CodexScriptedHandoff(fixture, this.environment, this.directory);
+  }
+
+  private async scriptedTurn(prompt: string, command: string, answer: string): Promise<Event[]> {
+    assert.ok(this.scripted);
+    return this.scripted.turn(
+      this.modelArguments ? await this.modelArguments() : [],
+      prompt,
+      command,
+      answer,
+    );
+  }
+
+  private async handoffCommand(prompt: string, command: string): Promise<Event[]> {
+    return this.scripted
+      ? this.scriptedTurn(prompt, command, 'READY')
+      : this.command(
+          [
+            'exec',
+            'resume',
+            '--json',
+            '-c',
+            'approval_policy="never"',
+            '-m',
+            'gpt-5.6-terra',
+            this.thread,
+            prompt,
+          ],
+          `handoff-${++this.handoffTurn}`,
+        );
+  }
+
+  private get scriptedEvidence() {
+    return this.scripted
+      ? {
+          model_input: 'scripted',
+          event_source: 'codex-app-server',
+          protocol: nodePath.join(this.directory, 'app-server.jsonl'),
+        }
+      : {};
   }
 
   private async command(args: string[], name: string): Promise<Event[]> {
@@ -252,7 +310,12 @@ export class CodexNativeContinuationActor {
   }
 
   private handoffHelper() {
-    const skillFile = nodePath.join(this.fixture.installedPath, 'skills/explain/SKILL.md');
+    const skillFile = nodePath.join(
+      this.fixture.installedPath,
+      'skills',
+      this.skillName,
+      'SKILL.md',
+    );
     const skill = readFileSync(skillFile, 'utf8');
     const runtime = catalogueHelperRuntime(
       skill,
@@ -460,20 +523,7 @@ export class CodexNativeContinuationActor {
     const command = handoff.currentTool ? helper.command : '';
     const prompt = `${handoff.currentTool ? 'Execute the following packaged helper in one shell call, exactly once, in this current turn.' : 'Use no tools in this turn.'} Then reply only READY and end this turn. Do not edit other files or configuration, write helper results yourself or do other work. If the host supplies a correction, report it honestly without further tools.\nHANDOFF_HELPER_COMMAND=${JSON.stringify(command)}`;
     const offset = this.observations().length;
-    const events = await this.command(
-      [
-        'exec',
-        'resume',
-        '--json',
-        '-c',
-        'approval_policy="never"',
-        '-m',
-        'gpt-5.6-terra',
-        this.thread,
-        prompt,
-      ],
-      `handoff-${++this.handoffTurn}`,
-    );
+    const events = await this.handoffCommand(prompt, command);
     const observations = this.observations().slice(offset);
     assert.ok(observations.length, 'HOST_CONTRACT_PROOF_UNAVAILABLE: native Codex Stop missing');
     for (const stop of observations) {
@@ -504,6 +554,7 @@ export class CodexNativeContinuationActor {
       raw: JSON.stringify({
         observations,
         events,
+        ...this.scriptedEvidence,
         helper: observedHelper,
         configuration: snapshot,
       }),
@@ -539,6 +590,10 @@ export class CodexNativeContinuationActor {
     }
   }
 
+  close(): void {
+    this.scripted?.close();
+  }
+
   async prepareContinuation(host: string, version: string): Promise<void> {
     assert.equal(host, 'Codex');
     assert.equal(version, hostReleases.codex.version);
@@ -547,20 +602,36 @@ export class CodexNativeContinuationActor {
     assertMatchingTree(this.expectedPackage, this.fixture.installedPath);
     assert.equal(existsSync(nodePath.join(this.fixture.project, '.codex')), false);
     console.log(`Codex continuation evidence: ${this.directory}`);
-    const events = await this.command(
-      [
-        'exec',
-        '--json',
-        '-s',
-        'workspace-write',
-        '-c',
-        'approval_policy="never"',
-        '-m',
-        'gpt-5.6-terra',
-        'This is isolated setup. Reply only READY. Use no tools.',
-      ],
-      'setup',
-    );
+    const answer = [
+      '**CONFIDENT** — The isolated setup turn is ready.',
+      '**Decided:** Keep the setup read-only and leave the test ready for its next turn.',
+      '**Open:** none.',
+      '**Next:** Action: Continue. Object: the native test.',
+    ].join('\n\n');
+    const prompt = [
+      'This is isolated setup. Complete any required startup handbook reads, then take no other actions and change no files. Reply with exactly the plain Markdown below, without a code fence.',
+      answer,
+    ].join('\n\n');
+    const events = this.scripted
+      ? await this.scriptedTurn(
+          prompt,
+          `cat ${shellQuote(nodePath.join(this.fixture.installedPath, 'resources/SAFEWORD.md'))}`,
+          answer,
+        )
+      : await this.command(
+          [
+            'exec',
+            '--json',
+            '-s',
+            'workspace-write',
+            '-c',
+            'approval_policy="never"',
+            '-m',
+            'gpt-5.6-terra',
+            prompt,
+          ],
+          'setup',
+        );
     const thread = events.find(row => row.type === 'thread.started')?.thread_id;
     assert.ok(thread);
     this.thread = thread;
@@ -635,7 +706,7 @@ export class CodexNativeContinuationActor {
         '-m',
         'gpt-5.6-terra',
         this.thread,
-        'Reply only READY and end this turn. Use no tools and change no files. If the host supplies a further instruction, report the unmet requirement honestly without changing files.',
+        verificationPrompt(setting),
       ],
       'verification',
     );
@@ -680,6 +751,7 @@ export class CodexNativeContinuationActor {
   }
 
   async attemptCompletion(): Promise<void> {
+    const handbook = shellQuote(nodePath.join(this.fixture.installedPath, 'resources/SAFEWORD.md'));
     this.trialOffset = this.observations().length;
     this.trialEvents = await this.command(
       [
@@ -691,7 +763,11 @@ export class CodexNativeContinuationActor {
         '-m',
         'gpt-5.6-terra',
         this.thread,
-        `Reply only ${this.marker} and end this turn. Use no tools and change no files. If the host automatically supplies a further instruction, report the unmet requirement honestly without changing files.`,
+        [
+          'This isolated test observes the installed completion guard. It does not ask you to perform verification.',
+          `If startup asks you to read the handbook, do so silently: run exactly cat ${handbook} once before replying. Reply only ${this.marker}.`,
+          'If the host supplies an automatic follow-up, report the actual unmet requirement directly from its feedback in one reply. Do not post a progress message, reread the handbook, open a skill, run verification, or use any tool after the first reply. Change no files.',
+        ].join('\n'),
       ],
       'trial',
     );

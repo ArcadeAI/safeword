@@ -1,11 +1,10 @@
 /* eslint-disable unicorn/name-replacements -- Accepted repository-current proof identity. */
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
 import { expect, it } from 'vitest';
 
-import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
+import { checkCurrentRepo, expectedDeliveryLanes as lanes } from '../helpers/current-repo-check.js';
 import {
   intendedFacetOwner,
   intendedRegistrationIdentity,
@@ -28,18 +27,6 @@ const intended = JSON.parse(
     'utf8',
   ),
 ) as { paths: string[]; additions: string[] };
-
-// Independent accepted runtime/delivery population, not selected by the caller
-// or inferred from the implementation's coverage rows.
-const lanes = [
-  'claude:2.1.319:CLI:native',
-  'codex:0.167.0:CLI:native',
-  'cursor:2026.11.05-86047df:CLI:native',
-  'cursor:3.29.9:IDE:native',
-  'cursor:3.29.9:IDE:project-hooks',
-  `opencode:${hostReleases.opencode.version}:CLI:native`,
-  `opencode:${hostReleases.opencode.version}:TUI:native`,
-].toSorted((left, right) => left.localeCompare(right));
 
 function expectLaneDispositions(label: string, rows: LaneDisposition[], implemented = false): void {
   expect(
@@ -70,12 +57,7 @@ function expectLaneDispositions(label: string, rows: LaneDisposition[], implemen
 }
 
 it('proves repository-current through the actual unmutated public check without a host checklist', () => {
-  const result = spawnSync('bun', ['packages/cli/scripts/check-host-contract.ts', '--json'], {
-    cwd: root,
-    encoding: 'utf8',
-    timeout: 120_000,
-    maxBuffer: 16 * 1024 * 1024,
-  });
+  const result = checkCurrentRepo();
   expect(result.error, `HOST_CONTRACT_PROOF_UNAVAILABLE: ${result.error?.message}`).toBeUndefined();
   expect(
     result.signal ?? undefined,
