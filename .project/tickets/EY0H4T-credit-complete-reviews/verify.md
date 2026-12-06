@@ -12,6 +12,8 @@ M3's later merge of main established a new comparison. The maintainer reported 2
 
 ## Local verification
 
+The original stamp reader gave a trusted local status lookup five seconds. In a read-only reproduction the reader stopped after 5.013 seconds. The standalone coordinator subsequently returned complete in 5.15 seconds with 28 contributing approvals. The repaired gate shares the existing twelve-second receipt budget across its lookups. A new process recomputes the result.
+
 - At coverage source revision `5e0358755`, the clean-checkout run of the integration, catalog, schema, BDD proof corpus and dogfood package-resolution tests passed all 73 tests across five files.
 - At `79b85bcad`, the merged full CLI suite passed 12,444 tests across 777 files with 15 skipped. Both Node CI jobs passed. On the timeout repair, all 94 tests in the receipt-budget, receipt-wiring, coverage and BDD proof-tag suites passed. They include a 6.24-second coordinator response and a stalled response that exhausts the shared twelve-second budget.
 - Build, ESLint, Gherkin lint and TypeScript passed in the clean checkout. The branch audit found no dependency violations across 586 modules and 1,036 dependencies.
