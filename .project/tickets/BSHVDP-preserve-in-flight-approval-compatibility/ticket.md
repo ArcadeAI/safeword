@@ -2,10 +2,12 @@
 id: BSHVDP
 slug: preserve-in-flight-approval-compatibility
 type: feature
-phase: plan-execution
+phase: implement
 phase_anchors:
   - define-behavior: .project/tickets/BSHVDP-preserve-in-flight-approval-compatibility/spec.md
   - scenario-gate: features/preserve-in-flight-approval-compatibility.feature
+  - plan-execution: .project/tickets/BSHVDP-preserve-in-flight-approval-compatibility/impl-plan.md
+  - implement: .project/tickets/BSHVDP-preserve-in-flight-approval-compatibility/execution-plan.md
 status: in_progress
 scope:
   - Preserve eligible older approvals at rollout for features already implementing under their accepted plan.
@@ -33,3 +35,8 @@ last_modified: 2026-11-23T17:41:44.861Z
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-11-23T17:41:44.861Z Started: Created ticket BSHVDP
+
+- 2026-12-05: Resumed on the G1C9PP checkpoint. Cross-agent scenario,
+  implementation and execution reviews passed. Execution review
+  `2eec41ab-9bf4-4818-8945-9579bbb9f81a` was stamped, and the public
+  coding-authorization check returned authorized before entry to implementation.

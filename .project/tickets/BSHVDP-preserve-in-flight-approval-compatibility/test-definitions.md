@@ -6,7 +6,7 @@ Feature source: `features/preserve-in-flight-approval-compatibility.feature`
 
 ### Scenario: An inventoried approval survives uninterrupted implementation
 
-- [ ] RED
+- [x] RED
 - [ ] GREEN
 - [ ] REFACTOR
 
