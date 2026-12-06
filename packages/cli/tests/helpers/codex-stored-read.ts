@@ -4,6 +4,7 @@ import type { NativeTurn } from './codex-workflow-observation.js';
 
 const storeCall =
   /^const r = await tools\.exec_command\((\{[^\n]+\})\);\s*store\("(\w+)", r\.output\);\s*text\("[\w .]+"\);$/u;
+const outputBudget = /^\/\/ @exec: \{[ \t]*"max_output_tokens":[ \t]*\d+[ \t]*\}\r?\n/u;
 const emitCall = /^text\(load\("(\w+)"\)\);$/u;
 
 // These intermediate displays inspect stored strings without writing to storage.
@@ -75,7 +76,7 @@ export function storedResourceRead(turn: Turn, target: string, body: string, aft
     .filter(entry => entry.type === 'response_item' && entry.payload?.type === 'custom_tool_call');
   for (const { payload } of calls) {
     if (!payload?.call_id) continue;
-    const input = String(payload.input).trim();
+    const input = String(payload.input).trim().replace(outputBudget, '');
     if (applyStore(keys, input, payload.call_id, shell)) continue;
     const source = keys.get(emitCall.exec(input)?.[1] ?? '');
     if (source) return delivered(turn.entries, source, payload.call_id, body);

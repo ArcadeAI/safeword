@@ -9,7 +9,7 @@ const target = path.join(import.meta.dirname, '../../codex-plugin/internal/testi
 const body = readFileSync(target, 'utf8');
 const marker = 'SAFEWORD:TESTING_CORE_START';
 
-function observe(shell: string, cache: boolean, delivered = body, key = 'skill') {
+function observe(shell: string, cache: boolean, delivered = body, key = 'skill', directive = '') {
   const call = (id: string, input: string, output: string) => [
     { type: 'response_item', payload: { type: 'custom_tool_call', call_id: id, input } },
     { type: 'response_item', payload: { type: 'custom_tool_call_output', call_id: id, output } },
@@ -18,7 +18,7 @@ function observe(shell: string, cache: boolean, delivered = body, key = 'skill')
   const entries = cache
     ? [
         ...call('read', `${source}store("skill", r.output); text("Retrieved.");`, 'Retrieved.'),
-        ...call('emit', `text(load(${JSON.stringify(key)}));`, delivered),
+        ...call('emit', `${directive}text(load(${JSON.stringify(key)}));`, delivered),
       ]
     : call('read', `${source}text(r.output);`, delivered);
   const quoted = shell.replaceAll("'", String.raw`'\''`);
@@ -55,4 +55,14 @@ it('rejects other paths even when the returned bytes match', () => {
 it('requires the full stored output and the same storage key', () => {
   expect(() => observe(`cat "${target}"`, true, body.slice(1))).toThrow('INTERNAL_WORKFLOW_UNMET');
   expect(() => observe(`cat "${target}"`, true, body, 'other')).toThrow('INTERNAL_WORKFLOW_UNMET');
+});
+
+it('recognizes a complete stored read displayed with an output budget', () => {
+  const budget = '// @exec: {"max_output_tokens": 30000}\n';
+  expect(observe(`cat "${target}"`, true, body, 'skill', budget)).toMatchObject({
+    callIds: ['read', 'emit'],
+  });
+  expect(() => observe(`cat "${target}"`, true, body.slice(1), 'skill', budget)).toThrow(
+    'INTERNAL_WORKFLOW_UNMET',
+  );
 });
