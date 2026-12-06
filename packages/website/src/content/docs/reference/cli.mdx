@@ -176,7 +176,8 @@ of the original approval before changing the phase. If the CLI reports that the
 phase update is outstanding, retry the same command with the same destination.
 The retry reuses the recorded retirement. Restoring old ticket contents cannot
 restore that approval. A new approval follows the current review and operator
-decision process.
+decision process. The feature execution prerequisite and the Delivery Checklist
+design-approval item both require current approval after retirement.
 
 Claude Code and Codex direct planning-phase edits and opaque ticket saves to this
 command when a ticket may carry a historical approval. For an ordinary work
