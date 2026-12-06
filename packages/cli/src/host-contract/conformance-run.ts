@@ -24,6 +24,7 @@ function key(store: ConformanceStore): Buffer {
   if (value.length !== 32) throw new Error('Invalid conformance integrity key');
   return value;
 }
+const interruptedPayload = { outcome: 'unavailable', reason: 'publication-interrupted' } as const;
 function tag(store: ConformanceStore, value: unknown): string {
   return createHmac('sha256', key(store))
     .update(realpathSync(store.directory))
@@ -140,7 +141,7 @@ function recoverPending(store: ConformanceStore, prior: SealedConformanceAttempt
     schema_version: 1 as const,
     id: head.id as string,
     order: head.order as number,
-    payload: { outcome: 'unavailable', reason: 'publication-interrupted' },
+    payload: interruptedPayload,
   };
   const record = { ...body, integrity: tag(store, body) };
   writeDurableFileExclusive(
@@ -151,11 +152,22 @@ function recoverPending(store: ConformanceStore, prior: SealedConformanceAttempt
   publishHead(store, record, false);
   prior.push(record);
 }
+function captureId(encoded: string, prior: readonly SealedConformanceAttempt[]): string {
+  let id = digest(encoded);
+  // Each interruption consumes its attempt ID. Following authenticated history in
+  // publication order gives identical captures the same completed retry.
+  for (const record of prior) {
+    if (record.id === id && isDeepStrictEqual(record.payload, interruptedPayload))
+      id = digest(`retry:${id}`);
+  }
+  return id;
+}
+
 /** Internal controller publication only; there is no success-JSON CLI entrypoint. */
 export function publishConformanceAttempt(
   store: ConformanceStore,
   payload: Readonly<Record<string, unknown>>,
-  id: string = randomUUID(),
+  identity: string | { readonly contentAddressed: true } = randomUUID(),
 ): SealedConformanceAttempt {
   mkdirSync(store.directory, { recursive: true });
   const lock = acquireProfileLock(nodePath.join(store.directory, 'publication.lock'));
@@ -166,6 +178,7 @@ export function publishConformanceAttempt(
       encoded = JSON.stringify(payload);
     recoverPending(store, prior);
     const normalized = JSON.parse(encoded) as Readonly<Record<string, unknown>>;
+    const id = typeof identity === 'string' ? identity : captureId(encoded, prior);
     const duplicate = prior.find(record => record.id === id);
     if (duplicate) {
       reuseAttempt(store, duplicate, normalized, prior.at(-1));

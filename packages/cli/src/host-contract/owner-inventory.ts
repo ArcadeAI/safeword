@@ -871,7 +871,7 @@ function publishOwnerCapture(
       headFile: nodePath.join(state, CONFORMANCE_RUN_LAYOUT.heads, `${bucket}.json`),
     },
     payload,
-    digest(payload),
+    { contentAddressed: true },
   );
   return createResult({
     state: findings.length > 0 ? 'failed' : 'healthy',

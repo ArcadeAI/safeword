@@ -82552,14 +82552,22 @@ function recoverPending(store, prior) {
     schema_version: 1,
     id: head.id,
     order: head.order,
-    payload: { outcome: "unavailable", reason: "publication-interrupted" }
+    payload: interruptedPayload
   };
   const record = { ...body, integrity: tag(store, body) };
   writeDurableFileExclusive(nodePath109.join(store.directory, `${digest7(record.id)}.json`), JSON.stringify(record), { mode: 384 });
   publishHead(store, record, false);
   prior.push(record);
 }
-function publishConformanceAttempt(store, payload, id = randomUUID18()) {
+function captureId(encoded, prior) {
+  let id = digest7(encoded);
+  for (const record of prior) {
+    if (record.id === id && isDeepStrictEqual3(record.payload, interruptedPayload))
+      id = digest7(`retry:${id}`);
+  }
+  return id;
+}
+function publishConformanceAttempt(store, payload, identity = randomUUID18()) {
   mkdirSync23(store.directory, { recursive: true });
   const lock = acquireProfileLock(nodePath109.join(store.directory, "publication.lock"));
   if (!lock)
@@ -82569,6 +82577,7 @@ function publishConformanceAttempt(store, payload, id = randomUUID18()) {
     const prior = records(store), encoded = JSON.stringify(payload);
     recoverPending(store, prior);
     const normalized = JSON.parse(encoded);
+    const id = typeof identity === "string" ? identity : captureId(encoded, prior);
     const duplicate = prior.find((record) => record.id === id);
     if (duplicate) {
       reuseAttempt(store, duplicate, normalized, prior.at(-1));
@@ -82591,10 +82600,11 @@ function publishConformanceAttempt(store, payload, id = randomUUID18()) {
     releaseProfileLock(lock);
   }
 }
-var digest7 = (text) => createHash44("sha256").update(text).digest("hex");
+var digest7 = (text) => createHash44("sha256").update(text).digest("hex"), interruptedPayload;
 var init_conformance_run = __esm(() => {
   init_durable_write();
   init_profile_lock();
+  interruptedPayload = { outcome: "unavailable", reason: "publication-interrupted" };
 });
 
 // src/opencode/evidence.ts
