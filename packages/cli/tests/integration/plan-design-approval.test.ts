@@ -1390,6 +1390,41 @@ describe('a review-blocked design is never presented for human approval', () => 
 });
 
 describe('human design authority follows approach currency', () => {
+  it('requires renewed human approval after accepted requirements change', async () => {
+    const project = fixture(true, 'approved', true);
+    const planPath = nodePath.join(project.ticketDirectory, 'impl-plan.md');
+    const approvedPlan = readFileSync(planPath, 'utf8');
+    expect(runApprovalInPty(project, 'y').status).toBe(0);
+    expect(approvalEvents(project.ledgerPath)).toHaveLength(1);
+
+    recordPhaseChange(project, 'plan-execution', 'plan-implementation');
+    writeFileSync(
+      project.ticketPath,
+      readFileSync(project.ticketPath, 'utf8').replace(
+        'scope: review one approach',
+        'scope: review one approach with an accepted offline recovery requirement',
+      ),
+    );
+    expect(await reviewStatus(project, project.reviewId ?? '')).toBe('stale');
+    const renewedReview = appendCurrentReview(project, approvedPlan);
+    expect(await reviewStatus(project, renewedReview)).toBe('approved');
+    expect(readFileSync(planPath, 'utf8')).toBe(approvedPlan);
+
+    const options = { cwd: project.root, env: reviewEnvironment(project) };
+    const approval = await runCli(
+      ['--json', '--no-input', 'ticket', 'approve-plan', TICKET_ID],
+      options,
+    );
+
+    expect
+      .soft(
+        JSON.parse(approval.stdout).data.approval_status,
+        'earlier human approval stays current',
+      )
+      .toBe('pending');
+    expect.soft(phase(project.ticketPath)).toBe('plan-implementation');
+  });
+
   it('reuses approval for unchanged approach bytes without prompting again', () => {
     const project = fixture(true);
     expect(runApprovalInPty(project, 'y').status).toBe(0);

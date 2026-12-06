@@ -2,18 +2,22 @@
 id: 26FK42
 slug: resolve-disputed-plan-findings
 type: feature
-phase: plan-implementation
+phase: scenario-gate
 status: in_progress
 phase_anchors:
   - define-behavior: .project/tickets/26FK42-resolve-disputed-plan-findings/dimensions.md
   - scenario-gate: features/resolve-disputed-plan-findings.feature
 blocked_on: [82T411]
 scope:
-  - classify disputed plan findings by the authority needed to resolve them
+  - record disputed findings with their reason and accepted requirement or plan evidence, and distinguish nonblocking advice from unresolved blocking findings
   - prevent the originating reviewer from serving as the sole adjudicator of its own finding
   - apply the optional-strengthening classification owned by 5F5ZZA when that classification is disputed
-  - preserve honest terminal outcomes and current nonblocking human-approval behavior in cloud and headless work
+  - preserve honest pending dispositions and current nonblocking human-approval behavior in cloud and headless work
 out_of_scope:
+  - cloud delivery and qualification are deferred for this delivery
+  - Cursor local and Cloud Agents delivery and remaining native proof, deferred by the user on 2026-11-22; follow-up XCJY86
+  - automatic mixed-version protection for this dispute-handling feature; the user requires updated Safeword on participating hosts and no rollback while disputes remain unresolved (2026-11-14)
+  - OpenCode CLI, TUI and Desktop delivery and proof, excluded by the user on 2026-11-14; follow-up https://github.com/ArcadeAI/safeword/issues/7491
   - adding a fixed maximum number of correctness-review passes
   - adding review-pass counters, bounding every future author-review cycle, or building a general-purpose reviewer arbitration system into the two phase contracts
   - allowing any reviewer, adjudicator, or fallback to change accepted scope or call an unresolved correctness finding approved
@@ -22,7 +26,7 @@ done_when:
   - the originating reviewer cannot unilaterally uphold its own contested finding
   - disputed optional advice cannot fail a gate before user acceptance
   - headless work reaches an honest reviewable result without waiting indefinitely for an interactive human
-  - each disputed finding reaches an explicit terminal disposition without silently expanding scope or reporting unresolved correctness as approved
+  - each disputed finding has an explicit disposition and recovery action without silently expanding scope or reporting unresolved correctness as approved
 product_plan_contract: v1
 created: 2026-09-09T21:48:31.740Z
 last_modified: 2026-09-10T05:19:04.000Z
@@ -40,6 +44,8 @@ parent_contract_digest: 14f5ff452e2d4677538aa87f31ef91a6304878cf072fd0c7ec5a9bb2
 **See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
 
 ## Work Log
+
+- 2026-12-05: Reopened scenario review for #9101. The accepted child decision records correctness or relevance disagreements until material correction and fresh review of the finding. Optional classification retains independent adjudication. The November 22 Cursor deferral belongs to XCJY86. The earlier scenario reviews and historical ledger remain evidence for their original revisions.
 
 - 2026-09-10T05:19:04.000Z Scenario gate approved: Independent Claude review `96bd84a1-1a15-4b4d-abaf-6a693e69250a` approved all 15 scenarios with `independence: cross-agent` and no blocking findings. Wrote the authenticated review stamp and advanced to implementation planning; no implementation-plan anchor exists yet.
 
