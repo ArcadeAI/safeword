@@ -749,3 +749,19 @@ export function currentDesignDecision(
   }
   return matchingDecisionState(events, ticket, planDigest, basis).current?.decision;
 }
+
+/** Identify a historical decision for inventory capture. This is not current design authority. */
+export function legacyApprovalEvent(
+  ledger: string,
+  ticket: string,
+  planDigest: string,
+): { id: string; timestamp: string } | undefined {
+  const decisions = decisionEvents(ledger).filter(event => event.ticket === ticket);
+  const position = Math.max(0, ...decisions.map(event => event.appendPosition));
+  const latest = decisions.filter(event => event.appendPosition === position);
+  const [event] = latest;
+  if (latest.length !== 1 || event?.kind !== 'design-decision') return undefined;
+  return event.decision === 'approved' && event.planDigest === planDigest
+    ? { id: event.idempotencyKey, timestamp: event.timestamp }
+    : undefined;
+}

@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
 
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { appendDesignDecision, readDeliveryProof } from '../../src/review/approval-ledger.js';
+import { phaseReviewAdmission } from '../../src/review/phase-admission.js';
+import { inFlightProject } from '../fixtures/approval-compatibility.js';
 import {
   admitThroughInstalledCli,
   executionPlan,
@@ -47,10 +49,14 @@ function planWithOnlyTestingApplicable(): string {
     .join('\n');
 }
 
-async function fixture(plan = executionPlan(), designApprovalGate = false) {
-  const root = featureFixture(designApprovalGate, 'implement', plan);
+async function fixture(
+  plan = executionPlan(),
+  designApprovalGate = false,
+  root = featureFixture(designApprovalGate, 'implement', plan),
+) {
   roots.add(root);
   const planPath = nodePath.join(root, '.project/tickets/ABC123-feature/execution-plan.md');
+  writeFileSync(planPath, plan);
   await admitThroughInstalledCli(root, undefined, designApprovalGate);
   writeFileSync(nodePath.join(root, '.gitignore'), '.safeword/state/\n.review-keys/\n');
   git(root, 'init', '--quiet');
@@ -574,12 +580,15 @@ describe('Delivery Checklist installed command boundary', () => {
   );
 
   it('reports satisfied human approval without merge authority through the installed CLI', async () => {
-    const digest = createHash('sha256').update('# Implementation Plan\n').digest('hex');
+    const root = inFlightProject();
+    const ticketDirectory = nodePath.join(root, '.project/tickets/ABC123-feature');
+    const target = nodePath.join(ticketDirectory, 'impl-plan.md');
+    const digest = createHash('sha256').update(readFileSync(target)).digest('hex');
     const plan = withHumanDependency(
       planWithOnlyTestingApplicable(),
       `design-approval:ABC123:${digest}`,
     );
-    const created = await fixture(plan, true);
+    const created = await fixture(plan, true, root);
     const recorded = await created.invoke(
       'ticket',
       'record-delivery-proof',
@@ -588,12 +597,26 @@ describe('Delivery Checklist installed command boundary', () => {
       'proof',
     );
     expect(recorded.exitCode).toBe(0);
+    const ledgerPath = nodePath.join(root, '.project/skill-invocations.log');
+    vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', nodePath.join(root, '.review-keys'));
+    const admission = phaseReviewAdmission({
+      cwd: root,
+      ticketDirectory,
+      target,
+      kind: 'plan-implementation',
+      ledger: readFileSync(ledgerPath, 'utf8'),
+      label: 'Implementation Plan',
+    });
+    vi.unstubAllEnvs();
+    if (admission.kind !== 'admitted' || !admission.provenance.approvalBasis)
+      throw new Error('Expected the authenticated current Implementation Plan basis');
     expect(
       appendDesignDecision(nodePath.join(created.root, '.project/skill-invocations.log'), {
         ticket: 'ABC123',
         planDigest: digest,
         decision: 'approved',
         authorityRef: 'human:fixture',
+        basis: admission.provenance.approvalBasis,
       }),
     ).toEqual({ status: 'written' });
     const readiness = await created.invoke('ticket', 'delivery-checklist', 'ABC123');

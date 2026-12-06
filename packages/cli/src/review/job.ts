@@ -795,6 +795,59 @@ function plainRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+interface HistoricalPlanApproval {
+  readonly contractDigest: string;
+  readonly completedAt: string;
+  readonly author: string;
+  readonly reviewer: string;
+  readonly independence: string;
+}
+
+/** readJob checks the job signature, typed verdict and identity/target agreement. */
+export function historicalPlanApproval(
+  cwd: string,
+  id: string,
+  planPath: string,
+  planDigest: string,
+): HistoricalPlanApproval | undefined {
+  const record = readJob(cwd, id);
+  const identity = record.review_identity;
+  if (record.state !== 'completed' || identity?.review_kind !== 'plan-implementation')
+    return undefined;
+  const [target] = identity.targets;
+  if (identity.targets.length !== 1 || target?.path !== planPath || target.digest !== planDigest)
+    return undefined;
+  const data = plainRecord(record.result?.data);
+  const provenance = approvedPlanReviewer(data);
+  if (!provenance) return undefined;
+  return {
+    ...provenance,
+    contractDigest: identity.canonical_contract_digest,
+    completedAt: record.updated_at,
+  };
+}
+
+function approvedPlanReviewer(
+  data: Record<string, unknown> | undefined,
+): Pick<HistoricalPlanApproval, 'author' | 'reviewer' | 'independence'> | undefined {
+  const output = plainRecord(data?.reviewer_output);
+  if (
+    data?.status !== 'approved' ||
+    !output ||
+    !hasValidReviewerOutputBody(output, 'plan-implementation')
+  )
+    return undefined;
+  const { author_agent: author, actual_reviewer: reviewer, independence } = data;
+  if (
+    typeof author !== 'string' ||
+    typeof reviewer !== 'string' ||
+    typeof independence !== 'string' ||
+    output.reviewer_agent !== reviewer
+  )
+    return undefined;
+  return { author, reviewer, independence };
+}
+
 function authenticatedTerminalReceipt(
   cwd: string,
   id: string,

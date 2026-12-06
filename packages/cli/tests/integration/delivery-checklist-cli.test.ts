@@ -21,6 +21,7 @@ import {
   parseDeliveryPlanContract,
 } from '../../src/execution-plan/delivery-checklist.js';
 import { appendDesignDecision } from '../../src/review/approval-ledger.js';
+import * as phaseAdmission from '../../src/review/phase-admission.js';
 
 const review = vi.hoisted(() => ({
   result: undefined as CliResult | undefined,
@@ -278,6 +279,26 @@ function compatibilityReviewResult(input: {
   };
 }
 
+// These service tests exercise checklist aggregation. The installed-CLI test
+// obtains the same basis through an authenticated Implementation Plan review.
+function reviewedDesignBasis() {
+  const basis = {
+    contextVersion: 1 as const,
+    contractDigest: 'a'.repeat(64),
+    contextDigest: 'b'.repeat(64),
+  };
+  vi.spyOn(phaseAdmission, 'phaseReviewAdmission').mockReturnValue({
+    kind: 'admitted',
+    provenance: {
+      authorAgent: 'codex',
+      reviewerAgent: 'claude',
+      independence: 'cross-agent',
+      approvalBasis: basis,
+    },
+  });
+  return basis;
+}
+
 function publicReadiness(root: string): Promise<CliResult> {
   return publicHandler('ticket delivery-checklist')({
     cwd: root,
@@ -290,6 +311,7 @@ function publicReadiness(root: string): Promise<CliResult> {
 
 describe('Delivery Checklist CLI service', () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     review.result = undefined;
     review.compatibilityResult = undefined;
     review.starts = [];
@@ -632,6 +654,7 @@ describe('Delivery Checklist CLI service', () => {
         planDigest: digest,
         decision: 'approved',
         authorityRef: 'human:test',
+        basis: reviewedDesignBasis(),
       }),
     ).toEqual({ status: 'written' });
     const approvedReadiness = await publicReadiness(approved.root);
@@ -685,6 +708,7 @@ describe('Delivery Checklist CLI service', () => {
         planDigest: digest,
         decision: 'approved',
         authorityRef: 'human:test',
+        basis: reviewedDesignBasis(),
       }),
     ).toEqual({ status: 'written' });
 
