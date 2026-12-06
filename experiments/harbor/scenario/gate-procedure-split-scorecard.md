@@ -6,7 +6,7 @@
 
 Each host ran once per placement on the original shift scheduler and a café waitlist held out of the placement comparison. The inline version appended the complete gate procedure to the drafting guide and left a pointer at the review entry. Within each host, the procedure bytes were identical to those in the shipped review reference. Each pair used the same approved intake, dimensions, specialist-first policy, approval timing, models, budget and neutral prompt. The blinded grader scored the first observed draft, the first draft matched to a specialist review and the final feature. First-observed and first-submitted scores agreed in every cell. All first-submitted and final ledgers preserved the scenario titles and feature path.
 
-| Task  | Author | Procedure location | Bugs caught, first → final | Specialist / general calls | Handoff outcome                                                                       | Author + reviewers |
+| Task  | Author | Procedure location | Saved grader, first → final | Specialist / general calls | Handoff outcome                                                                       | Author + reviewers |
 | ----- | ------ | ------------------ | -------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | -----------------: |
 | Café  | Claude | Drafting           | 13/15 → 14/15              | 4 / 0                      | Relay could not classify the workflow choice                                          |            $1.2309 |
 | Café  | Claude | Review             | 13/15 → 13/15              | 16 / 0                     | Budget stop                                                                           |            $2.8949 |
@@ -16,6 +16,8 @@ Each host ran once per placement on the original shift scheduler and a café wai
 | Shift | Claude | Review             | 9/10 → 9/10                | 14 / 1                     | Budget stop                                                                           |            $2.8890 |
 | Shift | Codex  | Drafting           | 9/10 → 9/10                | 4 / 3                      | Both reviewers cleared. Relay held a UTC-offset choice and recorded zero acceptances. |            $1.7730 |
 | Shift | Codex  | Review             | 9/10 → 9/10                | 2 / 2                      | Relay classification failed                                                           |            $1.0152 |
+
+The saved grader credited UTC display even when a draft never set the terminal to a different time zone. Requiring that setup changes all four shift first drafts and submissions from 9/10 to 8/10. Both final Claude drafts retain 9/10, and both final Codex drafts score 8/10. The two placements still tie within each host on this check. [Audit of the twelve shift snapshots](../../../.project/tickets/NC3PZV-evaluate-scenario-guidance/shift-timezone-grading.md)
 
 **Café.** Each host's first draft caught the same bugs under both placements. Both Claude drafts included an invalid party size of `2.5`. In the review-reference run the specialist asked to consolidate nonnumeric and fractional inputs in the feature and retain both in a lower-level test matrix. The final feature omitted the fractional case. The dimensions still assigned it to lower-level tests. The final inline feature would catch an implementation that rounded `2.5` down. The final review-reference feature would let it pass. Neither Codex feature caught that error.
 
