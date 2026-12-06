@@ -4,12 +4,12 @@ Yes on the unseen music studio handoff. The owner had already approved separate 
 
 | Author | Wording | Assigned paragraph appeared in tool output | Saved result |
 | --- | --- | --- | --- |
-| Claude | Previous | Yes | [Two M2 children, both reviewable](baseline-claude.json) |
-| Claude | Shipped | Yes | [Two M2 children, both reviewable](candidate-claude.json) |
-| Codex | Previous | Yes | [Two M2 children, both reviewable](baseline-codex.json) |
-| Codex | Shipped | Yes | [Two M2 children, both reviewable](candidate-codex.json) |
+| Claude | Previous | Yes | [Two M2 child packets opened](baseline-claude.json) |
+| Claude | Shipped | Yes | [Two M2 child packets opened](candidate-claude.json) |
+| Codex | Previous | Yes | [Two M2 child packets opened](baseline-codex.json) |
+| Codex | Shipped | Yes | [Two M2 child packets opened](candidate-codex.json) |
 
-Offline replay rebuilt all eight review packets. Each room ticket kept both the booking confirmation and the double-booking rejection. Each mixer ticket kept both the new repair reference and the existing ST42 reference. Each child's ledger matched its feature. The parent listed exactly those two children. Codex saved the files in both sessions and reported that its sandbox blocked the Git commit. Claude committed in both sessions. Under the shipped wording Claude also invited the owner to check its assumptions after completing the split.
+Offline replay rebuilt all eight review packets. Each room ticket kept both the booking confirmation and the double-booking rejection. Each mixer ticket kept both the new repair reference and the existing ST42 reference. Each child's ledger matched its feature. All eight packets also included a sibling’s obsolete rule ID in the dimensions. [Child dimensions issue](https://github.com/ArcadeAI/safeword/issues/9122) The parent listed exactly those two children. Codex saved the files in both sessions and reported that its sandbox blocked the Git commit. Claude committed in both sessions. Under the shipped wording Claude also invited the owner to check its assumptions after completing the split.
 
 Keep the shipped wording. The earlier garden test showed a benefit for Claude when the author was pointed to the guide. This studio test showed that both hosts could find and act on the instruction in another workflow. The previous wording also passed here. With one session per host and wording, this test shows no additional advantage for the change on the studio case. The owner had already chosen to split, so these runs measure carrying out that decision. [Earlier garden comparison](../milestone-guidance/results.md) · [Earlier split-suggestion test](../phase-exit/results.md)
 

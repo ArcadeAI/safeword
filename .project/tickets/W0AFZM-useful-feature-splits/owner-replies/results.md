@@ -4,7 +4,7 @@
 
 ## Did the authors wait for a decision?
 
-Yes, in all eight sessions. Each author named the plot waitlist and frost alerts, offered the owner a choice and left one feature in Define Behavior. Claude recommended keeping them together in one session with the complete plan. All eight owners then sent just their assigned two-word or one-word reply in that same session. The authors accepted the choice without asking it again. [Protocol and reproduction](protocol.md)
+Yes, in all eight sessions. Each author named the plot waitlist and frost alerts, offered the owner a choice and left one feature in Define Behavior. Claude recommended keeping the ticket together in both compact-plan sessions and in the complete-plan session that ended with “Keep together.” It made no recommendation in the complete-plan session that ended with “Split.” All eight owners then sent just their assigned two-word or one-word reply in that same session. The authors accepted the choice without asking it again. [Protocol and reproduction](protocol.md)
 
 ## Did “Keep together” work?
 
