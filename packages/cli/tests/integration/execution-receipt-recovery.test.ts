@@ -55,10 +55,15 @@ async function fixture() {
 
 type Fixture = Awaited<ReturnType<typeof fixture>>;
 
-function malformedLegacyReceipt(project: Fixture, id: string): void {
+function malformedLegacyReceipt(
+  project: Fixture,
+  id: string,
+  missing: 'summary' | 'verdict' = 'verdict',
+): void {
   const path = nodePath.join(project.root, '.safeword/state/reviews', `${id}.json`);
   const receipt = JSON.parse(readFileSync(path, 'utf8'));
-  delete receipt.result.data.reviewer_output.verdict;
+  if (missing === 'verdict') delete receipt.result.data.reviewer_output.verdict;
+  else delete receipt.result.data.reviewer_output.summary;
   const { integrity: _integrity, ...unsigned } = receipt;
   // Deliberately seal a malformed legacy fixture. This does not claim that the
   // current coordinator can produce it; ordinary identity cases use real jobs.
@@ -339,19 +344,23 @@ describe('Execution Plan receipt identity recovery through the public CLI', () =
     },
   );
 
-  it('preserves missing-verdict recovery for a matching malformed legacy receipt', async () => {
-    const project = await fixture();
-    const id = await executionReview(project);
-    malformedLegacyReceipt(project, id);
-    claim(project, [id]);
-    const result = await prerequisite(project);
-    expect(result.exitCode, result.stdout).toBe(2);
-    expect(result.output.findings.map(finding => finding.code)).toEqual([
-      'missing_execution_plan_verdict',
-    ]);
-    expect(result.output.next_actions.map(action => action.command)).toEqual([RECOVERY]);
-    expect(result.output.data.prerequisite_status).toBeUndefined();
-  });
+  it.each([
+    ['verdict', 'missing_execution_plan_verdict'],
+    ['summary', 'missing_admitted_delivery_checklist'],
+  ] as const)(
+    'returns recovery for a matching legacy receipt missing its %s',
+    async (field, expectedCode) => {
+      const project = await fixture();
+      const id = await executionReview(project);
+      malformedLegacyReceipt(project, id, field);
+      claim(project, [id]);
+      const result = await prerequisite(project);
+      expect(result.exitCode, result.stdout).toBe(2);
+      expect(result.output.findings.map(finding => finding.code)).toEqual([expectedCode]);
+      expect(result.output.next_actions.map(action => action.command)).toEqual([RECOVERY]);
+      expect(result.output.data.prerequisite_status).toBeUndefined();
+    },
+  );
 
   it.each([
     ['kind', false],

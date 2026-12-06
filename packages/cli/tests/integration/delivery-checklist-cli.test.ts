@@ -169,7 +169,7 @@ function fixture(options: { plan?: string; designApprovalGate?: boolean } = {}):
     recovery: [],
     nextActions: [],
     data: {
-      command: 'review status',
+      command: 'review run',
       status: 'approved',
       author_agent: 'codex',
       actual_reviewer: 'claude',

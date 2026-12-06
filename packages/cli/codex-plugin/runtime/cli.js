@@ -92883,8 +92883,8 @@ function reviewData(cwd, reviewId) {
   const status = reviewJobStatus(cwd, reviewId, { allowMalformedReviewerOutput: true });
   if (!isRecord14(status.data))
     return;
-  const diagnostic = isRecord14(current.data) && current.data.command === "review run" && (current.data.status === "approved" || current.data.status === "changes_requested") ? current.data : undefined;
-  return { admission: status.data, diagnostic };
+  const validated = isRecord14(current.data) && current.data.command === "review run" && (current.data.status === "approved" || current.data.status === "changes_requested") ? current.data : undefined;
+  return { admission: status.data, current: validated };
 }
 function coversPlan(data, cwd, planPath) {
   const targets = data.review_targets;
@@ -92922,8 +92922,8 @@ function reviewCandidate2(input, stamp, data) {
   }
   return { reviewId: stamp.reviewId, data, output: data.reviewer_output };
 }
-function candidateAdmission(input, stamp, receiptData) {
-  const candidate = reviewCandidate2(input, stamp, receiptData);
+function candidateAdmission(input, stamp, receipt) {
+  const candidate = reviewCandidate2(input, stamp, receipt.admission);
   if (candidate === undefined)
     return;
   const { data, output, reviewId } = candidate;
@@ -92935,14 +92935,14 @@ function candidateAdmission(input, stamp, receiptData) {
   const independence = achievedIndependence(data, output, stamp);
   if (independence === undefined)
     return { kind: "unearned_assurance" };
-  if (data.status !== "approved")
+  if (receipt.current?.status !== "approved")
+    return { kind: "not_admitted" };
+  const validated = validateExecutionPlanOutput(output, input.definition, input.digest);
+  if (validated.kind !== "approved")
     return { kind: "not_admitted" };
   const unresolved = unresolvedPlanningCorrection(input.cwd, reviewId);
   if (unresolved !== undefined)
     return { kind: "rejected", message: unresolved };
-  const validated = validateExecutionPlanOutput(output, input.definition, input.digest);
-  if (validated.kind !== "approved")
-    return { kind: "not_admitted" };
   return {
     kind: "admitted",
     reviewId,
@@ -92979,10 +92979,12 @@ function executionPlanAdmission(input) {
   let mismatch;
   for (const stamp of candidates) {
     const data = stamp.reviewId === undefined ? undefined : reviewData(input.cwd, stamp.reviewId);
-    const admission = candidateAdmission(input, stamp, data?.admission);
+    if (data === undefined)
+      continue;
+    const admission = candidateAdmission(input, stamp, data);
     if (admission !== undefined)
       return admission;
-    mismatch ??= identityMismatch(input, data?.diagnostic);
+    mismatch ??= identityMismatch(input, data.current);
   }
   return mismatch ?? { kind: "not_admitted" };
 }
