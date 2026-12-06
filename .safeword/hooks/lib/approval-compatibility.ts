@@ -1,4 +1,16 @@
-import type { LegacyApprovalCandidate } from './legacy-approval-inventory.js';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { resolveNamespaceRoot } from './namespace-root.ts';
+
+export const approvalMarker = '.safeword/state/approval-compatibility.json';
+export const approvalRollout = 'reviewed-context-approval-v1';
+export interface LegacyApprovalCandidate {
+  readonly ticket: string;
+  readonly planDigest: string;
+  readonly contractDigest: string;
+  readonly reviewId: string;
+  readonly approvalId: string;
+}
 
 export type CompatibilityChange =
   | {
@@ -59,4 +71,45 @@ export function compatibilityHistory(ledger: string): (CompatibilityChange & Pos
     history.push(record);
   }
   return history;
+}
+
+type WriteBoundary = 'unrestricted' | 'protected' | 'unknown';
+
+function optionalFile(file: string): string | undefined {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
+/** Unknown eligibility protects potentially phase-changing writes but permits a proven same-phase edit. */
+export function approvalWriteBoundary(root: string, ticket: string): WriteBoundary {
+  try {
+    const marker = optionalFile(path.join(root, approvalMarker));
+    const ledger = optionalFile(path.join(resolveNamespaceRoot(root), 'skill-invocations.log'));
+    const history = compatibilityHistory(ledger ?? '');
+    const inventory = history.findLast(event => event.kind === 'approval-inventory:v1');
+    if (marker === undefined) return history.length === 0 ? 'unrestricted' : 'unknown';
+    const metadata = JSON.parse(marker);
+    if (
+      metadata?.schema_version !== 1 ||
+      metadata.rollout !== approvalRollout ||
+      inventory?.kind !== 'approval-inventory:v1' ||
+      inventory.rollout !== metadata.rollout
+    )
+      return 'unknown';
+    const entry = inventory.entries.find(row => row.ticket === ticket);
+    if (!entry) return 'unrestricted';
+    const retired = history.some(
+      event =>
+        event.kind === 'approval-retirement:v1' &&
+        event.ticket === ticket &&
+        event.approvalId === entry.approvalId,
+    );
+    return retired ? 'unrestricted' : 'protected';
+  } catch {
+    return 'unknown';
+  }
 }

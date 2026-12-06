@@ -11,6 +11,7 @@ import nodePath from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline/promises';
 
+import { approvalWriteBoundary } from '../../templates/hooks/lib/approval-compatibility.js';
 import { evaluateExecutionPlanningEntry } from '../../templates/hooks/lib/plan-gate.js';
 import { type CliResult, createResult } from '../cli-protocol/result.js';
 import {
@@ -21,6 +22,7 @@ import {
   appendDesignDecision,
   currentDesignDecision,
   type DesignApprovalBasis,
+  withTicketWriteLock,
 } from '../review/approval-ledger.js';
 import { reviewJobStatus } from '../review/job.js';
 import { phaseReviewAdmission } from '../review/phase-admission.js';
@@ -326,24 +328,39 @@ function replaceTicketPhase(
   to: 'plan-execution' | 'plan-implementation',
   notice = '',
 ): boolean {
-  const ticket = readFileSync(context.ticketPath, 'utf8');
-  const phase = readFrontmatterScalar(ticket, 'phase');
-  if (phase === to) return false;
-  if (phase !== from) throw new Error(`Ticket is in ${String(phase)}, not ${from}.`);
-  let pattern = /^phase:[\t ]*implement[\t ]*$/mu;
-  if (from === 'plan-implementation') {
-    pattern = /^phase:[\t ]*plan-implementation[\t ]*$/mu;
-  } else if (from === 'plan-execution') {
-    pattern = /^phase:[\t ]*plan-execution[\t ]*$/mu;
-  }
-  const updated = ticket.replace(pattern, () => `phase: ${to}`);
-  if (updated === ticket) {
-    throw new Error(`Ticket phase "${from}" could not be updated safely.`);
-  }
-  const temporary = `${context.ticketPath}.${process.pid}.${randomUUID()}.tmp`;
-  writeFileSync(temporary, updated + notice);
-  renameSync(temporary, context.ticketPath);
-  return true;
+  // A no-op needs no phase write. The decision writer handles its own contention
+  // and reports pending even when the ticket already has the requested phase.
+  if (readFrontmatterScalar(readFileSync(context.ticketPath, 'utf8'), 'phase') === to) return false;
+  return withTicketWriteLock(context.ledgerPath, () => {
+    if (
+      from === 'implement' &&
+      approvalWriteBoundary(context.cwd, context.ticketId) !== 'unrestricted'
+    ) {
+      throw new Error(
+        `This ticket may carry a historical approval. Use safeword ticket return-to-planning ${
+          context.ticketId
+        } --phase ${to} to record retirement before changing phase.`,
+      );
+    }
+    const ticket = readFileSync(context.ticketPath, 'utf8');
+    const phase = readFrontmatterScalar(ticket, 'phase');
+    if (phase === to) return false;
+    if (phase !== from) throw new Error(`Ticket is in ${String(phase)}, not ${from}.`);
+    let pattern = /^phase:[\t ]*implement[\t ]*$/mu;
+    if (from === 'plan-implementation') {
+      pattern = /^phase:[\t ]*plan-implementation[\t ]*$/mu;
+    } else if (from === 'plan-execution') {
+      pattern = /^phase:[\t ]*plan-execution[\t ]*$/mu;
+    }
+    const updated = ticket.replace(pattern, () => `phase: ${to}`);
+    if (updated === ticket) {
+      throw new Error(`Ticket phase "${from}" could not be updated safely.`);
+    }
+    const temporary = `${context.ticketPath}.${process.pid}.${randomUUID()}.tmp`;
+    writeFileSync(temporary, updated + notice);
+    renameSync(temporary, context.ticketPath);
+    return true;
+  });
 }
 
 function scaffoldExecutionPlan(context: ApprovalContext): string | undefined {

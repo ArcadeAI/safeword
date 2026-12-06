@@ -31,6 +31,7 @@
 // detectable", never "nothing happened".
 
 import nodePath from 'node:path';
+import { canonicalEditTarget } from './project-directory.ts';
 
 import { isNamespacePath } from './namespace-root.js';
 import {
@@ -52,6 +53,7 @@ interface ProtectedWriteDescriptor {
   isBasename: (token: string) => boolean;
   embeddedPath: (word: string) => string | undefined;
   inlineSubject: string;
+  protectRemovals?: boolean;
 }
 
 /** True when a token has the ledger basename, boundary-anchored so `my-test-definitions.md` isn't one. */
@@ -189,7 +191,10 @@ function detectProtectedWriteInSegment(
     }
   }
 
-  if (ARGUMENT_WRITERS.has(commandWord)) {
+  if (
+    ARGUMENT_WRITERS.has(commandWord) ||
+    (descriptor.protectRemovals && ['rm', 'unlink', 'mv'].includes(commandWord))
+  ) {
     const protectedArgument = arguments_.find(descriptor.isPath);
     if (protectedArgument !== undefined) {
       return { shape: commandWord, path: protectedArgument };
@@ -413,4 +418,19 @@ export function detectInspirationArtifactWrite(
   command: string,
 ): ProtectedWriteDetection | undefined {
   return detectProtectedWrite(command, INSPIRATION_DESCRIPTOR);
+}
+
+/** Use the existing managed shell-write check for paths owned by the approval CLI. */
+export function approvalStateShellWrite(command: string, paths: readonly string[], cwd: string) {
+  const managed = new Set(paths);
+  const target = (word: string) => managed.has(canonicalEditTarget(cwd, word, cwd));
+  const canonicalCwd = canonicalEditTarget(cwd, '.', cwd);
+  const relative = paths.map(file => nodePath.relative(canonicalCwd, file));
+  return detectProtectedWrite(command, {
+    isPath: target,
+    isBasename: () => false,
+    embeddedPath: word => [...paths, ...relative].find(file => word.includes(file)),
+    inlineSubject: 'approval state',
+    protectRemovals: true,
+  });
 }

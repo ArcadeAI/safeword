@@ -3,6 +3,7 @@
 // Two-purpose: LOC gate (blast radius control) + artifact prerequisite check
 // Fires on Edit|Write|MultiEdit|NotebookEdit
 
+import { approvalMarker, approvalWriteBoundary } from './lib/approval-compatibility.ts';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import nodePath from 'node:path';
@@ -14,7 +15,11 @@ import {
   getTicketInfo,
   parseTddStep,
 } from './lib/active-ticket.ts';
-import { detectInspirationArtifactWrite, detectLedgerWrite } from './lib/bash-ledger-writes.ts';
+import {
+  approvalStateShellWrite,
+  detectInspirationArtifactWrite,
+  detectLedgerWrite,
+} from './lib/bash-ledger-writes.ts';
 import { intakeShellWriteTargets } from './lib/intake-write-targets.ts';
 import { retrospectiveGateDenial } from './lib/retrospective-gate.ts';
 import {
@@ -593,8 +598,34 @@ function enforceIntakeReview(ticket: string, ticketInfo: ReturnType<typeof getTi
   }
 }
 
+const compatibilityHost = ['claude', 'codex'].includes(
+  process.env.SAFEWORD_AGENT_RUNTIME ?? 'claude',
+);
+const approvalLedger = nodePath.join(
+  resolveNamespaceRoot(canonicalProjectDirectory),
+  'skill-invocations.log',
+);
+const managedApprovalPaths = [
+  nodePath.join(canonicalProjectDirectory, approvalMarker),
+  approvalLedger,
+  approvalLedger + '.approval-fence',
+  approvalLedger + '.approval-lock',
+];
 if (tool === 'Bash') {
   const command = input.tool_input?.command ?? '';
+  if (
+    compatibilityHost &&
+    approvalStateShellWrite(
+      command,
+      managedApprovalPaths,
+      nodePath.resolve(launchProjectDirectory, input.cwd ?? '.'),
+    )
+  ) {
+    deny(
+      'Approval records must be updated by the Safeword CLI.',
+      'Use the ticket approval or return-to-planning command.',
+    );
+  }
   const namesProductionFile = intakeShellWriteTargets(command).some(
     target =>
       (nodePath.isAbsolute(target) || Boolean(input.cwd)) &&
@@ -924,6 +955,40 @@ const isCanonicalTicketEdit =
 const isCanonicalSpecEdit =
   nodePath.basename(editedFile) === 'spec.md' &&
   isNamespacePath(editedFile, 'tickets/', projectDirectory);
+
+if (compatibilityHost) {
+  if (managedApprovalPaths.includes(editedFile)) {
+    deny(
+      'Approval records must be updated by the Safeword CLI.',
+      'Use the ticket approval or return-to-planning command.',
+    );
+  }
+  if (isCanonicalTicketEdit) {
+    const folder = nodePath.basename(nodePath.dirname(editedFile));
+    const id = folder.split('-', 1)[0] ?? folder;
+    const boundary = approvalWriteBoundary(canonicalProjectDirectory, id);
+    if (boundary !== 'unrestricted') {
+      const original = existsSync(editedFile) ? readFileSync(editedFile, 'utf8') : '';
+      const proposed = nextContentAfterEdit(input.tool_input, original);
+      const before = frontmatterScalar(frontmatterFromContent(original), 'phase');
+      const after =
+        proposed === undefined
+          ? undefined
+          : frontmatterScalar(frontmatterFromContent(proposed), 'phase');
+      const continuesInFlight =
+        boundary === 'protected' && ['implement', 'verify', 'done'].includes(after ?? '');
+      if (!before || (before !== after && !continuesInFlight))
+        deny(
+          'The ticket may carry an earlier approval. Safeword must establish whether this save returns it to planning.',
+          boundary === 'unknown'
+            ? 'Recover the existing approval ledger and run safeword project activate-approval-compatibility, then retry the return-to-planning ' +
+                id +
+                ' action.'
+            : 'Use safeword ticket return-to-planning ' + id + ' --phase plan-implementation.',
+        );
+    }
+  }
+}
 
 // Some hosts report a ticket/spec save without exposing either complete content
 // or an applicable edit delta. There is no proposed state to validate in that

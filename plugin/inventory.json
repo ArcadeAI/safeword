@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "e16eab8d84f5ac80e45df59da6699af49d22c94d4202b2182e964c51af29ea03"
+      "sha256": "32bdaef46df029745bf988e6671ff245663257cbaf92d932b3469bee7ff7f48f"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "58bd55a5911ded8b81d99a5e4777c2d00144e8764d68133d1dca12ba22fcedca"
+      "sha256": "cb52669b9dfd901093a84fa7f7e3e17afa57eb27ba34dab999e8630b337cc968"
     },
     {
       "path": "runtime/event-groups.json",
@@ -176,6 +176,10 @@
     {
       "path": "runtime/hooks/lib/active-ticket.ts",
       "sha256": "956a1ed1eb3d6f27f20621d92b448d8adb96b4b41f5dafe7e0d20b8c77c474d3"
+    },
+    {
+      "path": "runtime/hooks/lib/approval-compatibility.ts",
+      "sha256": "3a247982fdbad283d83905b3b47ab6cbaccfda35d665e87262410069ccb8b60e"
     },
     {
       "path": "runtime/hooks/lib/architecture-document-nudge.ts",
@@ -199,7 +203,7 @@
     },
     {
       "path": "runtime/hooks/lib/bash-ledger-writes.ts",
-      "sha256": "1d31c735a8902f02d73f77f92d1b1eac36a468fec30be09aa5c23e4b71628bbc"
+      "sha256": "8c3283b15baf6eec1f61d3a320069bf22eba7dee947c21e34c5e66cd6c6fabb8"
     },
     {
       "path": "runtime/hooks/lib/blocked-on-gate.ts",
@@ -535,7 +539,7 @@
     },
     {
       "path": "runtime/hooks/pre-tool-quality.ts",
-      "sha256": "7da6e06bcb2a00d4e5778121c8eb722b868d45fcbede039dc8eea9ee9f510e2c"
+      "sha256": "90f8833d3197ed9406b18e306a8e35f0ba1ae2ace31a14119e74d13e8fa26281"
     },
     {
       "path": "runtime/hooks/pre-tool-stale-main.ts",
@@ -1190,6 +1194,10 @@
       "sha256": "956a1ed1eb3d6f27f20621d92b448d8adb96b4b41f5dafe7e0d20b8c77c474d3"
     },
     {
+      "path": "templates/hooks/lib/approval-compatibility.ts",
+      "sha256": "3a247982fdbad283d83905b3b47ab6cbaccfda35d665e87262410069ccb8b60e"
+    },
+    {
       "path": "templates/hooks/lib/architecture-document-nudge.ts",
       "sha256": "40176766fffbd18fa6cef6ef3d6a3cfae7d1c52f01339e9c80043e4080632de8"
     },
@@ -1211,7 +1219,7 @@
     },
     {
       "path": "templates/hooks/lib/bash-ledger-writes.ts",
-      "sha256": "1d31c735a8902f02d73f77f92d1b1eac36a468fec30be09aa5c23e4b71628bbc"
+      "sha256": "8c3283b15baf6eec1f61d3a320069bf22eba7dee947c21e34c5e66cd6c6fabb8"
     },
     {
       "path": "templates/hooks/lib/blocked-on-gate.ts",
@@ -1543,7 +1551,7 @@
     },
     {
       "path": "templates/hooks/pre-tool-quality.ts",
-      "sha256": "ead158a5263d5b1f953110a89b6565f72c0cae36cc17d08e79c4d53534b41f62"
+      "sha256": "7646ea9946621c36b1facbee718c9bcae2f50984336689c2de710bc8ef05887e"
     },
     {
       "path": "templates/hooks/pre-tool-stale-main.ts",

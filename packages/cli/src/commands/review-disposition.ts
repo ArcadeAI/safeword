@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline/promises';
 import { parseDocument } from 'yaml';
 
 import { type CliResult, createResult } from '../cli-protocol/result.js';
+import { withTicketWriteLock } from '../review/approval-ledger.js';
 import { terminalSafeReviewerText } from '../review/coordinator.js';
 import { hasRecordedPlanningBasis, reviewJobStatus, withFileLock } from '../review/job.js';
 import { toReviewPath } from '../review/packet.js';
@@ -14,6 +15,7 @@ import {
   acceptedBoundaryDigest,
   reviewDispositionFindingFingerprint,
 } from '../review/planning-accepted-boundary.js';
+import { resolveNamespaceRoot } from '../utils/configured-paths.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
 import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 
@@ -219,72 +221,77 @@ function writeDisposition(
 ): CliResult {
   const lockPath = `${ticketPath}.review-disposition.lock`;
   try {
-    return withFileLock(lockPath, () => {
-      if (
-        readFileSync(ticketPath, 'utf8') !== before ||
-        currentBoundaryDigest(request.cwd, ticketPath, before) !== boundaryDigest ||
-        currentReview(request.cwd, request.reviewId, request.disputeClass !== undefined) ===
-          undefined
-      )
-        return createResult({
-          state: 'action_required',
-          findings: [
-            {
-              code: 'REVIEW_DISPOSITION_STALE',
-              message:
-                'The ticket, accepted boundary, or review changed during confirmation. Refresh the review and confirm the finding again.',
-              severity: 'warning',
+    return withFileLock(lockPath, () =>
+      withTicketWriteLock(
+        nodePath.join(resolveNamespaceRoot(request.cwd), 'skill-invocations.log'),
+        () => {
+          if (
+            readFileSync(ticketPath, 'utf8') !== before ||
+            currentBoundaryDigest(request.cwd, ticketPath, before) !== boundaryDigest ||
+            currentReview(request.cwd, request.reviewId, request.disputeClass !== undefined) ===
+              undefined
+          )
+            return createResult({
+              state: 'action_required',
+              findings: [
+                {
+                  code: 'REVIEW_DISPOSITION_STALE',
+                  message:
+                    'The ticket, accepted boundary, or review changed during confirmation. Refresh the review and confirm the finding again.',
+                  severity: 'warning',
+                },
+              ],
+              data: { command, status: 'pending', review_id: request.reviewId },
+            });
+          const next = addDisposition(
+            before,
+            dispositionRecord(request, kind, finding, boundaryDigest, origin),
+          );
+          if (next !== before) replaceTicket(ticketPath, next);
+          return createResult({
+            state: origin === undefined ? 'changed' : 'action_required',
+            changed: next !== before,
+            ...(origin !== undefined && {
+              findings: [
+                {
+                  code: 'UNRESOLVED_BLOCKING_FINDING',
+                  severity: 'warning' as const,
+                  message:
+                    'The plan remains unapproved. Correct the plan or review basis and request a fresh review.',
+                },
+              ],
+            }),
+            effects: {
+              files:
+                next === before
+                  ? []
+                  : [
+                      {
+                        kind: 'update',
+                        target: nodePath.relative(request.cwd, ticketPath),
+                        operation: 'write',
+                      },
+                    ],
             },
-          ],
-          data: { command, status: 'pending', review_id: request.reviewId },
-        });
-      const next = addDisposition(
-        before,
-        dispositionRecord(request, kind, finding, boundaryDigest, origin),
-      );
-      if (next !== before) replaceTicket(ticketPath, next);
-      return createResult({
-        state: origin === undefined ? 'changed' : 'action_required',
-        changed: next !== before,
-        ...(origin !== undefined && {
-          findings: [
-            {
-              code: 'UNRESOLVED_BLOCKING_FINDING',
-              severity: 'warning' as const,
-              message:
-                'The plan remains unapproved. Correct the plan or review basis and request a fresh review.',
+            data: {
+              command,
+              status: origin === undefined ? 'recorded' : 'pending',
+              ...(origin !== undefined && {
+                disposition: 'unresolved-blocking',
+                origin_agent: origin,
+                finding_fingerprint: reviewDispositionFindingFingerprint(
+                  finding.severity,
+                  finding.message,
+                ),
+                action_owner: 'author',
+              }),
+              ticket_id: request.ticketId,
+              review_id: request.reviewId,
             },
-          ],
-        }),
-        effects: {
-          files:
-            next === before
-              ? []
-              : [
-                  {
-                    kind: 'update',
-                    target: nodePath.relative(request.cwd, ticketPath),
-                    operation: 'write',
-                  },
-                ],
+          });
         },
-        data: {
-          command,
-          status: origin === undefined ? 'recorded' : 'pending',
-          ...(origin !== undefined && {
-            disposition: 'unresolved-blocking',
-            origin_agent: origin,
-            finding_fingerprint: reviewDispositionFindingFingerprint(
-              finding.severity,
-              finding.message,
-            ),
-            action_owner: 'author',
-          }),
-          ticket_id: request.ticketId,
-          review_id: request.reviewId,
-        },
-      });
-    });
+      ),
+    );
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return writeUnavailable(

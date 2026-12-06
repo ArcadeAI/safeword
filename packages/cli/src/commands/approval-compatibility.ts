@@ -13,20 +13,20 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-import { type CliResult, createResult, invalidOperand } from '../cli-protocol/result.js';
-import { compatibilityHistory } from '../review/approval-compatibility-history.js';
-import { withApprovalTransition } from '../review/approval-ledger.js';
 import {
-  inspectLegacyApproval,
+  approvalMarker as markerName,
+  approvalRollout,
+  compatibilityHistory,
   type LegacyApprovalCandidate,
-} from '../review/legacy-approval-inventory.js';
+} from '../../templates/hooks/lib/approval-compatibility.js';
+import { type CliResult, createResult, invalidOperand } from '../cli-protocol/result.js';
+import { withApprovalTransition } from '../review/approval-ledger.js';
+import { inspectLegacyApproval } from '../review/legacy-approval-inventory.js';
 import { resolveNamespaceRoot, resolveTicketsDirectory } from '../utils/configured-paths.js';
 import { readFrontmatterScalar } from '../utils/frontmatter.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
 
 const command = 'project activate-approval-compatibility';
-const rollout = 'reviewed-context-approval-v1';
-const markerName = '.safeword/state/approval-compatibility.json';
 
 function pathsInsideProject(root: string, target: string): void {
   const relative = path.relative(root, target);
@@ -68,18 +68,33 @@ function capture(root: string, tickets: string, ledger: string, retired: Readonl
   return { entries, revision: revision.digest('hex') };
 }
 
-function markRollout(marker: string): void {
+function markRollout(marker: string, rollout: string, previous: string | undefined): void {
   const content = `${JSON.stringify({ schema_version: 1, rollout })}\n`;
   if (existsSync(marker)) {
-    if (readFileSync(marker, 'utf8') !== content)
-      throw new Error('The existing activation marker must be recovered.');
+    const existing = JSON.parse(readFileSync(marker, 'utf8'));
+    if (existing?.schema_version !== 1 || typeof existing.rollout !== 'string')
+      throw new Error(
+        'Recover the project activation marker from the recorded rollout before retrying.',
+      );
+    if (existing.rollout === rollout) return;
+    if (existing.rollout !== previous)
+      throw new Error(
+        'The marker does not match the last inventoried rollout. Recover its evidence before retrying.',
+      );
+    const temporary = `${marker}.${randomUUID()}.tmp`;
+    try {
+      writeFileSync(temporary, content, { flag: 'wx', mode: 0o600, flush: true });
+      renameSync(temporary, marker);
+    } finally {
+      rmSync(temporary, { force: true });
+    }
     return;
   }
   mkdirSync(path.dirname(marker), { recursive: true });
   writeFileSync(marker, content, { flag: 'wx', mode: 0o600, flush: true });
 }
 
-export function activateApprovalCompatibility(cwd: string): CliResult {
+export function activateApprovalCompatibility(cwd: string, rollout = approvalRollout): CliResult {
   try {
     const root = realpathSync(cwd);
     const tickets = resolveTicketsDirectory(root);
@@ -99,9 +114,12 @@ export function activateApprovalCompatibility(cwd: string): CliResult {
         event => event.kind === 'approval-inventory:v1' && event.rollout === rollout,
       );
       const markerExisted = existsSync(marker);
-      markRollout(marker);
+      const latestInventory = history.findLast(event => event.kind === 'approval-inventory:v1');
+      if (existing && existing !== latestInventory)
+        throw new Error('This version predates the most recent compatibility rollout.');
+      markRollout(marker, rollout, latestInventory?.rollout);
       if (existing?.kind === 'approval-inventory:v1')
-        return activationResult(existing.entries, markerExisted ? [] : [markerName]);
+        return activationResult(rollout, existing.entries, markerExisted ? [] : [markerName]);
       const retired = new Set(
         history.flatMap(event =>
           event.kind === 'approval-retirement:v1' ? [event.approvalId] : [],
@@ -113,7 +131,7 @@ export function activateApprovalCompatibility(cwd: string): CliResult {
         throw new Error('Ticket evidence changed. Activation requires a fresh capture.');
       assertOwned();
       append({ kind: 'approval-inventory:v1', rollout, entries: snapshot.entries });
-      return activationResult(snapshot.entries, [
+      return activationResult(rollout, snapshot.entries, [
         ...(markerExisted ? [] : [markerName]),
         path.relative(root, ledgerPath),
       ]);
@@ -141,6 +159,7 @@ export function activateApprovalCompatibility(cwd: string): CliResult {
 }
 
 function activationResult(
+  rollout: string,
   entries: readonly LegacyApprovalCandidate[],
   files: readonly string[],
 ): CliResult {
@@ -189,6 +208,23 @@ function replacePhase(
   }
 }
 
+function returnTicket(root: string, ticket: string) {
+  const directory = resolveTicketDirectory(root, ticket);
+  if (!directory) throw new Error('Ticket does not resolve.');
+  const ticketPath = path.join(directory, 'ticket.md');
+  pathsInsideProject(root, ticketPath);
+  const original = readFileSync(ticketPath, 'utf8');
+  if (
+    readFrontmatterScalar(original, 'id') !== ticket ||
+    readFrontmatterScalar(original, 'type') !== 'feature'
+  )
+    throw new Error('A feature ticket with a matching identity is required.');
+  const phase = readFrontmatterScalar(original, 'phase');
+  if (!['in_progress', 'blocked'].includes(readFrontmatterScalar(original, 'status') ?? ''))
+    throw new Error('Return requires an open feature.');
+  return { ticketPath, original, phase };
+}
+
 export function returnToPlanning(cwd: string, ticket: string, requested: string): CliResult {
   if (!/^[a-zA-Z0-9]+$/u.test(ticket)) return invalidOperand(returnCommand, 'Supply a ticket ID.');
   if (!planningPhases.has(requested))
@@ -205,17 +241,7 @@ export function returnToPlanning(cwd: string, ticket: string, requested: string)
       pathsInsideProject(root, ledgerPath + suffix);
     // eslint-disable-next-line complexity -- The locked transition distinguishes pending activation, first retirement and recovery.
     return withApprovalTransition(ledgerPath, (ledger, append, assertOwned) => {
-      const directory = resolveTicketDirectory(root, ticket);
-      if (!directory) throw new Error('Ticket does not resolve.');
-      const ticketPath = path.join(directory, 'ticket.md');
-      pathsInsideProject(root, ticketPath);
-      const original = readFileSync(ticketPath, 'utf8');
-      if (
-        readFrontmatterScalar(original, 'id') !== ticket ||
-        readFrontmatterScalar(original, 'type') !== 'feature'
-      )
-        throw new Error('A feature ticket with a matching identity is required.');
-      const phase = readFrontmatterScalar(original, 'phase');
+      const { ticketPath, original, phase } = returnTicket(root, ticket);
       const history = compatibilityHistory(ledger);
       const inventory = history.findLast(event => event.kind === 'approval-inventory:v1');
       const marker = path.join(root, markerName);
@@ -230,6 +256,8 @@ export function returnToPlanning(cwd: string, ticket: string, requested: string)
         event => event.kind === 'approval-retirement:v1' && event.approvalId === entry?.approvalId,
       );
       const destination = requested === 'plan-execution' ? 'plan-implementation' : requested;
+      if (previous?.kind === 'approval-retirement:v1' && previous.destination !== destination)
+        throw new Error(`Retry the recorded planning destination ${previous.destination}.`);
       if (phase === destination && previous?.kind === 'approval-retirement:v1')
         return createResult({
           state: 'healthy',
@@ -242,7 +270,7 @@ export function returnToPlanning(cwd: string, ticket: string, requested: string)
           kind: 'approval-retirement:v1',
           ticket,
           approvalId: entry.approvalId,
-          rollout,
+          rollout: inventory?.rollout ?? approvalRollout,
           destination,
         });
       retired = !!entry;

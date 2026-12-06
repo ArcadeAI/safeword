@@ -360,6 +360,7 @@ export const SAFEWORD_TRANSIENT_PATHS: readonly string[] = [
   // dirty tree, and quarantined bytes are recovery material, not source.
   '.safeword/claude-plugin/',
   '.safeword/state/reviews/',
+  '.safeword/state/approval-compatibility.json',
   ...['.project', '.safeword-project'].flatMap(root =>
     NAMESPACE_TRANSIENT_BASENAMES.map(name => `${root}/${name}`),
   ),
@@ -916,6 +917,9 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     },
     '.safeword/hooks/lib/replan-relevance.ts': { template: 'hooks/lib/replan-relevance.ts' },
     '.safeword/hooks/lib/replan.ts': { template: 'hooks/lib/replan.ts' },
+    '.safeword/hooks/lib/approval-compatibility.ts': {
+      template: 'hooks/lib/approval-compatibility.ts',
+    },
     '.safeword/hooks/lib/review-ledger.ts': { template: 'hooks/lib/review-ledger.ts' },
     '.safeword/hooks/lib/review-receipt.ts': { template: 'hooks/lib/review-receipt.ts' },
     '.safeword/hooks/lib/read-receipt.ts': { template: 'hooks/lib/read-receipt.ts' },

@@ -2,19 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+import type { LegacyApprovalCandidate } from '../../templates/hooks/lib/approval-compatibility.js';
 import { parseReviewStamps, reviewScope } from '../../templates/hooks/lib/review-ledger.js';
 import { readFrontmatterScalar } from '../utils/frontmatter.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
 import { legacyApprovalEvent } from './approval-ledger.js';
 import { historicalPlanApproval } from './job.js';
-
-export interface LegacyApprovalCandidate {
-  readonly ticket: string;
-  readonly planDigest: string;
-  readonly contractDigest: string;
-  readonly reviewId: string;
-  readonly approvalId: string;
-}
 
 function inFlightPlan(directory: string, ticket: string): string | undefined {
   const ticketPath = path.join(directory, 'ticket.md');

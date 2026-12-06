@@ -25,12 +25,14 @@ import {
 } from '../../templates/hooks/lib/review-ledger.js';
 import { appendWorkLogEntry } from '../../templates/hooks/lib/work-log-stamp.js';
 import { type CliResult, createResult } from '../cli-protocol/result.js';
+import { withTicketWriteLock } from '../review/approval-ledger.js';
 import {
   type IntakeReceipt,
   intakeReceipt,
   needsIndependentIntakeReview,
 } from '../review/intake-receipt.js';
 import { reviewJobStatus, withFileLock } from '../review/job.js';
+import { resolveNamespaceRoot } from '../utils/configured-paths.js';
 import { parseTicketMetadata } from '../utils/ticket-metadata.js';
 
 const COMMAND = 'review advance-intake';
@@ -181,39 +183,41 @@ export function advanceIntake(cwd: string, id: string): CliResult {
 
     const { ticketFolder, ticketPath } = receipt;
     const lock = nodePath.join(cwd, '.safeword', 'state', `intake-${ticketFolder}.lock`);
-    return withFileLock(lock, () => {
-      const original = readFileSync(ticketPath, 'utf8');
-      const metadata = activeFeatureMetadata(original);
+    return withFileLock(lock, () =>
+      withTicketWriteLock(nodePath.join(resolveNamespaceRoot(cwd), 'skill-invocations.log'), () => {
+        const original = readFileSync(ticketPath, 'utf8');
+        const metadata = activeFeatureMetadata(original);
 
-      const ticketId = typeof metadata.id === 'string' ? metadata.id : ticketFolder;
-      const ticketDirectory = nodePath.dirname(ticketPath);
-      const ledger = nodePath.join(ticketDirectory, '..', '..', 'skill-invocations.log');
-      const existing = existsSync(ledger) ? readFileSync(ledger, 'utf8') : '';
-      const missing = missingReviewStamps(receipt, existing);
-      if (metadata.phase === 'define-behavior' && missing.length === 0) {
-        if (intakeReceipt(cwd, reviewJobStatus(cwd, id).data)?.ticketPath !== ticketPath) {
-          return blocked(
-            id,
-            'The reviewed sources changed. Check the current review before retrying.',
-          );
+        const ticketId = typeof metadata.id === 'string' ? metadata.id : ticketFolder;
+        const ticketDirectory = nodePath.dirname(ticketPath);
+        const ledger = nodePath.join(ticketDirectory, '..', '..', 'skill-invocations.log');
+        const existing = existsSync(ledger) ? readFileSync(ledger, 'utf8') : '';
+        const missing = missingReviewStamps(receipt, existing);
+        if (metadata.phase === 'define-behavior' && missing.length === 0) {
+          if (intakeReceipt(cwd, reviewJobStatus(cwd, id).data)?.ticketPath !== ticketPath) {
+            return blocked(
+              id,
+              'The reviewed sources changed. Check the current review before retrying.',
+            );
+          }
+          return completed(id, ticketId, changedFiles);
         }
-        return completed(id, ticketId, changedFiles);
-      }
-      if (metadata.phase !== 'intake')
-        return blocked(id, 'The ticket must be in intake to record this handoff.');
+        if (metadata.phase !== 'intake')
+          return blocked(id, 'The ticket must be in intake to record this handoff.');
 
-      const proposed = proposePhaseChange(original);
-      const reason = intakeBlocker(cwd, ticketFolder, original, proposed);
-      if (reason !== undefined) return blocked(id, reason);
+        const proposed = proposePhaseChange(original);
+        const reason = intakeBlocker(cwd, ticketFolder, original, proposed);
+        if (reason !== undefined) return blocked(id, reason);
 
-      return recordHandoff(
-        cwd,
-        receipt,
-        { id: ticketId, original, proposed },
-        { path: ledger, existing, missing },
-        changedFiles,
-      );
-    });
+        return recordHandoff(
+          cwd,
+          receipt,
+          { id: ticketId, original, proposed },
+          { path: ledger, existing, missing },
+          changedFiles,
+        );
+      }),
+    );
   } catch (error) {
     return blocked(
       id,

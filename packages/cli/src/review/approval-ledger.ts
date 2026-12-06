@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  appendFileSync,
   closeSync,
   constants,
   existsSync,
@@ -17,7 +18,7 @@ import nodePath from 'node:path';
 import {
   type CompatibilityChange,
   compatibilityHistory,
-} from './approval-compatibility-history.js';
+} from '../../templates/hooks/lib/approval-compatibility.js';
 
 export type DesignDecision = 'approved' | 'declined';
 
@@ -772,6 +773,23 @@ export function legacyApprovalEvent(
     : undefined;
 }
 
+/** Serialize ticket writes that must not race approval capture or retirement. */
+export function withTicketWriteLock<T>(ledgerPath: string, write: () => T): T {
+  return withLedgerOwner(ledgerPath, () => write());
+}
+
+function withLedgerOwner<T>(ledgerPath: string, operation: (owner: LockOwner) => T): T {
+  const lockPath = `${ledgerPath}.approval-lock`;
+  mkdirSync(nodePath.dirname(ledgerPath), { recursive: true });
+  const owner = acquireLock(lockPath);
+  if (!owner) throw new Error('Another approval writer is active. Retry this action.');
+  try {
+    return operation(owner);
+  } finally {
+    releaseLock(lockPath, owner);
+  }
+}
+
 /** Keep inventory publication, retirement and the associated ticket write under the existing fence. */
 export function withApprovalTransition<T>(
   ledgerPath: string,
@@ -783,10 +801,9 @@ export function withApprovalTransition<T>(
 ): T {
   const lockPath = `${ledgerPath}.approval-lock`;
   const fencePath = `${ledgerPath}.approval-fence`;
-  const owner = acquireLock(lockPath);
-  if (!owner) throw new Error('Another approval writer is active. Retry this action.');
-  try {
-    const ledger = readFileSync(ledgerPath, 'utf8');
+  return withLedgerOwner(ledgerPath, owner => {
+    const ledger =
+      existsSync(ledgerPath) || existsSync(fencePath) ? readFileSync(ledgerPath, 'utf8') : '';
     const positioned = positionedEvents(ledger);
     const prior = readGeneration(fencePath, positioned);
     if (prior === undefined) throw new Error('The approval ledger fence is unavailable.');
@@ -800,21 +817,20 @@ export function withApprovalTransition<T>(
     };
     const append = (change: CompatibilityChange) => {
       assertOwned();
-      const latest = readFileSync(ledgerPath, 'utf8');
+      const latest = existsSync(ledgerPath) ? readFileSync(ledgerPath, 'utf8') : '';
       if (latest !== ledger) throw new Error('The approval ledger changed. Retry this action.');
       const timestamp = new Date().toISOString();
       const appendPosition = Math.max(0, ...positioned.map(record => record.appendPosition)) + 1;
       const record = { ...change, appendPosition, fencingGeneration: generation, timestamp };
       const separator = ledger === '' || ledger.endsWith('\n') ? '' : '\n';
-      atomicReplace(
+      // Ordinary review stamps also append here without taking the approval lock.
+      appendFileSync(
         ledgerPath,
-        `${ledger + separator + timestamp} cli ${change.kind}:${JSON.stringify(record)}\n`,
-        owner.token,
+        `${separator}${timestamp} cli ${change.kind}:${JSON.stringify(record)}\n`,
+        { mode: 0o600, flush: true },
       );
     };
     assertOwned();
     return operation(ledger, append, assertOwned);
-  } finally {
-    releaseLock(lockPath, owner);
-  }
+  });
 }
