@@ -2,7 +2,7 @@
 id: EY0H4T
 slug: credit-complete-reviews
 type: feature
-phase: implement
+phase: scenario-gate
 phase_anchors:
   - scenario-gate: features/credit-complete-reviews.feature
   - plan-implementation: features/credit-complete-reviews.feature
@@ -38,3 +38,4 @@ last_modified: 2026-12-05T23:37:25.432Z
 - Native coding authorization cleared after Claude approved implementation plan d8393fd9-4e6e-43c0-8b03-74709e57d718 and execution plan cad8358e-9749-4d9c-b219-684546e62bf6.
 - The dispatch, archive and bounded follow-up review IDs and entry points are in [dispatch-handoff.md](./dispatch-handoff.md). At `46c89ff54`, the targeted Cucumber lane exercised all nine approved scenarios (14 expanded cases). The compatibility fixture used the released `v2.0.1` writer and reader, verified that its single-review stamp still counts, and checked that only the new reader recognizes a current aggregate stamp. A forged identity and a subsequent source edit both failed verification in the disposable checkout.
 - Implementation exit remains open. For “A smaller change still uses one review,” the pre-change release already passes the actor-facing example. The installed `review gate executable-red` reports `EXECUTABLE_RED_GATE_BLOCKED` because it has no trusted failing proof for that scenario. The released behavior is the required compatibility contract. For “An ineligible portion cannot finish the review,” the same gate reports stale declared proof inputs. The ledger retains the original RED history and its independent review finding.
+- 2026-12-06 Reopened scenario review. The owner chose to keep the existing one-review behavior as a compatibility regression. Eight scenarios describe the new review behavior. The two earlier approvals above apply to the original nine.

@@ -8,7 +8,9 @@ test-definitions.md is the R/G/R ledger.
 
 ### Scenario: The last approved portion completes a 65-file review
 
-- [x] RED 09ae99759
+Historical run `09ae99759` exercised the 65-file case. Its declared proof inputs changed. The current scenario still needs independent failing evidence.
+
+- [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
 
@@ -18,19 +20,13 @@ test-definitions.md is the R/G/R ledger.
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario: A smaller change still uses one review
-
-- [ ] RED
-- [ ] GREEN
-- [ ] REFACTOR
-
 ## Rule: credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
 ### Scenario: An ineligible portion cannot finish the review
 
-Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. The historical RED below failed during follow-up validation. An independently reviewed failure at the scenario's own assertion is still outstanding.
+Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. Historical run `31bd16f6e` failed during follow-up validation. An independently reviewed failure at the scenario's own assertion is still outstanding.
 
-- [x] RED 31bd16f6e
+- [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
 

@@ -16,11 +16,6 @@ Feature: Finish an independent implementation review in bounded portions
       When the maintainer requests implementation exit with both approvals
       Then the implementation stays open and identifies file 65 as uncovered
 
-    Scenario: A smaller change still uses one review
-      Given an eligible independent review approved all changed files for one ticket
-      When the maintainer requests implementation exit with that approval
-      Then the implementation can exit with that one review
-
   @credit-complete-reviews.SWM1.R2
   Rule: credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
