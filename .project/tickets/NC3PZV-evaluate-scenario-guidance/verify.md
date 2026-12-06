@@ -16,7 +16,7 @@
 
 **Lint:** Targeted Python checks passed. The configured ESLint run ignores the two M3 TypeScript helpers. Forcing their inclusion reports that they fall outside the TypeScript project configuration.
 
-**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. None of the 19 M3 Harbor files reports a type error. TypeScript checks passed. The owner accepted this scope and assigned the remaining errors to [the Python type-check cleanup](../RGMQS5-clear-inherited-python-errors/ticket.md). [Discovery verification](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
+**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. At integration commit `1693280a6`, the diagnostics matched the earlier output exactly. The 19 changed Harbor modules and two package markers have zero diagnostics. TypeScript checks passed. The owner accepted this scope and assigned the remaining errors to [the Python type-check cleanup](../RGMQS5-clear-inherited-python-errors/ticket.md). [Discovery verification](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
 
 **Dep Drift:** The branch pins the existing transitive cross-spawn dependency at 7.1.1. The frozen Bun install and GitHub high-severity audit passed.
 
@@ -39,6 +39,6 @@ The owner accepted the narrower Python cleanup. The repository-wide strict Pytho
 | Claude Code | Four fresh shift and café attempts reached the specialist. On café the moved final lost the fractional-size example during review. On shift the moved first and final drafts required conflict-message wording. | The moved reads preceded review entry. Neither difference establishes that placement caused it. |
 | Codex | Four fresh attempts reached the specialist. Both moved runs read the guide before drafting. Both café placements reached reviewed acceptance. | Reading before drafting leaves receipt during review unknown. |
 
-**Audit:** The architecture check found zero dependency violations across 610 modules. A separate static import walk found no cycle among the 50 Harbor scenario modules. The audit's Python dead-code step found a Go executable of the same name and supplied no Python dead-code result.
+**Audit:** After integrating main at `2552e9bf4`, the architecture check found zero dependency violations across 619 modules and 1,105 dependencies. A separate static import walk found no cycle among the 50 Harbor scenario modules. The Python dead-code tool flagged ten fields in M3’s three typed dictionaries. Each field is part of the serialized evidence format and appears as a string key in the implementation. The project scans also reported candidates outside M3. All five generated surfaces matched.
 
 **Documentation:** The [operator instructions](../../../experiments/harbor/scenario/README.md) describe the offline check. The [passage scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) links the eight attempts, costs and quality outcomes.
