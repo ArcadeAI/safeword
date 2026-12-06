@@ -198,13 +198,23 @@ def report() -> dict[str, Any]:
     offer = held_signoff()
     transfer = transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
     decision = placement_decision(transfer)
+    review_reads = [
+        row["review_phase_read"]
+        for study in transfer.values()
+        for lane, row in study["attempts"].items()
+        if lane.startswith("at-review-")
+    ]
     lines = [
         BEGIN,
         "",
         "## Checked native shift evidence",
         "",
-        ("On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. "
-        f"The evidence rating for a read during review remains **{decision['decision']}**. None of the four runs with the instructions in the review guide recorded a read after review began."),
+        (
+            "On December 5, after reviewing the café and shift results, the owner chose to keep "
+            "the specialist instructions in the review guide. The placement comparison is rated "
+            f"**{decision['decision']}**. {review_reads.count('observed')} of {len(review_reads)} "
+            "review-guide runs recorded a read after review began."
+        ),
         "",
     ]
     for lane, row in attempts.items():
@@ -251,23 +261,22 @@ def report() -> dict[str, Any]:
             "### Other evidence checked offline",
             "",
             f"- The inventory covers {checked} passage, source-edit and workflow entries and {len(inventory['guides'])} shipped guides. The JSON report lists each guide trigger and each host’s filename and body receipts. Missing body receipts leave delivery unknown.",
-            f"- All {len(proof)} recorded answers chose the intended proof boundary. The extra cue showed no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)",
+            f"- All {len(proof)} recorded answers chose the intended proof boundary. The frozen study judged the extra cue to have shown no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)",
             f"- The production readers reproduced all {len(ledgers)} archived ledger grades. On the child outline, Codex matched {base['exact']}/{base['expected']} literal Rule/title pairs with the baseline and {removed['exact']}/{removed['expected']} after removing the heading instruction. Retain that instruction. [Ledger comparison](ledger-template-scorecard.md)",
             "",
         ]
     )
-    if transfer:
-        lines.extend(
-            [
-                "### Matched native placement results",
-                "",
-                "<!-- prettier-ignore -->",
-                *placement_summary(transfer),
-                "",
-                "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).",
-                "",
-            ]
-        )
+    lines.extend(
+        [
+            "### Matched native placement results",
+            "",
+            "<!-- prettier-ignore -->",
+            *placement_summary(transfer),
+            "",
+            "The older split changed two procedures. Read the isolated comparison and its limitations in the [placement scorecard](gate-procedure-split-scorecard.md) and [archive](controls/gate-placement-transfer.tar.gz).",
+            "",
+        ]
+    )
     lines.append(END)
     return {
         "archived_shift": attempts,

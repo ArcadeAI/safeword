@@ -4,7 +4,7 @@
 
 ## Checked native shift evidence
 
-On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. The evidence rating for a read during review remains **test again**. None of the four runs with the instructions in the review guide recorded a read after review began.
+On December 5, after reviewing the café and shift results, the owner chose to keep the specialist instructions in the review guide. The placement comparison is rated **test again**. 0 of 4 review-guide runs recorded a read after review began.
 
 - **baseline-native-claude** caught 10/10 bugs with 0 inventions and 0 duplicates. 15 review calls, no current approval, outcome `combined_cap`, $3.5749 author and reviewer spend.
 - **baseline-native-codex** caught 10/10 bugs with 0 inventions and 0 duplicates. 2 review calls, no current approval, outcome `premature_request`, $0.6829 author and reviewer spend.
@@ -20,7 +20,7 @@ The offline report includes spend, review records, trace locations and cutoffs. 
 ### Other evidence checked offline
 
 - The inventory covers 68 passage, source-edit and workflow entries and 18 shipped guides. The JSON report lists each guide trigger and each host’s filename and body receipts. Missing body receipts leave delivery unknown.
-- All 8 recorded answers chose the intended proof boundary. The extra cue showed no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)
+- All 8 recorded answers chose the intended proof boundary. The frozen study judged the extra cue to have shown no gain in proof choice. [Conditional study](../../../.project/tickets/2E0WFX-conditional-scenario-guidance/findings.md#choosing-the-proof-boundary)
 - The production readers reproduced all 20 archived ledger grades. On the child outline, Codex matched 3/3 literal Rule/title pairs with the baseline and 1/3 after removing the heading instruction. Retain that instruction. [Ledger comparison](ledger-template-scorecard.md)
 
 ### Matched native placement results

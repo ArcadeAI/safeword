@@ -26,7 +26,7 @@ class TransferTests(unittest.TestCase):
                 },
             }
 
-        rows = {}
+        rows: dict[str, dict[str, Any]] = {}
         for host in ("claude", "codex"):
             for arm in ("inline", "at-review"):
                 first = artifact(["integer", "range"], "a")
@@ -74,6 +74,16 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(moved["spend_usd"], 2.9047)
         self.assertEqual(result["hosts"]["claude"]["final_delta"], -1)
         self.assertNotIn("SENTINEL", str(result))
+        rows["inline-claude"]["artifacts"]["final"] = artifact(["integer"], "d")
+        swapped = native_transfer.fixture_evidence(rows)
+        self.assertEqual(swapped["hosts"]["claude"]["equal_score_probe_swaps"], {"final": 1})
+        for attempt in swapped["attempts"].values():
+            attempt.update(first_specialist_matches_submission=True, review_read_before_dispatch=False)
+        outcome = native_transfer.placement_decision({"shift": swapped})
+        self.assertIn({
+            "feature": "shift", "host": "claude", "stage": "final",
+            "metric": "different caught probes at equal score", "inline_only": 1, "moved_only": 1,
+        }, outcome["quality_differences"])
         del rows["inline-codex"]
         with self.assertRaises(ValueError):
             native_transfer.fixture_evidence(rows)

@@ -5,6 +5,8 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 
 class PublishedPassagesTests(unittest.TestCase):
@@ -39,9 +41,22 @@ class PublishedPassagesTests(unittest.TestCase):
             report["rendered"], Path("scenario/guidance-section-scorecard.md").read_text()
         )
 
-    def test_omitted_recovery_entry_is_incomplete(self) -> None:
-        from unittest.mock import patch
+    def test_published_read_count_follows_the_saved_placement_evidence(self) -> None:
+        from scenario.archived_passages import CONTROLS, report
+        from scenario.native_transfer import transfer_results
 
+        saved = transfer_results(CONTROLS / "gate-placement-transfer.tar.gz")
+        saved["cafe"]["attempts"]["at-review-claude"]["review_phase_read"] = "observed"
+        with patch("scenario.archived_passages.transfer_results", return_value=saved):
+            self.assertIn("1 of 4 review-guide runs recorded a read", report()["rendered"])
+
+    def test_missing_published_comparison_cannot_report_an_empty_study(self) -> None:
+        from scenario.native_transfer import transfer_results
+
+        with TemporaryDirectory() as directory, self.assertRaises(FileNotFoundError):
+            transfer_results(Path(directory) / "missing.tar.gz")
+
+    def test_omitted_recovery_entry_is_incomplete(self) -> None:
         from scenario.passage_inventory import inventory_report, required_sections
 
         sections = required_sections()

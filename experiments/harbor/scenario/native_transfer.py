@@ -126,11 +126,15 @@ def fixture_evidence(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
         pair = [cells[f"{p}-{host}"] for p in PLACEMENTS]
         before = [grade_sets(c, "first-submitted") for c in pair]
         inline_final, moved_final = (grade_sets(c, "final") for c in pair)
+        swapped_probes = {}
         for stage in STAGES:
             inline, moved = (grade_sets(c, stage) for c in pair)
             if inline and moved and set.union(*inline) != set.union(*moved):
                 raise ValueError("Different probe inventory between placements")
+            if inline and moved and len(inline[0]) == len(moved[0]) and inline[0] != moved[0]:
+                swapped_probes[stage] = len(inline[0] - moved[0])
         hosts[host] = {
+            "equal_score_probe_swaps": swapped_probes,
             "first_submissions_identical_probe_results": before[0] == before[1]
             if all(before)
             else None,
@@ -243,8 +247,6 @@ def verify_fixture(
 
 
 def transfer_results(archive_path: Path) -> dict[str, dict[str, Any]]:
-    if not archive_path.is_file():
-        return {}
     with tarfile.open(archive_path) as archive:
         results = {}
         files = {m.name: m for m in archive.getmembers() if m.isfile()}
@@ -322,6 +324,16 @@ def placement_decision(results: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 if before is None or after is None:
                     gaps.append(f"{fixture}/{host}: {stage} grade missing")
                     continue
+                swaps = study["hosts"][host]["equal_score_probe_swaps"].get(stage)
+                if swaps:
+                    differences.append({
+                        "feature": fixture,
+                        "host": host,
+                        "stage": stage,
+                        "metric": "different caught probes at equal score",
+                        "inline_only": swaps,
+                        "moved_only": swaps,
+                    })
                 for metric in ("caught", "invented", "duplicates"):
                     if before[metric] != after[metric]:
                         differences.append(
