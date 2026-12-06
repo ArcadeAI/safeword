@@ -28,7 +28,7 @@ function reasonForHold(rejected: boolean, last: Attempts[number] | undefined) {
 
 function coverageStatus(inventory: Inventory, attempts: Attempts) {
   const accepted = new Set<string>();
-  const uncovered = new Set(inventory.files);
+  const uncovered = new Set(inventory.unsupported.map(item => item.path));
   const held = [];
   for (const subject of inventory.subjects) {
     const related = attempts.filter(({ attempt }) =>
@@ -50,6 +50,7 @@ function coverageStatus(inventory: Inventory, attempts: Attempts) {
           approved.every(follow => follow.attempt.followUp !== entry.attempt.id)),
     );
     if (unresolved.length > 0 || approved.length === 0) {
+      uncovered.add(subject.path);
       held.push({
         path: subject.path,
         reason: reasonForHold(unresolved.length > 0, related.at(-1)),
@@ -57,7 +58,6 @@ function coverageStatus(inventory: Inventory, attempts: Attempts) {
       });
       continue;
     }
-    uncovered.delete(subject.path);
     for (const { attempt } of approved) accepted.add(attempt.id);
   }
   const ids = [...accepted].toSorted((a, b) => a.localeCompare(b, 'en'));
@@ -147,6 +147,7 @@ export async function implementationCoverage(invocation: CommandInvocation) {
           portions: inventory.portions.map(portion => ({
             selector: portion.selector,
             targets: portion.subjects.map(subject => subject.path),
+            members: portion.subjects.map(subject => subject.member),
           })),
         },
       });

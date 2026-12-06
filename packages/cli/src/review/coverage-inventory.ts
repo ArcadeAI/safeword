@@ -6,6 +6,7 @@ import path from 'node:path';
 import { closestDefaultMergeBase } from '../../templates/hooks/lib/closest-base-ref.js';
 import { currentWorkFiles } from '../../templates/hooks/lib/verify-stamp-claims.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
+import { archiveChanges } from './coverage-archive.js';
 import { prepareReviewPacket } from './packet.js';
 import { decodeReviewText } from './text.js';
 
@@ -13,6 +14,7 @@ export const coverageDigest = (value: string | Buffer): string =>
   createHash('sha256').update(value).digest('hex');
 
 export interface CoverageSubject {
+  readonly member?: string;
   readonly path: string;
   readonly identity: string;
   readonly content: string;
@@ -82,9 +84,6 @@ function deletedContent(cwd: string, entry: string | undefined, relative: string
 }
 
 function capture(cwd: string, entry: string | undefined, relative: string): CoverageSubject {
-  if (relative.startsWith('.safeword/state/') || relative.startsWith('.git/')) {
-    throw new Error('Private workflow state requires separate review and remains outstanding');
-  }
   if (entry && !/^100(?:644|755) blob /u.test(entry)) throw new Error('Unsupported baseline entry');
   const mode = sourceMode(cwd, relative);
   const contents =
@@ -121,6 +120,38 @@ export function partition(
   return portions;
 }
 
+function captureFiles(
+  cwd: string,
+  files: string[],
+  entries: Map<string, string>,
+  staged: Set<string>,
+  unstaged: Set<string>,
+) {
+  const subjects: CoverageSubject[] = [];
+  const archiveSubjects: CoverageSubject[] = [];
+  const unsupported: { path: string; reason: string }[] = [];
+  for (const relative of files) {
+    try {
+      if (relative.startsWith('.safeword/state/') || relative.startsWith('.git/')) {
+        throw new Error('Private workflow state requires separate review and remains outstanding');
+      }
+      if (staged.has(relative) && unstaged.has(relative))
+        throw new Error('Staged and working copies differ; reconcile them before review');
+      if (/\.(?:tar\.gz|tgz)$/u.test(relative)) {
+        archiveSubjects.push(
+          ...archiveChanges(cwd, relative, entries.get(relative), sourceMode(cwd, relative)),
+        );
+      } else subjects.push(capture(cwd, entries.get(relative), relative));
+    } catch (error) {
+      unsupported.push({
+        path: relative,
+        reason: error instanceof Error ? error.message : 'Capture failed',
+      });
+    }
+  }
+  return { subjects, archiveSubjects, unsupported };
+}
+
 export function coverageInventory(directory: string, id: string, context: string[] = []) {
   const cwd = realpathSync(directory);
   const ticket = resolveTicketDirectory(cwd, id);
@@ -155,20 +186,15 @@ export function coverageInventory(directory: string, id: string, context: string
       .toString('utf8')
       .split('\0'),
   );
-  const subjects: CoverageSubject[] = [];
-  const unsupported: { path: string; reason: string }[] = [];
-  for (const relative of files) {
-    try {
-      if (staged.has(relative) && unstaged.has(relative))
-        throw new Error('Staged and working copies differ; reconcile them before review');
-      subjects.push(capture(cwd, entries.get(relative), relative));
-    } catch (error) {
-      unsupported.push({
-        path: relative,
-        reason: error instanceof Error ? error.message : 'Capture failed',
-      });
-    }
-  }
+  const { subjects, archiveSubjects, unsupported } = captureFiles(
+    cwd,
+    files,
+    entries,
+    staged,
+    unstaged,
+  );
+  const portions = [...partition(subjects, context), ...partition(archiveSubjects, context)];
+  subjects.push(...archiveSubjects);
   const contextDigests = context.map(file =>
     coverageDigest(JSON.stringify(currentFile(cwd, file))),
   );
@@ -183,6 +209,6 @@ export function coverageInventory(directory: string, id: string, context: string
     files,
     subjects,
     unsupported,
-    portions: partition(subjects, context),
+    portions,
   };
 }

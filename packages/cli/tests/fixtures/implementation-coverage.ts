@@ -16,7 +16,7 @@ export class CoverageCheckout {
   private readonly env: NodeJS.ProcessEnv;
   readonly root = mkdtempSync(path.join(tmpdir(), 'safeword-coverage-'));
 
-  constructor(count: number) {
+  constructor(count: number, python?: string) {
     const bin = path.join(this.reviewerRoot, 'bin');
     mkdirSync(bin);
     symlinkSync(execFileSync('which', ['bun'], { encoding: 'utf8' }).trim(), path.join(bin, 'bun'));
@@ -31,6 +31,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
 `,
       { mode: 0o755 },
     );
+    if (python) symlinkSync(python, path.join(bin, 'python3'));
     this.env = {
       ...process.env,
       CODEX_THREAD_ID: 'fixture',
@@ -84,7 +85,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     return run;
   }
 
-  private coverage(action: string, ...args: string[]) {
+  coverage(action: string, ...args: string[]) {
     const run = this.invoke([
       'review',
       'coverage',
@@ -102,7 +103,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     return JSON.parse(run.stdout).data;
   }
 
-  private stamp() {
+  stamp() {
     return this.invoke([
       'project',
       'runtime',
