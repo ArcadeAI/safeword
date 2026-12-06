@@ -10,15 +10,15 @@
 
 **PR Scope:** The M3 evaluator, controls, operator instructions and guidance report implement this ticket. The branch also carries earlier epic work, sibling experiments and the owner's workflow repair. The native phase stamp measures that larger branch.
 
-**Test Suite:** ❌ Native verification exited 2. Its generic Harbor command could not start `pytest` in the locked environment. Harbor's configured unittest, Node and Docker controls passed through the delivery proof, including 70 scenario tests. The full CLI suite passed 12,427 tests with 15 skipped in each of two runs. The production parsers replayed 20 saved ledgers, and the guidance report matched the published comparison.
+**Test Suite:** At `57d6fcdf2` the verifier selected an unavailable pytest executable. The updated packaged CLI emits `uv run --locked python -m unittest discover` for Harbor. All 133 tests ran, with two skips, after adding controls for a missing comparison archive and a changed guide-read count. The 37 M3 acceptance examples passed all 1,861 steps after typing the evidence modules. The full CLI suite passed 12,427 tests with 15 skipped in two earlier runs. Both Docker controls and the 20-ledger replay passed.
 
 **Build:** ✅ Repository builds completed, including the CLI and website.
 
 **Lint:** Targeted Python checks passed. The configured ESLint run ignores the two M3 TypeScript helpers. Forcing their inclusion reports that they fall outside the TypeScript project configuration.
 
-**Typecheck:** ❌ The repository-wide mypy command stops on two modules named `run`, in `experiments/gepa-review-spec/gepa` and `experiments/harbor/intake`. Both files and the typecheck configuration match the base. TypeScript checks passed.
+**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. None of the 19 M3 Harbor files reports a type error. TypeScript checks passed. [Discovery and baseline](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
 
-**Dep Drift:** M3 adds no dependency. Repository dependency audit findings remain open. The lockfile matches the base.
+**Dep Drift:** The branch pins the existing transitive cross-spawn dependency at 7.1.1. The frozen Bun install and GitHub high-severity audit passed.
 
 **Parent Epic:** Review scenarios before asking the user (4C04D5). M2 retained both independent reviews. M1 tracks the visible premature question.
 
