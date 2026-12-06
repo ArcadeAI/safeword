@@ -35,7 +35,7 @@ Feature: Keep tasks and patches proportional
       Then both deny entry until both plan reviews are current
       And both admit the phase transition once the plans and their reviews satisfy the gates
 
-    @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts apply feature ceremony by work type
       Given <host> receives work already classified as <work_type>
       When <installed_entry> begins its workflow with real configuration and collaborators
@@ -76,7 +76,7 @@ Feature: Keep tasks and patches proportional
       When a fresh CLI process replays each captured request
       Then it returns the corresponding route without creating a ticket
 
-    @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts route unclassified work through the shared classifier
       Given <installed_entry> receives unclassified work that <observable_shape>
       When the host's real dispatch classifies the work with real configuration and collaborators
@@ -179,7 +179,7 @@ Feature: Keep tasks and patches proportional
       Then both permit a change within the limits without reclassifying the task
       And both require reevaluation when a change crosses either limit alone
 
-    @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts enforce reevaluation only after a configured signal is crossed
       Given <installed_entry> is running task work whose size and affected surfaces <signal_state>
       When the installed workflow observes the growth with real configuration and collaborators
@@ -192,10 +192,13 @@ Feature: Keep tasks and patches proportional
         | actual installed CLI dispatch | cross only the configured size signal | production pauses until semantic reevaluation is recorded |
         | actual Claude Code Cloud lifecycle dispatch from project hooks in a fresh VM | remain within configured signals | production continues without a classification reevaluation |
         | actual Claude Code Cloud lifecycle dispatch from project hooks in a fresh VM | cross the configured surface signal | production pauses until semantic reevaluation is recorded |
+        | actual Claude Code Cloud lifecycle dispatch from project hooks in a fresh VM | cross only the configured size signal | production pauses until semantic reevaluation is recorded |
         | actual Cursor lifecycle dispatch from installed project hooks | remain within configured signals | production continues without a classification reevaluation |
         | actual Cursor lifecycle dispatch from installed project hooks | cross the configured surface signal | production pauses until semantic reevaluation is recorded |
+        | actual Cursor lifecycle dispatch from installed project hooks | cross only the configured size signal | production pauses until semantic reevaluation is recorded |
         | actual Cursor Cloud Agents lifecycle dispatch from project hooks in a fresh runner | remain within configured signals | production continues without a classification reevaluation |
         | actual Cursor Cloud Agents lifecycle dispatch from project hooks in a fresh runner | cross the configured surface signal | production pauses until semantic reevaluation is recorded |
+        | actual Cursor Cloud Agents lifecycle dispatch from project hooks in a fresh runner | cross only the configured size signal | production pauses until semantic reevaluation is recorded |
 
   @plan-implementability.TBU3.3EG00H.R7
   Rule: plan-implementability.TBU3.3EG00H.R7 — Tasks use inline test specifications
@@ -206,7 +209,7 @@ Feature: Keep tasks and patches proportional
       When the Claude Code and Codex ticket-edit hooks process the inline specification
       Then each keeps the behavior and proof boundary on the task without creating feature plans
 
-    @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed task planning writes inline test specifications
       Given a bounded task has settled behavior and proof boundaries
       When <installed_entry> plans its work with real configuration and collaborators
@@ -264,7 +267,7 @@ Feature: Keep tasks and patches proportional
       When the installed Claude Code and Codex gates receive its production edit
       Then each permits the edit and preserves the linked RED evidence
 
-    @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed lifecycle dispatch enforces meaningful RED
       Given a technical builder has a behavior-changing task with settled expected behavior and <red_state>
       When <installed_entry> attempts a production modification with real configuration and collaborators
@@ -347,7 +350,7 @@ Feature: Keep tasks and patches proportional
       Then both retain the original failure, keep planning pending on the same ticket, and block the source edit
       And the changed contract requires a fresh relevant failure
 
-    @rejection @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @rejection @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts promote a task when TDD exposes a feature decision
       Given task TDD has produced linked test evidence and then exposes an unresolved in-scope public-contract design decision
       And the existing scenario policy recognizes complete signoff for this exact ticket and scenario revision
@@ -363,6 +366,12 @@ Feature: Keep tasks and patches proportional
 
   @plan-implementability.TBU3.3EG00H.R12
   Rule: plan-implementability.TBU3.3EG00H.R12 — Newly discovered decisions return to the right layer
+
+    Scenario: A promoted task credits an applicable prior failure
+      Given a task recorded a failing test through its existing caller before production changed
+      And the promoted scenario retains the same contract, caller, assertion and proof inputs
+      When feature TDD reviews the original observation against that scenario on the same ticket
+      Then it credits the matching failure as RED for the promoted behavior
 
     Scenario Outline: A promoted task resumes at the layer that owns its new choice
       Given a task is promoted after exposing <new_choice>
@@ -440,7 +449,7 @@ Feature: Keep tasks and patches proportional
       When the installed Claude Code and Codex edit hooks process the same ticket and the next production edit
       Then both preserve the evidence, send the ticket to behavior definition, and block the production edit
 
-    @rejection @surface.safeword-cli @surface.claude-code @surface.claude-code-cloud @surface.openai-codex @surface.cursor @surface.cursor-cloud-agents
+    @rejection @surface.safeword-cli @surface.claude-code-cloud @surface.cursor @surface.cursor-cloud-agents
     Scenario Outline: Installed hosts return a promoted product decision to behavior definition
       Given task investigation has recorded evidence and exposes an unresolved in-scope product-behavior decision
       When <installed_entry> promotes the work through real dispatch with real configuration and collaborators

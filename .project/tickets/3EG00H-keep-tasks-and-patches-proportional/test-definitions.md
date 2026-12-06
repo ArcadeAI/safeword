@@ -250,6 +250,12 @@ test-definitions.md is the R/G/R ledger.
 
 ## Rule: plan-implementability.TBU3.3EG00H.R12 — Newly discovered decisions return to the right layer
 
+### Scenario: A promoted task credits an applicable prior failure
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario Outline: A promoted task resumes at the layer that owns its new choice
 
 - [ ] RED
