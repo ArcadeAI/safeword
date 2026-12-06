@@ -23,3 +23,5 @@ The compatibility work remains with YCFFNC child BSHVDP. The candidate is
 local to the dependent checkout and has no release or merge approval.
 
 Verified G1C9PP patch digest: `43c1cebf7f8fef35cf16ebe286fbfa9388920dbdfe64ba467a197b98f4e256cb`.
+Tested PR SHA: `57549891fcc2d0a40f4fc4fc2c58a2c4f28bbd04`.
+The public Execution prerequisite and Delivery Checklist checks both passed in the approval withdrawal-and-renewal case.
