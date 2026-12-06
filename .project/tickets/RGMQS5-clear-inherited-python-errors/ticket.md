@@ -2,10 +2,10 @@
 id: RGMQS5
 slug: clear-inherited-python-errors
 type: task
-phase: verify
-status: in_progress
+phase: done
+status: done
 created: 2026-12-06T00:10:14.394Z
-last_modified: 2026-12-06T03:56:51Z
+last_modified: 2026-12-06T06:51:18Z
 ---
 
 # Restore a passing Python type check for contributors
@@ -56,3 +56,9 @@ Four independent Claude reviews approved the Python changes. The suggested archi
 The delivery audit found GHSA-3924-r96c-gp9w in minimatch 11.0.8 and filelock advisories in both Python locks. The JavaScript override now selects 11.0.10 and both Python locks select 4.3.3. Bun and both uv audits passed after these updates. Independent review approved the dependency updates and a locally generated architecture update. GitHub then rejected the architecture update. A clean checkout reproduced that failure. Regeneration there restored the exact file from the M3 base, and the clean-checkout freshness check passed.
 
 An offline comparison against the installed Harbor packages identified two declaration corrections. Claude's permission mode accepts six named values and None. The base agent accepts five positional arguments after self. The corrected declarations passed strict mypy and Ruff. The independent intake reviewer approved the updated packet.
+
+### Closed with verification evidence
+
+- 2026-12-06T06:46:44Z Done: Both strict type checks passed at `4afd1c4ee`, the root command on 99 sources and standalone workflow routing on four. The full evidence is in [verify.md](./verify.md).
+- 2026-12-06T06:51:21.674Z Phase: verify → done
+- 2026-12-06T06:51:21.801Z Phase: verify → done
