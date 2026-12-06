@@ -2,7 +2,9 @@
 id: EY0H4T
 slug: credit-complete-reviews
 type: feature
-phase: scenario-gate
+phase: plan-implementation
+phase_anchors:
+  - plan-implementation: features/credit-complete-reviews.feature
 status: in_progress
 scope:
   - Credit bounded independent implementation reviews whose combined current coverage satisfies the existing implementation gate.
@@ -28,3 +30,4 @@ last_modified: 2026-12-05T23:37:25.432Z
 
 - 2026-12-05T23:37:25.432Z Started: Created ticket EY0H4T
 - 2026-12-05T23:40:20.510Z Phase: intake → define-behavior
+- Human decision: operator approved the reviewed scenarios. Specialist 1f6b6cc6-c72c-4dc9-bca6-f1b7ebc1b9c7, general c4aa56c5-7eba-4fb4-9d4d-643930ce56f3.
