@@ -367,7 +367,7 @@
     },
     {
       "path": "runtime/hooks/lib/read-receipt.ts",
-      "sha256": "7b0e49f3d9aedbe2d17f1a47bc9727ad18aa334c1abd5cfa06c52db193a1fb95"
+      "sha256": "22fb33cba59125e78abb9b6af1e817cdb527a808df89ccd846f9ff9c69b84375"
     },
     {
       "path": "runtime/hooks/lib/readiness-pointer.ts",
@@ -431,7 +431,7 @@
     },
     {
       "path": "runtime/hooks/lib/safeword-cli.ts",
-      "sha256": "d317c21f6fd4c4e7e13afd1e6a379c7a16b1586e8478014ca9feb5913cf03758"
+      "sha256": "5d357809617e6f94a256e6bded1600a64b78b755662e6c44d8420441cf61a23c"
     },
     {
       "path": "runtime/hooks/lib/safeword-context.ts",
@@ -479,7 +479,7 @@
     },
     {
       "path": "runtime/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "860fb5b69712e0b1bbac21fc5d307470b6c06659d1d4aee77e710093c6859059"
+      "sha256": "23494356d90733d0e324f8b9eccd3b3e70ad3bb2c14a02db73218b136add91b9"
     },
     {
       "path": "runtime/hooks/lib/version.ts",
@@ -1375,7 +1375,7 @@
     },
     {
       "path": "templates/hooks/lib/read-receipt.ts",
-      "sha256": "7b0e49f3d9aedbe2d17f1a47bc9727ad18aa334c1abd5cfa06c52db193a1fb95"
+      "sha256": "22fb33cba59125e78abb9b6af1e817cdb527a808df89ccd846f9ff9c69b84375"
     },
     {
       "path": "templates/hooks/lib/readiness-pointer.ts",
@@ -1439,7 +1439,7 @@
     },
     {
       "path": "templates/hooks/lib/safeword-cli.ts",
-      "sha256": "d317c21f6fd4c4e7e13afd1e6a379c7a16b1586e8478014ca9feb5913cf03758"
+      "sha256": "5d357809617e6f94a256e6bded1600a64b78b755662e6c44d8420441cf61a23c"
     },
     {
       "path": "templates/hooks/lib/safeword-context.ts",
@@ -1487,7 +1487,7 @@
     },
     {
       "path": "templates/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "860fb5b69712e0b1bbac21fc5d307470b6c06659d1d4aee77e710093c6859059"
+      "sha256": "23494356d90733d0e324f8b9eccd3b3e70ad3bb2c14a02db73218b136add91b9"
     },
     {
       "path": "templates/hooks/lib/version.ts",

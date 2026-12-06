@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
-import { createReviewReceiptReader, readCoverageStamp } from './read-receipt.js';
+import { createReviewReceiptReader } from './read-receipt.js';
 import {
   claimFromScope,
   claimsCoordinatorVerdict,
@@ -220,8 +220,7 @@ export function verifiedStamps(
         const ticket = scope.slice(0, scope.indexOf(':'));
         return (
           stamp.scope === reviewScope(ticket, 'phase', 'implement') &&
-          readCoverageStamp(projectDirectory, ticket, stamp.author, stamp.reviewer).identity ===
-            stamp.coverageId
+          readReceipt.coverage(ticket, stamp.author, stamp.reviewer).identity === stamp.coverageId
         );
       }
       if (stamp.skipReason !== undefined || !claimsCoordinatorVerdict(stamp.independence))

@@ -29,6 +29,10 @@ last_modified: 2026-12-05T23:37:25.432Z
 
 ## Work Log
 
+### Root cause of the aggregate stamp timeout
+
+The M3 operator measured a complete status response in 6.24 seconds. The stamp reader gave the same local coordinator five seconds. A read-only reproduction returned the generic verification error after 5.013 seconds. The standalone command subsequently returned complete in 5.15 seconds with 28 contributing approvals. Approval eligibility and CLI compatibility both held. The reader stopped waiting before the trusted process answered. The repair gives aggregate status the remaining time in the existing twelve-second receipt budget and shares its answer across matching ledger entries during one verification.
+
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-12-05T23:37:25.432Z Started: Created ticket EY0H4T

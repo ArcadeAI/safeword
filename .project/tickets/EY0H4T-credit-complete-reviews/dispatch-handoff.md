@@ -4,6 +4,8 @@ An open inventory can contain current approvals. Within the same checkout, ticke
 
 A new merge base starts a new comparison for every subject, even if the upstream changes only affected generated files outside the review. M3 had 27 contributing approvals and a valid stamp at `b43b99b1e`. After integrating main `2552e9bf4` at `1693280a6`, the operator reported zero contributing approvals and 266 uncovered paths. The old approvals remain evidence for the earlier comparison. To obtain a stamp on the new base, preview its inventory and review the current portions. Where practical, integrate main before paying for reviews. See the [approved implementation plan](impl-plan.md#approach).
 
+The stamp writer and gate ask the trusted packaged CLI to recompute current coverage. Independent review `d8865417-2167-4eb2-a7c9-6f5988f5c7b4` approved the timeout repair. An aggregate lookup can use the remaining twelve-second receipt budget. Historical stamps for the same ticket and reviewer pair share one lookup during that gate call. A later process checks the coordinator again. If it times out or returns outstanding paths, the stamp stays open. Keep the entire packaged plugin together because its CLI loads the matching hook helpers.
+
 From the target checkout, use the coverage branch's built Safeword CLI for all three operations. Pass the same ticket and supporting context to preview and run. Preview and status do not launch a reviewer.
 
 1. Run `safeword review coverage preview --ticket <ticket> --json`. Read `data.required`, `unsupported`, `identity` and the paths under each `portions[].selector`.

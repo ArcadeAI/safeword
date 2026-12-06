@@ -27,6 +27,7 @@ export function readCoverageStamp(
   ticket: string,
   author?: string,
   reviewer?: string,
+  deadline = Date.now() + TOTAL_BUDGET_MS,
 ) {
   const result = askTrustedSafeword(
     project,
@@ -55,6 +56,7 @@ export function readCoverageStamp(
         return undefined;
       }
     },
+    deadline,
   );
   return result.kind === 'answered'
     ? result.value
@@ -158,11 +160,21 @@ export function readReviewReceipt(
 export function createReviewReceiptReader(
   projectDirectory: string,
   totalBudgetMs = TOTAL_BUDGET_MS,
-): (id: string) => ReviewReceipt | undefined {
+) {
   const deadline = Date.now() + totalBudgetMs;
   const receipts = new Map<string, ReviewReceipt | undefined>();
-  return id => {
+  const coverage = new Map<string, ReturnType<typeof readCoverageStamp>>();
+  function read(id: string) {
     if (!receipts.has(id)) receipts.set(id, readReviewReceipt(id, projectDirectory, deadline));
     return receipts.get(id);
+  }
+  read.coverage = (ticket: string, author?: string, reviewer?: string) => {
+    const key = JSON.stringify([ticket, author, reviewer]);
+    const cached = coverage.get(key);
+    if (cached) return cached;
+    const result = readCoverageStamp(projectDirectory, ticket, author, reviewer, deadline);
+    coverage.set(key, result);
+    return result;
   };
+  return read;
 }
