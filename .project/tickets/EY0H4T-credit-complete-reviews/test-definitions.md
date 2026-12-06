@@ -28,7 +28,9 @@ test-definitions.md is the R/G/R ledger.
 
 ### Scenario: An ineligible portion cannot finish the review
 
-- [ ] RED
+Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. The historical RED below failed during follow-up validation. An independently reviewed failure at the scenario's own assertion is still outstanding.
+
+- [x] RED 31bd16f6e
 - [ ] GREEN
 - [ ] REFACTOR
 
@@ -61,3 +63,7 @@ test-definitions.md is the R/G/R ledger.
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
+
+## Whole-ticket refactor
+
+- [ ] cross-scenario

@@ -88,8 +88,8 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     }
   }
 
-  invoke(args: string[], environment = this.env) {
-    const run = spawnSync('bun', [cli, ...args], {
+  invoke(args: string[], environment = this.env, executable = cli) {
+    const run = spawnSync('bun', [executable, ...args], {
       cwd: this.root,
       env: environment,
       encoding: 'utf8',
@@ -135,6 +135,28 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       'cross-agent',
       ...(reviewId ? ['--review-id', reviewId] : ['--coverage']),
     ]);
+  }
+
+  versioned(args: string[], executable: string) {
+    return this.invoke(args, { ...this.env, SAFEWORD_PLUGIN_CLI: executable }, executable);
+  }
+
+  verifyRecordedStamps(ledgerModule: string, verifyModule: string, executable: string) {
+    const code = [
+      'const {parseReviewStamps,gatePhaseAdvance} = await import(process.argv[1]);',
+      'const {verifiedStamps} = await import(process.argv[2]);',
+      'const scope = "ABC123-coverage:phase@implement";',
+      'const ledger = await Bun.file(".project/skill-invocations.log").text();',
+      'const stamps=parseReviewStamps(ledger); const verified=verifiedStamps(stamps,process.cwd(),scope);',
+      'const answer = gatePhaseAdvance(scope, verified);',
+      'console.log(JSON.stringify(answer));',
+    ].join('\n');
+    const stdout = execFileSync('bun', ['-e', code, ledgerModule, verifyModule], {
+      cwd: this.root,
+      env: { ...this.env, SAFEWORD_PLUGIN_CLI: executable },
+      encoding: 'utf8',
+    });
+    return JSON.parse(stdout).ok;
   }
 
   receivedPackets(): string[] {
