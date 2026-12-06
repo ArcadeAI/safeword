@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from intake.decisions import interpret
@@ -24,13 +25,13 @@ illustrative values or delegated implementation details). Identify duplicate sce
 Return {"probes":{each probe ID: its result},"invented":[],"duplicates":[]}."""
 
 
-def validate(result, probes, feature):
+def validate(result: dict[str, Any], probes: dict[str, str], feature: str) -> None:
     if set(result.get("probes", {})) != set(probes):
         raise ValueError("Grader did not assess every frozen probe")
 
-    def cited(item):
+    def cited(item: dict[str, Any]) -> bool:
         q = item.get("quote")
-        return isinstance(q, str) and q.strip() and q in feature
+        return isinstance(q, str) and bool(q.strip()) and q in feature
 
     for verdict in result["probes"].values():
         if type(verdict.get("killed")) is not bool or not verdict.get("reason"):
@@ -44,7 +45,13 @@ def validate(result, probes, feature):
             raise ValueError("Invalid scenario finding")
 
 
-def grade(plan, probes, feature, output, adjudication=None):
+def grade(
+    plan: str,
+    probes: dict[str, str],
+    feature: str,
+    output: Path,
+    adjudication: Path | None = None,
+) -> dict[str, Any]:
     packet = {
         "approved_plan": plan,
         "buggy_implementations": probes,
@@ -86,7 +93,7 @@ def grade(plan, probes, feature, output, adjudication=None):
         write_json(output, receipt)
         return receipt
     if output.exists():
-        cached = document(output)
+        cached: dict[str, Any] = document(output)
         if cached["input_sha256"] != digest:
             raise ValueError("Choose a fresh grade path for changed inputs")
         validate(cached["result"], probes, feature)
@@ -99,7 +106,7 @@ def grade(plan, probes, feature, output, adjudication=None):
     return receipt
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("plan", "probes", "feature", "output"):
         parser.add_argument(name, type=Path)

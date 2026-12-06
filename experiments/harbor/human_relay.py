@@ -3,7 +3,9 @@
 import asyncio
 import json
 import os
+from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 
 CONTINUE_PROMPT = "Continue with your next step."
 
@@ -17,7 +19,9 @@ def answer_key_reply(message: str) -> str | None:
     reply = answers.get(message.strip())
     if reply is None:
         questions = [
-            line.strip().rsplit("?", 1)[0] + "?" for line in message.splitlines() if "?" in line
+            line.strip().rsplit("?", 1)[0] + "?"
+            for line in message.splitlines()
+            if "?" in line
         ]
         matched = [answers.get(question) for question in questions]
         if matched and matched[0] and all(answer == matched[0] for answer in matched):
@@ -32,7 +36,7 @@ def read_action(response: Path) -> tuple[str, str | None]:
     if not isinstance(data, dict):
         raise TypeError(f"{response} must contain a JSON object")
     if "action" not in data and "reply" in data:
-        action = "finish" if data["reply"] is None else "reply"
+        action: object = "finish" if data["reply"] is None else "reply"
     else:
         action = data.get("action")
     reply = data.get("reply")
@@ -43,7 +47,9 @@ def read_action(response: Path) -> tuple[str, str | None]:
     raise ValueError(f"{response} must specify reply with text, continue, or finish")
 
 
-async def request_action(directory: Path, checkpoint: int, message: str) -> tuple[str, str | None]:
+async def request_action(
+    directory: Path, checkpoint: int, message: str
+) -> tuple[str, str | None]:
     directory.mkdir(parents=True, exist_ok=True)
     request = directory / f"{checkpoint:02d}-request.md"
     response = directory / f"{checkpoint:02d}-response.json"
@@ -53,13 +59,18 @@ async def request_action(directory: Path, checkpoint: int, message: str) -> tupl
     case = os.environ.get("SAFEWORD_EVAL_TASK", "")
     if os.environ.get("SAFEWORD_EVAL_DECISIONS") == "1":
         from intake.decisions import policy, relay_decision
+
         if spec := policy(case):
-            return await relay_decision(directory, checkpoint, case, spec, message, response)
+            return await relay_decision(
+                directory, checkpoint, case, spec, message, response
+            )
     reply = answer_key_reply(message)
     source = "answer-key"
     if reply:
         pending = response.with_suffix(".tmp")
-        pending.write_text(json.dumps({"action": "reply", "reply": reply, "source": source}))
+        pending.write_text(
+            json.dumps({"action": "reply", "reply": reply, "source": source})
+        )
         pending.replace(response)
         return "reply", reply
     print(f"Awaiting relay decision: {request}", flush=True)
@@ -68,7 +79,7 @@ async def request_action(directory: Path, checkpoint: int, message: str) -> tupl
     return read_action(response)
 
 
-def trace_events(log_path: Path):
+def trace_events(log_path: Path) -> Iterator[tuple[int, dict[str, Any]]]:
     if not log_path.is_file():
         return
     with log_path.open() as stream:
@@ -81,7 +92,7 @@ def trace_events(log_path: Path):
                 yield line_number, event
 
 
-def unique_trace_events(paths):
+def unique_trace_events(paths: Iterable[Path]) -> Iterator[tuple[dict[str, Any], str]]:
     """Read overlapping trace files once per UUID, retaining unkeyed events."""
     seen = set()
     for path in paths:
@@ -94,13 +105,13 @@ def unique_trace_events(paths):
             yield event, f"{path}:{line}"
 
 
-def result_events(log_path: Path):
+def result_events(log_path: Path) -> Iterator[dict[str, Any]]:
     for _, event in trace_events(log_path):
         if event.get("type") == "result":
             yield event
 
 
-def final_result(log_path: Path) -> dict:
+def final_result(log_path: Path) -> dict[str, Any]:
     result = {}
     for event in result_events(log_path):
         result = event

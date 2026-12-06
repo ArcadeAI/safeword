@@ -247,7 +247,9 @@ class IntakeRunnerTest(unittest.TestCase):
                     )
                     self.assertEqual(row["outcome"], "budget_before_gate")
 
-    def test_codex_spend_includes_distinct_sessions_and_deduplicates_resume(self) -> None:
+    def test_codex_spend_includes_distinct_sessions_and_deduplicates_resume(
+        self,
+    ) -> None:
         from shutil import copyfile
 
         scripts = Path(__file__).resolve().parent
@@ -380,6 +382,8 @@ class IntakeRunnerTest(unittest.TestCase):
                     "codex-test",
                     2_000_000_000,
                 )
+                if proof is None:
+                    self.fail("Expected proof for the current review")
                 self.assertEqual(proof["reviewer"], "codex")
                 self.assertIsNone(
                     receipt(

@@ -57,7 +57,9 @@ def write_json(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def materialize_fixture(snapshot: ComparisonSnapshot, destination: Path, task: str) -> None:
+def materialize_fixture(
+    snapshot: ComparisonSnapshot, destination: Path, task: str
+) -> None:
     if task in BUILTIN:
         shutil.copytree(HERE / "csv", destination)
         if task != "csv":

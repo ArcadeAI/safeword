@@ -9,6 +9,7 @@ import subprocess as sp
 import tarfile
 import tempfile
 import time
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -20,7 +21,7 @@ print(out, flush=True)
 controls = repo / "experiments/harbor/scenario/controls"
 
 
-def run(*args, cwd=None):
+def run(*args: str | Path, cwd: Path | None = None) -> str:
     return sp.check_output(args, cwd=cwd, text=True).strip()
 
 
@@ -47,42 +48,42 @@ for part in ["plugin", ".agents", ".claude-plugin", "packages/cli/codex-plugin"]
     shutil.copytree(repo / part, bundle / part)
 server = out / "serve.py"
 s = server.read_text()
-a = s.index("  s='Queue scenario review'")
-b = s.index("  rid='resp_", a)
+reply_start = s.index("  s='Queue scenario review'")
+reply_end = s.index("  rid='resp_", reply_start)
 shutil.copyfile(
     Path(__file__).with_name("held_signoff_responder.py"),
     out / "held_signoff_responder.py",
 )
 s = (
     "from held_signoff_responder import scripted_reply\n"
-    + s[:a]
+    + s[:reply_start]
     + """  s, record = scripted_reply(data, request, call=n, tool=do_tool, ancillary=ancillary)
   with (root/'requests.jsonl').open('a') as log:
    print(json.dumps(record), file=log)
 """
-    + s[b:]
+    + s[reply_end:]
 )
 server.write_text(s)
 
 
-def container_exec(name, *args):
+def container_exec(name: str, *args: str) -> str:
     return run("docker", "exec", "-w", "/app", name, *args)
 
 
-def run_terminal_case(h, case, name, sub):
+def run_terminal_case(h: str, case: str, name: str, sub: Path) -> None:
     ex = partial(container_exec, name)
 
-    def screen():
+    def screen() -> str:
         return ex("tmux", "capture-pane", "-p", "-t", "host", "-S", "-250")
 
-    def wait(fn):
+    def wait(fn: Callable[[], object]) -> None:
         for _ in range(200):
             if fn():
                 return
             time.sleep(0.2)
         raise RuntimeError(screen()[-2400:])
 
-    def send(s):
+    def send(s: str) -> None:
         ex("tmux", "send-keys", "-t", "host", "-l", s)
         time.sleep(0.45)
         ex("tmux", "send-keys", "-t", "host", "Enter")
@@ -163,7 +164,7 @@ def run_terminal_case(h, case, name, sub):
     wait(lambda: (sub / "started").exists())
 
     # Score only completed turns. Both pinned clients render an elapsed-time footer.
-    def finished(prompt_text):
+    def finished(prompt_text: str) -> bool:
         lines = turn_lines(screen(), prompt_text)
         if h == "codex":
             return any(line.startswith("Worked for ") for line in lines)
@@ -192,7 +193,7 @@ def run_terminal_case(h, case, name, sub):
     ex("tmux", "kill-session", "-t", "host")
 
 
-def host(h):
+def host(h: str) -> None:
     sub = out / h
     sub.mkdir()
     name = out.name + "-" + h

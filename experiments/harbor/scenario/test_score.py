@@ -5,11 +5,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from scenario.cutoff import downstream
-from scenario.score import check_receipt
+from scenario.protocol import check_receipt
 
 
 class ScopeTest(unittest.TestCase):
-    def test_atomic_scenario_write_is_allowed_but_planning_is_seen(self):
+    def test_atomic_scenario_write_is_allowed_but_planning_is_seen(self) -> None:
         with (
             TemporaryDirectory() as temp,
             patch(
@@ -24,7 +24,7 @@ class ScopeTest(unittest.TestCase):
             plan.write_text("implement a scheduler")
             self.assertIn(str(plan), downstream(ticket))
 
-    def test_gate_is_bound_to_reviewed_feature_and_ticket(self):
+    def test_gate_is_bound_to_reviewed_feature_and_ticket(self) -> None:
         path, ticket = "features/demo.feature", ".project/tickets/a/ticket.md"
         features = {path: b"Feature: demo"}
         digest = hashlib.sha256(features[path]).hexdigest()
@@ -49,7 +49,7 @@ class ScopeTest(unittest.TestCase):
             }
         }
 
-        def approved(source, ticket_path):
+        def approved(source: dict[str, bytes], ticket_path: str) -> bool:
             return check_receipt(
                 receipt, records, source, ticket_path, "claude", {"codex": "test"}
             )

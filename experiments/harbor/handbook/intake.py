@@ -2,7 +2,7 @@
 
 import argparse
 import hashlib
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from intake.run import launch, prepare, resolve_revision, write_json
@@ -18,7 +18,7 @@ if (process.argv[2] === 'version') {
 """
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("base", "candidate"):
         parser.add_argument("--" + key, required=True)
@@ -30,7 +30,7 @@ def main():
     revisions = {
         arm: resolve_revision(getattr(args, arm)) for arm in ("base", "candidate")
     }
-    futures = []
+    futures: list[tuple[Future[None], Path, str]] = []
     with ThreadPoolExecutor(4) as pool:
         for arm, revision in revisions.items():
             for task, policy in (

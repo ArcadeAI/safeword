@@ -11,7 +11,7 @@ import tempfile
 from collections.abc import Mapping, Sequence
 from contextlib import closing
 from pathlib import Path
-from typing import Any, NotRequired, TypeGuard, TypedDict
+from typing import Any, NotRequired, TypedDict, TypeGuard
 
 CATALOG = Path(__file__).with_name("decisions.json")
 MODEL = "claude-sonnet-4-6"
@@ -149,7 +149,7 @@ def interpret(
     value = result["result"].strip().removeprefix("```json").removesuffix("```").strip()
     parsed = json.loads(value)
     if not isinstance(parsed, dict):
-        raise ValueError("Expected an object from decision interpreter")
+        raise ValueError("Expected an object from decision interpreter")  # noqa: TRY004 — malformed provider output is a grading failure
     return parsed, {"model": model, "cost_usd": result.get("total_cost_usd")}
 
 

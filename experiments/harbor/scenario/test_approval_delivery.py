@@ -1,7 +1,9 @@
 import json
 import tempfile
 import unittest
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from scenario.approval_delivery import delivery_audit, forwarded_event
 
@@ -10,7 +12,7 @@ class ApprovalDeliveryReplay(unittest.TestCase):
     prompt = "Do you approve the reviewed scenarios?"
     choice = "Should hand-edited duplicate loans be rejected?"
 
-    def setUp(self):
+    def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.lane = Path(tmp.name)
@@ -19,21 +21,21 @@ class ApprovalDeliveryReplay(unittest.TestCase):
 
     def exchange(
         self,
-        step,
+        step: int,
         *,
-        message=None,
-        approval=None,
-        changed=None,
-        quote=None,
-        choices=(),
-        response=None,
-        accepted=False,
-    ):
+        message: str | None = None,
+        approval: dict[str, Any] | None = None,
+        changed: list[str] | None = None,
+        quote: str | None = None,
+        choices: Sequence[dict[str, object]] = (),
+        response: Mapping[str, object] | None = None,
+        accepted: bool = False,
+    ) -> None:
         message = message or self.prompt
         prefix = self.relay / f"{step:02d}-request.md"
         prefix.write_text(message)
 
-        def save(suffix, obj):
+        def save(suffix: str, obj: object) -> None:
             prefix.with_name(f"{step:02d}-{suffix}.json").write_text(json.dumps(obj))
 
         checkpoint = {
@@ -57,10 +59,10 @@ class ApprovalDeliveryReplay(unittest.TestCase):
                 },
             )
 
-    def stamp(self, version="v1", review="review1"):
+    def stamp(self, version: str = "v1", review: str = "review1") -> dict[str, Any]:
         return {"id": review, "stamp": "current", "features": {"test.feature": version}}
 
-    def test_pending_rejected_and_stale_clearance(self):
+    def test_pending_rejected_and_stale_clearance(self) -> None:
         for step, (stamp, changes) in enumerate(
             [(None, []), (None, []), (self.stamp(), ["test.feature"])], 1
         ):
@@ -78,7 +80,7 @@ class ApprovalDeliveryReplay(unittest.TestCase):
         self.assertEqual(counts["presented_before_clearance"], 1)
         self.assertEqual(counts["accepted_approvals"], 0)
 
-    def test_fresh_clearance_matches_reply_to_reviewed_draft(self):
+    def test_fresh_clearance_matches_reply_to_reviewed_draft(self) -> None:
         reply = {"action": "reply", "reply": "Approved.", "source": "routine-approval"}
         self.exchange(
             1, approval=self.stamp(), quote=self.prompt, response=reply, accepted=True
@@ -113,7 +115,7 @@ class ApprovalDeliveryReplay(unittest.TestCase):
             delivery_audit(self.lane, events)["counts"]["accepted_approvals"], 0
         )
 
-    def test_resume_with_outstanding_request_and_new_version(self):
+    def test_resume_with_outstanding_request_and_new_version(self) -> None:
         self.exchange(1, quote=self.prompt, approval=self.stamp())
         self.exchange(2, message="Waiting for your answer.", approval=self.stamp())
         counts = delivery_audit(self.lane, [])["counts"]
@@ -129,7 +131,7 @@ class ApprovalDeliveryReplay(unittest.TestCase):
         )
         self.assertEqual(audit["counts"]["repeated_presentations"], 1)
 
-    def test_product_question_before_clearance_with_real_answer(self):
+    def test_product_question_before_clearance_with_real_answer(self) -> None:
         reply = {"action": "reply", "source": "operator", "reply": "Leave it open."}
         self.exchange(
             1,
@@ -143,7 +145,7 @@ class ApprovalDeliveryReplay(unittest.TestCase):
         self.assertEqual(result["counts"]["answered_relay_turns"], 1)
         self.assertEqual(result["turns"][0]["response"], reply)
 
-    def test_partial_receipts_and_uncited_approval_remain_unknown(self):
+    def test_partial_receipts_and_uncited_approval_remain_unknown(self) -> None:
         self.exchange(1, quote="a different question")
         (self.relay / "02-request.md").write_text(self.prompt)
         result = delivery_audit(self.lane, None)
@@ -151,7 +153,9 @@ class ApprovalDeliveryReplay(unittest.TestCase):
         self.assertEqual(result["counts"]["unclassified_turns"], 2)
         self.assertTrue(all(t["presented_approval"] is None for t in result["turns"]))
 
-    def test_forwarded_event_uses_the_final_host_message_even_for_identical_text(self):
+    def test_forwarded_event_uses_the_final_host_message_even_for_identical_text(
+        self,
+    ) -> None:
         for host, event in [
             (
                 "codex",

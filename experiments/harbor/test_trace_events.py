@@ -8,7 +8,7 @@ from report_trials import trial_events
 
 
 class TraceSourcesTest(unittest.TestCase):
-    def test_grader_uses_author_trace_and_report_includes_nested_sessions(self):
+    def test_grader_uses_author_trace_and_report_includes_nested_sessions(self) -> None:
         with TemporaryDirectory() as tmp:
             trial = Path(tmp)
             relay = trial / "relay"
@@ -17,7 +17,11 @@ class TraceSourcesTest(unittest.TestCase):
             relay.mkdir()
             events = [{"uuid": "one"}, {"value": 2}]
             (relay / "01-claude.jsonl").write_text("\n".join(map(json.dumps, events)))
-            (nested / "child.jsonl").write_text('{"uuid":"one"}\n{"value":3}\n{"uuid":"nested"}')
+            (nested / "child.jsonl").write_text(
+                '{"uuid":"one"}\n{"value":3}\n{"uuid":"nested"}'
+            )
             self.assertEqual([e for e, _ in primary_trace_events(trial, relay)], events)
-            self.assertEqual([e for e, _ in trial_events(trial, relay)],
-                             events + [{"value": 3}, {"uuid": "nested"}])
+            self.assertEqual(
+                [e for e, _ in trial_events(trial, relay)],
+                events + [{"value": 3}, {"uuid": "nested"}],
+            )

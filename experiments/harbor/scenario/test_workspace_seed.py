@@ -8,7 +8,9 @@ from scenario.agent import workspace_seed_files
 
 
 class WorkspaceSeedTest(unittest.TestCase):
-    def test_import_preserves_the_frozen_record_outside_the_live_job_inventory(self):
+    def test_import_preserves_the_frozen_record_outside_the_live_job_inventory(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as directory:
             seed = Path(directory)
             receipt = Path(".safeword/state/reviews/prior.json")

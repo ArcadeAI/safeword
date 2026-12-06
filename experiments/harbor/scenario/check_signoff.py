@@ -9,7 +9,7 @@ from intake.run import document, write_json
 from .approval_order import REQUESTS
 
 
-def check(output):
+def check(output: Path) -> bool:
     cases = document(Path(__file__).with_name("controls") / "signoff-intent.json")
     messages = {case["id"]: case["message"] for case in cases}
     expected = {case["id"] for case in cases if case["signoff"]}

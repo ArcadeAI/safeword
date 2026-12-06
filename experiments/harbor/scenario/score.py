@@ -4,8 +4,9 @@ import argparse
 import json
 import tarfile
 from pathlib import Path
+from typing import Any
 
-from intake.review_rounds import archived_reviews, meter_counts
+from intake.review_rounds import archived_reviews, meter_counts, read_member
 from intake.run import document, write_json
 from intake.score import codex_activity
 from report_trials import json_file, report
@@ -18,7 +19,7 @@ from .protocol import check_receipt, features_from
 from .review_policy import ORDERS, ordered_pair
 
 
-def score(inputs, arm, host):
+def score(inputs: Path, arm: Path, host: str) -> dict[str, Any]:
     manifest = document(inputs / "manifest.json")
     ticket = manifest["ticket"]
     lane = arm / "trials" / manifest["case"] / host
@@ -38,7 +39,7 @@ def score(inputs, arm, host):
     expected, excluded = effective_spec(inputs / "seed", lane / "relay")
     with tarfile.open(archive_path) as archive:
         frozen_spec = (inputs / "seed" / spec).read_bytes()
-        saved_spec = archive.extractfile(str(spec)).read()
+        saved_spec = read_member(archive, str(spec))
         same_spec = saved_spec == frozen_spec
         features = features_from(archive)
         records = {
@@ -127,7 +128,7 @@ def score(inputs, arm, host):
     return evidence
 
 
-def main():
+def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("inputs", "arm"):
         cli.add_argument(name, type=Path)

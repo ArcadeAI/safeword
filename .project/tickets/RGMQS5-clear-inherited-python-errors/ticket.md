@@ -2,10 +2,10 @@
 id: RGMQS5
 slug: clear-inherited-python-errors
 type: task
-phase: intake
+phase: verify
 status: in_progress
 created: 2026-12-06T00:10:14.394Z
-last_modified: 2026-12-06T00:10:14.394Z
+last_modified: 2026-12-06T03:56:51Z
 ---
 
 # Restore a passing Python type check for contributors
@@ -40,3 +40,11 @@ The first PR covers intake fixture preparation, decision grading and the callers
 - The standalone workflow-routing check still reports 56 errors in four files. Some of those files also appear in the root check.
 - Harbor unittest discovery ran 133 tests with two skips. The intake prepare command produced a bookmark fixture with the supplied preference and an archive containing both native plugins.
 - Independent review flagged optional catalog lookups in two tests and untyped functions in the decision grader. This batch now checks those lookups and types the grader, including the inputs and results used by its callers.
+
+### Complete cleanup under review
+
+The remaining changes cover the Harbor agents, relay, reporting, grading, fixtures, archived controls and their tests. Local declarations describe the interfaces used from the pinned Harbor 0.25.0 and harbor-langsmith 0.3.1 packages. Contributors can run the root checker without installing the model providers. The declarations add sources to discovery. The strict settings, both module roots and the existing exclusions are intact.
+
+- Both completion commands exited zero. The root checked its previous 93 sources and six additional declaration files. Workflow routing checked its three original scripts and a shared bundle reader.
+- The Harbor test suite discovered 133 tests, with its two live-model controls skipped. The workflow-routing prepare command calibrated each starter and reference against the actual grader. The compact plugin archive matched the pre-change archive byte for byte.
+- Review the interfaces and observable behavior of the direct PR diff. The work changes how missing required archive members, malformed inputs and absent expected values are reported. Stored receipts and frozen archives remain inputs to the tests.

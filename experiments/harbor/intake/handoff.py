@@ -6,8 +6,10 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 from . import decisions
 from .run import HARBOR, PAIRED_TASKS, document, prepare, write_json
@@ -19,7 +21,7 @@ ARMS = ("baseline", "candidate")
 BUDGET = 3
 
 
-def cells():
+def cells() -> Iterator[tuple[str, str, int, str]]:
     for kind, count in REPETITIONS.items():
         for repetition in range(1, count + 1):
             for arm in ARMS:
@@ -27,12 +29,12 @@ def cells():
                     yield arm, kind, repetition, host
 
 
-def sha(path):
+def sha(path: Path) -> str:
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def fixture_hashes(directory):
+def fixture_hashes(directory: Path) -> dict[str, str]:
     return {
         p.relative_to(directory).as_posix(): sha(p)
         for p in sorted(directory.rglob("*"))
@@ -40,7 +42,7 @@ def fixture_hashes(directory):
     }
 
 
-def harness_inputs():
+def harness_inputs() -> dict[str, str]:
     # Pin the code that runs the authors, relay, reviewer meter and graders.
     names = (
         "intake/handoff.py",
@@ -64,7 +66,9 @@ def harness_inputs():
     return {name: sha(HARBOR / name) for name in names}
 
 
-def freeze(directory, comparison, refs, holdout=None):
+def freeze(
+    directory: Path, comparison: Path, refs: dict[str, str], holdout: Path | None = None
+) -> None:
     directory.parent.mkdir(parents=True, exist_ok=True)
     if directory.exists():
         raise ValueError(f"Choose a new comparison directory: {directory}")
@@ -89,7 +93,7 @@ def freeze(directory, comparison, refs, holdout=None):
         if holdout:
             shutil.copyfile(holdout, stage / "holdout-plan.md")
             inputs.append("holdout-plan.md")
-        manifest = {
+        manifest: dict[str, Any] = {
             "protocol": "intake-handoff-v1",
             "revisions": revisions,
             "budget_usd": BUDGET,
@@ -122,7 +126,7 @@ def freeze(directory, comparison, refs, holdout=None):
         stage.rename(directory)
 
 
-def verify_group(directory, manifest, name):
+def verify_group(directory: Path, manifest: dict[str, Any], name: str) -> None:
     group = manifest["groups"][name]
     folder = directory / name
     build = group["build"]
@@ -135,7 +139,7 @@ def verify_group(directory, manifest, name):
         raise ValueError(f"Prepared trial inputs changed: {name}")
 
 
-def verify_protocol_inputs(directory, manifest):
+def verify_protocol_inputs(directory: Path, manifest: dict[str, Any]) -> None:
     if (
         manifest["protocol"] != "intake-handoff-v1"
         or manifest["harness"] != harness_inputs()
@@ -148,7 +152,7 @@ def verify_protocol_inputs(directory, manifest):
             raise ValueError(f"Frozen input changed: {name}")
 
 
-def frozen_environment(directory, manifest):
+def frozen_environment(directory: Path, manifest: dict[str, Any]) -> dict[str, str]:
     verify_protocol_inputs(directory, manifest)
     groups = manifest["groups"]
     expected = {f"{a}-{k}-{n}": (a, CASES[k]) for a, k, n, _ in cells()}
@@ -178,7 +182,9 @@ def frozen_environment(directory, manifest):
     return env
 
 
-def trial_command(folder, host, case, budget, env):
+def trial_command(
+    folder: Path, host: str, case: str, budget: float, env: dict[str, str]
+) -> None:
     print(
         f"Running {folder.name} on {host}. Watch {folder / 'trials' / case / host / 'relay'} for operator questions.",
         flush=True,
@@ -201,7 +207,7 @@ def trial_command(folder, host, case, budget, env):
     )
 
 
-def run(directory, grade=False):
+def run(directory: Path, grade: bool = False) -> None:
     manifest = document(directory / "protocol.json")
     env = frozen_environment(directory, manifest)
     incomplete = []
@@ -245,7 +251,7 @@ def run(directory, grade=False):
         raise ValueError("Inspect incomplete scoring in " + ", ".join(incomplete))
 
 
-def retry(directory, name, host):
+def retry(directory: Path, name: str, host: str) -> None:
     from .handoff_report import read_attempt
 
     manifest = document(directory / "protocol.json")
@@ -275,7 +281,7 @@ def retry(directory, name, host):
     trial_command(target, host, group["case"], manifest["budget_usd"], env)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
     setup = subs.add_parser(
