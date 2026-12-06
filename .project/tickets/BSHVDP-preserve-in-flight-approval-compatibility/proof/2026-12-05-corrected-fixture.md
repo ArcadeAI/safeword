@@ -1,0 +1,7 @@
+# Authenticated approval fixture and fail-closed sequence
+
+The first public RED at 7c714a72 lacked an authenticated contract and target digest. Its review approved the plan, but the ticket fixture did not identify an owned planning contract. This is omission evidence. It cannot establish that an eligible historical approval was refused.
+
+The corrected fixture supplies an owned feature ticket, planning role inputs and exact plan bytes. Before the simulated legacy human decision, the installed CLI returns an approved Implementation Plan receipt with the exact target digest and a canonical contract digest. The fixture uses the older digest-only human decision format. Both public readers still report the approval pending. The coordinator attested the failing Cucumber assertion in f32201f7-366f-470b-8a63-ada160743421. The executable RED gate returned EXECUTABLE_RED_GATE_APPROVED. This proves the missing continuation behavior in a disposable project with simulated actors. Activation is still absent.
+
+Independent execution-plan review 966cdabc-0ce7-4dd7-9a21-a3372fbc5c91 approved the revised order. Coding authorization returned authorized with input identity 742e75dffdbe0785e0760c698ca21ec74429e0924006c013f9e583532886941e. Readers stay closed until ledger-first retirement and both native guards are enforced. Baseline host marker-mutation evidence is outstanding. The revised plan grants no waiver.
