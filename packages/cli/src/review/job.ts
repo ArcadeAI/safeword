@@ -103,6 +103,19 @@ export function reviewIntegrityKeyExists(): boolean {
   return existsSync(integrityKeyPath());
 }
 
+/** Profile-owned inventory of attempts survives removal of a checkout-local job. */
+export function coverageHistoryRoot(): string {
+  return nodePath.join(nodePath.dirname(integrityKeyPath()), 'implementation-coverage');
+}
+
+export function coverageHistoryTag(cwd: string, body: string): string {
+  return createHmac('sha256', readOrCreateIntegrityKey())
+    .update(realpathSync.native(cwd))
+    .update('\0implementation-coverage/v1\0')
+    .update(body)
+    .digest('hex');
+}
+
 function readOrCreateIntegrityKey(): Buffer {
   const keyPath = integrityKeyPath();
   try {
@@ -265,6 +278,23 @@ function packetWithTicketPreimage(
   };
 }
 
+function verifyCapturedCoverage(
+  packet: ReviewPacket,
+  expectedContents?: ReadonlyMap<string, string>,
+): void {
+  if (!expectedContents) {
+    return;
+  }
+
+  const expected = expectedContents;
+  if (
+    packet.logical_files.length !== expected.size ||
+    packet.logical_files.some(file => expected.get(file.path) !== file.content)
+  ) {
+    throw new Error('The coverage portion changed before the coordinator captured it');
+  }
+}
+
 function reviewIdentity(
   cwd: string,
   kind: ReviewKind,
@@ -274,6 +304,7 @@ function reviewIdentity(
     readonly execution?: RedExecutionRequest;
     readonly planningContractUse: PlanningContractUse;
     readonly ticketPreimage?: { readonly path: string; readonly content: string };
+    readonly expectedContents?: ReadonlyMap<string, string>;
   },
 ): {
   fingerprint: string;
@@ -291,6 +322,7 @@ function reviewIdentity(
   });
   try {
     const packet = packetWithTicketPreimage(prepared.packet, options.ticketPreimage);
+    verifyCapturedCoverage(packet, options.expectedContents);
     const planningIdentity = createPlanningReviewIdentity(packet);
     const projectedContext = planningFingerprintContext(packet, planningIdentity);
     const hash = createHash('sha256');
@@ -749,6 +781,17 @@ function plainRecord(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/** Retain an authenticated adverse disposition even after its review context changes. */
+export function coverageFindings(cwd: string, id: string): readonly string[] | undefined {
+  const record = readJob(cwd, id);
+  const data = plainRecord(record.result?.data);
+  if (data?.status !== 'changes_requested') return undefined;
+  const output = plainRecord(data.reviewer_output);
+  if (!output || !Array.isArray(output.findings))
+    throw new Error('Cannot read the original review findings');
+  return [String(output.summary), ...output.findings.map(finding => JSON.stringify(finding))];
 }
 
 function authenticatedTerminalReceipt(
@@ -1338,21 +1381,36 @@ function canonicalReviewTargets(
   return identity === undefined ? requested : identity.targets.map(target => target.path);
 }
 
-export async function startReviewJob(input: {
+interface StartJobRequest {
   readonly cwd: string;
   readonly kind: ReviewKind;
   readonly targets: readonly string[];
   readonly context?: readonly string[];
   readonly execution?: RedExecutionRequest;
   readonly progress?: Pick<ProgressReporter, 'heartbeat' | 'managed' | 'start'>;
-}): Promise<CliResult> {
+  readonly coverage?: {
+    readonly expectedContents: ReadonlyMap<string, string>;
+    readonly register: (id: string) => void;
+  };
+}
+
+function registerCoverageAttempt(input: StartJobRequest, id: string): void {
+  input.coverage?.register(id);
+}
+
+function dispatchIdentity(input: StartJobRequest, context: readonly string[]) {
+  return reviewIdentity(input.cwd, input.kind, input.targets, context, {
+    execution: input.execution,
+    planningContractUse: 'dispatch',
+    expectedContents: input.coverage?.expectedContents,
+  });
+}
+
+export async function startReviewJob(input: StartJobRequest): Promise<CliResult> {
   const context = input.context ?? [];
-  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = reviewIdentity(
-    input.cwd,
-    input.kind,
-    input.targets,
+  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = dispatchIdentity(
+    input,
     context,
-    { execution: input.execution, planningContractUse: 'dispatch' },
   );
   const targets = canonicalReviewTargets(planningIdentity, input.targets);
   mkdirSync(jobsDirectory(input.cwd), { recursive: true, mode: 0o700 });
@@ -1380,6 +1438,7 @@ export async function startReviewJob(input: {
     writeJob(input.cwd, record);
     return { existing: false as const, record };
   });
+  registerCoverageAttempt(input, reserved.record.id);
   if (reserved.existing) return currentResult(input.cwd, reserved.record);
   const record = reserved.record;
   const id = record.id;
