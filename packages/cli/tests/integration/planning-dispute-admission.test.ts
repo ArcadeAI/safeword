@@ -544,6 +544,12 @@ describe('disputed planning review admission', () => {
       expect(saved.phase).toBe('plan-implementation');
       expect(saved.review_dispositions[0].disposition).toBe('unresolved-blocking');
       expect(saved).not.toHaveProperty('design_approval');
+
+      const invocationsBeforeRetry = readFileSync(project.reviewerInvocations, 'utf8');
+      const retry = await project.reviewPlan();
+      expect(readFileSync(project.reviewerInvocations, 'utf8')).toBe(invocationsBeforeRetry);
+      expect(retry.exitCode, retry.stdout).toBe(2);
+      expect(retry.stdout).toContain(suggestion);
     },
   );
   it.each(['codex', 'claude'] as const)(
