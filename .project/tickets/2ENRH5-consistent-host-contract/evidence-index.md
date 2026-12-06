@@ -102,3 +102,19 @@ and uninstall results. Removing just those file effects from each normalized
 result reproduced both previous result hashes. The shared checker accounts for
 the handoff on Claude and Codex. The upstream scenario specification keeps
 Cursor and OpenCode on their existing phase-exit behavior.
+
+## December 5 headless verification and delivery review
+
+The combined headless qualification exited 0 on `67e9ee41a`. The recorded component report covers the five headless deliveries. The repaired blocked-workflow scenario also passed in the six-scenario admission suite at `88fa511c1`. Cursor IDE qualification remains in XHMWSC.
+
+At `88fa511c1`, the complete tracked delivery inventory still matched the independently approved SHA-256 digests for all 198 files. Earlier inventories above identify earlier revisions.
+
+| Batch | Files | Approved review |
+| --- | --- | --- |
+| 1 | 34 | `35fb08ee-4060-42f9-8bc6-728de6000710` |
+| 2 | 49 | `0cb16b2a-6e6f-41a6-bef5-00dc11d1e40b` |
+| 3 | 48 | `782dd2bd-6502-4483-a614-7ce59500504e` |
+| 4 | 48 | `c53318cd-9664-44f9-affd-cc211acea243` |
+| 5 | 19 | `67f2ce63-975c-4692-b610-c888ff20615f` |
+
+Cross-batch review `b3114225-3573-4737-81fb-2e8ab341fe13` approved the December 5 batch set.

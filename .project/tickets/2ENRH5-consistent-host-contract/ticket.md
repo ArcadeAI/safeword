@@ -35,7 +35,7 @@ done_when:
   - installed native delivery proves catalogue discovery and the precise enforcement or continuation guarantees claimed for each supported host version
   - lifecycle evidence proves preservation idempotency recovery and absence of competing Safeword authorities without probing or mutating unselected hosts
   - before and after evidence shows removed independent authoring or policy paths for every consolidated duplication while retaining necessary host mechanics
-  - every accepted non-IDE Rule scenario has recorded evidence before this ticket reaches done; XHMWSC owns both Cursor IDE deliveries, Cursor IDE exhausted-cap evidence, and the combined seven-delivery demo; transferred proofs remain unverified until actually observed
+  - every accepted non-IDE Rule scenario has recorded evidence before this ticket reaches done; the Cursor CLI mechanism comparison is supporting evidence only; XHMWSC owns production mechanism selection across both Cursor IDE deliveries, Cursor IDE exhausted-cap evidence, and the combined seven-delivery demo; transferred proofs remain unverified until actually observed
 product_plan_contract: v1
 created: 2026-10-20T03:40:27.990Z
 last_modified: 2026-11-24T02:26:01.000Z

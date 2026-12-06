@@ -53,7 +53,7 @@ surfaces.md from packages/cli/templates/surfaces-template.md and then own it.
 ## OpenCode
 
 **Kind:** Agent runtime
-**Delivery status:** OpenCode V2 2.4.1 CLI/TUI is the sole active qualification target. The OpenCode 2.2.6 entry in the 2026-11-07 inventory and its native observations are historical. Admission and native activation require fresh 2.4.1 evidence for each runtime. Older host releases and V1 active delivery are retired.
+**Delivery status:** CLI and TUI on the [registered OpenCode release](../packages/cli/src/lifecycle/host-releases.json) are the active qualification targets. The OpenCode 2.2.6 entry in the 2026-11-07 inventory and its native observations are historical. Admission and native activation require fresh 2.4.1 evidence for each runtime. Older host releases and V1 active delivery are retired.
 **Description:** OpenCode running against a developer's selected project through the isolated Promise SDK V2 package and canonical Safeword resources.
 **Audience:** Technical Builder (TBU), Non-Technical Builder (NTB), Safeword Maintainer (SWM)
 **Examples:** V2 package `plugins` registration, canonical bundled skills/commands, OpenCode CLI and TUI

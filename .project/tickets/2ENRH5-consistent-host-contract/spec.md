@@ -4,7 +4,9 @@
 
 ## Product Bet
 
-**Scope amendment, 2026-11-23.** The user selected `@opencode/cli` 2.4.1
+The [host release registry](../../../packages/cli/src/lifecycle/host-releases.json) owns the current OpenCode executable pin.
+
+**Historical scope amendment, 2026-11-23.** The user selected `@opencode/cli` 2.4.1
 as the sole active OpenCode release. CLI and TUI each require fresh runtime
 qualification for their own delivery and guarantees. Earlier OpenCode
 releases, fallback binaries and compatibility lanes are out of scope. OpenCode
@@ -60,7 +62,7 @@ all in-scope guards, trust, admission and shared behavior remain unchanged.
   reaches all applicable hosts. Required repository checks reject stale generated
   delivery, bypasses of shared policy, and unsupported protection claims. Every
   migrated capability has an explicit disposition for every supported host lane,
-  including separate OpenCode V2 2.4.1 CLI and TUI lanes and
+  including separate registered OpenCode CLI and TUI lanes and
   permitted alternatives and unavailable or inactive protection. Delivery changes
   preserve project-owned tickets, learnings, and configuration. Exact inventory
   and host versions must be settled before intake exits; a foundation demo alone
@@ -286,7 +288,7 @@ production plans require fresh review before implementation.
   delivery, reusing portable Agent Plugins components where supported. Install,
   upgrade, repair, and uninstall preserve project knowledge and user-owned host
   settings. Old Safeword-owned delivery cannot remain as a competing authority.
-  OpenCode V2 2.4.1 is the sole supported OpenCode target. Retire V1 active delivery,
+  The registered V2 release is the sole supported OpenCode target. Retire V1 active delivery,
   configuration/schema ownership, runtime selection and V1-only proof obligations.
   Do not activate V2 without its current admission/activation proof. User-owned
   content and historical evidence remain preserved; no V1 migration layer is required.
@@ -358,7 +360,7 @@ Affected:
 - Safeword CLI
 - Agent Plugins 1.0
 
-OpenCode V2 2.4.1 CLI and TUI require separate current evidence. Desktop
+registered OpenCode CLI and TUI require separate current evidence. Desktop
 remains advisory. Safeword CLI coverage includes status, unknown-version
 recovery and required repository checks.
 Agent Plugins 1.0 is registered in the project surface inventory: portable skills and resource loading on
