@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,15 +24,20 @@ export class CoverageCheckout {
   private readonly env: NodeJS.ProcessEnv;
   readonly root = mkdtempSync(path.join(tmpdir(), 'safeword-coverage-'));
 
-  constructor(count: number, python?: string) {
+  constructor(
+    count: number,
+    python?: string,
+    findings = [{ severity: 'error', message: 'Correct the boundary condition' }],
+  ) {
     const bin = path.join(this.reviewerRoot, 'bin');
     mkdirSync(bin);
     symlinkSync(execFileSync('which', ['bun'], { encoding: 'utf8' }).trim(), path.join(bin, 'bun'));
     writeFileSync(
       path.join(bin, 'claude'),
       String.raw`${claudeReviewerShellPrelude()}
+printf '%s' "$payload" > "$0.packet.$dispatch_id"
 if printf '%s' "$payload" | /usr/bin/grep -q 'reject-this-source' && ! printf '%s' "$payload" | /usr/bin/grep -q 'withdrawn'; then
-  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Repair the implementation","findings":[{"severity":"error","message":"Correct the boundary condition"}]}\n' "$dispatch_id"
+  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Repair the implementation","findings":${JSON.stringify(findings)}}\n' "$dispatch_id"
   exit 0
 fi
 printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"approved","findings":[]}\n' "$dispatch_id"
@@ -53,6 +66,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       path.join(folder, 'ticket.md'),
       '---\nid: ABC123\nslug: coverage\ntype: feature\nphase: implement\nstatus: in_progress\n---\n',
     );
+    if (count >= 65) writeFileSync(path.join(this.root, 'source-65.txt'), 'baseline 65\n');
     git('add', '.');
     git(
       '-c',
@@ -74,10 +88,10 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     }
   }
 
-  private invoke(args: string[]) {
+  invoke(args: string[], environment = this.env) {
     const run = spawnSync('bun', [cli, ...args], {
       cwd: this.root,
-      env: this.env,
+      env: environment,
       encoding: 'utf8',
       timeout: 120_000,
     });
@@ -103,7 +117,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     return JSON.parse(run.stdout).data;
   }
 
-  stamp() {
+  stamp(reviewId?: string) {
     return this.invoke([
       'project',
       'runtime',
@@ -119,8 +133,25 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       'claude',
       '--independence',
       'cross-agent',
-      '--coverage',
+      ...(reviewId ? ['--review-id', reviewId] : ['--coverage']),
     ]);
+  }
+
+  receivedPackets(): string[] {
+    const bin = path.join(this.reviewerRoot, 'bin');
+    return readdirSync(bin)
+      .filter(file => file.startsWith('claude.packet.'))
+      .map(file => readFileSync(path.join(bin, file), 'utf8'));
+  }
+
+  asClaude(args: string[]) {
+    const env: NodeJS.ProcessEnv = {
+      ...this.env,
+      SAFEWORD_AGENT_RUNTIME: 'claude',
+      CLAUDECODE: '1',
+    };
+    delete env.CODEX_THREAD_ID;
+    return this.invoke(args, env);
   }
 
   close(): void {

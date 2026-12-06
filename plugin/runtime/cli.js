@@ -3569,7 +3569,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
         ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
-        ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
+        ".claude/skills/bdd/TDD.md": "edc424ddc2c030455a020943b216887db6ffedc38a5c19dacaac85a42f3746ca",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
         ".claude/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
@@ -62753,6 +62753,9 @@ var init_scope = __esm(() => {
 // src/review/packet.ts
 var exports_packet = {};
 __export(exports_packet, {
+  MAX_FILE_BYTES: () => MAX_FILE_BYTES,
+  MAX_FILE_COUNT: () => MAX_FILE_COUNT,
+  MAX_PACKET_BYTES: () => MAX_PACKET_BYTES,
   PlanningContractCopyError: () => PlanningContractCopyError,
   ReviewPacketError: () => ReviewPacketError,
   assertActivePlanningAuthorCopy: () => assertActivePlanningAuthorCopy,
@@ -95681,6 +95684,57 @@ var init_coverage_inventory = __esm(() => {
   init_text();
 });
 
+// src/review/coverage-follow-up.ts
+function coverageProjection(binding, subject, prior) {
+  const content = JSON.stringify({ change: JSON.parse(subject.content), follow_up: prior });
+  const path = `.safeword/state/reviews/coverage/${binding}/${coverageDigest(content)}.json`;
+  return { path, content };
+}
+function followUpPortions(cwd, binding, subjects, context, prior) {
+  const contextFiles = context.map((file) => currentFile(cwd, file));
+  const envelope = {
+    schema_version: 1,
+    dispatch_id: "00000000-0000-0000-0000-000000000000",
+    kind: "quality-review",
+    logical_files: [],
+    ...contextFiles.length > 0 && { context_files: contextFiles }
+  };
+  const overhead = Buffer.byteLength(JSON.stringify(envelope));
+  const portions = [];
+  const unsupported = [];
+  let group = [];
+  let bytes = overhead;
+  function flush() {
+    if (group.length === 0)
+      return;
+    const selector = coverageDigest(JSON.stringify([prior.id, ...group.map((subject) => subject.identity)]));
+    portions.push({ selector, subjects: group });
+    group = [];
+    bytes = overhead;
+  }
+  for (const subject of subjects) {
+    const projection = coverageProjection(binding, subject, prior);
+    const size = Buffer.byteLength(JSON.stringify(projection));
+    if (Buffer.byteLength(projection.content) > MAX_FILE_BYTES || overhead + size > MAX_PACKET_BYTES) {
+      unsupported.push({
+        path: subject.path,
+        reason: "The change, required context and complete reviewer findings cannot fit in a single bounded follow-up"
+      });
+      continue;
+    }
+    if (group.length + contextFiles.length >= MAX_FILE_COUNT || bytes + size + 1 > MAX_PACKET_BYTES)
+      flush();
+    bytes += size + Number(group.length > 0);
+    group.push(subject);
+  }
+  flush();
+  return { portions, unsupported };
+}
+var init_coverage_follow_up = __esm(() => {
+  init_coverage_inventory();
+  init_packet();
+});
+
 // src/review/coverage-attempt.ts
 import { randomUUID as randomUUID21 } from "crypto";
 import {
@@ -95774,8 +95828,8 @@ async function submitCoverage({ cwd, owner, binding }, portion, context, followU
   const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
   const expectedContents = new Map;
   for (const subject of portion.subjects) {
-    const content = JSON.stringify({ change: JSON.parse(subject.content), follow_up: followUp });
-    const file = path19.join(directory, `${coverageDigest(content)}.json`);
+    const { content, path: relative } = coverageProjection(binding, subject, followUp);
+    const file = path19.join(directory, path19.basename(relative));
     immutableFile(file, content);
     expectedContents.set(path19.relative(cwd, file), content);
   }
@@ -95872,6 +95926,7 @@ function includeWithdrawnSubjects(inventory, attempts, context) {
   };
 }
 var init_coverage_attempt = __esm(() => {
+  init_coverage_follow_up();
   init_coverage_inventory();
   init_job();
 });
@@ -95925,13 +95980,51 @@ function coverageStatus(inventory, attempts) {
     identity: coverageDigest(JSON.stringify([inventory.identity, ids]))
   };
 }
-function submitPortion(parentIdValue, inventory, portion, attempts, context) {
-  const parentId = parentIdValue;
-  const parent = attempts.find(({ attempt }) => attempt.id === parentId);
-  if (parentId !== undefined && (!parent?.findings || portion.subjects.every((subject) => parent.attempt.subjects.every((item) => item.path !== subject.path && item.lineage !== subject.lineage)))) {
-    return invalidOperand("review coverage", "Select a rejected review for the subjects in this follow-up");
+function rejectedAttempt(attempts, id, context) {
+  const entry = attempts.find((item) => item.attempt.id === id);
+  if (!entry?.findings)
+    throw new Error("Select a registered review that requested changes");
+  if (entry.attempt.context.some((file) => !context.includes(file)))
+    throw new Error(`Include the original supporting files with --context: ${entry.attempt.context.join(", ")}`);
+  return { id: entry.attempt.id, findings: entry.findings, subjects: entry.attempt.subjects };
+}
+function concerns(subject, parent) {
+  return parent.subjects.some((item) => item.path === subject.path || item.lineage === subject.lineage);
+}
+function bounded(current, subjects, context, parent) {
+  return followUpPortions(current.cwd, current.binding, subjects, context, {
+    id: parent.id,
+    findings: parent.findings
+  });
+}
+function followUpInventory(current, parent, context) {
+  if (!parent)
+    return current;
+  const selected = current.subjects.filter((subject) => concerns(subject, parent));
+  const result = bounded(current, selected, context, parent);
+  return {
+    ...current,
+    identity: coverageDigest(JSON.stringify([current.identity, parent.id, parent.findings])),
+    portions: result.portions,
+    unsupported: [...current.unsupported, ...result.unsupported]
+  };
+}
+function selectedPortion(base, plan, options, parent, context) {
+  if (parent && options.preview === base.identity) {
+    const original = base.portions.find((item) => item.selector === options.portion);
+    if (!original?.subjects.some((subject) => concerns(subject, parent)))
+      throw new Error("Select a portion containing an originally rejected subject");
+    const checked = bounded(base, original.subjects, context, parent);
+    if (checked.portions.length !== 1 || checked.unsupported.length > 0)
+      throw new Error("Preview with --follow-up <rejected-review-id> and select a bounded follow-up portion");
+    return original;
   }
-  return submitCoverage(inventory, portion, context, parent?.findings ? { id: parent.attempt.id, findings: parent.findings } : undefined);
+  if (options.preview !== plan.identity)
+    throw new Error(`Preview changed. Inspect the current paths: ${plan.files.join(", ")}`);
+  const portion = plan.portions.find((item) => item.selector === options.portion);
+  if (!portion)
+    throw new Error("Select a current bounded portion");
+  return portion;
 }
 function supportingFiles(raw) {
   if (raw === undefined)
@@ -95954,7 +96047,9 @@ async function implementationCoverage(invocation) {
     const context = supportingFiles(invocation.options.context);
     const current = coverageInventory(invocation.cwd, ticket, context);
     const attempts = currentAttempts(current.cwd, current.owner);
-    const inventory = includeWithdrawnSubjects(current, attempts, context);
+    const base = includeWithdrawnSubjects(current, attempts, context);
+    const parent = invocation.options.followUp === undefined ? undefined : rejectedAttempt(attempts, invocation.options.followUp, context);
+    const inventory = followUpInventory(base, parent, context);
     if (operation === "preview") {
       return createResult({
         state: "healthy",
@@ -95978,12 +96073,8 @@ async function implementationCoverage(invocation) {
       return createResult({ state: "healthy", data: coverageStatus(inventory, attempts) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, "Select preview, status, or an online run");
-    if (invocation.options.preview !== inventory.identity)
-      return invalidOperand(command, `Preview changed. Inspect the current paths: ${inventory.files.join(", ")}`);
-    const portion = inventory.portions.find((item) => item.selector === invocation.options.portion);
-    if (!portion)
-      return invalidOperand(command, "Select a current bounded portion");
-    return await submitPortion(invocation.options.followUp, inventory, portion, attempts, context);
+    const portion = selectedPortion(base, inventory, invocation.options, parent, context);
+    return await submitCoverage(inventory, portion, context, parent && { id: parent.id, findings: parent.findings });
   } catch (error) {
     return invalidOperand(command, error instanceof Error ? error.message : "Unable to determine implementation coverage");
   }
@@ -95991,6 +96082,7 @@ async function implementationCoverage(invocation) {
 var init_implementation_coverage = __esm(() => {
   init_result();
   init_coverage_attempt();
+  init_coverage_follow_up();
   init_coverage_inventory();
   init_policy();
 });
@@ -103531,7 +103623,7 @@ var CANONICAL_COMMANDS = [
       },
       {
         flags: "--follow-up <id>",
-        description: "Original review whose findings require resolution"
+        description: "Repartition with complete rejected findings during preview and submit a linked portion during run"
       }
     ],
     fixture: {

@@ -294,6 +294,12 @@ All scenarios green → before reconciling the plan, do one pass over the **whol
 
 Quiet implement mode means the RED/GREEN/REFACTOR reviews stayed internal. At implement exit, summarize scenarios completed, review/refactor work performed, `$safeword:quality-review` findings handled, test evidence, commits recorded, and any deferred risks.
 
+When the implementation exceeds one independent review packet, run `safeword review coverage preview --ticket <ticket> --json` from its checkout. Inspect the required paths and unsupported entries. Dispatch each selected portion with `safeword review coverage run --ticket <ticket> --preview <identity> --portion <selector> --json`. Use the same supporting files with `--context` on preview and run.
+
+After a changes-requested result, correct the work and pass `--follow-up <rejected-review-id>` to **both** preview and run. Use the follow-up preview's identity and selectors. It includes the full original findings and sizes each portion before dispatch. Check `safeword review coverage status --ticket <ticket> --json` for the current contributing reviews and outstanding work. Once complete, pass `--coverage` in place of `--review-id <id>` to the implementation stamp writer. A single review still uses its existing ID.
+
+For gzip tar evidence, use a trusted Python 3.12 interpreter at patch 14 or newer on the command's PATH. Every supported file, directory record and archive summary must receive current coverage. Unsupported inputs stay named in preview and status.
+
 Then reconcile the plan.
 
 ## Implement exit: reconcile the plan

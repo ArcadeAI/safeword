@@ -738,7 +738,8 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
         },
         {
           flags: '--follow-up <id>',
-          description: 'Original review whose findings require resolution',
+          description:
+            'Repartition with complete rejected findings during preview and submit a linked portion during run',
         },
       ],
       fixture: {

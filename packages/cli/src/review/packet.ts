@@ -66,9 +66,9 @@ export {
 export { ReviewPacketError } from './packet-error.js';
 export { PlanningContextError } from './planning-context-error.js';
 
-const MAX_FILE_COUNT = 64;
-const MAX_FILE_BYTES = 256 * 1024;
-const MAX_PACKET_BYTES = 1024 * 1024;
+export const MAX_FILE_COUNT = 64;
+export const MAX_FILE_BYTES = 256 * 1024;
+export const MAX_PACKET_BYTES = 1024 * 1024;
 
 export interface PreparedReviewPacket {
   readonly packet: ReviewPacket;

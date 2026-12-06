@@ -16,6 +16,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
+import { coverageProjection } from './coverage-follow-up.js';
 import {
   coverageDigest,
   type coverageInventory,
@@ -128,8 +129,8 @@ export async function submitCoverage(
   const directory = privateDirectory(cwd, ['.safeword', 'state', 'reviews', 'coverage', binding]);
   const expectedContents = new Map<string, string>();
   for (const subject of portion.subjects) {
-    const content = JSON.stringify({ change: JSON.parse(subject.content), follow_up: followUp });
-    const file = path.join(directory, `${coverageDigest(content)}.json`);
+    const { content, path: relative } = coverageProjection(binding, subject, followUp);
+    const file = path.join(directory, path.basename(relative));
     immutableFile(file, content);
     expectedContents.set(path.relative(cwd, file), content);
   }

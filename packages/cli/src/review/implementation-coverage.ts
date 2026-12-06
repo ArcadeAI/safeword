@@ -1,6 +1,7 @@
 import type { CommandInvocation } from '../cli-protocol/handler.js';
 import { createResult, invalidOperand } from '../cli-protocol/result.js';
 import { currentAttempts, includeWithdrawnSubjects, submitCoverage } from './coverage-attempt.js';
+import { followUpPortions } from './coverage-follow-up.js';
 import { coverageDigest, coverageInventory } from './coverage-inventory.js';
 import { readReviewPolicy } from './policy.js';
 
@@ -81,35 +82,71 @@ function coverageStatus(inventory: Inventory, attempts: Attempts) {
   };
 }
 
-function submitPortion(
-  parentIdValue: unknown,
-  inventory: Inventory,
-  portion: Inventory['portions'][number],
-  attempts: Attempts,
+function rejectedAttempt(attempts: Attempts, id: unknown, context: string[]) {
+  const entry = attempts.find(item => item.attempt.id === id);
+  if (!entry?.findings) throw new Error('Select a registered review that requested changes');
+  if (entry.attempt.context.some(file => !context.includes(file)))
+    throw new Error(
+      `Include the original supporting files with --context: ${entry.attempt.context.join(', ')}`,
+    );
+  return { id: entry.attempt.id, findings: entry.findings, subjects: entry.attempt.subjects };
+}
+
+type Rejection = NonNullable<ReturnType<typeof rejectedAttempt>>;
+
+function concerns(subject: Inventory['subjects'][number], parent: Rejection) {
+  return parent.subjects.some(
+    item => item.path === subject.path || item.lineage === subject.lineage,
+  );
+}
+
+function bounded(
+  current: Inventory,
+  subjects: Inventory['portions'][number]['subjects'],
+  context: string[],
+  parent: Rejection,
+) {
+  return followUpPortions(current.cwd, current.binding, subjects, context, {
+    id: parent.id,
+    findings: parent.findings,
+  });
+}
+
+function followUpInventory(current: Inventory, parent: Rejection | undefined, context: string[]) {
+  if (!parent) return current;
+  const selected = current.subjects.filter(subject => concerns(subject, parent));
+  const result = bounded(current, selected, context, parent);
+  return {
+    ...current,
+    identity: coverageDigest(JSON.stringify([current.identity, parent.id, parent.findings])),
+    portions: result.portions,
+    unsupported: [...current.unsupported, ...result.unsupported],
+  };
+}
+
+function selectedPortion(
+  base: Inventory,
+  plan: Inventory,
+  options: CommandInvocation['options'],
+  parent: Rejection | undefined,
   context: string[],
 ) {
-  const parentId = parentIdValue;
-  const parent = attempts.find(({ attempt }) => attempt.id === parentId);
-  if (
-    parentId !== undefined &&
-    (!parent?.findings ||
-      portion.subjects.every(subject =>
-        parent.attempt.subjects.every(
-          item => item.path !== subject.path && item.lineage !== subject.lineage,
-        ),
-      ))
-  ) {
-    return invalidOperand(
-      'review coverage',
-      'Select a rejected review for the subjects in this follow-up',
-    );
+  if (parent && options.preview === base.identity) {
+    const original = base.portions.find(item => item.selector === options.portion);
+    if (!original?.subjects.some(subject => concerns(subject, parent)))
+      throw new Error('Select a portion containing an originally rejected subject');
+    const checked = bounded(base, original.subjects, context, parent);
+    if (checked.portions.length !== 1 || checked.unsupported.length > 0)
+      throw new Error(
+        'Preview with --follow-up <rejected-review-id> and select a bounded follow-up portion',
+      );
+    return original;
   }
-  return submitCoverage(
-    inventory,
-    portion,
-    context,
-    parent?.findings ? { id: parent.attempt.id, findings: parent.findings } : undefined,
-  );
+  if (options.preview !== plan.identity)
+    throw new Error(`Preview changed. Inspect the current paths: ${plan.files.join(', ')}`);
+  const portion = plan.portions.find(item => item.selector === options.portion);
+  if (!portion) throw new Error('Select a current bounded portion');
+  return portion;
 }
 
 function supportingFiles(raw: unknown): string[] {
@@ -134,7 +171,12 @@ export async function implementationCoverage(invocation: CommandInvocation) {
     const context = supportingFiles(invocation.options.context);
     const current = coverageInventory(invocation.cwd, ticket, context);
     const attempts = currentAttempts(current.cwd, current.owner);
-    const inventory = includeWithdrawnSubjects(current, attempts, context);
+    const base = includeWithdrawnSubjects(current, attempts, context);
+    const parent =
+      invocation.options.followUp === undefined
+        ? undefined
+        : rejectedAttempt(attempts, invocation.options.followUp, context);
+    const inventory = followUpInventory(base, parent, context);
     if (operation === 'preview') {
       return createResult({
         state: 'healthy',
@@ -158,14 +200,13 @@ export async function implementationCoverage(invocation: CommandInvocation) {
       return createResult({ state: 'healthy', data: coverageStatus(inventory, attempts) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, 'Select preview, status, or an online run');
-    if (invocation.options.preview !== inventory.identity)
-      return invalidOperand(
-        command,
-        `Preview changed. Inspect the current paths: ${inventory.files.join(', ')}`,
-      );
-    const portion = inventory.portions.find(item => item.selector === invocation.options.portion);
-    if (!portion) return invalidOperand(command, 'Select a current bounded portion');
-    return await submitPortion(invocation.options.followUp, inventory, portion, attempts, context);
+    const portion = selectedPortion(base, inventory, invocation.options, parent, context);
+    return await submitCoverage(
+      inventory,
+      portion,
+      context,
+      parent && { id: parent.id, findings: parent.findings },
+    );
   } catch (error) {
     return invalidOperand(
       command,

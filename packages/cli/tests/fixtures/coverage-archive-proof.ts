@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -42,6 +43,17 @@ export function proveArchivePreview(): void {
     );
     assert.notEqual(checkout.stamp().status, 0);
     assert.equal(dispatch(1).status, 'approved');
+    const received = checkout.receivedPackets();
+    assert.equal(received.length, 2);
+    const sha = createHash('sha256')
+      .update(readFileSync(path.join(cwd, 'evidence.tar.gz')))
+      .digest('hex');
+    for (const packet of received) assert.ok(packet.includes(sha));
+    const text = received.join('\n');
+    const rows = new Set(
+      Array.from(text.matchAll(/ledger row (\d+)/gu), match => Number(match[1])),
+    );
+    assert.deepEqual(rows, new Set(Array.from({ length: 70 }, (_, i) => i)));
     assert.deepEqual(checkout.coverage('status').uncovered, ['broken.tar.gz']);
     rmSync(path.join(cwd, 'broken.tar.gz'));
     assert.equal(checkout.coverage('status').status, 'complete');
