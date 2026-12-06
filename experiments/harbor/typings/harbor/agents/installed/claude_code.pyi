@@ -1,8 +1,15 @@
+from typing import Literal
+
 from harbor.agents.base import BaseAgent
 from harbor.environments.base import BaseEnvironment, ExecResult
 
 class ClaudeCodeOptions:
-    permission_mode: str
+    permission_mode: (
+        Literal[
+            "default", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions"
+        ]
+        | None
+    )
     allowed_tools: str | None
     max_budget_usd: str | None
 

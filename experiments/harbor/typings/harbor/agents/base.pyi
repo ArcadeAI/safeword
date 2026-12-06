@@ -14,7 +14,8 @@ class BaseAgent:
         logs_dir: Path,
         model_name: str | None = ...,
         logger: Logger | None = ...,
-        *args: Any,
+        mcp_servers: list[Any] | None = ...,
+        skills_dir: str | None = ...,
         **kwargs: Any,
     ) -> None: ...
     @staticmethod
