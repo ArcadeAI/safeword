@@ -23,7 +23,7 @@ export class CoverageCheckout {
     writeFileSync(
       path.join(bin, 'claude'),
       String.raw`${claudeReviewerShellPrelude()}
-if printf '%s' "$payload" | /usr/bin/grep -q 'reject-this-source'; then
+if printf '%s' "$payload" | /usr/bin/grep -q 'reject-this-source' && ! printf '%s' "$payload" | /usr/bin/grep -q 'withdrawn'; then
   printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Repair the implementation","findings":[{"severity":"error","message":"Correct the boundary condition"}]}\n' "$dispatch_id"
   exit 0
 fi
@@ -157,7 +157,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     return resumed.review_ids;
   }
 
-  recoverRejectedPortion(): void {
+  recoverRejectedPortion(withdrawn = false): string[] {
     const edit = (name: string, content: string) => {
       writeFileSync(path.join(this.root, name), content);
     };
@@ -184,17 +184,23 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     edit('source-01.txt', 'reject-this-source');
     const rejection = dispatch();
     assert.equal(rejection.status, 'changes_requested');
-    edit('source-01.txt', 'fixed');
+    execFileSync('git', ['branch', '-m', 'renamed-coverage'], { cwd: this.root });
+    if (withdrawn) rmSync(path.join(this.root, 'source-01.txt'));
+    else edit('source-01.txt', 'fixed');
     edit('added-test.txt', 'boundary test');
     assert.equal(dispatch().status, 'approved');
     assert.deepEqual(this.coverage('status').uncovered, ['source-01.txt']);
     const blocked = this.stamp();
+    assert.notEqual(blocked.status, 0);
     assert.match(blocked.stdout + blocked.stderr, /source-01\.txt/u);
     assert.equal(dispatch(rejection.review_id).status, 'approved');
     assert.equal(this.coverage('status').status, 'complete');
+    const cleared = this.stamp();
+    assert.equal(cleared.status, 0, cleared.stdout + cleared.stderr);
     edit('source-01.txt', 'revised again');
     assert.deepEqual(this.coverage('status').uncovered, ['source-01.txt']);
     assert.notEqual(this.stamp().status, 0);
+    return this.coverage('status').uncovered;
   }
 }
 
@@ -202,7 +208,7 @@ if (import.meta.main) {
   const recovery = process.argv.includes('--recovery');
   const change = new CoverageCheckout(recovery ? 1 : 65);
   try {
-    if (recovery) change.recoverRejectedPortion();
+    if (recovery) change.recoverRejectedPortion(process.argv.includes('--withdrawn'));
     else change.completeInTwoPortions();
   } finally {
     change.close();

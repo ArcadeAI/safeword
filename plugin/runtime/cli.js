@@ -95465,17 +95465,20 @@ var init_coverage_inventory = __esm(() => {
 });
 
 // src/review/coverage-attempt.ts
+import { randomUUID as randomUUID21 } from "crypto";
 import {
   closeSync as closeSync17,
   constants as constants11,
   existsSync as existsSync81,
   fstatSync as fstatSync11,
+  linkSync as linkSync4,
   lstatSync as lstatSync33,
   mkdirSync as mkdirSync34,
   openSync as openSync17,
   readdirSync as readdirSync39,
   readFileSync as readFileSync111,
   realpathSync as realpathSync28,
+  unlinkSync as unlinkSync10,
   writeFileSync as writeFileSync43
 } from "fs";
 import path18 from "path";
@@ -95514,13 +95517,29 @@ function saveAttempt(cwd, attempt) {
   const directory = path18.join(coverageHistoryRoot(), attempt.owner);
   mkdirSync34(directory, { recursive: true, mode: 448 });
   const body = JSON.stringify(attempt);
-  immutableFile(path18.join(directory, attempt.id), JSON.stringify({ body, tag: coverageHistoryTag(cwd, body) }));
+  const target = path18.join(directory, attempt.id);
+  const encoded = JSON.stringify({ body, tag: coverageHistoryTag(cwd, body) });
+  if (existsSync81(target)) {
+    immutableFile(target, encoded);
+    return;
+  }
+  const temporary = path18.join(directory, `.register-${randomUUID21()}`);
+  writeFileSync43(temporary, encoded, { flag: "wx", mode: 384 });
+  try {
+    linkSync4(temporary, target);
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    immutableFile(target, encoded);
+  } finally {
+    unlinkSync10(temporary);
+  }
 }
 function currentAttempts(cwd, owner) {
   const directory = path18.join(coverageHistoryRoot(), owner);
   if (!existsSync81(directory))
     return [];
-  return readdirSync39(directory).map((id) => {
+  return readdirSync39(directory).filter((id) => /^[a-f0-9-]{36}$/u.test(id)).map((id) => {
     const envelope = JSON.parse(readFileSync111(path18.join(directory, id), "utf8"));
     if (typeof envelope.body !== "string" || envelope.tag !== coverageHistoryTag(cwd, envelope.body)) {
       throw new Error("A registered coverage attempt cannot be authenticated");
@@ -95534,7 +95553,7 @@ function currentAttempts(cwd, owner) {
     return { attempt, receipt, findings: coverageFindings(cwd, id), unreadable: false };
   });
 }
-async function submitCoverage(cwd, owner, binding, portion, context, followUp) {
+async function submitCoverage({ cwd, owner, binding }, portion, context, followUp) {
   const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
   const expectedContents = new Map;
   for (const subject of portion.subjects) {
@@ -95568,6 +95587,72 @@ async function submitCoverage(cwd, owner, binding, portion, context, followUp) {
       }
     }
   });
+}
+function originalChange(cwd, relative) {
+  const file = path18.join(cwd, relative);
+  if (realpathSync28(file) !== file)
+    throw new Error("Original coverage input is unavailable");
+  const fd = openSync17(file, constants11.O_RDONLY | constants11.O_NOFOLLOW);
+  try {
+    const stat = fstatSync11(fd);
+    if (!stat.isFile() || stat.size > 256 * 1024)
+      throw new Error("Original coverage input exceeds its bound");
+    const bytes = readFileSync111(fd);
+    if (path18.basename(file, ".json") !== coverageDigest(bytes))
+      throw new Error("Original review content changed");
+    return JSON.parse(bytes.toString("utf8")).change;
+  } finally {
+    closeSync17(fd);
+  }
+}
+function withdrawnTargets(files, attempts) {
+  const withdrawn = new Map;
+  const nativePaths = new Set(files);
+  function collect(entry) {
+    for (const [index, subject] of entry.attempt.subjects.entries()) {
+      if (nativePaths.has(subject.path))
+        continue;
+      const original = entry.attempt.targets[index];
+      if (!original)
+        throw new Error("Incomplete registered coverage targets");
+      const originals = withdrawn.get(subject.path) ?? new Set;
+      originals.add(original);
+      withdrawn.set(subject.path, originals);
+    }
+  }
+  for (const entry of attempts) {
+    if (entry.findings || entry.unreadable)
+      collect(entry);
+  }
+  return withdrawn;
+}
+function includeWithdrawnSubjects(inventory, attempts, context) {
+  const withdrawn = withdrawnTargets(inventory.files, attempts);
+  if (withdrawn.size === 0)
+    return inventory;
+  for (const [relative, originals] of withdrawn) {
+    inventory.files.push(relative);
+    try {
+      const present = lstatSync33(path18.join(inventory.cwd, relative), { throwIfNoEntry: false });
+      const current = present ? currentFile(inventory.cwd, relative) : undefined;
+      const content = JSON.stringify({
+        path: relative,
+        withdrawn: true,
+        original_subjects: [...originals].toSorted((a, b) => a.localeCompare(b)).map((target) => originalChange(inventory.cwd, target)),
+        current
+      });
+      const identity = coverageDigest(content);
+      inventory.subjects.push({ path: relative, identity, lineage: identity, content });
+    } catch (error) {
+      inventory.unsupported.push({ path: relative, reason: String(error) });
+    }
+  }
+  const identities = inventory.subjects.map((subject) => subject.identity);
+  return {
+    ...inventory,
+    identity: coverageDigest(JSON.stringify([inventory.identity, identities])),
+    portions: partition(inventory.subjects, context)
+  };
 }
 var init_coverage_attempt = __esm(() => {
   init_coverage_inventory();
@@ -95629,7 +95714,7 @@ function submitPortion(parentIdValue, inventory, portion, attempts, context) {
   if (parentId !== undefined && (!parent?.findings || portion.subjects.every((subject) => parent.attempt.subjects.every((item) => item.path !== subject.path && item.lineage !== subject.lineage)))) {
     return invalidOperand("review coverage", "Select a rejected review for the subjects in this follow-up");
   }
-  return submitCoverage(inventory.cwd, inventory.owner, inventory.binding, portion, context, parent?.findings ? { id: parent.attempt.id, findings: parent.findings } : undefined);
+  return submitCoverage(inventory, portion, context, parent?.findings ? { id: parent.attempt.id, findings: parent.findings } : undefined);
 }
 function supportingFiles(raw) {
   if (raw === undefined)
@@ -95650,7 +95735,9 @@ async function implementationCoverage(invocation) {
     return invalidOperand(command, "Select the implementation ticket with --ticket");
   try {
     const context = supportingFiles(invocation.options.context);
-    const inventory = coverageInventory(invocation.cwd, ticket, context);
+    const current = coverageInventory(invocation.cwd, ticket, context);
+    const attempts = currentAttempts(current.cwd, current.owner);
+    const inventory = includeWithdrawnSubjects(current, attempts, context);
     if (operation === "preview") {
       return createResult({
         state: "healthy",
@@ -95669,7 +95756,6 @@ async function implementationCoverage(invocation) {
     }
     if (readReviewPolicy(invocation.cwd) === "off")
       return invalidOperand(command, "Independent review is disabled");
-    const attempts = currentAttempts(inventory.cwd, inventory.owner);
     if (operation === "status")
       return createResult({ state: "healthy", data: coverageStatus(inventory, attempts) });
     if (!canDispatch(operation, invocation))
@@ -96641,8 +96727,8 @@ var init_scenario_handoff2 = __esm(() => {
 
 // src/go-lint/config.ts
 import { spawnSync as spawnSync29 } from "child_process";
-import { randomUUID as randomUUID21 } from "crypto";
-import { closeSync as closeSync18, existsSync as existsSync86, openSync as openSync18, readFileSync as readFileSync113, unlinkSync as unlinkSync10, writeFileSync as writeFileSync44 } from "fs";
+import { randomUUID as randomUUID22 } from "crypto";
+import { closeSync as closeSync18, existsSync as existsSync86, openSync as openSync18, readFileSync as readFileSync113, unlinkSync as unlinkSync11, writeFileSync as writeFileSync44 } from "fs";
 import { homedir as homedir8 } from "os";
 import path21 from "path";
 function record4(value) {
@@ -96856,7 +96942,7 @@ function writeTemporary(file, content) {
   } catch (error) {
     if (owned) {
       try {
-        unlinkSync10(file);
+        unlinkSync11(file);
       } catch (cleanupError) {
         throw new AggregateError([error, cleanupError], "Go lint temporary config creation and cleanup failed", { cause: cleanupError });
       }
@@ -96876,7 +96962,7 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
   const base = path21.resolve(cwd, originalBase(config, source, cwd));
   const textReport = normalizeLocations(config, source, base, cwd, configPathSupported);
   section2(config, "run")["relative-path-mode"] = "cfg";
-  const temporary = path21.join(base, `.safeword-go-lint-${randomUUID21()}.json`);
+  const temporary = path21.join(base, `.safeword-go-lint-${randomUUID22()}.json`);
   writeTemporary(temporary, JSON.stringify(config));
   let removed = false;
   return {
@@ -96889,7 +96975,7 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
       if (removed) {
         return;
       }
-      unlinkSync10(temporary);
+      unlinkSync11(temporary);
       removed = true;
     }
   };

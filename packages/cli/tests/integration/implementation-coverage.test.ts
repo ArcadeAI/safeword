@@ -10,3 +10,12 @@ it('the last approved portion completes a 65-file review', () => {
     change.close();
   }
 }, 300_000);
+
+it('holds an unresolved rejection and accepts a linked follow-up after repartitioning', () => {
+  const change = new CoverageCheckout(1);
+  try {
+    expect(change.recoverRejectedPortion()).toEqual(['source-01.txt']);
+  } finally {
+    change.close();
+  }
+}, 300_000);
