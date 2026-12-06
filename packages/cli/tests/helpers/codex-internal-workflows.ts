@@ -200,10 +200,36 @@ export async function nativeHooks(binary: string, profile: string, project: stri
   }
 }
 
+function reviewNativeHooks(
+  fixture: CodexGuardFixture,
+  hooks: HookObservation[],
+  deadline: number,
+): void {
+  const root = realpathSync(fixture.root);
+  assert.ok(nodePath.basename(root).startsWith('internal-workflows-'));
+  assert.ok(
+    hooks.every(hook => hook.enabled && ['untrusted', 'modified'].includes(hook.trustStatus)),
+  );
+  const ui = spawnSync(
+    'python3',
+    [nodePath.join(repo, 'packages/cli/tests/helpers/codex-hook-review.py'), fixture.binary, root],
+    {
+      cwd: fixture.project,
+      env: nativeWorkflowEnvironment(fixture.profile),
+      encoding: 'utf8',
+      timeout: Math.min(65_000, deadline - Date.now()),
+    },
+  );
+  assert.ifError(ui.error);
+  assert.equal(ui.status, 0, ui.stderr);
+}
+
 function announceNativeTrust(
   fixture: CodexGuardFixture,
   deadline: number | undefined,
   qualificationFile: string | undefined,
+  reviewStagedHooks: boolean,
+  hooks: HookObservation[],
 ): number {
   const effectiveDeadline = qualificationFile ? Date.now() + 300_000 : deadline;
   assert.ok(
@@ -212,6 +238,10 @@ function announceNativeTrust(
   );
   const pending = qualificationFile ? { ...fixture, trustDeadline: effectiveDeadline } : fixture;
   console.log(`CODEX_NATIVE_TRUST_PENDING ${JSON.stringify(pending)}`);
+  if (reviewStagedHooks) {
+    assert.ok(qualificationFile);
+    reviewNativeHooks(fixture, hooks, effectiveDeadline);
+  }
   return effectiveDeadline;
 }
 
@@ -221,6 +251,7 @@ export async function requireCodexNativeTrust(
   candidate: string,
   deadline?: number,
   qualificationFile?: string,
+  reviewStagedHooks = false,
 ): Promise<HookObservation[]> {
   const root = realpathSync(fixture.root);
   assert.equal(
@@ -267,6 +298,7 @@ export async function requireCodexNativeTrust(
         fixture,
         candidate,
         package: bundleInventory(candidate),
+        ...(reviewStagedHooks && { reviewOperator: 'automated-native-tui' }),
         observations,
       });
     }
@@ -284,7 +316,13 @@ export async function requireCodexNativeTrust(
         'HOST_CONTRACT_PROOF_UNAVAILABLE: exact prepared fixture requires native hook trust',
       );
     } else {
-      reviewDeadline = announceNativeTrust(fixture, reviewDeadline, qualificationFile);
+      reviewDeadline = announceNativeTrust(
+        fixture,
+        reviewDeadline,
+        qualificationFile,
+        reviewStagedHooks,
+        hooks,
+      );
       announced = true;
     }
     await pollInterval(1000);
@@ -468,7 +506,10 @@ export class CodexInternalWorkflowActor {
     return false;
   }
 
-  protected requirePreparedTrust(candidate: string): Promise<HookObservation[]> {
+  protected requirePreparedTrust(
+    candidate: string,
+    reviewStagedHooks = false,
+  ): Promise<HookObservation[]> {
     const phase = ['A', 'B'][this.trustPreparations++];
     if (this.fixture.normalTrustQualification) {
       assert.ok(phase, 'HOST_CONTRACT_PROOF_UNAVAILABLE: excess normal trust stage');
@@ -490,6 +531,7 @@ export class CodexInternalWorkflowActor {
       this.fixture.normalTrustQualification
         ? nodePath.join(this.artifacts, `normal-trust-${phase}.json`)
         : undefined,
+      reviewStagedHooks,
     );
   }
 

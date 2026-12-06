@@ -272,6 +272,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
   private wiringGrade?: ReturnType<typeof provisionIsolatedGrade>;
   private stagingOnly = false;
   private readonly isolated?: WorkflowReview;
+  private readonly normalTrustReview?: WorkflowReview;
   private normalStages?: WorkflowSelection & { manifest: string; sha256: string };
   private pair?: WorkflowPair;
   private stageLabel: 'A' | 'B' = 'A';
@@ -287,6 +288,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
       isolatedBehavior?: WorkflowReview[];
       normalTrustQualification?: boolean;
       normalTrustStages?: string;
+      normalTrustReview?: WorkflowReview;
     };
     assert.ok(!fixture.mode || ['normal', 'isolated-behavior'].includes(fixture.mode));
     if (fixture.normalTrustQualification) {
@@ -302,6 +304,7 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
       );
     }
     this.bindNormalTrustStages(fixture, selection);
+    this.normalTrustReview = this.validateTrustReview(fixture.normalTrustReview);
     if (fixture.mode === 'isolated-behavior') {
       assert.ok(selection, 'HOST_CONTRACT_PROOF_UNAVAILABLE: isolated case/arm missing');
       const matches = fixture.isolatedBehavior?.filter(
@@ -324,6 +327,14 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
     this.source = this.normalStages
       ? this.selectedStage().source
       : realpathSync(createContractRepoFixture());
+  }
+
+  private validateTrustReview(review?: WorkflowReview): WorkflowReview | undefined {
+    if (!review) return undefined;
+    assert.ok(this.normalStages);
+    const { caseId, arm, manifest } = this.normalStages;
+    assert.ok(review.caseId === caseId && review.arm === arm && review.manifest === manifest);
+    return review;
   }
 
   private bindNormalTrustStages(
@@ -558,9 +569,14 @@ export class CodexWorkflowRuntimeActor extends CodexInternalWorkflowActor {
   }
 
   protected override requirePreparedTrust(candidate: string): Promise<HookObservation[]> {
-    return this.isolated
-      ? Promise.resolve(this.isolatedReadiness())
-      : super.requirePreparedTrust(candidate);
+    if (this.isolated) return Promise.resolve(this.isolatedReadiness());
+    if (this.normalTrustReview) {
+      const pair = reviewedWorkflowPair(this.fixture, this.normalTrustReview, this.artifacts);
+      const stage = pair.stages.find(row => row.label === this.stageLabel);
+      assert.ok(stage);
+      assertMatchingTree(stage.packageRoot, candidate);
+    }
+    return super.requirePreparedTrust(candidate, this.normalTrustReview !== undefined);
   }
 
   protected override command(

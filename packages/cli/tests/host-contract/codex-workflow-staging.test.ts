@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   cpSync,
@@ -294,3 +295,20 @@ it('reuses prepared bytes for the normal trust check and refuses drift before na
   }).toThrow(assert.AssertionError);
   expect(existsSync(path.join(actor.artifacts, 'version.stdout'))).toBe(false);
 }, 120_000);
+
+it('refuses a foreign Codex profile before opening the native trust UI', () => {
+  const child = mkdtempSync(path.join(root, 'internal-workflows-'));
+  const project = path.join(child, 'project');
+  mkdirSync(project);
+  const probe = spawnSync(
+    'python3',
+    [path.join(repo, 'packages/cli/tests/helpers/codex-hook-review.py'), 'must-not-launch', child],
+    {
+      cwd: project,
+      env: { ...process.env, CODEX_HOME: path.join(root, 'profile') },
+      encoding: 'utf8',
+    },
+  );
+  expect(probe.status).toBe(1);
+  expect(probe.stderr).toContain('requires the owned workflow project and profile');
+});
