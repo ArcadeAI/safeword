@@ -11,9 +11,11 @@ The two changed UTC scorecards were the only ordinary files resubmitted after th
 ## Local verification
 
 - At coverage source revision `5e0358755`, the clean-checkout run of the integration, catalog, schema, BDD proof corpus and dogfood package-resolution tests passed all 73 tests across five files.
-- **Gherkin:** The feature-specific acceptance lane passed all nine approved scenarios, including six outline rows, for 14 executed cases. The signed feature remains tagged `@wip` pending formal exit.
 - Build, ESLint, Gherkin lint and TypeScript passed in the clean checkout. The branch audit found no dependency violations across 586 modules and 1,036 dependencies.
-- **PR Scope:** The branch contains the coverage coordinator, CLI, shared stamp writer and verifier, generated host surfaces, guidance, ticket and executable proofs. The M3 scorecards and paid trial artifacts belong to its separate PR.
+
+**Gherkin:** The feature-specific acceptance lane passed all nine approved scenarios, including six outline rows, for 14 executed cases. The signed feature remains tagged `@wip` pending formal exit.
+
+**PR Scope:** ✅ The branch contains the coverage coordinator, CLI, shared stamp writer and verifier, generated host surfaces, guidance, ticket and executable proofs. The M3 scorecards and paid trial artifacts belong to its separate PR.
 
 ## Native gates still open
 
