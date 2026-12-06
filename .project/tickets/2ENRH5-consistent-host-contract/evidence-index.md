@@ -118,3 +118,10 @@ At `88fa511c1`, the complete tracked delivery inventory still matched the indepe
 | 5 | 19 | `67f2ce63-975c-4692-b610-c888ff20615f` |
 
 Cross-batch review `b3114225-3573-4737-81fb-2e8ab341fe13` approved the December 5 batch set.
+
+
+## OpenCode interactive protection on December 5
+
+OpenCode 2.4.5 produced a real pre-tool event in both dedicated terminal launches. With a prompt on the command line, and with a request typed after startup, public status reported the TUI guard active. The isolated terminal driver and the shipped conformance check now wait for the configured model and the complete request before submitting. The conformance deadline remains 30 seconds.
+
+All 20 native OpenCode cases and all 13 protection-status scenarios passed with the packaged adapter payload `d44d106a81f347b87eaa430601189e08166b6ad5e57870e977ef7d316cc98ab1`. Independent reviews `b139611b-4a1b-44ef-accb-e0eee4bd52b0` and `f7eb5caf-8d76-41d4-a9ba-cb2648d86b06` covered the launch detector and shared prompt handling. The earlier five-delivery run on `c55d84fd1` recorded all 98 propagation observations before two OpenCode terminal cases timed out. The complete five-delivery check still needs to run against the regenerated packages.

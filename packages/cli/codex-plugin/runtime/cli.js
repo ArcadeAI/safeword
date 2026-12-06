@@ -81702,6 +81702,7 @@ import {
 import { createServer as createServer2 } from "http";
 import { tmpdir as tmpdir9 } from "os";
 import nodePath108 from "path";
+import { stripVTControlCharacters as stripVTControlCharacters4 } from "util";
 function terminalPython() {
   const probe = spawnSync17("python3", ["-c", "import os,sys,pty,fcntl,termios; print(os.path.realpath(sys.executable))"], {
     env: process.env,
@@ -81712,6 +81713,22 @@ function terminalPython() {
     throw new Error("A working parent Python 3 runtime is required for isolated TUI capture.");
   return realpathSync24(probe.stdout.trim());
 }
+function nativePromptInput(prompt, modelName, write) {
+  let state = "waiting";
+  const expected = prompt.replaceAll(/\s/gu, "");
+  return (output) => {
+    if (state === "waiting" && output.includes("Ask anything") && output.includes(modelName)) {
+      state = "typed";
+      write(`\x1B[200~${prompt}\x1B[201~`);
+    } else if (state === "typed") {
+      const rendered = stripVTControlCharacters4(output).replaceAll(/[\s\u2503]/gu, "");
+      if (rendered.includes(expected)) {
+        state = "submitted";
+        write("\r");
+      }
+    }
+  };
+}
 function runHostAsync(executable, args, cwd, environment, terminal) {
   return new Promise((resolve, reject) => {
     const child = spawn5(terminal?.python ?? executable, terminal ? ["-c", terminalDriver, executable, ...args] : args, {
@@ -81720,6 +81737,7 @@ function runHostAsync(executable, args, cwd, environment, terminal) {
       detached: true,
       stdio: terminal ? ["pipe", "pipe", "pipe", "pipe"] : ["pipe", "pipe", "pipe"]
     });
+    const sendPrompt = terminal ? nativePromptInput(terminal.prompt, controlModelName, (text) => child.stdin.write(text)) : undefined;
     let stdout = "";
     let stderr = "";
     let failure;
@@ -81782,6 +81800,7 @@ function runHostAsync(executable, args, cwd, environment, terminal) {
     }, 30000);
     child.stdout.setEncoding("utf8").on("data", (chunk) => {
       stdout += chunk;
+      sendPrompt?.(stdout);
       if (terminal && !exiting && stdout.includes(terminal.finish)) {
         exiting = true;
         child.stdin.write("\x03\x03");
@@ -81990,7 +82009,7 @@ function writeLoopbackConfig(project, baseURL) {
         models: {
           "test-model": {
             id: "test-model",
-            name: "Test Model",
+            name: controlModelName,
             tool_call: true,
             limit: { context: 1e5, output: 1e4 }
           }
@@ -82050,17 +82069,9 @@ async function verifyCommandForwarding(input, observed) {
   };
 }
 function runNativeControl(executable, project, isolated, runtime) {
-  const terminal = runtime === "TUI" ? { python: terminalPython(), finish: nativeTurnComplete } : undefined;
-  const args = runtime === "CLI" ? [
-    "run",
-    "--standalone",
-    "--auto",
-    "--format",
-    "json",
-    "--model",
-    "test/test-model",
-    "Perform the isolated Safeword control."
-  ] : ["--standalone", "--auto", "--prompt", "Perform the isolated Safeword control."];
+  const prompt = "Perform the isolated Safeword control.";
+  const terminal = runtime === "TUI" ? { python: terminalPython(), finish: nativeTurnComplete, prompt } : undefined;
+  const args = runtime === "CLI" ? ["run", "--standalone", "--auto", "--format", "json", "--model", "test/test-model", prompt] : ["--standalone", "--auto"];
   return runHostAsync(executable, args, project, isolated, terminal);
 }
 async function captureOpenCodeV2(executable, environment, enrollment, {
@@ -82358,7 +82369,7 @@ function validateV2Rejection(input) {
 function openCodeConformanceFixtureDigest() {
   return createHash43("sha256").update(readFileSync80(import.meta.filename)).digest("hex");
 }
-var terminalDriver, nativeTurnComplete = "SAFEWORD_NATIVE_TURN_COMPLETE";
+var terminalDriver, controlModelName = "Test Model", nativeTurnComplete = "SAFEWORD_NATIVE_TURN_COMPLETE";
 var init_conformance_fixture = __esm(() => {
   init_schema();
   init_fs();

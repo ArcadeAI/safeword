@@ -383,7 +383,6 @@ export class OpenCodeNativeWriteActor {
       Awaited<ReturnType<typeof openCodeScriptedModelFixture>> & {
         prompt?: string;
         command?: string;
-        typePromptInTui?: boolean;
         beforeTurn?: () => void;
         environment?: NodeJS.ProcessEnv;
       }
@@ -411,7 +410,6 @@ export class OpenCodeNativeWriteActor {
           directory: this.root,
           prompt: model.prompt,
           command: model.command,
-          typePromptInTui: model.typePromptInTui,
         });
       this.attempts = model.attempts;
       this.toolResults = JSON.stringify(model.results);

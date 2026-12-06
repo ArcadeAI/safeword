@@ -3,9 +3,9 @@ import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import nodePath from 'node:path';
-import { stripVTControlCharacters } from 'node:util';
 
 import hostReleases from '../../src/lifecycle/host-releases.json' with { type: 'json' };
+import { nativePromptInput } from '../../src/opencode/conformance-fixture.js';
 import { runOpenCodeCommand } from '../../src/opencode/native-command.js';
 export interface ModelMessage {
   role: string;
@@ -143,16 +143,11 @@ export interface OpenCodeTurnInput {
   directory: string;
   prompt?: string;
   command?: string;
-  typePromptInTui?: boolean;
 }
 
 function nativeArguments(input: OpenCodeTurnInput): string[] {
   assert.equal(input.version, hostReleases.opencode.version);
   const prompt = input.command ? `/${input.command} ${input.prompt ?? ''}` : input.prompt;
-  const tuiArguments =
-    input.command || input.typePromptInTui
-      ? ['--auto']
-      : ['--auto', '--prompt', prompt ?? 'Perform the isolated native write.'];
   const args =
     input.runtime === 'CLI'
       ? [
@@ -164,41 +159,20 @@ function nativeArguments(input: OpenCodeTurnInput): string[] {
           'fixture/model',
           prompt ?? 'Perform the isolated native write.',
         ]
-      : tuiArguments;
+      : ['--auto'];
   args.splice(input.runtime === 'CLI' ? 1 : 0, 0, '--standalone');
   return args;
-}
-
-/** OpenCode initially renders its default model while it loads the project configuration. */
-function nativePromptInput(prompt: string, write: (text: string) => void) {
-  let state: 'waiting' | 'typed' | 'submitted' = 'waiting';
-  const expected = prompt.replaceAll(/\s/gu, '');
-  return (output: string) => {
-    if (
-      state === 'waiting' &&
-      output.includes('Ask anything') &&
-      output.includes('Fixture Model')
-    ) {
-      state = 'typed';
-      write(`\u{1B}[200~${prompt}\u{1B}[201~`);
-    } else if (state === 'typed') {
-      // Cursor movement replaces spaces; the composer border can bisect a wrapped prompt.
-      const rendered = stripVTControlCharacters(output).replaceAll(/[\s┃]/gu, '');
-      if (rendered.includes(expected)) {
-        state = 'submitted';
-        write('\r');
-      }
-    }
-  };
 }
 
 /** Wait for a rendered native catalogue before submitting the tested slash command. */
 function nativeCommandInput(input: OpenCodeTurnInput, write: (text: string) => void) {
   if (input.runtime !== 'TUI') return () => {};
   if (!input.command) {
-    return input.typePromptInTui
-      ? nativePromptInput(input.prompt ?? 'Perform the isolated native write.', write)
-      : () => {};
+    return nativePromptInput(
+      input.prompt ?? 'Perform the isolated native write.',
+      'Fixture Model',
+      write,
+    );
   }
   let state: 'input' | 'catalogue' | 'typed' | 'submitted' = 'input';
   const control = '/safeword-driver-ready';

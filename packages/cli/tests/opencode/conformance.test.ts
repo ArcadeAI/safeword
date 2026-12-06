@@ -25,6 +25,7 @@ import {
   type OpenCodeConformanceOptions,
   runOpenCodeConformance,
 } from '../../src/opencode/conformance.js';
+import { nativePromptInput } from '../../src/opencode/conformance-fixture.js';
 import { installOpenCodeProfile, observeOpenCodeProfile } from '../../src/opencode/profile.js';
 import {
   CONFORMANCE_RUN_LAYOUT as runs,
@@ -135,6 +136,21 @@ function latestControllerAttempt(store: ConformanceStore) {
 }
 
 describe('OpenCode V2 registration/status controller', () => {
+  it('submits the control once after the configured model and full prompt are visible', () => {
+    const writes: string[] = [];
+    const observe = nativePromptInput('Run the control.', 'Test Model', text => {
+      writes.push(text);
+    });
+    observe('Ask anything — default model');
+    expect(writes).toEqual([]);
+    observe('Ask anything — Test Model');
+    observe('Ask anything — Test Model: Run the');
+    expect(writes).toEqual(['\u{1B}[200~Run the control.\u{1B}[201~']);
+    observe('Ask anything — Test Model: Run the┃\u{1B}[5Ccontrol.');
+    observe('Run the control.');
+    expect(writes).toEqual(['\u{1B}[200~Run the control.\u{1B}[201~', '\r']);
+  });
+
   it('refuses a locally enrolled loadable plugin without a matching shipped package', () => {
     const fixture = registrationStatusFixture();
     const processResult = spawnSync(
@@ -317,10 +333,7 @@ process.exit(${exitCode});
       expect(launch.argv).toContain('--auto');
       expect(launch.terminal).toBe(runtime === 'TUI');
       if (runtime === 'CLI') expect(launch.argv[0]).toBe('run');
-      else {
-        expect(launch.argv).not.toContain('run');
-        expect(launch.argv).toContain('--prompt');
-      }
+      else expect(launch.argv).toEqual(['--standalone', '--auto']);
       expect(result).toMatchObject({
         state: 'action_required',
         findings: [{ code: 'OPENCODE_V2_OBSERVATIONS_REQUIRED' }],

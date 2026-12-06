@@ -54,7 +54,8 @@ function knownLaunch(args: string[], cli: boolean): boolean {
     if (seen.has(flag) || !consumeArgument(flag, args, cli, state)) return false;
     seen.add(flag);
   }
-  return seen.has('--standalone') && state.prompt;
+  const interactive = !cli && [...seen].every(flag => flag === '--standalone' || flag === '--auto');
+  return seen.has('--standalone') && (state.prompt || interactive);
 }
 /** Dedicated standalone launches only. Unknown flags/topology never imply a runtime. */
 export function dedicatedRuntime(facts: NativeParent | undefined): 'CLI' | 'TUI' | 'unknown' {

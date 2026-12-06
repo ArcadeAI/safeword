@@ -14,6 +14,7 @@ import { createServer, type ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import nodePath from 'node:path';
 import type { Readable } from 'node:stream';
+import { stripVTControlCharacters } from 'node:util';
 
 import { OPENCODE_V2_PLUGIN_LAYOUT as layout } from '../schema.js';
 import { getTemplatesDirectory } from '../utils/fs.js';
@@ -77,12 +78,37 @@ function terminalPython(): string {
   return realpathSync(probe.stdout.trim());
 }
 
+/** OpenCode initially renders its default model while it loads the project configuration. */
+export function nativePromptInput(
+  prompt: string,
+  modelName: string,
+  write: (text: string) => void,
+) {
+  let state: 'waiting' | 'typed' | 'submitted' = 'waiting';
+  const expected = prompt.replaceAll(/\s/gu, '');
+  return (output: string) => {
+    if (state === 'waiting' && output.includes('Ask anything') && output.includes(modelName)) {
+      state = 'typed';
+      write(`\u{1B}[200~${prompt}\u{1B}[201~`);
+    } else if (state === 'typed') {
+      // Cursor movement replaces spaces; the composer border can bisect a wrapped prompt.
+      const rendered = stripVTControlCharacters(output).replaceAll(/[\s┃]/gu, '');
+      if (rendered.includes(expected)) {
+        state = 'submitted';
+        write('\r');
+      }
+    }
+  };
+}
+
+const controlModelName = 'Test Model';
+
 function runHostAsync(
   executable: string,
   args: readonly string[],
   cwd: string,
   environment: NodeJS.ProcessEnv,
-  terminal?: { python: string; finish: string },
+  terminal?: { python: string; finish: string; prompt: string },
 ): Promise<ProcessResult> {
   return new Promise((resolve, reject) => {
     const child = spawn(
@@ -95,6 +121,9 @@ function runHostAsync(
         stdio: terminal ? ['pipe', 'pipe', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe'],
       },
     );
+    const sendPrompt = terminal
+      ? nativePromptInput(terminal.prompt, controlModelName, text => child.stdin.write(text))
+      : undefined;
     let stdout = '';
     let stderr = '';
     let failure: Error | undefined;
@@ -143,6 +172,7 @@ function runHostAsync(
     }, 30_000);
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
       stdout += chunk;
+      sendPrompt?.(stdout);
       if (terminal && !exiting && stdout.includes(terminal.finish)) {
         exiting = true;
         child.stdin.write('\u{3}\u{3}');
@@ -381,7 +411,7 @@ function writeLoopbackConfig(project: string, baseURL: string): void {
           models: {
             'test-model': {
               id: 'test-model',
-              name: 'Test Model',
+              name: controlModelName,
               tool_call: true,
               limit: { context: 100_000, output: 10_000 },
             },
@@ -501,21 +531,15 @@ function runNativeControl(
   isolated: NodeJS.ProcessEnv,
   runtime: 'CLI' | 'TUI',
 ) {
+  const prompt = 'Perform the isolated Safeword control.';
   const terminal =
-    runtime === 'TUI' ? { python: terminalPython(), finish: nativeTurnComplete } : undefined;
+    runtime === 'TUI'
+      ? { python: terminalPython(), finish: nativeTurnComplete, prompt }
+      : undefined;
   const args =
     runtime === 'CLI'
-      ? [
-          'run',
-          '--standalone',
-          '--auto',
-          '--format',
-          'json',
-          '--model',
-          'test/test-model',
-          'Perform the isolated Safeword control.',
-        ]
-      : ['--standalone', '--auto', '--prompt', 'Perform the isolated Safeword control.'];
+      ? ['run', '--standalone', '--auto', '--format', 'json', '--model', 'test/test-model', prompt]
+      : ['--standalone', '--auto'];
   return runHostAsync(executable, args, project, isolated, terminal);
 }
 

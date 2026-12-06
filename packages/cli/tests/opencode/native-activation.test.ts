@@ -37,6 +37,13 @@ it('requires positive dedicated CLI and TUI arguments, never prompt text or envi
     }),
   ).toBe('CLI');
 });
+it.each([{ parentArguments: ['--standalone'] }, { parentArguments: ['--standalone', '--auto'] }])(
+  'recognizes interactive TUI input on the dedicated native server %#',
+  parent => {
+    expect(dedicatedRuntime({ ...facts(), ...parent })).toBe('TUI');
+  },
+);
+
 it.each([
   undefined,
   { ...facts(), parentPid: 1 },
@@ -46,8 +53,9 @@ it.each([
   { ...facts(), serverExecutable: '/foreign/opencode', parentExecutable: '/foreign/opencode' },
   { ...facts(), serverArguments: ['serve', '--stdio'] },
   { ...facts(), parentArguments: ['run', '--auto', 'prompt'] },
-  { ...facts(), parentArguments: ['--standalone'] },
-  { ...facts(), parentArguments: ['--standalone', '--auto'] },
+  { ...facts(), parentArguments: ['run', '--standalone'] },
+  { ...facts(), parentArguments: ['--standalone', '--format', 'json'] },
+  { ...facts(), parentArguments: ['--standalone', '--auto'], serverArguments: ['serve'] },
   { ...facts(), parentArguments: ['--standalone', '--prompt'] },
   { ...facts(), parentArguments: ['--standalone', '--prompt', 'prompt', '--remote'] },
   { ...facts(), parentArguments: ['run', '--standalone', '--standalone', 'prompt'] },

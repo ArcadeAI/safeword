@@ -455,7 +455,6 @@ export class OpenCodeNativeCatalogueActor {
       this.results = model.results;
       return {
         ...model,
-        typePromptInTui: true,
         beforeTurn: () => {
           // configureModel has now created this turn's actual loopback config.
           this.ownedModelConfig = { file: modelConfig, bytes: readFileSync(modelConfig) };
@@ -555,7 +554,6 @@ export class OpenCodeNativeCatalogueActor {
       results = model.results;
       return {
         ...model,
-        typePromptInTui: true,
         beforeTurn: () => {
           this.ownedModelConfig = { file: modelConfig, bytes: readFileSync(modelConfig) };
         },
