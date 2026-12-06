@@ -115,3 +115,42 @@ The two revised scorecards received their own two-file review. The four packaged
 | Two revised scorecards | `2437a49d-0927-4001-a266-e1ff7179f80d` |
 
 Aggregate identity `aac711a537960efd64d24fa9c3a5baf2fd0830e38128c3a7001b8d291b76d267`. The private review store retains the full dispositions.
+
+## Review after merging main
+
+The merge in `1693280a6` brought in main at `2552e9bf4`. The coordinator binds each comparison to its merge base. A fresh gate read rejected the earlier stamp. This comparison required 266 paths, including 18 archives. Main already carried the same lockfile repair. M3 regenerated the plugin outputs and all five generated surfaces matched.
+
+The fresh review found a fourth issue with the evidence. Two pairs of shift-review receipts have identical packet hashes but differ by 3,522 input tokens. The intended reviewer revision appears in the frozen README. Individual receipts do not identify the rendered prompt. The scorecard now credits the observed verdicts and qualifies the stopping rule. A linked reviewer accepted the correction. [Shift receipt audit](shift-review-inputs.md)
+
+On `c37ee4488`, the coordinator credited 28 independent Claude approvals with zero missing paths, unsupported inputs or unresolved requests. The table identifies the contributions on this base. A contributor can share subjects with a later approval, so the number of receipts need not equal the number of distinct packets. The aggregate identity is `95dad0eed39aa386e91d4673cbd1e1fdf88b32db4fbd973366fa0b3d05679aa9`.
+
+| Reviewed portion | Contributing review ID |
+| --- | --- |
+| Shift reviewer inputs 1 | `38a68cd2-1f36-45f7-8f6e-c459c1397b5b` |
+| Formatted scorecards 1 | `d24feb37-addd-48de-99b1-796d3f7580ec` |
+| UTC scorecard context 1 | `54e9d281-4d1d-4569-9408-46144f304af5` |
+| UTC scorecard context 2 | `5517f6ba-9356-4f44-a145-7bfc839984c4` |
+| Current-base packet 1 | `786e31bc-36ee-47ef-8d77-a90ced6911a1` |
+| Current-base packet 3 | `c67fcdaa-4709-49da-861f-834afd23504d` |
+| Current-base packet 4 | `52d7ba8c-67f3-411e-8177-ec1d72ab4f41` |
+| Current-base packet 5 | `76969a79-fc6c-4de7-990f-604a3b745a75` |
+| Current-base packet 6 | `e5896b44-50ab-439b-8867-122c93516139` |
+| Current-base packet 7 | `056e543b-551c-4a14-935e-cad0ed199b8a` |
+| Current-base packet 8 | `5d2ddf6c-b05f-45ec-be8b-0289cd8e6a40` |
+| Current-base packet 9 | `00db3af1-76e0-4656-89b0-7749af074cd0` |
+| Current-base packet 10 | `76f030dd-ab30-4eea-82dc-eff37803fac4` |
+| Current-base packet 12 | `18497eae-6a0e-450c-89a7-6d92227fc788` |
+| Current-base packet 13 | `1ed6c584-b938-4392-bf03-c0856223754a` |
+| Current-base packet 14 | `3df86d3f-5ee0-4c32-85b1-fe311aa1d093` |
+| Current-base packet 16 | `5d4b22da-d121-47a4-ac0a-0544eb94b7b1` |
+| Current-base packet 17 | `1dc19e85-016e-4c9c-b1d1-4d88d269b2c9` |
+| Current-base packet 18 | `a48b70ef-886d-42a1-bad3-0a8a7b3802b8` |
+| Current-base packet 19 | `43e46d25-7c0a-437f-b237-d3ad692a8d88` |
+| Current-base packet 20 | `cbba6171-2d8f-40e8-b3bb-634a5cc7e876` |
+| Current-base packet 21 | `87785cb1-c58b-4816-9cfb-6756b74dcb42` |
+| Current-base packet 22 | `048a1b6b-a229-4e5d-8de2-19e991906e38` |
+| Replay arguments 1 | `a2955fd2-3b54-4ff3-9b00-9826bfdd687c` |
+| Replay arguments 2 | `2fdf049f-976e-4713-91d3-e33729f852aa` |
+| Scorecard correction 1 | `ac607f51-2638-4340-b0a5-d66ab2d24a54` |
+| Split evidence 1 | `072be64a-8214-461b-9d36-32c1b843eb98` |
+| Split evidence 2 | `443c2ddd-c421-4c0e-8960-9f35ad5f816a` |

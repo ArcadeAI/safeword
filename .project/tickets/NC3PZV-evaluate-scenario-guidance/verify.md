@@ -28,7 +28,9 @@
 
 ## Native implementation exit
 
-The original single-receipt gate refused the implementation because one packet accepts at most 64 files. The coverage-aware Safeword candidate then verified 27 independent Claude approvals across all 266 tracked paths plus the runtime fence. Its native writer stamped implementation, and a fresh reader accepted the stamp. The coordinator reported zero uncovered paths, unsupported files and outstanding rejections. [Review dispositions and receipt IDs](m3-review.md)
+On the previous merge base, the original single-receipt gate refused the implementation because one packet accepts at most 64 files. The coverage-aware Safeword candidate then verified 27 independent Claude approvals across all 266 tracked paths plus the runtime fence. Its native writer stamped implementation, and a fresh reader accepted the stamp. The coordinator reported zero uncovered paths, unsupported files and outstanding rejections. [Review dispositions and receipt IDs](m3-review.md)
+
+After the merge from main, the coordinator credited 28 current cross-agent approvals across 266 paths on `c37ee4488`. All findings have approved follow-ups. The first stamp attempt on the integrated work exceeded the verifier’s five-second lookup budget. The separate [coverage prerequisite](https://github.com/ArcadeAI/safeword/pull/9125) owns the verifier. [Current-base receipts](m3-review.md#review-after-merging-main)
 
 The owner accepted the narrower Python cleanup. The repository-wide strict Python check still fails, which blocks Safeword’s done gate. Merge authorization remains pending. [Python cleanup](https://github.com/ArcadeAI/safeword/issues/9109)
 
