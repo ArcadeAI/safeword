@@ -8,7 +8,7 @@ test-definitions.md is the R/G/R ledger.
 
 ### Scenario: The last approved portion completes a 65-file review
 
-- [ ] RED
+- [x] RED 09ae99759
 - [ ] GREEN
 - [ ] REFACTOR
 

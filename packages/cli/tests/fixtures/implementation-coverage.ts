@@ -23,6 +23,10 @@ export class CoverageCheckout {
     writeFileSync(
       path.join(bin, 'claude'),
       String.raw`${claudeReviewerShellPrelude()}
+if printf '%s' "$payload" | /usr/bin/grep -q 'reject-this-source'; then
+  printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Repair the implementation","findings":[{"severity":"error","message":"Correct the boundary condition"}]}\n' "$dispatch_id"
+  exit 0
+fi
 printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"approve","summary":"approved","findings":[]}\n' "$dispatch_id"
 `,
       { mode: 0o755 },
@@ -41,6 +45,7 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
     const folder = path.join(this.root, '.project', 'tickets', ticket);
     mkdirSync(folder, { recursive: true });
     mkdirSync(path.join(this.root, '.safeword'));
+    writeFileSync(path.join(this.root, '.safeword/enrolled'), '');
     writeFileSync(path.join(this.root, '.safeword/config.json'), '{}\n');
     writeFileSync(path.join(this.root, '.gitignore'), '.safeword/state/\n.project/*.log\n');
     writeFileSync(
@@ -138,22 +143,67 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       );
     const first = run(0);
     assert.deepEqual(this.coverage('status').uncovered, ['source-65.txt']);
-    assert.notEqual(this.stamp().status, 0, 'A partial approval must hold implementation exit');
+    const partial = this.stamp();
+    assert.notEqual(partial.status, 0, 'A partial approval must hold implementation exit');
+    assert.match(partial.stdout + partial.stderr, /source-65\.txt/u);
     const last = run(1);
     const stamped = this.stamp();
-    assert.equal(stamped.status, 0, stamped.stderr);
+    assert.equal(stamped.status, 0, stamped.stdout + stamped.stderr);
+    assert.ok(stamped.stdout.includes(first.review_id) && stamped.stdout.includes(last.review_id));
     const resumed = this.coverage('status');
     assert.equal(resumed.status, 'complete');
     assert.deepEqual(new Set(resumed.review_ids), new Set([first.review_id, last.review_id]));
     assert.notEqual(first.review_id, last.review_id);
     return resumed.review_ids;
   }
+
+  recoverRejectedPortion(): void {
+    const edit = (name: string, content: string) => {
+      writeFileSync(path.join(this.root, name), content);
+    };
+    const dispatch = (followUp?: string) => {
+      const preview = this.coverage('preview');
+      const args = [
+        'review',
+        'coverage',
+        'run',
+        '--ticket',
+        'ABC123',
+        '--preview',
+        preview.identity,
+        '--portion',
+        preview.portions[0].selector,
+        '--json',
+      ];
+      if (followUp) args.push('--follow-up', followUp);
+      const result = this.invoke(args);
+      const response = JSON.parse(result.stdout);
+      assert.ok(response.data?.review_id, result.stdout + result.stderr);
+      return response.data;
+    };
+    edit('source-01.txt', 'reject-this-source');
+    const rejection = dispatch();
+    assert.equal(rejection.status, 'changes_requested');
+    edit('source-01.txt', 'fixed');
+    edit('added-test.txt', 'boundary test');
+    assert.equal(dispatch().status, 'approved');
+    assert.deepEqual(this.coverage('status').uncovered, ['source-01.txt']);
+    const blocked = this.stamp();
+    assert.match(blocked.stdout + blocked.stderr, /source-01\.txt/u);
+    assert.equal(dispatch(rejection.review_id).status, 'approved');
+    assert.equal(this.coverage('status').status, 'complete');
+    edit('source-01.txt', 'revised again');
+    assert.deepEqual(this.coverage('status').uncovered, ['source-01.txt']);
+    assert.notEqual(this.stamp().status, 0);
+  }
 }
 
 if (import.meta.main) {
-  const change = new CoverageCheckout(65);
+  const recovery = process.argv.includes('--recovery');
+  const change = new CoverageCheckout(recovery ? 1 : 65);
   try {
-    change.completeInTwoPortions();
+    if (recovery) change.recoverRejectedPortion();
+    else change.completeInTwoPortions();
   } finally {
     change.close();
   }
