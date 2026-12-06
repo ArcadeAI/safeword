@@ -76,6 +76,28 @@ describe('Delivery command proof', () => {
     expect(existsSync(substitutePath)).toBe(false);
   });
 
+  it('terminates a retained command at its reviewed timeout', async () => {
+    const { projectRoot } = committedProject();
+    const result = await executeDeliveryCommandProof({
+      projectRoot,
+      specification: {
+        id: 'bounded',
+        method: 'command',
+        scope: 'integration',
+        boundary: 'live child',
+        qualifiesAs: 'real_boundary',
+        currency: 'current_required',
+        invocation: {
+          type: 'command',
+          cwd: '.',
+          argv: [process.execPath, '-e', 'setTimeout(() => {}, 1500)'],
+          timeoutMs: 50,
+        },
+      },
+    });
+    expect(result.termination.timedOut).toBe(true);
+  });
+
   it('requires a clean contribution subject but permits Execution Plan progress', () => {
     const { projectRoot, revision } = committedProject();
     writeFileSync(nodePath.join(projectRoot, 'execution-plan.md'), '# Execution Plan\nprogress\n');

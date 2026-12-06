@@ -1988,6 +1988,43 @@ function hasCurrentFingerprint(cwd: string, record: ReviewJobRecord): boolean {
   }
 }
 
+function currentIndependentQualityApproval(root: string, record: ReviewJobRecord) {
+  const data = record.result?.data as Record<string, unknown> | undefined;
+  const output = data?.reviewer_output as Record<string, unknown> | undefined;
+  return (
+    record.state === 'completed' &&
+    hasIndependentApproval(data) &&
+    data?.assigned_reviewer === data?.actual_reviewer &&
+    output?.verdict === 'approve' &&
+    hasCurrentFingerprint(root, record)
+  );
+}
+
+/** Find the newest review of all retained targets, then verify its outcome and current inputs. */
+export function currentDeliveryQualityReview(
+  cwd: string,
+  targets: readonly string[],
+): string | undefined {
+  try {
+    const root = realpathSync.native(cwd);
+    const relative = (path: string) => nodePath.relative(root, nodePath.resolve(root, path));
+    const required = targets.map(path => relative(path));
+    const covers = (paths: readonly string[]) => {
+      const available = new Set(paths.map(path => relative(path)));
+      return required.every(path => available.has(path));
+    };
+    const record = scenarioReviews(root, required).findLast(
+      candidate => candidate.kind === 'quality-review' && covers(candidate.targets),
+    );
+    if (!record || !currentIndependentQualityApproval(root, record)) return undefined;
+    if (!covers(effectiveReviewTargets(root, record) ?? [])) return undefined;
+    return record.id;
+  } catch {
+    // An unreadable review history cannot establish the latest approval.
+    return undefined;
+  }
+}
+
 /** Authenticated review identity for the CKWE2D migration gate. */
 export function approvedRetrospectiveReview(
   cwd: string,

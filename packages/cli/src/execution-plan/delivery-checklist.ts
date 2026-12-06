@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 
 import type { ExecutionPlanDeliveryDefinition } from '../review/contract.js';
+import { commandArguments, validDeliveryTimeout } from './delivery-command.js';
 
 export { normalizedExecutionPlanDigest } from './review-identity.js';
 
@@ -41,6 +42,7 @@ export type DeliveryProofQualification = 'real_boundary' | 'partial_or_structura
 export type DeliveryProofCurrency = 'current_required' | 'compatible_earlier_allowed';
 
 export interface DeliveryCommandInvocation {
+  readonly timeoutMs?: number;
   readonly type: 'command';
   readonly cwd: string;
   readonly argv: readonly string[];
@@ -270,18 +272,18 @@ function parseJsonRecord(source: string): Record<string, unknown> | undefined {
 function parseCommandInvocation(
   value: Record<string, unknown>,
 ): DeliveryCommandInvocation | undefined {
-  if (!hasOnlyKeys(value, ['type', 'cwd', 'argv']) || value.type !== 'command') return undefined;
-  if (typeof value.cwd !== 'string' || !isProjectContainedPath(value.cwd)) return undefined;
-  if (
-    !Array.isArray(value.argv) ||
-    value.argv.length === 0 ||
-    typeof value.argv[0] !== 'string' ||
-    value.argv[0].trim() === '' ||
-    value.argv.some(argument => typeof argument !== 'string')
-  ) {
+  const { timeoutMs, ...command } = value;
+  if (!hasOnlyKeys(command, ['type', 'cwd', 'argv']) || command.type !== 'command')
     return undefined;
-  }
-  return { type: 'command', cwd: value.cwd, argv: value.argv as string[] };
+  if (timeoutMs !== undefined && !validDeliveryTimeout(timeoutMs)) return undefined;
+  if (typeof value.cwd !== 'string' || !isProjectContainedPath(value.cwd)) return undefined;
+  if (!commandArguments(value.argv)) return undefined;
+  return {
+    type: 'command',
+    cwd: value.cwd,
+    argv: value.argv,
+    ...(timeoutMs !== undefined && { timeoutMs }),
+  };
 }
 
 function parseReviewInvocation(

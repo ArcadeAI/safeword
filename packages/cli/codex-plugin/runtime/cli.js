@@ -32659,6 +32659,18 @@ function isolatedGraderScope() {
 }
 var init_isolated_grader = () => {};
 
+// src/execution-plan/delivery-command.ts
+function validDeliveryTimeout(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= MAX_DELIVERY_TIMEOUT_MS;
+}
+function commandArguments(value) {
+  return Array.isArray(value) && typeof value[0] === "string" && value[0].trim() !== "" && value.every((argument) => typeof argument === "string");
+}
+var MAX_DELIVERY_TIMEOUT_MS;
+var init_delivery_command = __esm(() => {
+  MAX_DELIVERY_TIMEOUT_MS = 2 * 60 * 60000;
+});
+
 // src/execution-plan/delivery-checklist.ts
 import { createHash as createHash20, randomUUID as randomUUID8 } from "crypto";
 import {
@@ -32757,14 +32769,21 @@ function parseJsonRecord(source) {
   }
 }
 function parseCommandInvocation(value) {
-  if (!hasOnlyKeys(value, ["type", "cwd", "argv"]) || value.type !== "command")
+  const { timeoutMs, ...command } = value;
+  if (!hasOnlyKeys(command, ["type", "cwd", "argv"]) || command.type !== "command")
+    return;
+  if (timeoutMs !== undefined && !validDeliveryTimeout(timeoutMs))
     return;
   if (typeof value.cwd !== "string" || !isProjectContainedPath(value.cwd))
     return;
-  if (!Array.isArray(value.argv) || value.argv.length === 0 || typeof value.argv[0] !== "string" || value.argv[0].trim() === "" || value.argv.some((argument) => typeof argument !== "string")) {
+  if (!commandArguments(value.argv))
     return;
-  }
-  return { type: "command", cwd: value.cwd, argv: value.argv };
+  return {
+    type: "command",
+    cwd: value.cwd,
+    argv: value.argv,
+    ...timeoutMs !== undefined && { timeoutMs }
+  };
 }
 function parseReviewInvocation(value) {
   if (!hasOnlyKeys(value, ["type", "kind", "targets"]))
@@ -33246,6 +33265,7 @@ function updateDeliveryChecklistFile(input) {
 }
 var DELIVERY_CHECKLIST_CATEGORIES, MARKER = "<!-- safeword:delivery-checklist:v1 -->", HEADERS, PROOF_HEADERS, OWNERS, DISPOSITIONS, EVIDENCE_CLASSES, PROOF_METHODS, PROOF_SCOPES, PROOF_QUALIFICATIONS, PROOF_CURRENCIES, CANONICAL_DELIVERY_CONTRACT_SHA256 = "addccd21a80dae922f2161a85079fac2f0169bdde14302a2680448019c760e18", JSON_NULL;
 var init_delivery_checklist = __esm(() => {
+  init_delivery_command();
   init_review_identity();
   DELIVERY_CHECKLIST_CATEGORIES = [
     "outcome and scope",
@@ -64090,9 +64110,6 @@ function uniqueNonblankStrings(value, allowEmpty) {
     return false;
   return new Set(value).size === value.length;
 }
-function commandArguments(value) {
-  return Array.isArray(value) && value.length > 0 && isNonblank(value[0]) && value.every((argument) => typeof argument === "string");
-}
 function deniedOutput(output, messages = []) {
   return {
     kind: "denied",
@@ -64166,7 +64183,10 @@ function isProjectContainedPath2(value) {
   return !value.split(/[\\/]/u).includes("..");
 }
 function commandInvocationFailure(value, path) {
-  if (!hasExactKeys3(value, ["type", "cwd", "argv"])) {
+  const { timeoutMs, ...command } = value;
+  if (timeoutMs !== undefined && !validDeliveryTimeout(timeoutMs))
+    return `${path}.timeoutMs is outside the supported delivery budget`;
+  if (!hasExactKeys3(command, ["type", "cwd", "argv"])) {
     return `${path} must contain exactly type, cwd, and argv`;
   }
   if (typeof value.cwd !== "string" || !isProjectContainedPath2(value.cwd)) {
@@ -64419,6 +64439,7 @@ function validateExecutionPlanOutput(output, expectedDefinition, expectedNormali
 var NULL_EXECUTION_PLAN_RECORD;
 var init_execution_plan_output = __esm(() => {
   init_delivery_checklist();
+  init_delivery_command();
   NULL_EXECUTION_PLAN_RECORD = JSON.parse("null");
 });
 
@@ -65544,6 +65565,7 @@ function writeContractFile(kind, planningPhase, dispatchId) {
 var REVIEW_OUTPUT_SCHEMA_SHAPE, EVIDENCE_RECORDS_SCHEMA, PLANNING_REVIEW_OUTPUT_SCHEMA_SHAPE, JSON_NULL2, REVIEW_OUTPUT_SCHEMA, EXECUTION_PLAN_PROOF_SPECIFICATION_SCHEMA, EXECUTION_PLAN_CHECKLIST_ITEM_SCHEMA, EXECUTION_PLAN_DELIVERY_DEFINITION_SCHEMA, EXECUTION_PLAN_RECORD_SCHEMA, EXECUTION_PLAN_REVIEW_OUTPUT_SCHEMA_SHAPE, CLAUDE_EFFORT_LEVELS, ARGUMENTS, HELP_ARGUMENTS, REQUIRED_CAPABILITIES, MAX_OUTPUT_BYTES, NULL_EXECUTION_PLAN_RECORD2, ReviewRuntimeError, DEFAULT_ATTEMPT_DEADLINE_MS = 120000, RUN_BOUND_MS = 270000, BACKGROUND_RUN_BOUND_MS = 1800000, BACKGROUND_ATTEMPT_DEADLINE_MS = 600000, CLEANUP_BUDGET_MS = 250, PROCESS_GROUP_POLL_INTERVAL_MS = 50, WINDOWS_CLEANUP_BUDGET_MS = 1000, reviewerStops;
 var init_runtime = __esm(() => {
   init_delivery_checklist();
+  init_delivery_command();
   init_environment();
   init_evidence_record();
   init_execution_plan_output();
@@ -65623,6 +65645,17 @@ var init_runtime = __esm(() => {
               argv: { type: "array", items: { type: "string" } }
             },
             required: ["type", "cwd", "argv"],
+            additionalProperties: false
+          },
+          {
+            type: "object",
+            properties: {
+              type: { type: "string", enum: ["command"] },
+              timeoutMs: { type: "integer", minimum: 1, maximum: MAX_DELIVERY_TIMEOUT_MS },
+              cwd: { type: "string" },
+              argv: { type: "array", items: { type: "string" } }
+            },
+            required: ["type", "cwd", "argv", "timeoutMs"],
             additionalProperties: false
           },
           {
@@ -67346,6 +67379,7 @@ __export(exports_job, {
   approvedRetrospectiveReview: () => approvedRetrospectiveReview,
   cancelReviewJob: () => cancelReviewJob,
   completeReviewJob: () => completeReviewJob,
+  currentDeliveryQualityReview: () => currentDeliveryQualityReview,
   executableRedGate: () => executableRedGate,
   readReviewRouteProofs: () => readReviewRouteProofs,
   retrospectiveCloseTag: () => retrospectiveCloseTag,
@@ -68719,6 +68753,30 @@ function hasCurrentFingerprint(cwd, record) {
     return fingerprint(cwd, record.kind, record.targets, record.context, record.execution) === record.source_fingerprint;
   } catch {
     return false;
+  }
+}
+function currentIndependentQualityApproval(root, record) {
+  const data = record.result?.data;
+  const output = data?.reviewer_output;
+  return record.state === "completed" && hasIndependentApproval(data) && data?.assigned_reviewer === data?.actual_reviewer && output?.verdict === "approve" && hasCurrentFingerprint(root, record);
+}
+function currentDeliveryQualityReview(cwd, targets) {
+  try {
+    const root = realpathSync14.native(cwd);
+    const relative = (path) => nodePath69.relative(root, nodePath69.resolve(root, path));
+    const required = targets.map((path) => relative(path));
+    const covers = (paths) => {
+      const available = new Set(paths.map((path) => relative(path)));
+      return required.every((path) => available.has(path));
+    };
+    const record = scenarioReviews(root, required).findLast((candidate) => candidate.kind === "quality-review" && covers(candidate.targets));
+    if (!record || !currentIndependentQualityApproval(root, record))
+      return;
+    if (!covers(effectiveReviewTargets(root, record) ?? []))
+      return;
+    return record.id;
+  } catch {
+    return;
   }
 }
 function approvedRetrospectiveReview(cwd, id, kind) {
@@ -93512,7 +93570,7 @@ async function executeDeliveryCommandProof(input) {
     projectRoot: input.projectRoot,
     argv: input.specification.invocation.argv,
     cwd: input.specification.invocation.cwd,
-    timeoutMs: DELIVERY_PROOF_TIMEOUT_MS
+    timeoutMs: input.specification.invocation.timeoutMs ?? DELIVERY_PROOF_TIMEOUT_MS
   });
 }
 var DELIVERY_PROOF_TIMEOUT_MS = 120000;
@@ -93874,11 +93932,16 @@ function specificationFor(context, itemId, proofId) {
 function proofFailure(code, message, ticketId, itemId, proofId) {
   return findingResult("ticket record-delivery-proof", code, message, `safeword ticket record-delivery-proof ${ticketId} ${itemId} ${proofId}`);
 }
+function retainedReviewId(context, invocation) {
+  if (invocation.kind === "plan-execution")
+    return context.admittedReviewId;
+  return invocation.kind === "quality-review" ? currentDeliveryQualityReview(context.cwd, invocation.targets) : undefined;
+}
 async function runRetainedProof(context, proof, itemId) {
   if (proof.method === "review_receipt") {
-    if (proof.invocation.type === "review_receipt" && proof.invocation.kind === "plan-execution") {
-      return { sourceReviewId: context.admittedReviewId };
-    }
+    const sourceReviewId = proof.invocation.type === "review_receipt" ? retainedReviewId(context, proof.invocation) : undefined;
+    if (sourceReviewId !== undefined)
+      return { sourceReviewId };
     return proofFailure("review_required", "The retained proof review is not currently admitted.", context.ticketId, itemId, proof.id);
   }
   if (proof.invocation.type !== "command") {

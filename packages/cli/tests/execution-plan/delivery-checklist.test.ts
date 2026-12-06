@@ -257,6 +257,20 @@ describe('Proof specifications contract', () => {
     });
   });
 
+  it('retains a reviewed command timeout and rejects invalid timer values', () => {
+    for (const timeoutMs of [1, 7_200_000, 0, -10, 1.5, 7_200_001, 2_147_483_648, '500']) {
+      const invocation = { type: 'command', cwd: '.', argv: ['check'], timeoutMs };
+      const result = parseProofSpecifications(
+        proofSpecifications([
+          `| check | command | integration | installed tool | real_boundary | current_required | ${JSON.stringify(invocation)} |`,
+        ]),
+      );
+      if (timeoutMs === 1 || timeoutMs === 7_200_000) {
+        expect(result).toMatchObject({ ok: true, specifications: [{ invocation }] });
+      } else expect(result.ok).toBe(false);
+    }
+  });
+
   it('rejects duplicate Proof IDs instead of making references ambiguous', () => {
     const content = proofSpecifications([
       '| same-proof | command | unit | parser | real_boundary | current_required | {"type":"command","cwd":"packages/cli","argv":["bun","run","test"]} |',

@@ -155,6 +155,6 @@ export async function executeDeliveryCommandProof(input: {
     projectRoot: input.projectRoot,
     argv: input.specification.invocation.argv,
     cwd: input.specification.invocation.cwd,
-    timeoutMs: DELIVERY_PROOF_TIMEOUT_MS,
+    timeoutMs: input.specification.invocation.timeoutMs ?? DELIVERY_PROOF_TIMEOUT_MS,
   });
 }

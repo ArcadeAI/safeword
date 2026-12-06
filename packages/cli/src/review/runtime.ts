@@ -22,6 +22,7 @@ import { homedir, tmpdir } from 'node:os';
 import nodePath from 'node:path';
 
 import { DELIVERY_CHECKLIST_CATEGORIES } from '../execution-plan/delivery-checklist.js';
+import { MAX_DELIVERY_TIMEOUT_MS } from '../execution-plan/delivery-command.js';
 import { warn } from '../utils/output.js';
 import {
   codexAppServerFailedTurn,
@@ -142,6 +143,17 @@ const EXECUTION_PLAN_PROOF_SPECIFICATION_SCHEMA = {
             argv: { type: 'array', items: { type: 'string' } },
           },
           required: ['type', 'cwd', 'argv'],
+          additionalProperties: false,
+        },
+        {
+          type: 'object',
+          properties: {
+            type: { type: 'string', enum: ['command'] },
+            timeoutMs: { type: 'integer', minimum: 1, maximum: MAX_DELIVERY_TIMEOUT_MS },
+            cwd: { type: 'string' },
+            argv: { type: 'array', items: { type: 'string' } },
+          },
+          required: ['type', 'cwd', 'argv', 'timeoutMs'],
           additionalProperties: false,
         },
         {

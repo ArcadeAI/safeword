@@ -25,6 +25,7 @@ import {
   approvedRetrospectiveReview,
   cancelReviewJob,
   completeReviewJob,
+  currentDeliveryQualityReview,
   executableRedGate,
   readReviewRouteProofs,
   relayManagedWorkerStderr,
@@ -265,6 +266,44 @@ afterEach(() => {
 });
 
 describe('durable review jobs', () => {
+  it('records only the newest independent approval covering all current delivery targets', async () => {
+    const cwd = project();
+    const targets = ['input.md'];
+    const approvedWorker = COMPLETE_WORKER.replace(
+      "actual_reviewer: 'codex'",
+      "assigned_reviewer: 'codex', actual_reviewer: 'codex'",
+    );
+    vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '3000');
+    async function run(source: string) {
+      vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, source));
+      const result = await startReviewJob({ cwd, kind: 'quality-review', targets });
+      return (result.data as { review_id: string }).review_id;
+    }
+    expect(currentDeliveryQualityReview(cwd, targets)).toBeUndefined();
+    const id = await run(approvedWorker);
+    expect(currentDeliveryQualityReview(cwd, targets)).toBe(id);
+    expect(currentDeliveryQualityReview(cwd, [...targets, 'other.md'])).toBeUndefined();
+    writeFileSync(nodePath.join(cwd, 'input.md'), 'different bytes');
+    expect(currentDeliveryQualityReview(cwd, targets)).toBeUndefined();
+    writeFileSync(nodePath.join(cwd, 'input.md'), 'review me\n');
+    for (const source of [
+      REQUEST_CHANGES_WORKER,
+      approvedWorker.replace("independence: 'cross-agent'", "independence: 'reduced'"),
+      approvedWorker.replace("assigned_reviewer: 'codex'", "assigned_reviewer: 'claude'"),
+      approvedWorker.replace(
+        "command: 'review run'",
+        "excluded_targets: ['input.md'], command: 'review run'",
+      ),
+    ]) {
+      const newer = await run(source);
+      expect(newer).not.toBe(id);
+      expect(currentDeliveryQualityReview(cwd, targets)).toBeUndefined();
+    }
+    const record = nodePath.join(cwd, '.safeword/state/reviews', `${id}.json`);
+    writeFileSync(record, '{}');
+    expect(currentDeliveryQualityReview(cwd, targets)).toBeUndefined();
+  });
+
   it('refuses a different recognized host without consuming the pending continuation', async () => {
     const cwd = project();
     vi.stubEnv('SAFEWORD_CLI_ENTRYPOINT', worker(cwd, CONTINUATION_WORKER));
