@@ -70,3 +70,48 @@ The next specialist review found that a scorer could label every settled proof c
 The general review of the next specialist-cleared draft (`28b8704a-cd37-4fbe-a994-8228770a1428`) found that an unseen trial could be counted solely because it ran. The heading example now retains the instruction when its removal loses an outline title on Claude. Review `6804a319-f6bf-4a4d-b1d4-993b3caaec29` found that a passage in an author's trace could be credited to a reviewer. The paired specialist packets now distinguish delivery, absence and a missing capture while holding the finding fixed. The M2 decision changed the parent context. M3's two inherited Rule boundaries remain the same.
 
 The specialist approved all nine scenarios in `0c6cdc62-e48b-4513-889f-c39aa7769af0`. The general reviewer identified one remaining false pass in `8625262a-f660-4140-9dea-c95a01289ab5`: a successful Claude comparison could authorize deleting a passage before Codex saved either ledger. The new row requires the full heading instruction and names the two missing Codex results. A second row now names the shorter text the owner had accepted and the wording retained during its comparison. These two example rows are the changes since that review. The [gate's repair procedure](../../../packages/cli/templates/skills/bdd/SCENARIO_GATE.md) defines the scope of re-review.
+
+
+## Full implementation review
+
+The coordinator accepted 27 cross-agent Claude approvals on the change from `da73d62c1` to `b43b99b1e`. Its 267 required paths comprised 266 tracked paths and one untracked runtime fence. The reviewer received 249 ordinary paths and 18 archives. The archive packets presented 1,126 member records plus one manifest record per archive. With other groups still open, the native writer refused a stamp and named the outstanding archives. After all corrections, the coverage-aware writer stamped implementation and a fresh process admitted phase exit with zero missing paths, unresolved requests or unsupported files. The installed 2.0.1 runtime predates aggregate receipts. The writer and fresh reader used the EY0H4T candidate.
+
+Three initial requests for changes affected the evidence.
+
+- All ten command-adoption child packets opened with the requested scenarios, but each contained a sibling’s obsolete rule in its dimensions. The public reports now distinguish delivery from review readiness. [Split results](../W0AFZM-useful-feature-splits/command-adoption/results.md) · [Product defect](https://github.com/ArcadeAI/safeword/issues/9122)
+- The frozen replay runner accepts all 18 saved command configurations. A fresh run of the historical probe needs a field-name conversion. [Reproduction](replay-arguments.md)
+- Crediting UTC assertions without a non-UTC terminal inflated the apparent shift coverage. The public scorecards now include the stricter reading and its effect on Claude and Codex. [Grading audit](shift-timezone-grading.md)
+
+The two revised scorecards received their own two-file review. The four packaged features mentioned in the conditional-guidance findings also passed a separate repository Gherkin lint run using their saved bytes. Existing warnings include machine-local paths in historical receipts and the limited ability to infer a baseline diff from a packet containing complete resulting files. The guide-placement decision still rests on one observed run per task, host and placement.
+
+| Reviewed portion | Contributing review ID |
+| --- | --- |
+| Ordinary files, group 1 | `aa462c51-4af8-4276-93e9-2cb1cda10113` |
+| Ordinary files, group 3 | `2b241224-0def-475d-9cbc-2f72e9c1d06b` |
+| Ordinary files, group 4 | `e9c4180b-9e68-4ca0-9689-e1807b54a8f8` |
+| Ordinary files, group 5 | `317e6c05-b91b-4fe3-916c-6516faaee9b4` |
+| Split findings, follow-up 1 | `8e457b97-9d14-4917-8477-3d4b75f519a6` |
+| Split findings, follow-up 2 | `0bf87772-296b-4277-9ea1-d58b77573ed0` |
+| Archive records, group 10 | `965d3177-39fc-4194-94fe-53a5b16ce774` |
+| Archive records, group 6 | `f200b25e-c7ca-4755-a03e-76c8d5c6fa81` |
+| Archive records, group 22 | `ef8945f7-6b2f-4892-a1cb-b58f22d3e64a` |
+| Archive records, group 18 | `a279f924-7091-42f4-91ad-328e96c7c6c7` |
+| Archive records, group 12 | `a1e07273-d9ba-4394-85ce-1a8a8a2408b0` |
+| Archive records, group 20 | `c00e7e6f-a473-4a11-beba-14120d7795a6` |
+| Archive records, group 17 | `14764ae1-01d9-4d89-831e-9c014c2ae9c1` |
+| Archive records, group 9 | `6d82010c-a4bf-46e1-a8c1-5bd5fbd7d9e0` |
+| Archive records, group 7 | `b1138670-a27b-4872-9365-07665cea86b3` |
+| Archive records, group 14 | `bee1c4d5-4fbc-4be5-b9e9-d941c09ab8cf` |
+| Archive records, group 23 | `bc4fd91c-6fc0-4c16-a5cb-81d2bc1acaad` |
+| Archive records, group 19 | `7b4048b7-94e9-42ef-a2e9-8aa18efec51a` |
+| Archive records, group 21 | `f5954bdd-1c55-4bde-ae29-ed6ae64de500` |
+| Archive records, group 16 | `1d1f1784-c538-4aaf-91f2-138128a87e17` |
+| Archive records, group 8 | `b3ad5f93-c9b7-4f03-9734-8720c52ea305` |
+| Archive records, group 13 | `3c7bf595-2578-4a77-88db-3717bd077596` |
+| UTC grading, follow-up 1 | `2878603a-d1f2-4ad9-bc81-58a749697e48` |
+| Replay arguments, follow-up 2 | `96dc7405-958c-4766-a18b-eb47b5a64acc` |
+| Replay arguments, follow-up 1 | `591898f4-1746-48a2-88df-4597982824fa` |
+| UTC grading, follow-up 2 | `ded68675-066b-470d-a915-37c5712f3fbb` |
+| Two revised scorecards | `2437a49d-0927-4001-a266-e1ff7179f80d` |
+
+Aggregate identity `aac711a537960efd64d24fa9c3a5baf2fd0830e38128c3a7001b8d291b76d267`. The private review store retains the full dispositions.

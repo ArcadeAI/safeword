@@ -24,13 +24,13 @@
 
 **Reconcile:** The actual comparison uses fresh shift and café controls. The owner retained the specialist instructions in the review guide after considering both Claude differences.
 
-**Experience:** In the two café Codex attempts the relay recorded one acceptance after review. The full shift comparison retained its cutoffs. The owner's placement choice leaves the missing review-time read unresolved.
+**Experience:** In the two café Codex attempts the relay recorded one acceptance after review. The full shift comparison retained its cutoffs. The owner's placement choice leaves the missing review-time read unresolved. The stricter UTC check scores all four shift first drafts 8/10 and separates the final Claude drafts (9/10) from the final Codex drafts (8/10). [UTC grading audit](shift-timezone-grading.md)
 
 ## Native implementation exit
 
-Independent cross-agent review `4efbcbf4-fb8f-47e7-99a7-628936999e0b` approved the final checker and scorecard packet after the owner retained the placement. The native checklist recorded ten satisfied contributor obligations and zero pending human items. Merge authorization is pending.
+The original single-receipt gate refused the implementation because one packet accepts at most 64 files. The coverage-aware Safeword candidate then verified 27 independent Claude approvals across all 266 tracked paths plus the runtime fence. Its native writer stamped implementation, and a fresh reader accepted the stamp. The coordinator reported zero uncovered paths, unsupported files and outstanding rejections. [Review dispositions and receipt IDs](m3-review.md)
 
-At the first full submission, the phase stamp credited the nine reviewed files but requires one receipt covering **255 tracked paths** outside this ticket on the stacked branch. The native collector reported **256 paths** including its transient approval fence, leaving 247 uncovered. The coordinator refused the full submission with `REVIEW_PACKET_INVALID` and the message “Review packet exceeds the 64-file limit”. A later preview of the proposed coverage command at M3 commit `ea0afb2bd` enumerated 266 tracked files plus the transient fence. It grouped 249 paths into five portions and reported the 18 archives as unsupported. This preview issued no reviews. The installed gate checks coverage against one receipt. Dividing the files among reviews cannot satisfy this stamp. Independent re-review `d7c9ad6f-1d45-4820-b99b-27d663097c9c` approved the corrected scorecard packet, and `d98772e0-02bc-451c-897b-36fcda2f67cf` approved the verifier changes. The ticket remains in implementation pending full coverage. The owner approved EY0H4T’s scenarios for crediting multiple independent approvals. [Scope limit tracker](https://github.com/ArcadeAI/safeword/issues/6518)
+The owner accepted the narrower Python cleanup. The repository-wide strict Python check still fails, which blocks Safeword’s done gate. Merge authorization remains pending. [Python cleanup](https://github.com/ArcadeAI/safeword/issues/9109)
 
 ## Surface evidence
 
