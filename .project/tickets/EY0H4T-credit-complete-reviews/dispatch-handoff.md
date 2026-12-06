@@ -1,6 +1,8 @@
 # Reviewing one implementation portion
 
-An open inventory can contain current approvals. The coordinator returns credit for the paths whose present contents match an eligible review. The M3 maintainer owns the live submissions.
+An open inventory can contain current approvals. Within the same checkout, ticket, branch and merge base, the coordinator rechecks the reviewed subjects and their required context. Editing a supporting interface can invalidate a portion even when the target file is unchanged. Other portions can retain credit.
+
+A new merge base starts a new comparison for every subject, even if the upstream changes only affected generated files outside the review. M3 had 27 contributing approvals and a valid stamp at `b43b99b1e`. After integrating main `2552e9bf4` at `1693280a6`, the operator reported zero contributing approvals and 266 uncovered paths. The old approvals remain evidence for the earlier comparison. To obtain a stamp on the new base, preview its inventory and review the current portions. Where practical, integrate main before paying for reviews. See the [approved implementation plan](impl-plan.md#approach).
 
 From the target checkout, use the coverage branch's built Safeword CLI for all three operations. Pass the same ticket and supporting context to preview and run. Preview and status do not launch a reviewer.
 
