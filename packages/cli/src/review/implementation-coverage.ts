@@ -27,13 +27,30 @@ function reasonForHold(rejected: boolean, last: Attempts[number] | undefined) {
   return last?.receipt?.status ?? 'uncovered';
 }
 
-function coverageStatus(inventory: Inventory, attempts: Attempts) {
+type Subject = Inventory['subjects'][number];
+type RegisteredSubject = Attempts[number]['attempt']['subjects'][number];
+
+function currentSubjectMatcher(inventory: Inventory) {
+  const present = new Set(inventory.subjects.map(subject => subject.identity));
+  return (subject: Subject, registered: RegisteredSubject) => {
+    // Archive identities bind both whole-archive hashes and the individual record. When the
+    // registered identity still exists, there is no ambiguity about which member was reviewed.
+    if (subject.member !== undefined && present.has(registered.identity)) {
+      return subject.identity === registered.identity;
+    }
+    // Changed archive bytes invalidate the whole representation. Retain its original findings.
+    return subject.path === registered.path || subject.lineage === registered.lineage;
+  };
+}
+type Matches = ReturnType<typeof currentSubjectMatcher>;
+
+function coverageStatus(inventory: Inventory, attempts: Attempts, matches: Matches) {
   const accepted = new Set<string>();
   const uncovered = new Set(inventory.unsupported.map(item => item.path));
   const held = [];
   for (const subject of inventory.subjects) {
     const related = attempts.filter(({ attempt }) =>
-      attempt.subjects.some(item => item.path === subject.path || item.lineage === subject.lineage),
+      attempt.subjects.some(item => matches(subject, item)),
     );
     const contexts = new Set(related.flatMap(entry => entry.attempt.context));
     const approved = related.filter(
@@ -94,10 +111,8 @@ function rejectedAttempt(attempts: Attempts, id: unknown, context: string[]) {
 
 type Rejection = NonNullable<ReturnType<typeof rejectedAttempt>>;
 
-function concerns(subject: Inventory['subjects'][number], parent: Rejection) {
-  return parent.subjects.some(
-    item => item.path === subject.path || item.lineage === subject.lineage,
-  );
+function concerns(subject: Subject, parent: Rejection, matches: Matches) {
+  return parent.subjects.some(item => matches(subject, item));
 }
 
 function bounded(
@@ -112,9 +127,14 @@ function bounded(
   });
 }
 
-function followUpInventory(current: Inventory, parent: Rejection | undefined, context: string[]) {
+function followUpInventory(
+  current: Inventory,
+  parent: Rejection | undefined,
+  context: string[],
+  matches: Matches,
+) {
   if (!parent) return current;
-  const selected = current.subjects.filter(subject => concerns(subject, parent));
+  const selected = current.subjects.filter(subject => concerns(subject, parent, matches));
   const result = bounded(current, selected, context, parent);
   return {
     ...current,
@@ -132,8 +152,9 @@ function selectedPortion(
   context: string[],
 ) {
   if (parent && options.preview === base.identity) {
+    const matches = currentSubjectMatcher(base);
     const original = base.portions.find(item => item.selector === options.portion);
-    if (!original?.subjects.some(subject => concerns(subject, parent)))
+    if (!original?.subjects.some(subject => concerns(subject, parent, matches)))
       throw new Error('Select a portion containing an originally rejected subject');
     const checked = bounded(base, original.subjects, context, parent);
     if (checked.portions.length !== 1 || checked.unsupported.length > 0)
@@ -176,7 +197,8 @@ export async function implementationCoverage(invocation: CommandInvocation) {
       invocation.options.followUp === undefined
         ? undefined
         : rejectedAttempt(attempts, invocation.options.followUp, context);
-    const inventory = followUpInventory(base, parent, context);
+    const matches = currentSubjectMatcher(base);
+    const inventory = followUpInventory(base, parent, context, matches);
     if (operation === 'preview') {
       return createResult({
         state: 'healthy',
@@ -197,7 +219,7 @@ export async function implementationCoverage(invocation: CommandInvocation) {
     if (readReviewPolicy(invocation.cwd) === 'off')
       return invalidOperand(command, 'Independent review is disabled');
     if (operation === 'status')
-      return createResult({ state: 'healthy', data: coverageStatus(inventory, attempts) });
+      return createResult({ state: 'healthy', data: coverageStatus(base, attempts, matches) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, 'Select preview, status, or an online run');
     const portion = selectedPortion(base, inventory, invocation.options, parent, context);

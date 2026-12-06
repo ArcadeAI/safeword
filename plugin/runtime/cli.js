@@ -95941,12 +95941,21 @@ function reasonForHold(rejected, last) {
     return "changes_requested";
   return last?.receipt?.status ?? "uncovered";
 }
-function coverageStatus(inventory, attempts) {
+function currentSubjectMatcher(inventory) {
+  const present = new Set(inventory.subjects.map((subject) => subject.identity));
+  return (subject, registered) => {
+    if (subject.member !== undefined && present.has(registered.identity)) {
+      return subject.identity === registered.identity;
+    }
+    return subject.path === registered.path || subject.lineage === registered.lineage;
+  };
+}
+function coverageStatus(inventory, attempts, matches) {
   const accepted = new Set;
   const uncovered = new Set(inventory.unsupported.map((item) => item.path));
   const held = [];
   for (const subject of inventory.subjects) {
-    const related = attempts.filter(({ attempt }) => attempt.subjects.some((item) => item.path === subject.path || item.lineage === subject.lineage));
+    const related = attempts.filter(({ attempt }) => attempt.subjects.some((item) => matches(subject, item)));
     const contexts = new Set(related.flatMap((entry) => entry.attempt.context));
     const approved = related.filter((entry) => eligible(entry) && entry.attempt.binding === inventory.binding && [...contexts].every((file) => entry.attempt.context.includes(file)) && entry.attempt.subjects.some((item) => item.identity === subject.identity));
     const unresolved = related.filter((entry) => entry.unreadable || entry.receipt?.status === "pending" || entry.findings !== undefined && approved.every((follow) => follow.attempt.followUp !== entry.attempt.id));
@@ -95988,8 +95997,8 @@ function rejectedAttempt(attempts, id, context) {
     throw new Error(`Include the original supporting files with --context: ${entry.attempt.context.join(", ")}`);
   return { id: entry.attempt.id, findings: entry.findings, subjects: entry.attempt.subjects };
 }
-function concerns(subject, parent) {
-  return parent.subjects.some((item) => item.path === subject.path || item.lineage === subject.lineage);
+function concerns(subject, parent, matches) {
+  return parent.subjects.some((item) => matches(subject, item));
 }
 function bounded(current, subjects, context, parent) {
   return followUpPortions(current.cwd, current.binding, subjects, context, {
@@ -95997,10 +96006,10 @@ function bounded(current, subjects, context, parent) {
     findings: parent.findings
   });
 }
-function followUpInventory(current, parent, context) {
+function followUpInventory(current, parent, context, matches) {
   if (!parent)
     return current;
-  const selected = current.subjects.filter((subject) => concerns(subject, parent));
+  const selected = current.subjects.filter((subject) => concerns(subject, parent, matches));
   const result = bounded(current, selected, context, parent);
   return {
     ...current,
@@ -96011,8 +96020,9 @@ function followUpInventory(current, parent, context) {
 }
 function selectedPortion(base, plan, options, parent, context) {
   if (parent && options.preview === base.identity) {
+    const matches = currentSubjectMatcher(base);
     const original = base.portions.find((item) => item.selector === options.portion);
-    if (!original?.subjects.some((subject) => concerns(subject, parent)))
+    if (!original?.subjects.some((subject) => concerns(subject, parent, matches)))
       throw new Error("Select a portion containing an originally rejected subject");
     const checked = bounded(base, original.subjects, context, parent);
     if (checked.portions.length !== 1 || checked.unsupported.length > 0)
@@ -96049,7 +96059,8 @@ async function implementationCoverage(invocation) {
     const attempts = currentAttempts(current.cwd, current.owner);
     const base = includeWithdrawnSubjects(current, attempts, context);
     const parent = invocation.options.followUp === undefined ? undefined : rejectedAttempt(attempts, invocation.options.followUp, context);
-    const inventory = followUpInventory(base, parent, context);
+    const matches = currentSubjectMatcher(base);
+    const inventory = followUpInventory(base, parent, context, matches);
     if (operation === "preview") {
       return createResult({
         state: "healthy",
@@ -96070,7 +96081,7 @@ async function implementationCoverage(invocation) {
     if (readReviewPolicy(invocation.cwd) === "off")
       return invalidOperand(command, "Independent review is disabled");
     if (operation === "status")
-      return createResult({ state: "healthy", data: coverageStatus(inventory, attempts) });
+      return createResult({ state: "healthy", data: coverageStatus(base, attempts, matches) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, "Select preview, status, or an online run");
     const portion = selectedPortion(base, inventory, invocation.options, parent, context);
