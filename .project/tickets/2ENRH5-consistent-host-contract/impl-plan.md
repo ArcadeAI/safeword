@@ -2,7 +2,7 @@
 
 **Status:** planned  
 **Planned on:** 2026-10-30  
-**Current amendment:** 2026-11-29, preserve existing direct-load guards during Cursor CLI enrollment. The OpenCode 2.4.1 retarget remains in force.
+**Current amendment:** 2026-11-29, preserve existing direct-load guards during Cursor CLI enrollment. The [host release registry](../../../packages/cli/src/lifecycle/host-releases.json) supplies the current OpenCode executable pin.
 
 Canonical content and policy feed existing host codecs and generated delivery. Installed observations feed trusted conformance and activation readers. Proof from one host cannot authorize another.
 
@@ -27,7 +27,7 @@ wiring grader’s own model-pair check. The three source-level receipt controls 
 
 ## Approach
 
-### OpenCode 2.4.1 target amendment
+### Historical OpenCode 2.4.1 target amendment (November 23)
 
 Replace only the active OpenCode pin with the user-approved `@opencode/cli`
 2.4.1. Use the existing host registry and independent target oracle. This
@@ -79,16 +79,16 @@ XHMWSC supplies the real proof. Cursor CLI and all other non-IDE work remain her
 The [current-only durable supersession](../../architecture-decisions/20261107-current-host-only.md) resolves the older-host clauses in all three prior shared/Codex/Cursor records. It records current primary docs, exact bounded packaging alternatives and the current-host divergence triggers. These are planned choices requiring current qualification, not claims that the new binaries already dispatched the old packages. No code change is authorized by a failed or unknown current host observation without the normal affected-plan review.
 
 The active targets are Claude Code 2.1.319 CLI, Codex 0.167.0 CLI, Cursor IDE
-3.29.9, Cursor CLI 2026.11.05-86047df, and OpenCode 2.4.1 CLI/TUI. These are
+3.29.9, Cursor CLI 2026.11.05-86047df, and the registered OpenCode CLI/TUI release. These are
 five artifact versions, six runtimes and seven deliveries, including the
 independently selected project-hook delivery on Cursor IDE 3.29.9. The
 [2026-11-07 root inventory](evidence/current-release-root-inventory-20261107.json)
 supplies the first four versions. Its OpenCode 2.2.6 entry is historical.
 The inventory and its reconciliation record preserve the signed Cursor build
 and download asset identities separately. The independent target oracle uses
-these fixed identities and the [2.4.1 release observation](ticket.md#host-evidence-boundaries).
+these fixed identities and the current OpenCode feature examples.
 
-User scope supersedes older-host matrices, fallback binaries, minimum-version support promises and cross-host-version compatibility renewal. Normal Safeword install, upgrade and configuration preservation remain required on current hosts. Completed older-host evidence and amendments remain exact historical records. OpenCode 2.4.1 native dispatch and activation still require proof. The OpenCode executable version is independent of the adapter pins `@opencode/plugin` 2.0.32 and Effect 4.0.1. The separate DOMPurify/Zod decision below remains the only named exception to the earlier lock freeze.
+User scope supersedes older-host matrices, fallback binaries, minimum-version support promises and cross-host-version compatibility renewal. Normal Safeword install, upgrade and configuration preservation remain required on current hosts. Completed older-host evidence and amendments remain exact historical records. OpenCode native dispatch and activation still require proof. The OpenCode executable version is independent of the adapter pins `@opencode/plugin` 2.0.32 and Effect 4.0.1. The separate DOMPurify/Zod decision below remains the only named exception to the earlier lock freeze.
 
 Reuse the existing design and owners below. The load-bearing risk remains actual current native dispatch to the one canonical policy owner, with no competing project authority. Prove catalogue/helper origin and paired denial/allow effects first on each current runtime, then supported continuation. Cursor/OpenCode CLI have no Stop/continuation claim. The changed support scope introduces no new architecture, compiler, catalogue, store, trust writer or customer selection.
 
@@ -98,7 +98,7 @@ The [user retirement decision](evidence/opencode-v1-retirement-user-approval.jso
 supersedes all prior OpenCode V1 support, compatibility and native-proof obligations.
 The [exact prior bytes](evidence/opencode-v1-retirement-before-hashes.json) and
 review results remain historical; neither V1 passes nor old mixed populations
-become V2/current proof. V2 2.4.1 CLI and TUI are the sole OpenCode target lanes.
+become V2/current proof. The registered V2 CLI and TUI are the sole OpenCode target lanes.
 Other agents, all shared behavior and the existing admission trust boundary remain.
 
 Remove the V1-only profile plugin generator, legacy catalogue/config/schema delivery,
@@ -267,7 +267,7 @@ The named `cursor-project-hooks` proof required by XHMWSC observes current 3.29.
 | Codex 0.167.0                               | Retain one native compatibility container and identity/runtime; derive skills/resources from the shared renderer and keep native hook bindings in its host manifest                                                  | Current loader must prove native hook discovery; root-format loading/precedence remains separate resource proof |
 | Cursor IDE 3.29.9 project hooks | Retain and independently prove the existing project-hook delivery/resources on the current IDE                                                                                                                       | Separate current project-hook delivery; it supplies no native evidence                                                                        |
 | Cursor IDE 3.29.9                          | Load the shared portable content projection and necessary native hook/worker projections only where no competing project workflow registration remains; otherwise use the independently proved project-hook delivery | Static legacy references remain intact; actual IDE discovery, loaded content and guard behavior must be proved                          |
-| OpenCode V2 2.4.1                          | Separate V2 entry using native skill and command transforms plus pre-action hook; package resources with the plugin                                                                                                  | CLI/TUI evidence separate; no new Desktop or stop-blocking claim                                                                        |
+| OpenCode V2 (registered release)           | Separate V2 entry using native skill and command transforms plus pre-action hook; package resources with the plugin                                                                                                  | CLI/TUI evidence separate; no new Desktop or stop-blocking claim                                                                        |
 | Agent Plugins 1.0                           | Generate a portable core from the same canonical assets; native enforcement remains a separate extension                                                                                                             | Portable skill loading never establishes enforcement                                                                                    |
 
 The shared content renderer is the single authoring owner for Codex and Cursor
@@ -343,7 +343,7 @@ V2 uses the Promise SDK, pinned to @opencode/plugin 2.0.32 only in the V2 adapte
 package. Its Tool.Error representation supplies denial feedback; Effect is the
 SDK's existing 4.0.1 transitive implementation, not a new shared Safeword runtime.
 Use ctx.skill.transform and ctx.command.transform with the target's schema fields.
-The 2.2.6 observations below describe prior skill/command transforms and callback dispatch. The same operations need separate CLI and TUI proof on 2.4.1. Q-OpenCode-worker owns qualification of the current worker registration and tool-isolation boundary. Where current native custom-role creation is unavailable, derive a guidance entrypoint for the canonical worker procedure only through the existing generic delegation mechanism.
+The 2.2.6 observations below describe prior skill/command transforms and callback dispatch. The same operations need separate CLI and TUI proof on the registered release. Q-OpenCode-worker owns qualification of the current worker registration and tool-isolation boundary. Where current native custom-role creation is unavailable, derive a guidance entrypoint for the canonical worker procedure only through the existing generic delegation mechanism.
 This is eligible only for the current prompt-based, soft worker semantics; preserve
 fresh-context and required tool/authority constraints through separate proof.
 If those constraints cannot be reproduced, that worker guarantee stays unmet;
@@ -502,7 +502,7 @@ accepted architecture and its confidence limits.
 
 ### Implementation Inspiration
 
-The accepted architecture is reused, not replaced to retire versions. [Exact prior design decisions and primary-source research](evidence/current-host-only-history/c1edf3787034823ef64ce4fad12fb9193e1f065a07ced17aeb6b0032d2ced437.stdout) preserve each original choice, alternative, evidence URL, date, license and applicability limit. Their older-host API observations are not asserted to certify the new current binaries. The [root inventory](evidence/current-release-root-inventory-20261107.json) and the [OpenCode 2.4.1 release observation](ticket.md#host-evidence-boundaries) record the active target identities. The significant shared architecture and data contracts remain in the linked durable record and sections below.
+The accepted architecture is reused, not replaced to retire versions. [Exact prior design decisions and primary-source research](evidence/current-host-only-history/c1edf3787034823ef64ce4fad12fb9193e1f065a07ced17aeb6b0032d2ced437.stdout) preserve each original choice, alternative, evidence URL, date, license and applicability limit. Their older-host API observations are not asserted to certify the new current binaries. The [root inventory](evidence/current-release-root-inventory-20261107.json) and the [OpenCode 2.4.1 release observation](ticket.md#host-evidence-boundaries) record the target identities at those checkpoints. The significant shared architecture and data contracts remain in the linked durable record and sections below.
 
 ### Recorded Decisions
 
@@ -525,7 +525,7 @@ Use two independently approved bounded reviews for each frozen input pair. Keep 
 
 The raw-delta review for each of the 11 isolated Codex invocation setups includes the existing grader transport, calibration, and resource-checker tests, their four implementation helpers, and the calibration corpus. Both staged revisions must match the checkout for those files. The combined five-delivery propagation check has a 45-minute deadline. Each host keeps its own time limit.
 
-#### OpenCode retarget
+#### Historical OpenCode retarget (November 23)
 
 - **Decision:** Qualify OpenCode 2.4.1 with the existing adapter.
 - **Choice:** Use the user-selected host release and keep the Promise adapter and its dependency pins.
@@ -611,8 +611,8 @@ Claude retains cumulative-artifact and parent-plan precedence, then shared impl-
 | Cursor 3.29.9 IDE native | Required thin shared-owner call at existing Stop; architecture guard binding remains unqualified. | Q-Cursor-architecture: exact native origin, session-bound ticket and Stop before early exits, enabled/disabled/prerequisite effects and declared bound. Resource/write/continuation positives alone cannot close it. |
 | Cursor 3.29.9 IDE project hooks | Same shared Cursor Stop owner, separate actual installed project binding and policy origin. | Q-Cursor-project-architecture: independently prove this delivery; no borrowing native callback or duplicate active policy authority. |
 | Cursor CLI 2026.11.05-86047df | No supported CLI Stop/continuation claim. Existing pre-action guards remain; they are not equivalent architecture-completion enforcement. | Enabled architecture completion guarantee is unmet on this boundary; report that limitation, never infer it from flag delivery or remove the lane from propagation. |
-| OpenCode 2.4.1 CLI | The selected adapter has no registered blockable Stop. Qualify pre-action Write separately on this CLI. | Architecture completion enforcement remains unmet. |
-| OpenCode 2.4.1 TUI | Same policy disposition. Qualify pre-action Write independently on this TUI. | Architecture completion enforcement remains unmet. |
+| OpenCode CLI | The selected adapter has no registered blockable Stop. Qualify pre-action Write separately on this CLI. | Architecture completion enforcement remains unmet. |
+| OpenCode TUI | Same policy disposition. Qualify pre-action Write independently on this TUI. | Architecture completion enforcement remains unmet. |
 
 
 Alternatives: delegating the entire Claude Stop adds transcript/usage/hierarchy/review behavior outside this repair; duplicating the predicate violates single ownership. Enforcing this architecture review at the closing ticket edit was considered: existing pre-tool done-evidence mechanisms are real, but moving this rule there changes its phase/trigger and makes a ticket-transition guarantee instead of the existing Stop-time review. That is not the selected repair of the shared Stop rule, cannot silently replace required continuation proof, and would require affected approach review before implementation if later proposed. It is not an undocumented unsupported-host success. Leaving the Codex route explicitly unmet is truthful interim status but cannot close the supported Stop obligation. Extraction is the smallest correct repair. [Root option research](evidence/current-codex-architecture-owner-investigation.md) records current official Stop docs and Extract Function guidance, retrieved 2026-11-11; no external code is copied. Premortem: a new caller skips prerequisite validation or uses the wrong ticket/model. Shared prerequisite tests, exact session bindings and stale-receipt negative controls must reject those cases. This remains one feature plan; no new ADR or product rule is introduced.
@@ -1168,7 +1168,7 @@ binding/disposition checks. Update .project/surfaces.md for resource-only portab
 proof versus shipped compatibility delivery, and Cursor legacy selection when
 project registrations prevent exclusive native activation. Execution Planning
 owns these updates and final review, preserving unrelated workflow semantics.
-Keep the OpenCode 2.4.1 delivery status in the surface inventory and carry the
+Keep the registered OpenCode release’s delivery status in the surface inventory and carry the
 sole supported OpenCode version, separate CLI/TUI qualification and update/restart
 recovery into the customer-facing version guidance.
 

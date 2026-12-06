@@ -46,7 +46,7 @@ Rule IDs below have the `consistent-host-contract.` prefix.
 - No elapsed-time thresholds, arbitrary performance targets, new upstream APIs,
   universal runtime, new cloud guarantees, or unsolicited host enrollment are
   introduced by these partitions.
-- OpenCode V2 2.4.1 CLI and TUI are the only supported OpenCode lanes.
+- The OpenCode CLI and TUI releases in the [host release registry](../../../packages/cli/src/lifecycle/host-releases.json) are the only supported OpenCode lanes.
   Each must independently prove denied effects, allowed effects, and native
   catalogue and helper loading in the three native scenario outlines.
   The 2.2.6 results and retired V1 records are historical. Missing or mismatched
@@ -61,7 +61,7 @@ Rule IDs below have the `consistent-host-contract.` prefix.
   activation and NTB1.R2 actionable-recovery examples. Neither control supplies
   native runtime proof or creates an older-version compatibility lane.
 - Host execution targets are one verified current release per surface under
-  the explicit 2026-11-07 authority as amended for OpenCode 2.4.1. The
+  the explicit 2026-11-07 authority as amended for the current OpenCode release. The
   independent target fixture will capture the amended identities. Older-host compatibility and upgrade matrices are
   retired. Missing current proof is unavailable; historical results cannot fill it.
 - Current Cursor IDE native and project-hook delivery are separate ownership

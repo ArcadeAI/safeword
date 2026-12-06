@@ -49,11 +49,11 @@ last_modified: 2026-11-24T02:26:01.000Z
 
 See the [evidence index](./evidence-index.md) for the archive revision and recorded results.
 
-## Current OpenCode target — 2026-12-03
+## Current OpenCode target and acceptance scope
 
-Qualify the latest stable `@opencode/cli` on CLI and TUI. The current release pin is 2.4.4. Earlier results record the releases they exercised.
+Qualify the latest stable `@opencode/cli` on CLI and TUI. The [host release registry](../../../packages/cli/src/lifecycle/host-releases.json) owns the exact executable version. The [December 5 evidence](evidence-index.md#opencode-245-and-the-december-5-integration-with-main) records separate CLI and TUI runs on 2.4.5. The [accepted feature](../../../features/consistent-host-contract.feature) has 69 scenario definitions and 102 expanded examples. Dated reviews below describe their own revisions.
 
-## OpenCode target amendment — 2026-11-23
+## Historical OpenCode target amendment — 2026-11-23
 
 The user selected `@opencode/cli` 2.4.1 as the sole active OpenCode target.
 Require separate real CLI and TUI qualification and retain simulated
@@ -149,7 +149,7 @@ The independently verified
 [2026-11-07 inventory](evidence/current-release-root-inventory-20261107.json)
 supplies the Claude 2.1.319, Codex 0.167.0, Cursor IDE 3.29.9 and Cursor CLI
 2026.11.05-86047df targets, including the recorded Cursor build and signature.
-Its OpenCode 2.2.6 entry is historical. The active OpenCode target is
+Its OpenCode 2.2.6 entry is historical. On November 23, the target was
 `@opencode/cli` 2.4.1. The npm-distributed Darwin arm64 executable reported
 `opencode v2.4.1` in a disposable profile. That observation establishes version
 identity only. The disposable profile at
@@ -177,7 +177,7 @@ this is current-host ownership preservation, not older-host compatibility.
 - Cursor: prove current CLI and IDE separately, retaining native/project-hook
   ownership on the same current IDE. CLI proof cannot establish IDE activation,
   enrollment, trust or continuation. No CLI continuation claim is introduced.
-- OpenCode: V2 2.4.1 only. CLI/TUI need separately
+- OpenCode: the registered V2 release only. CLI/TUI need separately
   identified proof; Desktop remains advisory and cannot inherit either.
 - Agent Plugins 1.0: prove portable skill/resource loading in Codex and Cursor.
   Hook, agent-role, and continuation claims are proved through host extensions,

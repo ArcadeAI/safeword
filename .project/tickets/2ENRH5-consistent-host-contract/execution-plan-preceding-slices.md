@@ -1,5 +1,7 @@
 # Execution Plan: Reduce duplicated maintenance and agent drift
 
+This file preserves earlier execution slices. Its release numbers and scenario counts identify those checkpoints. Use the [current ticket](ticket.md#current-opencode-target-and-acceptance-scope) for today’s target and acceptance population.
+
 ## Current-main architecture review qualification
 
 Main’s `da2778353` retired the cross-model requirement and the
