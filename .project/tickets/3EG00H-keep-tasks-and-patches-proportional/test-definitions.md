@@ -12,6 +12,24 @@ test-definitions.md is the R/G/R ledger.
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Classified patches stay lightweight on Claude Code and Codex
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Classified tasks stay on inline TDD in Claude Code and Codex
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Claude Code and Codex require both reviewed feature plans before implementation
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario Outline: Installed hosts apply feature ceremony by work type
 
 - [ ] RED
@@ -21,6 +39,12 @@ test-definitions.md is the R/G/R ledger.
 ## Rule: plan-implementability.TBU3.3EG00H.R2 — Work classification has explicit precedence
 
 ### Scenario Outline: The first applicable work contract wins
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Native Claude Code and Codex classification requests replay through the CLI
 
 - [ ] RED
 - [ ] GREEN
@@ -82,6 +106,12 @@ test-definitions.md is the R/G/R ledger.
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Claude Code and Codex check file and surface growth before editing
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario Outline: Installed hosts enforce reevaluation only after a configured signal is crossed
 
 - [ ] RED
@@ -89,6 +119,12 @@ test-definitions.md is the R/G/R ledger.
 - [ ] REFACTOR
 
 ## Rule: plan-implementability.TBU3.3EG00H.R7 — Tasks use inline test specifications
+
+### Scenario: Local Claude Code and Codex retain the inline task test specification
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
 
 ### Scenario Outline: Installed task planning writes inline test specifications
 
@@ -117,6 +153,18 @@ test-definitions.md is the R/G/R ledger.
 - [ ] REFACTOR
 
 ### Scenario Outline: An observed but meaningless failure does not satisfy RED
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Claude Code and Codex block a bound task edit when RED is missing
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Claude Code and Codex admit a production edit after meaningful RED
 
 - [ ] RED
 - [ ] GREEN
@@ -188,6 +236,12 @@ test-definitions.md is the R/G/R ledger.
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Claude Code and Codex retain prior RED and verify the promoted contract
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario Outline: Installed hosts promote a task when TDD exposes a feature decision
 
 - [ ] RED
@@ -197,6 +251,18 @@ test-definitions.md is the R/G/R ledger.
 ## Rule: plan-implementability.TBU3.3EG00H.R12 — Newly discovered decisions return to the right layer
 
 ### Scenario Outline: A promoted task resumes at the layer that owns its new choice
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A specialist receipt leaves design promotion pending
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A resumed ticket edit follows the saved design destination after current approval
 
 - [ ] RED
 - [ ] GREEN
@@ -214,13 +280,19 @@ test-definitions.md is the R/G/R ledger.
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario Outline: Restart follows the saved design destination only after behavior approval
+### Scenario: Restart follows the saved design destination only after behavior approval
 
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
 
 ### Scenario: Work already promoted to a feature routes a sequencing-only change to Execution Planning
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Unresolved product behavior returns to definition on Claude Code and Codex
 
 - [ ] RED
 - [ ] GREEN
