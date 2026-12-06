@@ -367,6 +367,11 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
   command('project lint-gherkin', 'Validate executable feature files', 'observe', {
     syntax: 'lint-gherkin [files...]',
   }),
+  command(
+    'project activate-approval-compatibility',
+    'Inventory existing approvals for a coordinated upgrade',
+    'mutate',
+  ),
   command('project pr-ready', 'Promote the PR verified in the selected worktree', 'mutate', {
     syntax: 'pr-ready [pull]',
     networkPolicy: 'declared',
@@ -615,6 +620,19 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
       syntax: 'planning-contract-check <ticketId> <phase>',
       fixture: {
         argv: ['ticket', 'planning-contract-check', 'fixture', 'plan-implementation'],
+        environment: MACHINE_ENVIRONMENT,
+      },
+    },
+  ),
+  command(
+    'ticket return-to-planning',
+    'Retire older approval before returning an in-flight feature to planning',
+    'mutate',
+    {
+      syntax: 'return-to-planning <ticketId>',
+      commandOptions: [{ flags: '--phase <phase>', description: 'Planning destination' }],
+      fixture: {
+        argv: ['ticket', 'return-to-planning', 'fixture', '--phase', 'plan-implementation'],
         environment: MACHINE_ENVIRONMENT,
       },
     },

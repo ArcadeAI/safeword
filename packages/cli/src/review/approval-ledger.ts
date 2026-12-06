@@ -14,6 +14,11 @@ import {
 } from 'node:fs';
 import nodePath from 'node:path';
 
+import {
+  type CompatibilityChange,
+  compatibilityHistory,
+} from './approval-compatibility-history.js';
+
 export type DesignDecision = 'approved' | 'declined';
 
 export interface DesignApprovalBasis {
@@ -311,6 +316,7 @@ function positionedEvents(ledger: string): PositionedLedgerEvent[] {
     ...decisionEvents(ledger),
     ...deliveryProofEvents(ledger),
     ...deliveryCompatibilityEvents(ledger),
+    ...compatibilityHistory(ledger),
   ];
 }
 
@@ -764,4 +770,51 @@ export function legacyApprovalEvent(
   return event.decision === 'approved' && event.planDigest === planDigest
     ? { id: event.idempotencyKey, timestamp: event.timestamp }
     : undefined;
+}
+
+/** Keep inventory publication, retirement and the associated ticket write under the existing fence. */
+export function withApprovalTransition<T>(
+  ledgerPath: string,
+  operation: (
+    ledger: string,
+    append: (change: CompatibilityChange) => void,
+    assertOwned: () => void,
+  ) => T,
+): T {
+  const lockPath = `${ledgerPath}.approval-lock`;
+  const fencePath = `${ledgerPath}.approval-fence`;
+  const owner = acquireLock(lockPath);
+  if (!owner) throw new Error('Another approval writer is active. Retry this action.');
+  try {
+    const ledger = readFileSync(ledgerPath, 'utf8');
+    const positioned = positionedEvents(ledger);
+    const prior = readGeneration(fencePath, positioned);
+    if (prior === undefined) throw new Error('The approval ledger fence is unavailable.');
+    const generation = prior + 1;
+    publishGeneration(fencePath, generation, owner.token);
+    const owned = { ...owner, generation };
+    writeFileSync(lockPath, `${JSON.stringify(owned)}\n`, { mode: 0o600 });
+    const assertOwned = () => {
+      if (!lockStillOwned(lockPath, fencePath, owned))
+        throw new Error('Approval ownership changed. Retry this action.');
+    };
+    const append = (change: CompatibilityChange) => {
+      assertOwned();
+      const latest = readFileSync(ledgerPath, 'utf8');
+      if (latest !== ledger) throw new Error('The approval ledger changed. Retry this action.');
+      const timestamp = new Date().toISOString();
+      const appendPosition = Math.max(0, ...positioned.map(record => record.appendPosition)) + 1;
+      const record = { ...change, appendPosition, fencingGeneration: generation, timestamp };
+      const separator = ledger === '' || ledger.endsWith('\n') ? '' : '\n';
+      atomicReplace(
+        ledgerPath,
+        `${ledger + separator + timestamp} cli ${change.kind}:${JSON.stringify(record)}\n`,
+        owner.token,
+      );
+    };
+    assertOwned();
+    return operation(ledger, append, assertOwned);
+  } finally {
+    releaseLock(lockPath, owner);
+  }
 }

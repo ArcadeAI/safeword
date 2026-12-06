@@ -589,6 +589,10 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'project test-plan': testPlanHandler,
   'project namespace-root': namespaceRootHandler,
   'project audit-scope': auditScopeHandler,
+  'project activate-approval-compatibility': async invocation => {
+    const { activateApprovalCompatibility } = await import('../commands/approval-compatibility.js');
+    return activateApprovalCompatibility(invocation.cwd);
+  },
   'project pr-ready': projectPrReadyHandler,
   'project record-skill-invocation': recordSkillInvocationHandler,
   'project runtime': projectRuntimeHandler,
@@ -622,6 +626,14 @@ const HANDLERS: Readonly<Record<string, CommandHandler>> = {
   'ticket record-review-disposition': recordReviewDispositionHandler,
   'ticket planning-contract-check': planningContractCheckHandler,
   'ticket delivery-checklist': deliveryChecklistHandler,
+  'ticket return-to-planning': async invocation => {
+    const ticket = invocation.operands[0];
+    const phase = invocation.options.phase;
+    if (typeof ticket !== 'string' || typeof phase !== 'string')
+      return invalidOperand('ticket return-to-planning', 'Supply the ticket id and --phase.');
+    const { returnToPlanning } = await import('../commands/approval-compatibility.js');
+    return returnToPlanning(invocation.cwd, ticket, phase);
+  },
   'ticket execution-prerequisite': executionPrerequisiteHandler,
   'ticket coding-authorization': codingAuthorizationHandler,
   'ticket record-delivery-proof': recordDeliveryProofHandler,

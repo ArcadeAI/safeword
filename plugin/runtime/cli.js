@@ -67295,6 +67295,7 @@ __export(exports_job, {
   completeReviewJob: () => completeReviewJob,
   executableRedGate: () => executableRedGate,
   hasRecordedPlanningBasis: () => hasRecordedPlanningBasis,
+  historicalPlanApproval: () => historicalPlanApproval,
   readReviewRouteProofs: () => readReviewRouteProofs,
   retrospectiveCloseTag: () => retrospectiveCloseTag,
   reviewJobStatus: () => reviewJobStatus,
@@ -67762,6 +67763,33 @@ function readJob(cwd, id) {
 }
 function plainRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? value : undefined;
+}
+function historicalPlanApproval(cwd, id, planPath, planDigest) {
+  const record = readJob(cwd, id);
+  const identity = record.review_identity;
+  if (record.state !== "completed" || identity?.review_kind !== "plan-implementation")
+    return;
+  const [target] = identity.targets;
+  if (identity.targets.length !== 1 || target?.path !== planPath || target.digest !== planDigest)
+    return;
+  const data = plainRecord2(record.result?.data);
+  const provenance = approvedPlanReviewer(data);
+  if (!provenance)
+    return;
+  return {
+    ...provenance,
+    contractDigest: identity.canonical_contract_digest,
+    completedAt: record.updated_at
+  };
+}
+function approvedPlanReviewer(data) {
+  const output = plainRecord2(data?.reviewer_output);
+  if (data?.status !== "approved" || !output || !hasValidReviewerOutputBody(output, "plan-implementation"))
+    return;
+  const { author_agent: author, actual_reviewer: reviewer, independence } = data;
+  if (typeof author !== "string" || typeof reviewer !== "string" || typeof independence !== "string" || output.reviewer_agent !== reviewer)
+    return;
+  return { author, reviewer, independence };
 }
 function authenticatedTerminalReceipt(cwd, id) {
   try {
@@ -91478,6 +91506,35 @@ var init_plan_gate = __esm(() => {
   OK2 = { ok: true };
 });
 
+// src/review/approval-compatibility-history.ts
+function digest6(value) {
+  return typeof value === "string" && /^[a-f0-9]{64}$/u.test(value);
+}
+function inventoryEntry(entry) {
+  return typeof entry.ticket === "string" && typeof entry.reviewId === "string" && [entry.planDigest, entry.contractDigest, entry.approvalId].every((value) => digest6(value));
+}
+function validChange(record) {
+  if (record.kind === "approval-inventory:v1")
+    return Array.isArray(record.entries) && record.entries.every((entry) => inventoryEntry(entry));
+  return !!record.ticket && digest6(record.approvalId) && ["plan-implementation", "scenario-gate"].includes(record.destination);
+}
+function compatibilityHistory(ledger) {
+  const history = [];
+  for (const line of ledger.split(`
+`)) {
+    const match = /^\S+ cli (approval-inventory:v1|approval-retirement:v1):(.*)$/u.exec(line);
+    if (!match)
+      continue;
+    const record = JSON.parse(match[2] ?? "");
+    if (record.kind !== match[1] || !record.rollout || !Number.isSafeInteger(record.appendPosition) || !Number.isSafeInteger(record.fencingGeneration))
+      throw new Error("Invalid compatibility history");
+    if (!validChange(record))
+      throw new Error("Invalid approval compatibility change");
+    history.push(record);
+  }
+  return history;
+}
+
 // src/review/approval-ledger.ts
 import { createHash as createHash48, randomUUID as randomUUID18 } from "crypto";
 import {
@@ -91602,7 +91659,8 @@ function positionedEvents(ledger) {
   return [
     ...decisionEvents(ledger),
     ...deliveryProofEvents(ledger),
-    ...deliveryCompatibilityEvents(ledger)
+    ...deliveryCompatibilityEvents(ledger),
+    ...compatibilityHistory(ledger)
   ];
 }
 function decisionIdempotencyKey(identity, supersedesPosition) {
@@ -91944,6 +92002,56 @@ function currentDesignDecision(ledgerPath, ticket, planDigest, basis) {
     return;
   }
   return matchingDecisionState(events, ticket, planDigest, basis).current?.decision;
+}
+function legacyApprovalEvent(ledger, ticket, planDigest) {
+  const decisions = decisionEvents(ledger).filter((event) => event.ticket === ticket);
+  const position = Math.max(0, ...decisions.map((event) => event.appendPosition));
+  const latest = decisions.filter((event) => event.appendPosition === position);
+  const [event] = latest;
+  if (latest.length !== 1 || event?.kind !== "design-decision")
+    return;
+  return event.decision === "approved" && event.planDigest === planDigest ? { id: event.idempotencyKey, timestamp: event.timestamp } : undefined;
+}
+function withApprovalTransition(ledgerPath, operation) {
+  const lockPath = `${ledgerPath}.approval-lock`;
+  const fencePath = `${ledgerPath}.approval-fence`;
+  const owner = acquireLock(lockPath);
+  if (!owner)
+    throw new Error("Another approval writer is active. Retry this action.");
+  try {
+    const ledger = readFileSync99(ledgerPath, "utf8");
+    const positioned = positionedEvents(ledger);
+    const prior = readGeneration(fencePath, positioned);
+    if (prior === undefined)
+      throw new Error("The approval ledger fence is unavailable.");
+    const generation = prior + 1;
+    publishGeneration(fencePath, generation, owner.token);
+    const owned = { ...owner, generation };
+    writeFileSync37(lockPath, `${JSON.stringify(owned)}
+`, { mode: 384 });
+    const assertOwned = () => {
+      if (!lockStillOwned(lockPath, fencePath, owned))
+        throw new Error("Approval ownership changed. Retry this action.");
+    };
+    const append = (change) => {
+      assertOwned();
+      const latest = readFileSync99(ledgerPath, "utf8");
+      if (latest !== ledger)
+        throw new Error("The approval ledger changed. Retry this action.");
+      const timestamp = new Date().toISOString();
+      const appendPosition = Math.max(0, ...positioned.map((record) => record.appendPosition)) + 1;
+      const record = { ...change, appendPosition, fencingGeneration: generation, timestamp };
+      const separator = ledger === "" || ledger.endsWith(`
+`) ? "" : `
+`;
+      atomicReplace(ledgerPath, `${ledger + separator + timestamp} cli ${change.kind}:${JSON.stringify(record)}
+`, owner.token);
+    };
+    assertOwned();
+    return operation(ledger, append, assertOwned);
+  } finally {
+    releaseLock(lockPath, owner);
+  }
 }
 var LOCK_RETRY_MS = 10, LOCK_TIMEOUT_MS = 2000, LOCK_LEASE_MS = 1e4, waiter, decisionLinePattern, deliveryProofLinePattern, deliveryCompatibilityLinePattern;
 var init_approval_ledger = __esm(() => {
@@ -94337,11 +94445,11 @@ function checklistPrerequisite(context, inspection) {
     receipt: inspection.kind === "unreadable" ? "not_checked" : "missing"
   };
 }
-function digest6(content) {
+function digest7(content) {
   return createHash53("sha256").update(content).digest("hex");
 }
 function fileDigest2(path) {
-  return path !== undefined && existsSync71(path) ? digest6(readFileSync103(path, "utf8")) : "missing";
+  return path !== undefined && existsSync71(path) ? digest7(readFileSync103(path, "utf8")) : "missing";
 }
 function stableTicketScope(ticket) {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/u.exec(ticket)?.[1];
@@ -94386,7 +94494,7 @@ function authorizationInputIdentity(input) {
     implementation: input.implementationReview,
     execution: input.executionReview
   });
-  return digest6(JSON.stringify({
+  return digest7(JSON.stringify({
     version: 1,
     ticket_id: input.ticketId,
     config: fileDigest2(configPath),
@@ -95546,6 +95654,315 @@ var init_lint_gherkin = __esm(() => {
   };
 });
 
+// src/review/legacy-approval-inventory.ts
+import { createHash as createHash54 } from "crypto";
+import { readFileSync as readFileSync109, realpathSync as realpathSync27 } from "fs";
+import path17 from "path";
+function inFlightPlan(directory, ticket) {
+  const ticketPath = path17.join(directory, "ticket.md");
+  const planPath = path17.join(directory, "impl-plan.md");
+  if ([directory, ticketPath, planPath].some((file) => realpathSync27(file) !== file))
+    return;
+  const content = readFileSync109(ticketPath, "utf8");
+  const phase = readFrontmatterScalar(content, "phase");
+  const status = readFrontmatterScalar(content, "status");
+  if (readFrontmatterScalar(content, "type") !== "feature" || !["in_progress", "blocked"].includes(status ?? "") || !["implement", "verify"].includes(phase ?? ""))
+    return;
+  return readFrontmatterScalar(content, "id") === ticket ? planPath : undefined;
+}
+function latestImplementationStamp(directory, ledger) {
+  const scope = reviewScope(path17.basename(directory), "phase", "plan-implementation");
+  const stamp = parseReviewStamps(ledger).findLast((entry) => entry.scope === scope);
+  if (!stamp?.reviewId || stamp.skipReason || !["cross-agent", "reduced", "degraded"].includes(stamp.independence ?? ""))
+    return;
+  return { ...stamp, reviewId: stamp.reviewId };
+}
+function inspectLegacyApproval(cwd, ticket, ledger) {
+  try {
+    const root = realpathSync27(cwd);
+    const directory = resolveTicketDirectory(root, ticket);
+    if (!directory)
+      return;
+    return inspectPlan(root, ticket, directory, ledger);
+  } catch {
+    return;
+  }
+}
+function inspectPlan(root, ticket, directory, ledger) {
+  const planPath = inFlightPlan(directory, ticket);
+  if (!planPath)
+    return;
+  const planDigest = createHash54("sha256").update(readFileSync109(planPath)).digest("hex");
+  const event = legacyApprovalEvent(ledger, ticket, planDigest);
+  const stamp = latestImplementationStamp(directory, ledger);
+  if (!event || !stamp)
+    return;
+  const review = historicalPlanApproval(root, stamp.reviewId, path17.relative(root, planPath), planDigest);
+  if (!review)
+    return;
+  const reviewedAt = Date.parse(review.completedAt);
+  const approvedAt = Date.parse(event.timestamp);
+  if ([reviewedAt, approvedAt].some((time) => !Number.isFinite(time)) || reviewedAt > approvedAt)
+    return;
+  if (review.author !== stamp.author || review.reviewer !== stamp.reviewer || review.independence !== stamp.independence)
+    return;
+  return {
+    ticket,
+    planDigest,
+    contractDigest: review.contractDigest,
+    reviewId: stamp.reviewId,
+    approvalId: event.id
+  };
+}
+var init_legacy_approval_inventory = __esm(() => {
+  init_review_ledger();
+  init_product_plan_contract();
+  init_approval_ledger();
+  init_job();
+});
+
+// src/commands/approval-compatibility.ts
+import { createHash as createHash55, randomUUID as randomUUID21 } from "crypto";
+import {
+  existsSync as existsSync79,
+  lstatSync as lstatSync32,
+  mkdirSync as mkdirSync33,
+  readdirSync as readdirSync39,
+  readFileSync as readFileSync110,
+  realpathSync as realpathSync28,
+  renameSync as renameSync20,
+  rmSync as rmSync24,
+  statSync as statSync19,
+  writeFileSync as writeFileSync43
+} from "fs";
+import path18 from "path";
+function pathsInsideProject(root, target) {
+  const relative = path18.relative(root, target);
+  if (relative.startsWith("..") || path18.isAbsolute(relative))
+    throw new Error("Approval evidence is outside the project.");
+  let current = root;
+  for (const component of relative.split(path18.sep)) {
+    current = path18.join(current, component);
+    if (lstatSync32(current, { throwIfNoEntry: false })?.isSymbolicLink())
+      throw new Error("Approval evidence has a symbolic link.");
+  }
+}
+function capture(root, tickets, ledger, retired) {
+  const entries = [];
+  const revision = createHash55("sha256");
+  const ids = new Set;
+  const directories = readdirSync39(tickets, { withFileTypes: true }).toSorted((a, b) => a.name.localeCompare(b.name, "en"));
+  for (const directory of directories) {
+    if (!directory.isDirectory())
+      continue;
+    const id = directory.name.split("-", 1)[0];
+    if (!id)
+      continue;
+    if (ids.has(id))
+      throw new Error("Ticket identity is ambiguous. Reconcile the duplicate before retrying.");
+    ids.add(id);
+    for (const name of ["ticket.md", "impl-plan.md"]) {
+      const file = path18.join(tickets, directory.name, name);
+      pathsInsideProject(root, file);
+      const hash = existsSync79(file) ? createHash55("sha256").update(readFileSync110(file)).digest("hex") : "missing";
+      revision.update(JSON.stringify([directory.name, name, hash]));
+    }
+    const entry = inspectLegacyApproval(root, id, ledger);
+    if (entry && !retired.has(entry.approvalId))
+      entries.push(entry);
+  }
+  return { entries, revision: revision.digest("hex") };
+}
+function markRollout(marker) {
+  const content = `${JSON.stringify({ schema_version: 1, rollout })}
+`;
+  if (existsSync79(marker)) {
+    if (readFileSync110(marker, "utf8") !== content)
+      throw new Error("The existing activation marker must be recovered.");
+    return;
+  }
+  mkdirSync33(path18.dirname(marker), { recursive: true });
+  writeFileSync43(marker, content, { flag: "wx", mode: 384, flush: true });
+}
+function activateApprovalCompatibility(cwd) {
+  try {
+    const root = realpathSync28(cwd);
+    const tickets = resolveTicketsDirectory(root);
+    const ledgerPath = path18.join(resolveNamespaceRoot2(root), "skill-invocations.log");
+    const marker = path18.join(root, markerName);
+    for (const target of [
+      tickets,
+      ledgerPath,
+      `${ledgerPath}.approval-lock`,
+      `${ledgerPath}.approval-fence`,
+      marker
+    ])
+      pathsInsideProject(root, target);
+    return withApprovalTransition(ledgerPath, (ledger, append, assertOwned) => {
+      const history = compatibilityHistory(ledger);
+      const existing = history.find((event) => event.kind === "approval-inventory:v1" && event.rollout === rollout);
+      const markerExisted = existsSync79(marker);
+      markRollout(marker);
+      if (existing?.kind === "approval-inventory:v1")
+        return activationResult(existing.entries, markerExisted ? [] : [markerName]);
+      const retired = new Set(history.flatMap((event) => event.kind === "approval-retirement:v1" ? [event.approvalId] : []));
+      const snapshot = capture(root, tickets, ledger, retired);
+      const recheck = capture(root, tickets, ledger, retired);
+      if (JSON.stringify(snapshot) !== JSON.stringify(recheck))
+        throw new Error("Ticket evidence changed. Activation requires a fresh capture.");
+      assertOwned();
+      append({ kind: "approval-inventory:v1", rollout, entries: snapshot.entries });
+      return activationResult(snapshot.entries, [
+        ...markerExisted ? [] : [markerName],
+        path18.relative(root, ledgerPath)
+      ]);
+    });
+  } catch (error) {
+    return createResult({
+      state: "action_required",
+      findings: [
+        {
+          code: "APPROVAL_ACTIVATION_PENDING",
+          severity: "warning",
+          message: error instanceof Error ? error.message : "Approval activation is pending."
+        }
+      ],
+      recovery: [
+        {
+          description: "Recheck the project and retry activation.",
+          command: `safeword ${command2}`,
+          requiresHuman: false
+        }
+      ],
+      data: { command: command2, status: "pending", grants_authority: false }
+    });
+  }
+}
+function activationResult(entries, files) {
+  return createResult({
+    state: files.length > 0 ? "changed" : "healthy",
+    changed: files.length > 0,
+    effects: { files: files.map((target) => ({ kind: "update", target })) },
+    data: {
+      command: command2,
+      status: "inventoried",
+      rollout,
+      tickets: entries.map((entry) => entry.ticket),
+      grants_authority: false
+    }
+  });
+}
+function replacePhase(ticketPath, original, destination, assertOwned) {
+  const replacement = original.replace(/^(---\r?\n[\s\S]*?^phase:)[^\r\n]+/mu, (_, prefix) => `${prefix} ${destination}`);
+  if (readFrontmatterScalar(replacement, "phase") !== destination)
+    throw new Error("Cannot reconstruct the ticket phase.");
+  const temporary = `${ticketPath}.${randomUUID21()}.tmp`;
+  try {
+    writeFileSync43(temporary, replacement, {
+      flag: "wx",
+      mode: statSync19(ticketPath).mode & 511,
+      flush: true
+    });
+    assertOwned();
+    if (readFileSync110(ticketPath, "utf8") !== original)
+      throw new Error("Ticket changed before the phase update.");
+    renameSync20(temporary, ticketPath);
+  } finally {
+    rmSync24(temporary, { force: true });
+  }
+}
+function returnToPlanning(cwd, ticket, requested) {
+  if (!/^[a-zA-Z0-9]+$/u.test(ticket))
+    return invalidOperand(returnCommand, "Supply a ticket ID.");
+  if (!planningPhases.has(requested))
+    return invalidOperand(returnCommand, "Choose scenario-gate, plan-implementation or plan-execution.");
+  let retired = false;
+  try {
+    const root = realpathSync28(cwd);
+    const ledgerPath = path18.join(resolveNamespaceRoot2(root), "skill-invocations.log");
+    pathsInsideProject(root, ledgerPath);
+    for (const suffix of [".approval-lock", ".approval-fence"])
+      pathsInsideProject(root, ledgerPath + suffix);
+    return withApprovalTransition(ledgerPath, (ledger, append, assertOwned) => {
+      const directory = resolveTicketDirectory(root, ticket);
+      if (!directory)
+        throw new Error("Ticket does not resolve.");
+      const ticketPath = path18.join(directory, "ticket.md");
+      pathsInsideProject(root, ticketPath);
+      const original = readFileSync110(ticketPath, "utf8");
+      if (readFrontmatterScalar(original, "id") !== ticket || readFrontmatterScalar(original, "type") !== "feature")
+        throw new Error("A feature ticket with a matching identity is required.");
+      const phase = readFrontmatterScalar(original, "phase");
+      const history = compatibilityHistory(ledger);
+      const inventory = history.findLast((event) => event.kind === "approval-inventory:v1");
+      const marker = path18.join(root, markerName);
+      pathsInsideProject(root, marker);
+      if (existsSync79(marker) && !inventory)
+        throw new Error("Retry activation before returning this ticket.");
+      const entry = inventory?.kind === "approval-inventory:v1" ? inventory.entries.find((row) => row.ticket === ticket) : undefined;
+      const previous = history.findLast((event) => event.kind === "approval-retirement:v1" && event.approvalId === entry?.approvalId);
+      const destination = requested === "plan-execution" ? "plan-implementation" : requested;
+      if (phase === destination && previous?.kind === "approval-retirement:v1")
+        return createResult({
+          state: "healthy",
+          data: { command: returnCommand, status: "returned", destination }
+        });
+      if (phase !== "implement" && phase !== "verify")
+        throw new Error("Return requires an implementing or verifying feature.");
+      if (entry && !previous)
+        append({
+          kind: "approval-retirement:v1",
+          ticket,
+          approvalId: entry.approvalId,
+          rollout,
+          destination
+        });
+      retired = !!entry;
+      replacePhase(ticketPath, original, destination, assertOwned);
+      return createResult({
+        state: "changed",
+        changed: true,
+        effects: {
+          files: [
+            ...entry && !previous ? [{ kind: "update", target: path18.relative(root, ledgerPath) }] : [],
+            { kind: "update", target: path18.relative(root, ticketPath) }
+          ]
+        },
+        data: { command: returnCommand, status: "returned", destination, grants_authority: false }
+      });
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Approval transition unavailable.";
+    return createResult({
+      state: "action_required",
+      findings: [
+        {
+          code: "APPROVAL_RETURN_PENDING",
+          severity: "warning",
+          message: retired ? `Retirement recorded. Ticket phase update outstanding. ${reason}` : reason
+        }
+      ],
+      recovery: [
+        {
+          description: "Retry the recorded return.",
+          command: `safeword ${returnCommand} ${ticket} --phase ${requested}`,
+          requiresHuman: false
+        }
+      ],
+      data: { command: returnCommand, status: "pending", retirement_recorded: retired }
+    });
+  }
+}
+var command2 = "project activate-approval-compatibility", rollout = "reviewed-context-approval-v1", markerName = ".safeword/state/approval-compatibility.json", returnCommand = "ticket return-to-planning", planningPhases;
+var init_approval_compatibility = __esm(() => {
+  init_result();
+  init_approval_ledger();
+  init_legacy_approval_inventory();
+  init_configured_paths();
+  init_product_plan_contract();
+  planningPhases = new Set(["scenario-gate", "plan-implementation", "plan-execution"]);
+});
+
 // templates/hooks/lib/ledger-git.ts
 import { execFileSync as execFileSync11 } from "child_process";
 function git7(cwd, args, input) {
@@ -95923,7 +96340,7 @@ var init_engine = __esm(() => {
 
 // src/commands/boundary.ts
 import { execFileSync as execFileSync12 } from "child_process";
-import { appendFileSync as appendFileSync8, existsSync as existsSync80, mkdirSync as mkdirSync33 } from "fs";
+import { appendFileSync as appendFileSync8, existsSync as existsSync81, mkdirSync as mkdirSync34 } from "fs";
 import nodePath159 from "path";
 import process24 from "process";
 function tryGit(cwd, args) {
@@ -96006,7 +96423,7 @@ function collectChanges(cwd, range, at, ticketsDirectories, configuredFeatures) 
     const folder = nodePath159.join(cwd, change.anchorScope.ticketPath);
     const staged = change.artifacts.find((a) => a.artifact === "ticket.md")?.proposed;
     change.ticketCurrent = staged ?? readFileSafe(nodePath159.join(folder, "ticket.md"));
-    change.hasLedger = change.artifacts.some((a) => a.artifact === "test-definitions.md" && a.proposed !== undefined) || existsSync80(nodePath159.join(folder, "test-definitions.md"));
+    change.hasLedger = change.artifacts.some((a) => a.artifact === "test-definitions.md" && a.proposed !== undefined) || existsSync81(nodePath159.join(folder, "test-definitions.md"));
     if (at === "push" && change.artifacts.some((a) => a.artifact === "ticket.md")) {
       const path = `${change.anchorScope.ticketPath}/ticket.md`;
       change.legalitySteps = legalityStepsFor(cwd, path, range.priorRef);
@@ -96025,7 +96442,7 @@ function legalityStepsFor(cwd, path, priorReference) {
 }
 function appendAudit(cwd, entry) {
   const auditPath = nodePath159.join(cwd, AUDIT_RELATIVE_PATH);
-  mkdirSync33(nodePath159.dirname(auditPath), { recursive: true });
+  mkdirSync34(nodePath159.dirname(auditPath), { recursive: true });
   appendFileSync8(auditPath, `${JSON.stringify(entry)}
 `);
 }
@@ -96069,7 +96486,7 @@ function boundary(options) {
   try {
     const at = options.at === "push" ? "push" : "commit";
     const cwd = process24.cwd();
-    if (existsSync80(nodePath159.join(cwd, ".safeword"))) {
+    if (existsSync81(nodePath159.join(cwd, ".safeword"))) {
       reconcileBoundary(cwd, at);
     }
   } catch (error) {
@@ -96088,16 +96505,16 @@ var init_boundary = __esm(() => {
 });
 
 // templates/hooks/lib/scenario-handoff.ts
-import { existsSync as existsSync81 } from "fs";
-import path17 from "path";
+import { existsSync as existsSync82 } from "fs";
+import path19 from "path";
 function statusReviewId(segment) {
   const words = commandWords(segment);
-  const executable = path17.basename(words[0] ?? "");
+  const executable = path19.basename(words[0] ?? "");
   if (!["safeword", "bun", "bunx", "node", "run-review.ts", "review"].includes(executable))
     return;
   const index = words.indexOf("status");
   const previous = words[index - 1] ?? "";
-  if (previous !== "review" && path17.basename(previous) !== "run-review.ts")
+  if (previous !== "review" && path19.basename(previous) !== "run-review.ts")
     return;
   const id = words[index + 1];
   return id && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/u.test(id) ? id : undefined;
@@ -96128,7 +96545,7 @@ function scenarioAction(cwd, event) {
         return "stop";
       break;
     case "UserPromptSubmit":
-      if (typeof event.prompt === "string" && (approvalReply.test(event.prompt) || existsSync81(path17.join(cwd, ".safeword/state/scenario-handoff"))))
+      if (typeof event.prompt === "string" && (approvalReply.test(event.prompt) || existsSync82(path19.join(cwd, ".safeword/state/scenario-handoff"))))
         return "reply";
       break;
   }
@@ -96143,11 +96560,11 @@ var init_scenario_handoff = __esm(() => {
 });
 
 // src/review/scenario-handoff.ts
-import { createHash as createHash54 } from "crypto";
-import { existsSync as existsSync82, mkdirSync as mkdirSync34, readFileSync as readFileSync109, realpathSync as realpathSync27, statSync as statSync19 } from "fs";
-import path18 from "path";
+import { createHash as createHash56 } from "crypto";
+import { existsSync as existsSync83, mkdirSync as mkdirSync35, readFileSync as readFileSync111, realpathSync as realpathSync29, statSync as statSync20 } from "fs";
+import path20 from "path";
 function readOptional(file) {
-  return existsSync82(file) ? readFileSync109(file, "utf8") : undefined;
+  return existsSync83(file) ? readFileSync111(file, "utf8") : undefined;
 }
 function activeTicket(cwd, identity) {
   const bound = readSessionActiveTicket(cwd, identity);
@@ -96191,12 +96608,12 @@ function stamped(cwd, record, stamp, targets, author) {
   ];
   if (provenance.includes(false))
     return false;
-  return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path18.resolve(cwd, p) === path18.resolve(cwd, target)));
+  return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path20.resolve(cwd, p) === path20.resolve(cwd, target)));
 }
 function scenarioStamps(cwd, folder) {
-  const config = readOptional(path18.join(cwd, ".safeword/config.json"));
+  const config = readOptional(path20.join(cwd, ".safeword/config.json"));
   const generalRequired = reviewGateAppliesToPhase(config, "define-behavior");
-  const stampFile = path18.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
+  const stampFile = path20.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
   const stamps = parseReviewStamps(readOptional(stampFile) ?? "");
   const latest = (phase) => stamps.findLast((s) => s.scope === `${folder}:phase@${phase}`);
   const specialistStamp = latest("scenario-gate");
@@ -96204,10 +96621,10 @@ function scenarioStamps(cwd, folder) {
   return { generalRequired, specialistStamp, generalStamp };
 }
 function reviewEvidence(cwd, ticket) {
-  const dir = path18.dirname(ticket);
-  const folder = path18.basename(dir);
-  const ledger = path18.join(dir, "test-definitions.md");
-  const metadata = parseTicketMetadata(readFileSync109(path18.join(cwd, ticket), "utf8")).metadata;
+  const dir = path20.dirname(ticket);
+  const folder = path20.basename(dir);
+  const ledger = path20.join(dir, "test-definitions.md");
+  const metadata = parseTicketMetadata(readFileSync111(path20.join(cwd, ticket), "utf8")).metadata;
   const feature = metadata.phase_anchors !== undefined || collectExecutableFeatureFiles(cwd, featureSourceFileName(cwd, folder)).length > 0 ? scenarioSource(cwd, metadata, dir) : ledger;
   const sources = [...new Set([feature, ledger])];
   const history = scenarioReviews(cwd, sources);
@@ -96228,16 +96645,16 @@ function reviewEvidence(cwd, ticket) {
 }
 function reviewedFiles(cwd, ticket, jobs) {
   const files = {};
-  const canonicalRoot = realpathSync27.native(cwd);
-  const canonicalTicket = realpathSync27.native(path18.resolve(cwd, ticket));
+  const canonicalRoot = realpathSync29.native(cwd);
+  const canonicalTicket = realpathSync29.native(path20.resolve(cwd, ticket));
   for (const job of jobs) {
     const dependencies = job.review_identity?.dependencies.map((source) => source.path) ?? [];
     const inputs = [...job.targets, ...job.context ?? [], ...dependencies];
-    if (inputs.every((name) => realpathSync27.native(path18.resolve(cwd, name)) !== canonicalTicket))
+    if (inputs.every((name) => realpathSync29.native(path20.resolve(cwd, name)) !== canonicalTicket))
       throw new Error("The review packet does not identify the active ticket.");
     for (const name of inputs) {
-      const absolute = realpathSync27.native(path18.resolve(cwd, name));
-      files[path18.relative(canonicalRoot, absolute)] = hash(readFileSync109(absolute));
+      const absolute = realpathSync29.native(path20.resolve(cwd, name));
+      files[path20.relative(canonicalRoot, absolute)] = hash(readFileSync111(absolute));
     }
   }
   return files;
@@ -96274,13 +96691,13 @@ function currentRevision(cwd, ticket, author, proof) {
   return { source: feature, ids: jobs.map((job) => job.id), evidence: proof.evidence, files };
 }
 function matches(cwd, ticket, saved, evidence) {
-  return saved.revision.evidence === evidence && Object.entries(saved.revision.files).every(([name, digest]) => hash(readFileSync109(path18.join(cwd, name))) === (name === ticket ? saved.logged : digest));
+  return saved.revision.evidence === evidence && Object.entries(saved.revision.files).every(([name, digest]) => hash(readFileSync111(path20.join(cwd, name))) === (name === ticket ? saved.logged : digest));
 }
 function recordAcceptance(handoff, pending) {
   const { cwd, ticket, decisionPath, author } = handoff;
   const { revision } = pending;
-  const file = path18.join(cwd, ticket);
-  const original = readFileSync109(file, "utf8");
+  const file = path20.join(cwd, ticket);
+  const original = readFileSync111(file, "utf8");
   if (hash(original) !== revision.files[ticket])
     return { status: "unbound" };
   const [specialist, general] = revision.ids;
@@ -96294,7 +96711,7 @@ function recordAcceptance(handoff, pending) {
   };
   save(cwd, decisionPath, intent);
   writeDurableFile(file, updated, {
-    mode: statSync19(file).mode & 511,
+    mode: statSync20(file).mode & 511,
     beforeRename: () => {
       const current = currentRevision(cwd, ticket, author, reviewEvidence(cwd, ticket));
       if (JSON.stringify(current) !== JSON.stringify(revision))
@@ -96385,14 +96802,14 @@ function acceptedScenarioDecision(cwd, target) {
   if (!target)
     return false;
   try {
-    const root = realpathSync27.native(cwd);
-    const ticket = path18.relative(root, realpathSync27.native(path18.resolve(root, target)));
+    const root = realpathSync29.native(cwd);
+    const ticket = path20.relative(root, realpathSync29.native(path20.resolve(root, target)));
     const namespace = resolveNamespaceRoot(root);
-    const canonicalTickets = realpathSync27.native(path18.join(namespace, "tickets"));
-    const ticketsRoot = path18.relative(root, canonicalTickets);
-    if (path18.basename(ticket) !== "ticket.md" || path18.dirname(path18.dirname(ticket)) !== ticketsRoot)
+    const canonicalTickets = realpathSync29.native(path20.join(namespace, "tickets"));
+    const ticketsRoot = path20.relative(root, canonicalTickets);
+    if (path20.basename(ticket) !== "ticket.md" || path20.dirname(path20.dirname(ticket)) !== ticketsRoot)
       return false;
-    const file = path18.join(root, ".safeword/state/scenario-handoff", hash(ticket), "decision.json");
+    const file = path20.join(root, ".safeword/state/scenario-handoff", hash(ticket), "decision.json");
     const decision = load(root, file, ticket);
     if (!decision?.logged || !["recording", "accepted"].includes(decision.stage))
       return false;
@@ -96460,26 +96877,26 @@ function scenarioHandoff(cwd, identity, action, text = "") {
     const ticket = activeTicket(cwd, identity);
     if (ticket?.status !== "in_progress" || ticket.phase !== "scenario-gate" || !ticket.folder)
       return fallback;
-    const target = path18.relative(cwd, path18.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
-    const dir = path18.join(cwd, ".safeword/state/scenario-handoff", hash(target));
-    if (!isReviewCheck(action) && !existsSync82(dir))
+    const target = path20.relative(cwd, path20.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
+    const dir = path20.join(cwd, ".safeword/state/scenario-handoff", hash(target));
+    if (!isReviewCheck(action) && !existsSync83(dir))
       return fallback;
-    mkdirSync34(dir, { recursive: true });
+    mkdirSync35(dir, { recursive: true });
     const owner = JSON.stringify([identity.runtime, identity.sessionKey]);
     const handoff = {
       cwd,
       ticket: target,
       author: identity.runtime,
       owner,
-      pendingPath: path18.join(dir, `${hash(owner)}.json`),
-      decisionPath: path18.join(dir, "decision.json")
+      pendingPath: path20.join(dir, `${hash(owner)}.json`),
+      decisionPath: path20.join(dir, "decision.json")
     };
-    return withFileLock(path18.join(dir, "handoff.lock"), () => transition(handoff, action, text));
+    return withFileLock(path20.join(dir, "handoff.lock"), () => transition(handoff, action, text));
   } catch {
     return fallback;
   }
 }
-var hash = (bytes) => createHash54("sha256").update(bytes).digest("hex");
+var hash = (bytes) => createHash56("sha256").update(bytes).digest("hex");
 var init_scenario_handoff2 = __esm(() => {
   init_active_ticket();
   init_namespace_root();
@@ -96496,10 +96913,10 @@ var init_scenario_handoff2 = __esm(() => {
 
 // src/go-lint/config.ts
 import { spawnSync as spawnSync27 } from "child_process";
-import { randomUUID as randomUUID21 } from "crypto";
-import { closeSync as closeSync17, existsSync as existsSync83, openSync as openSync17, readFileSync as readFileSync110, unlinkSync as unlinkSync10, writeFileSync as writeFileSync43 } from "fs";
+import { randomUUID as randomUUID22 } from "crypto";
+import { closeSync as closeSync17, existsSync as existsSync84, openSync as openSync17, readFileSync as readFileSync112, unlinkSync as unlinkSync10, writeFileSync as writeFileSync44 } from "fs";
 import { homedir as homedir8 } from "os";
-import path19 from "path";
+import path21 from "path";
 function record4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -96515,21 +96932,21 @@ function section2(value, name) {
   return existing;
 }
 function lookupDirectory(directory) {
-  return ORDERED_CONFIG_FILES.map((name) => path19.join(directory, name)).find(existsSync83);
+  return ORDERED_CONFIG_FILES.map((name) => path21.join(directory, name)).find(existsSync84);
 }
 function selectedConfig(file, root, originalCwd) {
-  const managed = path19.join(root, GO_LINT_MANAGED_CONFIG_PATH);
-  if (existsSync83(managed))
+  const managed = path21.join(root, GO_LINT_MANAGED_CONFIG_PATH);
+  if (existsSync84(managed))
     return managed;
   const workingDirectoryConfig = lookupDirectory(originalCwd);
   if (workingDirectoryConfig)
     return workingDirectoryConfig;
-  let directory = path19.dirname(file);
+  let directory = path21.dirname(file);
   for (;; ) {
     const config = lookupDirectory(directory);
     if (config)
       return config;
-    const parent = path19.dirname(directory);
+    const parent = path21.dirname(directory);
     if (parent === directory)
       break;
     directory = parent;
@@ -96584,9 +97001,9 @@ function parseYamlConfig(text) {
   return document2.toJS({ maxAliasCount: 100 });
 }
 function parseConfig2(file) {
-  const text = readFileSync110(file, "utf8");
+  const text = readFileSync112(file, "utf8");
   let parsed;
-  switch (path19.extname(file)) {
+  switch (path21.extname(file)) {
     case ".json": {
       parsed = JSON.parse(text);
       break;
@@ -96618,7 +97035,7 @@ function originalBase(config, source, cwd) {
   const mode = section2(config, "run")["relative-path-mode"] ?? "cfg";
   switch (mode) {
     case "cfg": {
-      return path19.dirname(source);
+      return path21.dirname(source);
     }
     case "wd": {
       return cwd;
@@ -96631,7 +97048,7 @@ function originalBase(config, source, cwd) {
       if (manifest === "/dev/null" || manifest.toUpperCase() === "NUL") {
         throw new Error("Cannot preserve gomod lint paths: the original working directory has no Go module");
       }
-      return path19.dirname(manifest);
+      return path21.dirname(manifest);
     }
     default: {
       throw new Error("Unsupported Go lint relative-path-mode; expected cfg, wd, gomod or gitroot");
@@ -96687,8 +97104,8 @@ function normalizeReports(config, absolute) {
   return report;
 }
 function normalizeLocations(config, source, base, cwd, configPathSupported) {
-  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path19.dirname(source)) : text).replaceAll("${base-path}", () => base);
-  const absolute = (text) => path19.resolve(cwd, replace(text));
+  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path21.dirname(source)) : text).replaceAll("${base-path}", () => base);
+  const absolute = (text) => path21.resolve(cwd, replace(text));
   const linters = config.linters;
   if (record4(linters) && record4(linters.settings)) {
     const settings = linters.settings;
@@ -96704,7 +97121,7 @@ function writeTemporary(file, content) {
     const descriptor = openSync17(file, "wx", 384);
     owned = true;
     try {
-      writeFileSync43(descriptor, content);
+      writeFileSync44(descriptor, content);
     } finally {
       closeSync17(descriptor);
     }
@@ -96724,14 +97141,14 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
   if (!source)
     return {
       args: ["--no-config"],
-      base: path19.dirname(file),
+      base: path21.dirname(file),
       cleanup: () => {}
     };
   const config = parseConfig2(source);
-  const base = path19.resolve(cwd, originalBase(config, source, cwd));
+  const base = path21.resolve(cwd, originalBase(config, source, cwd));
   const textReport = normalizeLocations(config, source, base, cwd, configPathSupported);
   section2(config, "run")["relative-path-mode"] = "cfg";
-  const temporary = path19.join(base, `.safeword-go-lint-${randomUUID21()}.json`);
+  const temporary = path21.join(base, `.safeword-go-lint-${randomUUID22()}.json`);
   writeTemporary(temporary, JSON.stringify(config));
   let removed = false;
   return {
@@ -96756,7 +97173,7 @@ var init_config5 = __esm(() => {
   init_files();
   init_project_detector();
   CONFIG_EXTENSIONS = [".json", ".toml", ".yaml", ".yml"];
-  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path19.extname(a)) - CONFIG_EXTENSIONS.indexOf(path19.extname(b)));
+  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path21.extname(a)) - CONFIG_EXTENSIONS.indexOf(path21.extname(b)));
 });
 
 // src/go-lint/process.ts
@@ -96818,11 +97235,11 @@ var init_process = __esm(() => {
 
 // src/commands/go-lint.ts
 import { spawnSync as spawnSync28 } from "child_process";
-import { realpathSync as realpathSync28, writeFileSync as writeFileSync44 } from "fs";
-import path20 from "path";
+import { realpathSync as realpathSync30, writeFileSync as writeFileSync45 } from "fs";
+import path22 from "path";
 function within(file, root) {
-  const relative = path20.relative(root, file);
-  return relative !== ".." && !relative.startsWith(`..${path20.sep}`) && !path20.isAbsolute(relative);
+  const relative = path22.relative(root, file);
+  return relative !== ".." && !relative.startsWith(`..${path22.sep}`) && !path22.isAbsolute(relative);
 }
 function supportsConfigPathInterpolation(cwd) {
   const version = spawnSync28("golangci-lint", ["version", "--short"], {
@@ -96840,12 +97257,12 @@ function context(options) {
   if (!options.file || !options.projectRoot || !options.originalCwd) {
     throw new Error("Go lint helper requires --file, --project-root and --original-cwd; update Safeword if hooks and runtime differ");
   }
-  const root = realpathSync28(options.projectRoot);
-  const file = realpathSync28(options.file);
+  const root = realpathSync30(options.projectRoot);
+  const file = realpathSync30(options.file);
   if (!within(file, root)) {
     throw new Error(`Edited file ${file} resolves outside the Safeword project root ${root}; Go lint and formatting were skipped.`);
   }
-  return { root, file, cwd: path20.dirname(file), originalCwd: realpathSync28(options.originalCwd) };
+  return { root, file, cwd: path22.dirname(file), originalCwd: realpathSync30(options.originalCwd) };
 }
 function configWarnings(config, root) {
   if (!config.source) {
@@ -96853,7 +97270,7 @@ function configWarnings(config, root) {
       "Go Safeword config is missing \u2014 linting with golangci-lint defaults, not Safeword rules. Run `safeword install` to install it."
     ];
   }
-  if (!within(config.source, path20.join(root, ".safeword"))) {
+  if (!within(config.source, path22.join(root, ".safeword"))) {
     return [
       `Go Safeword config is missing \u2014 linting with customer config ${config.source}. Run \`safeword install\` to layer Safeword rules.`
     ];
@@ -96876,7 +97293,7 @@ function saveTextReport(config, output, warnings) {
   if (!config.textReport)
     return;
   try {
-    writeFileSync44(config.textReport, `${output}
+    writeFileSync45(config.textReport, `${output}
 `);
   } catch (error) {
     warnings.push(`Go lint report could not be written: ${String(error)}`);
@@ -96937,14 +97354,14 @@ var init_go_lint = __esm(() => {
 import { spawnSync as spawnSync29 } from "child_process";
 import {
   cpSync as cpSync5,
-  existsSync as existsSync84,
-  mkdirSync as mkdirSync35,
+  existsSync as existsSync85,
+  mkdirSync as mkdirSync36,
   mkdtempSync as mkdtempSync12,
-  readdirSync as readdirSync39,
-  readFileSync as readFileSync111,
-  renameSync as renameSync20,
-  rmSync as rmSync24,
-  writeFileSync as writeFileSync45
+  readdirSync as readdirSync40,
+  readFileSync as readFileSync113,
+  renameSync as renameSync21,
+  rmSync as rmSync25,
+  writeFileSync as writeFileSync46
 } from "fs";
 import { tmpdir as tmpdir10 } from "os";
 import nodePath160 from "path";
@@ -97072,8 +97489,8 @@ function writeCodexIdentityCache(input) {
     return;
   try {
     const cachePath = nodePath160.join(resolveNamespaceRoot2(input.projectDirectory), input.cacheFile);
-    mkdirSync35(nodePath160.dirname(cachePath), { recursive: true });
-    writeFileSync45(cachePath, JSON.stringify({ id: sessionId, skillName, recordedAt: new Date().toISOString() }), "utf8");
+    mkdirSync36(nodePath160.dirname(cachePath), { recursive: true });
+    writeFileSync46(cachePath, JSON.stringify({ id: sessionId, skillName, recordedAt: new Date().toISOString() }), "utf8");
   } catch {}
 }
 function rememberCodexRunIdentity(input) {
@@ -97144,7 +97561,7 @@ function packagedSafewordHandbookPath() {
 }
 function usablePackagedHandbookPath() {
   const instructionsPath = findPackagedTemplate("SAFEWORD.md");
-  if (!instructionsPath || !readFileSync111(instructionsPath, "utf8").trim())
+  if (!instructionsPath || !readFileSync113(instructionsPath, "utf8").trim())
     return;
   return instructionsPath;
 }
@@ -97163,7 +97580,7 @@ function readPackagedSafewordInstructions() {
 `);
 }
 function findPackagedTemplate(relativePath) {
-  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync84(candidate));
+  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync85(candidate));
 }
 function resolvePackagedHook(relativePath) {
   return findPackagedTemplate(nodePath160.join("hooks", relativePath));
@@ -97218,14 +97635,14 @@ function runPackagedHook(relativePath, rawInput, projectDirectory) {
     if (relativePath === "session-codex-start.ts") {
       temporaryHookDirectory = mkdtempSync12(nodePath160.join(tmpdir10(), "safeword-codex-hook-"));
       cpSync5(nodePath160.dirname(hookPath), temporaryHookDirectory, { recursive: true });
-      writeFileSync45(nodePath160.join(temporaryHookDirectory, "lib", "owned-paths.ts"), generateOwnedPathsModule(SAFEWORD_SCHEMA, packagedNamespaceRootLabel(projectDirectory)), "utf8");
+      writeFileSync46(nodePath160.join(temporaryHookDirectory, "lib", "owned-paths.ts"), generateOwnedPathsModule(SAFEWORD_SCHEMA, packagedNamespaceRootLabel(projectDirectory)), "utf8");
       executableHookPath = nodePath160.join(temporaryHookDirectory, nodePath160.basename(hookPath));
     }
     const packagedContextPath = relativePath === "session-codex-start.ts" ? packagedSafewordHandbookPath() : "";
     return runHookFile(executableHookPath, rawInput, projectDirectory, packagedContextPath);
   } finally {
     if (temporaryHookDirectory)
-      rmSync24(temporaryHookDirectory, { recursive: true, force: true });
+      rmSync25(temporaryHookDirectory, { recursive: true, force: true });
   }
 }
 function embeddedOpenCodePreToolHooks() {
@@ -97248,10 +97665,10 @@ function snapshotEmbeddedOpenCodePreToolHook(relativePath) {
   const directory = mkdtempSync12(nodePath160.join(tmpdir10(), `safeword-opencode-hook-snapshot-${process25.pid}-`));
   const hooksDirectory = nodePath160.join(directory, "hooks");
   const codexDirectory = nodePath160.join(hooksDirectory, "codex");
-  mkdirSync35(codexDirectory, { recursive: true });
-  writeFileSync45(nodePath160.join(hooksDirectory, "pre-tool-quality.ts"), embedded.preTool, "utf8");
+  mkdirSync36(codexDirectory, { recursive: true });
+  writeFileSync46(nodePath160.join(hooksDirectory, "pre-tool-quality.ts"), embedded.preTool, "utf8");
   const hookPath = nodePath160.join(codexDirectory, "pre-tool-quality.ts");
-  writeFileSync45(hookPath, embedded.codexPreTool, "utf8");
+  writeFileSync46(hookPath, embedded.codexPreTool, "utf8");
   return { directory, hookPath };
 }
 function requiredSourceRewrite(source, expected, replacement, path) {
@@ -97277,7 +97694,7 @@ function rewriteOpenCodeHookRuntime(relativePath, source, rewritten, path) {
   return rewritten;
 }
 function rewriteSnapshotImportsForNode(directory, root = directory) {
-  const entries = readdirSync39(directory, { withFileTypes: true });
+  const entries = readdirSync40(directory, { withFileTypes: true });
   for (const entry of entries) {
     const path = nodePath160.join(directory, entry.name);
     if (entry.isDirectory()) {
@@ -97287,11 +97704,11 @@ function rewriteSnapshotImportsForNode(directory, root = directory) {
     if (!entry.isFile() || !entry.name.endsWith(".ts"))
       continue;
     const relativePath = nodePath160.relative(root, path);
-    const source = readFileSync111(path, "utf8");
+    const source = readFileSync113(path, "utf8");
     const importRewritten = source.replaceAll(/(from\s+['"]|import\s*\(\s*['"])(\.{1,2}\/[^'"]+)\.js(['"])/gu, "$1$2.ts$3");
     const rewritten = rewriteOpenCodeHookRuntime(relativePath, source, importRewritten, path);
     if (rewritten !== source)
-      writeFileSync45(path, rewritten, "utf8");
+      writeFileSync46(path, rewritten, "utf8");
   }
 }
 function snapshotPackagedHook(relativePath) {
@@ -97309,9 +97726,9 @@ function snapshotPackagedHook(relativePath) {
     if (process25.env.SAFEWORD_AGENT_RUNTIME === "opencode") {
       rewriteSnapshotImportsForNode(stagingHooksDirectory);
     }
-    renameSync20(stagingHooksDirectory, snapshotHooksDirectory);
+    renameSync21(stagingHooksDirectory, snapshotHooksDirectory);
     const hookPath = nodePath160.join(snapshotHooksDirectory, relativePath);
-    return existsSync84(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
+    return existsSync85(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
   } catch (error) {
     return {
       directory,
@@ -97357,7 +97774,7 @@ function emitPackagedPreToolResult(result) {
 }
 function readProjectTextFile(projectDirectory, relativePath) {
   const filePath = nodePath160.join(projectDirectory, relativePath);
-  return existsSync84(filePath) ? readFileSync111(filePath, "utf8") : undefined;
+  return existsSync85(filePath) ? readFileSync113(filePath, "utf8") : undefined;
 }
 function emitAdditionalContext(output) {
   process25.stdout.write(`${JSON.stringify(output)}
@@ -97405,10 +97822,10 @@ function maybeDenyTestDefinitionsWrite(projectDirectory, targetPath) {
   if (!ticketFolder)
     return false;
   const ticketDirectory = nodePath160.join(resolveNamespaceRoot2(projectDirectory), "tickets", ticketFolder);
-  if (existsSync84(nodePath160.join(ticketDirectory, "test-definitions.md")))
+  if (existsSync85(nodePath160.join(ticketDirectory, "test-definitions.md")))
     return false;
   const ticketPath = nodePath160.join(ticketDirectory, "ticket.md");
-  const ticketContent = existsSync84(ticketPath) ? readFileSync111(ticketPath, "utf8") : "";
+  const ticketContent = existsSync85(ticketPath) ? readFileSync113(ticketPath, "utf8") : "";
   const missing = missingIntakeFields(ticketContent);
   if (missing.length === 0)
     return false;
@@ -97444,7 +97861,7 @@ async function runPreToolUse(projectDirectory) {
   const rawInput = await readStdin();
   const qualityResult = snapshot.hookPath ? runHookFile(snapshot.hookPath, rawInput, projectDirectory) : { error: snapshot.error, stderr: "", stdout: "" };
   if (snapshot.directory)
-    rmSync24(snapshot.directory, { recursive: true, force: true });
+    rmSync25(snapshot.directory, { recursive: true, force: true });
   runEnrolledPreToolUse(rawInput, projectDirectory, qualityResult);
 }
 async function runSessionStart(projectDirectory) {
@@ -99767,7 +100184,7 @@ init_agent_selection();
 
 // src/cli-protocol/public-handlers.ts
 init_agent_selection();
-import { existsSync as existsSync79 } from "fs";
+import { existsSync as existsSync80 } from "fs";
 import nodePath157 from "path";
 
 // src/cli-protocol/architecture-handlers.ts
@@ -102184,13 +102601,13 @@ async function uninstallHandler(invocation) {
 }
 async function syncConfigHandler(invocation) {
   const safewordDirectory = nodePath157.join(invocation.cwd, ".safeword");
-  if (!existsSync79(safewordDirectory))
+  if (!existsSync80(safewordDirectory))
     return notConfigured("project sync-config");
   await Promise.resolve().then(() => init_sync_config());
   const architecture = buildArchitecture(invocation.cwd);
   const before = inspectConfig(invocation.cwd, architecture);
-  const mainConfigExists = existsSync79(nodePath157.join(invocation.cwd, ".dependency-cruiser.cjs"));
-  const generatedConfigExists = existsSync79(nodePath157.join(invocation.cwd, ".safeword/depcruise-config.cjs"));
+  const mainConfigExists = existsSync80(nodePath157.join(invocation.cwd, ".dependency-cruiser.cjs"));
+  const generatedConfigExists = existsSync80(nodePath157.join(invocation.cwd, ".safeword/depcruise-config.cjs"));
   if (invocation.options.check === true) {
     return configCheckResult(completeConfigInspection(before, mainConfigExists));
   }
@@ -102463,6 +102880,10 @@ var HANDLERS = {
   "project test-plan": testPlanHandler,
   "project namespace-root": namespaceRootHandler,
   "project audit-scope": auditScopeHandler,
+  "project activate-approval-compatibility": async (invocation) => {
+    await Promise.resolve().then(() => init_approval_compatibility());
+    return activateApprovalCompatibility(invocation.cwd);
+  },
   "project pr-ready": projectPrReadyHandler,
   "project record-skill-invocation": recordSkillInvocationHandler,
   "project runtime": projectRuntimeHandler,
@@ -102496,6 +102917,14 @@ var HANDLERS = {
   "ticket record-review-disposition": recordReviewDispositionHandler,
   "ticket planning-contract-check": planningContractCheckHandler,
   "ticket delivery-checklist": deliveryChecklistHandler,
+  "ticket return-to-planning": async (invocation) => {
+    const ticket = invocation.operands[0];
+    const phase = invocation.options.phase;
+    if (typeof ticket !== "string" || typeof phase !== "string")
+      return invalidOperand("ticket return-to-planning", "Supply the ticket id and --phase.");
+    await Promise.resolve().then(() => init_approval_compatibility());
+    return returnToPlanning(invocation.cwd, ticket, phase);
+  },
   "ticket execution-prerequisite": executionPrerequisiteHandler,
   "ticket coding-authorization": codingAuthorizationHandler,
   "ticket record-delivery-proof": recordDeliveryProofHandler,
@@ -102552,7 +102981,7 @@ var RETAINED_ALIAS = {
   introducedIn: "0.70",
   retention: "indefinite"
 };
-function command2(name, description, effectClass, options = {}) {
+function command3(name, description, effectClass, options = {}) {
   return {
     name,
     description,
@@ -102577,7 +103006,7 @@ function command2(name, description, effectClass, options = {}) {
 function alias(name, aliasFor) {
   const canonical = canonicalDefinition(aliasFor);
   return {
-    ...command2(name, `Deprecated alias for ${aliasFor}`, canonical.effectClass, {
+    ...command3(name, `Deprecated alias for ${aliasFor}`, canonical.effectClass, {
       promptPolicy: canonical.promptPolicy,
       networkPolicy: canonical.networkPolicy,
       commandOptions: canonical.registration.options,
@@ -102592,7 +103021,7 @@ function alias(name, aliasFor) {
 function scopedInstallAlias(name, agent) {
   const canonical = canonicalDefinition("install");
   return {
-    ...command2(name, `Deprecated profile-only install; install --agents=${agent} also reconciles the project`, canonical.effectClass, {
+    ...command3(name, `Deprecated profile-only install; install --agents=${agent} also reconciles the project`, canonical.effectClass, {
       promptPolicy: canonical.promptPolicy,
       networkPolicy: canonical.networkPolicy,
       commandOptions: agent === "claude" ? [claudeScopeOption()] : [],
@@ -102609,7 +103038,7 @@ function scopedInstallAlias(name, agent) {
 }
 function hidden(name, options = {}) {
   return {
-    ...command2(name, "Internal Safeword helper", "hook", options),
+    ...command3(name, "Internal Safeword helper", "hook", options),
     classification: "internal",
     visibility: "hidden"
   };
@@ -102639,18 +103068,18 @@ function planConfirmationOptions(descriptions) {
   ];
 }
 var CANONICAL_COMMANDS = [
-  command2("status", "Report project health and the next action", "observe", {
+  command3("status", "Report project health and the next action", "observe", {
     networkPolicy: "declared",
     commandOptions: [agentSelectionOption()]
   }),
-  command2("conformance", "Prove a selected agent integration against its real host", "mutate", {
+  command3("conformance", "Prove a selected agent integration against its real host", "mutate", {
     fixture: {
       argv: ["conformance", "--agents=opencode", "--offline"],
       environment: { ...MACHINE_ENVIRONMENT, PATH: "" }
     },
     commandOptions: [agentSelectionOption()]
   }),
-  command2("install", "Install Safeword for this project and selected agents", "mutate", {
+  command3("install", "Install Safeword for this project and selected agents", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["install", "--offline"], environment: MACHINE_ENVIRONMENT },
     commandOptions: [
@@ -102668,7 +103097,7 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("plan", "Preview reconciliation effects", "plan", {
+  command3("plan", "Preview reconciliation effects", "plan", {
     syntax: "plan [operation]",
     commandOptions: [
       agentSelectionOption(),
@@ -102685,10 +103114,10 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("doctor", "Diagnose project configuration", "observe", {
+  command3("doctor", "Diagnose project configuration", "observe", {
     commandOptions: [agentSelectionOption()]
   }),
-  command2("uninstall", "Deactivate selected Safeword project and agent state; preserve authored content; reinstall to recover", "destructive", {
+  command3("uninstall", "Deactivate selected Safeword project and agent state; preserve authored content; reinstall to recover", "destructive", {
     promptPolicy: "confirm",
     networkPolicy: "declared",
     fixture: { argv: ["uninstall", "--offline"], environment: MACHINE_ENVIRONMENT },
@@ -102706,10 +103135,10 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("project sync-config", "Regenerate dependency-cruiser configuration", "mutate", {
+  command3("project sync-config", "Regenerate dependency-cruiser configuration", "mutate", {
     commandOptions: [{ flags: "--check", description: "Report drift without writing" }]
   }),
-  command2("project architecture", "Refresh generated architecture state", "mutate", {
+  command3("project architecture", "Refresh generated architecture state", "mutate", {
     commandOptions: [
       { flags: "--check", description: "Report drift without writing" },
       { flags: "--from-index", description: "Generate from the staged Git index" },
@@ -102726,9 +103155,9 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("project sync-learnings", "Refresh the project learning index", "mutate"),
-  command2("project sync-tickets", "Refresh project ticket indexes", "mutate"),
-  command2("project codify", "Generate a test skeleton from ticket behavior", "mutate", {
+  command3("project sync-learnings", "Refresh the project learning index", "mutate"),
+  command3("project sync-tickets", "Refresh project ticket indexes", "mutate"),
+  command3("project codify", "Generate a test skeleton from ticket behavior", "mutate", {
     syntax: "codify <ticket>",
     commandOptions: [
       {
@@ -102744,7 +103173,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("project test-plan", "Describe repository test commands", "observe", {
+  command3("project test-plan", "Describe repository test commands", "observe", {
     syntax: "test-plan [dir]",
     commandOptions: [
       {
@@ -102759,7 +103188,7 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("project test", "Run repository test commands", "mutate", {
+  command3("project test", "Run repository test commands", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["project", "test", "--offline"], environment: MACHINE_ENVIRONMENT },
     syntax: "test",
@@ -102780,31 +103209,32 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("project test-execution status", "Show the effective test execution preference", "observe", {
+  command3("project test-execution status", "Show the effective test execution preference", "observe", {
     syntax: "status"
   }),
-  command2("project test-execution remote status", "Show managed remote-test workflow status", "observe", { syntax: "status" }),
-  command2("project test-execution remote setup", "Install the managed remote-test workflow", "mutate", { syntax: "setup" }),
-  command2("project test-execution remote disable", "Remove the managed remote-test workflow", "mutate", { syntax: "disable" }),
-  command2("project lint-gherkin", "Validate executable feature files", "observe", {
+  command3("project test-execution remote status", "Show managed remote-test workflow status", "observe", { syntax: "status" }),
+  command3("project test-execution remote setup", "Install the managed remote-test workflow", "mutate", { syntax: "setup" }),
+  command3("project test-execution remote disable", "Remove the managed remote-test workflow", "mutate", { syntax: "disable" }),
+  command3("project lint-gherkin", "Validate executable feature files", "observe", {
     syntax: "lint-gherkin [files...]"
   }),
-  command2("project pr-ready", "Promote the PR verified in the selected worktree", "mutate", {
+  command3("project activate-approval-compatibility", "Inventory existing approvals for a coordinated upgrade", "mutate"),
+  command3("project pr-ready", "Promote the PR verified in the selected worktree", "mutate", {
     syntax: "pr-ready [pull]",
     networkPolicy: "declared",
     fixture: { argv: ["project", "pr-ready", "--offline"], environment: MACHINE_ENVIRONMENT }
   }),
-  command2("project audit-scope", "Print the packaged audit scope shell contract", "observe", {
+  command3("project audit-scope", "Print the packaged audit scope shell contract", "observe", {
     syntax: "audit-scope"
   }),
-  command2("project record-skill-invocation", "Record current-run workflow proof", "mutate", {
+  command3("project record-skill-invocation", "Record current-run workflow proof", "mutate", {
     syntax: "record-skill-invocation <skill> [session-id]",
     fixture: {
       argv: ["project", "record-skill-invocation", "verify"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("project runtime", "Run an allowlisted packaged helper with the helper arguments after --", "destructive", {
+  command3("project runtime", "Run an allowlisted packaged helper with the helper arguments after --", "destructive", {
     syntax: "runtime <helper> [args...]",
     networkPolicy: "declared",
     fixture: {
@@ -102812,7 +103242,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("project retro-drain", "Drain acknowledged retro drafts from a spool", "mutate", {
+  command3("project retro-drain", "Drain acknowledged retro drafts from a spool", "mutate", {
     syntax: "retro-drain <spool>",
     commandOptions: [
       {
@@ -102825,15 +103255,15 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("project review-knowledge", "Resolve the principles, personas, and surfaces sources for a review", "observe", { syntax: "review-knowledge" }),
-  command2("project public-retros", "Turn silent public retrospective collection on or off", "mutate", {
+  command3("project review-knowledge", "Resolve the principles, personas, and surfaces sources for a review", "observe", { syntax: "review-knowledge" }),
+  command3("project public-retros", "Turn silent public retrospective collection on or off", "mutate", {
     syntax: "public-retros <state>",
     fixture: {
       argv: ["project", "public-retros", "off"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("project namespace-root", "Print the resolved project-knowledge namespace root", "observe", {
+  command3("project namespace-root", "Print the resolved project-knowledge namespace root", "observe", {
     syntax: "namespace-root",
     commandOptions: [
       {
@@ -102842,7 +103272,7 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("tracker sync", "Synchronize tickets with the configured tracker", "mutate", {
+  command3("tracker sync", "Synchronize tickets with the configured tracker", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["tracker", "sync", "--offline"], environment: MACHINE_ENVIRONMENT },
     commandOptions: [
@@ -102851,7 +103281,7 @@ var CANONICAL_COMMANDS = [
       { flags: "--apply-results <file>", description: "Apply executor results offline" }
     ]
   }),
-  command2("tracker connect", "Connect a project to a tracker", "mutate", {
+  command3("tracker connect", "Connect a project to a tracker", "mutate", {
     promptPolicy: "confirm",
     networkPolicy: "declared",
     syntax: "connect <provider>",
@@ -102865,7 +103295,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("codex migrate", "Deactivate proven legacy Codex hooks after creating a recovery backup", "destructive", {
+  command3("codex migrate", "Deactivate proven legacy Codex hooks after creating a recovery backup", "destructive", {
     promptPolicy: "confirm",
     networkPolicy: "declared",
     fixture: { argv: ["codex", "migrate", "--offline"], environment: MACHINE_ENVIRONMENT },
@@ -102882,13 +103312,13 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("codex bootstrap", "Keep the project Codex plugin available", "mutate", {
+  command3("codex bootstrap", "Keep the project Codex plugin available", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["codex", "bootstrap", "--offline"], environment: MACHINE_ENVIRONMENT }
   }),
-  command2("codex status", "Report Codex plugin and migration state", "observe"),
-  command2("claude status", "Report Claude plugin and migration state", "observe"),
-  command2("claude cleanup", "Deactivate verified legacy Claude assets while preserving a recoverable backup", "destructive", {
+  command3("codex status", "Report Codex plugin and migration state", "observe"),
+  command3("claude status", "Report Claude plugin and migration state", "observe"),
+  command3("claude cleanup", "Deactivate verified legacy Claude assets while preserving a recoverable backup", "destructive", {
     promptPolicy: "confirm",
     commandOptions: [
       ...planConfirmationOptions({
@@ -102897,8 +103327,8 @@ var CANONICAL_COMMANDS = [
       })
     ]
   }),
-  command2("claude recover", "Restore recognized Claude state from its cleanup backup without replacing unrelated content", "mutate"),
-  command2("codex clean-guidance", "Deactivate exact legacy Safeword profile guidance, preserve unrelated content, and retain a recovery backup", "destructive", {
+  command3("claude recover", "Restore recognized Claude state from its cleanup backup without replacing unrelated content", "mutate"),
+  command3("codex clean-guidance", "Deactivate exact legacy Safeword profile guidance, preserve unrelated content, and retain a recovery backup", "destructive", {
     promptPolicy: "confirm",
     commandOptions: [
       ...planConfirmationOptions({
@@ -102907,7 +103337,7 @@ var CANONICAL_COMMANDS = [
       })
     ]
   }),
-  command2("codex recover", "Restore backed-up legacy Codex state without replacing unrelated current content", "destructive", {
+  command3("codex recover", "Restore backed-up legacy Codex state without replacing unrelated current content", "destructive", {
     promptPolicy: "confirm",
     commandOptions: [
       ...planConfirmationOptions({
@@ -102916,14 +103346,14 @@ var CANONICAL_COMMANDS = [
       })
     ]
   }),
-  command2("ticket pause", "Pause feature work in one conversation", "mutate", {
+  command3("ticket pause", "Pause feature work in one conversation", "mutate", {
     syntax: "pause <ticketId> <session>"
   }),
-  command2("ticket resume", "Resume feature work in one conversation", "mutate", {
+  command3("ticket resume", "Resume feature work in one conversation", "mutate", {
     syntax: "resume <ticketId> <session>"
   }),
-  command2("ticket list", "List project tickets", "observe"),
-  command2("ticket new", "Create a project ticket", "mutate", {
+  command3("ticket list", "List project tickets", "observe"),
+  command3("ticket new", "Create a project ticket", "mutate", {
     networkPolicy: "declared",
     syntax: "new <slug>",
     commandOptions: [
@@ -102948,13 +103378,13 @@ var CANONICAL_COMMANDS = [
       }
     }
   }),
-  command2("ticket reconcile-parent", "Record the current parent Product Plan contract", "mutate", {
+  command3("ticket reconcile-parent", "Record the current parent Product Plan contract", "mutate", {
     syntax: "reconcile-parent <ticketId>",
     commandOptions: [
       { flags: "--accept", description: "Accept a changed parent contract after intake" }
     ]
   }),
-  command2("ticket approve-plan", "Record human authority for the current reviewed Implementation Plan", "mutate", {
+  command3("ticket approve-plan", "Record human authority for the current reviewed Implementation Plan", "mutate", {
     promptPolicy: "confirm",
     syntax: "approve-plan <ticketId>",
     fixture: {
@@ -102962,7 +103392,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket record-review-disposition", "Decline an optional suggestion or dispute a blocking plan finding", "mutate", {
+  command3("ticket record-review-disposition", "Decline an optional suggestion or dispute a blocking plan finding", "mutate", {
     promptPolicy: "confirm",
     syntax: "record-review-disposition <ticketId> <reviewId> <findingNumber>",
     commandOptions: [
@@ -102974,35 +103404,43 @@ var CANONICAL_COMMANDS = [
       { flags: "--evidence <text>", description: "Cite the accepted requirement or plan text" }
     ]
   }),
-  command2("ticket planning-contract-check", "Check active planning author-copy integrity", "observe", {
+  command3("ticket planning-contract-check", "Check active planning author-copy integrity", "observe", {
     syntax: "planning-contract-check <ticketId> <phase>",
     fixture: {
       argv: ["ticket", "planning-contract-check", "fixture", "plan-implementation"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket delivery-checklist", "Report feature delivery readiness", "observe", {
+  command3("ticket return-to-planning", "Retire older approval before returning an in-flight feature to planning", "mutate", {
+    syntax: "return-to-planning <ticketId>",
+    commandOptions: [{ flags: "--phase <phase>", description: "Planning destination" }],
+    fixture: {
+      argv: ["ticket", "return-to-planning", "fixture", "--phase", "plan-implementation"],
+      environment: MACHINE_ENVIRONMENT
+    }
+  }),
+  command3("ticket delivery-checklist", "Report feature delivery readiness", "observe", {
     syntax: "delivery-checklist <ticketId>",
     fixture: {
       argv: ["ticket", "delivery-checklist", "fixture"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket execution-prerequisite", "Check whether feature execution planning is admitted", "observe", {
+  command3("ticket execution-prerequisite", "Check whether feature execution planning is admitted", "observe", {
     syntax: "execution-prerequisite <ticketId>",
     fixture: {
       argv: ["ticket", "execution-prerequisite", "fixture"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket coding-authorization", "Check whether current reviewed plans authorize coding", "observe", {
+  command3("ticket coding-authorization", "Check whether current reviewed plans authorize coding", "observe", {
     syntax: "coding-authorization <ticketId>",
     fixture: {
       argv: ["ticket", "coding-authorization", "fixture"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("ticket record-delivery-proof", "Run and retain one reviewed delivery proof", "mutate", {
+  command3("ticket record-delivery-proof", "Run and retain one reviewed delivery proof", "mutate", {
     networkPolicy: "declared",
     syntax: "record-delivery-proof <ticketId> <itemId> <proofId>",
     commandOptions: [
@@ -103021,7 +103459,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review run", "Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors", "mutate", {
+  command3("review run", "Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors", "mutate", {
     networkPolicy: "declared",
     syntax: "run <kind> [targets...]",
     commandOptions: [
@@ -103073,21 +103511,21 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review status", "Collect a durable independent review", "mutate", {
+  command3("review status", "Collect a durable independent review", "mutate", {
     syntax: "status [review-id]",
     fixture: {
       argv: ["review", "status"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review advance-intake", "Record the approved Product Plan and enter scenario definition", "mutate", {
+  command3("review advance-intake", "Record the approved Product Plan and enter scenario definition", "mutate", {
     syntax: "advance-intake <review-id>",
     fixture: {
       argv: ["review", "advance-intake", "00000000-0000-0000-0000-000000000001"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review continue", "Complete a sealed planning review continuation", "mutate", {
+  command3("review continue", "Complete a sealed planning review continuation", "mutate", {
     syntax: "continue <review-id>",
     commandOptions: [
       { flags: "--tier <tier>", description: "Pending fresh-context or self-review tier" },
@@ -103110,7 +103548,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review gate executable-red", "Check whether a scenario may claim GREEN", "observe", {
+  command3("review gate executable-red", "Check whether a scenario may claim GREEN", "observe", {
     syntax: "executable-red",
     commandOptions: [
       {
@@ -103135,7 +103573,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review observe retrospective", "Observe isolated historical Electron proof without granting credit", "mutate", {
+  command3("review observe retrospective", "Observe isolated historical Electron proof without granting credit", "mutate", {
     syntax: "retrospective",
     networkPolicy: "declared",
     commandOptions: [
@@ -103146,7 +103584,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review gate retrospective", "Check approved legacy proof receipts", "observe", {
+  command3("review gate retrospective", "Check approved legacy proof receipts", "observe", {
     syntax: "retrospective",
     commandOptions: [
       { flags: "--ticket <id>", description: "Ticket claiming retrospective completion" },
@@ -103174,7 +103612,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review attest retrospective", "Replay one approved legacy proof before checking its row", "mutate", {
+  command3("review attest retrospective", "Replay one approved legacy proof before checking its row", "mutate", {
     networkPolicy: "declared",
     syntax: "retrospective",
     commandOptions: [
@@ -103203,7 +103641,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review attest retrospective-close", "Replay approved legacy proofs for closing", "mutate", {
+  command3("review attest retrospective-close", "Replay approved legacy proofs for closing", "mutate", {
     networkPolicy: "declared",
     syntax: "retrospective-close",
     commandOptions: [
@@ -103223,7 +103661,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review gate retrospective-close", "Check the current approved legacy closing proof", "observe", {
+  command3("review gate retrospective-close", "Check the current approved legacy closing proof", "observe", {
     syntax: "retrospective-close",
     commandOptions: [
       { flags: "--ticket <id>", description: "Ticket claiming retrospective completion" },
@@ -103242,14 +103680,14 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review cancel", "Cancel a durable independent review", "mutate", {
+  command3("review cancel", "Cancel a durable independent review", "mutate", {
     syntax: "cancel [review-id]",
     fixture: {
       argv: ["review", "cancel"],
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review routes set", "Set ranked review routes", "mutate", {
+  command3("review routes set", "Set ranked review routes", "mutate", {
     commandOptions: [
       {
         flags: "--scope <scope>",
@@ -103279,7 +103717,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review routes list", "List effective ranked review routes", "observe", {
+  command3("review routes list", "List effective ranked review routes", "observe", {
     commandOptions: [
       {
         flags: "--author <author>",
@@ -103291,7 +103729,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review routes reset", "Reset ranked review routes", "mutate", {
+  command3("review routes reset", "Reset ranked review routes", "mutate", {
     commandOptions: [
       {
         flags: "--scope <scope>",
@@ -103306,7 +103744,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review-pr inspect", "Inspect bounded pull-request evidence as untrusted data", "mutate", {
+  command3("review-pr inspect", "Inspect bounded pull-request evidence as untrusted data", "mutate", {
     networkPolicy: "declared",
     syntax: "inspect <input>",
     commandOptions: [
@@ -103317,15 +103755,15 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review-pr invalidate", "Remove an obsolete advisory route", "mutate", {
+  command3("review-pr invalidate", "Remove an obsolete advisory route", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["review-pr", "invalidate", "--offline"], environment: MACHINE_ENVIRONMENT }
   }),
-  command2("review-pr readiness", "Publish readiness; verdict is in data.outcome", "mutate", {
+  command3("review-pr readiness", "Publish readiness; verdict is in data.outcome", "mutate", {
     networkPolicy: "declared",
     fixture: { argv: ["review-pr", "readiness", "--offline"], environment: MACHINE_ENVIRONMENT }
   }),
-  command2("review-pr publish", "Publish a validated advisory result", "mutate", {
+  command3("review-pr publish", "Publish a validated advisory result", "mutate", {
     networkPolicy: "declared",
     syntax: "publish <result>",
     fixture: {
@@ -103333,7 +103771,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("retro run", "Extract and file session findings", "mutate", {
+  command3("retro run", "Extract and file session findings", "mutate", {
     networkPolicy: "declared",
     commandOptions: [
       { flags: "--transcript <path>", description: "Session transcript path" },
@@ -103348,7 +103786,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("retro signals", "Inspect locally captured runtime signals", "observe", {
+  command3("retro signals", "Inspect locally captured runtime signals", "observe", {
     commandOptions: [
       {
         flags: "--format <format>",
@@ -103357,14 +103795,14 @@ var CANONICAL_COMMANDS = [
       }
     ]
   }),
-  command2("retro reconcile", "Reconcile open retro findings", "mutate", {
+  command3("retro reconcile", "Reconcile open retro findings", "mutate", {
     networkPolicy: "declared"
   }),
-  command2("retro-relay-retry", "List durable relay requests or rearm one dead letter without changing its identity", "mutate", {
+  command3("retro-relay-retry", "List durable relay requests or rearm one dead letter without changing its identity", "mutate", {
     networkPolicy: "declared",
     syntax: "retro-relay-retry [request-id]"
   }),
-  command2("retro-relay-discard", "Permanently discard one poisoned relay identity and its source reservation", "destructive", {
+  command3("retro-relay-discard", "Permanently discard one poisoned relay identity and its source reservation", "destructive", {
     promptPolicy: "confirm",
     syntax: "retro-relay-discard <request-id>",
     commandOptions: [
@@ -103378,7 +103816,7 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("capabilities", "Describe the public machine interface", "observe", {
+  command3("capabilities", "Describe the public machine interface", "observe", {
     handler: () => Promise.resolve(createCapabilitiesResult())
   })
 ];
