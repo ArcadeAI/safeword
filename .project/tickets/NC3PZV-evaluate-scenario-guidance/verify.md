@@ -16,7 +16,7 @@
 
 **Lint:** Targeted Python checks passed. The configured ESLint run ignores the two M3 TypeScript helpers. Forcing their inclusion reports that they fall outside the TypeScript project configuration.
 
-**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. None of the 19 M3 Harbor files reports a type error. TypeScript checks passed. [Discovery and baseline](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
+**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. None of the 19 M3 Harbor files reports a type error. TypeScript checks passed. The owner accepted this scope and assigned the remaining errors to [the Python type-check cleanup](../RGMQS5-clear-inherited-python-errors/ticket.md). [Discovery verification](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
 
 **Dep Drift:** The branch pins the existing transitive cross-spawn dependency at 7.1.1. The frozen Bun install and GitHub high-severity audit passed.
 
@@ -30,7 +30,7 @@
 
 Independent cross-agent review `4efbcbf4-fb8f-47e7-99a7-628936999e0b` approved the final checker and scorecard packet after the owner retained the placement. The native checklist recorded ten satisfied contributor obligations and zero pending human items. Merge authorization is pending.
 
-The phase stamp credited the nine reviewed files but requires one receipt covering **255 tracked paths** outside this ticket on the stacked branch. The native collector reported **256 paths** including its transient approval fence, leaving 247 uncovered. The coordinator refused the full submission with `REVIEW_PACKET_INVALID` and the message “Review packet exceeds the 64-file limit”. It admits regular files and checks coverage against one receipt. Dividing the files among reviews cannot satisfy this stamp. The ticket remains in implementation. [Scope limit tracker](https://github.com/ArcadeAI/safeword/issues/6518)
+At the first full submission, the phase stamp credited the nine reviewed files but requires one receipt covering **255 tracked paths** outside this ticket on the stacked branch. The native collector reported **256 paths** including its transient approval fence, leaving 247 uncovered. The coordinator refused the full submission with `REVIEW_PACKET_INVALID` and the message “Review packet exceeds the 64-file limit”. It admits regular files and checks coverage against one receipt. Dividing the files among reviews cannot satisfy this stamp. Independent re-review `d7c9ad6f-1d45-4820-b99b-27d663097c9c` approved the corrected scorecard packet, and `d98772e0-02bc-451c-897b-36fcda2f67cf` approved the verifier changes. The ticket remains in implementation pending full coverage. The owner approved EY0H4T’s scenarios for crediting multiple independent approvals. [Scope limit tracker](https://github.com/ArcadeAI/safeword/issues/6518)
 
 ## Surface evidence
 

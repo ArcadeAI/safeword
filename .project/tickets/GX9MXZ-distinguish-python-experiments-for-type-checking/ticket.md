@@ -2,10 +2,10 @@
 id: GX9MXZ
 slug: distinguish-python-experiments-for-type-checking
 type: task
-phase: intake
-status: open
+phase: done
+status: done
 created: 2026-12-02T14:46:11.523Z
-last_modified: 2026-12-02T14:46:11.523Z
+last_modified: 2026-12-06T00:10:14.394Z
 ---
 
 # Distinguish Python experiments for type checking
@@ -30,3 +30,4 @@ The repository type-check entry point traverses all experiment roots using their
 
 - 2026-12-02T14:46:11.523Z Started: Created ticket GX9MXZ
 - 2026-12-05 Verified that root mypy discovers the GEPA runner as `run`, the Harbor runners as `intake.run` and `scenario.run`, and the preservation script as `prepare`. The repository typecheck plan invokes the workflow-routing project separately and checks its own `prepare`. All four scripts reached type analysis. Private runs and generated environments are excluded by their Git ignore rules. Strict checking remains enabled. The root invocation exposed 1,492 type errors. The separate routing invocation exposed 56, including imported files. These counts overlap. For comparison, a like-for-like Harbor-only probe reported 1,220 errors on main and 1,458 on the M3 branch.
+- 2026-12-05 Completed discovery verification. The Harbor suite ran 133 tests with two skips. All 19 M3 Python files are clear under strict mypy. The owner assigned the inherited diagnostics to [the Python type-check cleanup](../RGMQS5-clear-inherited-python-errors/ticket.md). The repository type check still fails.
