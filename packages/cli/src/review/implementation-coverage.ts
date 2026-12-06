@@ -1,7 +1,7 @@
 import type { CommandInvocation } from '../cli-protocol/handler.js';
 import { createResult, invalidOperand } from '../cli-protocol/result.js';
 import { currentAttempts, includeWithdrawnSubjects, submitCoverage } from './coverage-attempt.js';
-import { followUpPortions } from './coverage-follow-up.js';
+import { boundedPortions } from './coverage-follow-up.js';
 import { coverageDigest, coverageInventory } from './coverage-inventory.js';
 import { readReviewPolicy } from './policy.js';
 
@@ -121,7 +121,7 @@ function bounded(
   context: string[],
   parent: Rejection,
 ) {
-  return followUpPortions(current.cwd, current.binding, subjects, context, {
+  return boundedPortions(current.cwd, current.binding, subjects, context, {
     id: parent.id,
     findings: parent.findings,
   });
@@ -170,6 +170,29 @@ function selectedPortion(
   return portion;
 }
 
+function selectPaths(base: Inventory, raw: unknown, context: string[]) {
+  if (raw === undefined) return base;
+  if (!Array.isArray(raw) || raw.length === 0)
+    throw new Error('Pass exact required paths after --only');
+  const required = new Set(base.files);
+  for (const file of raw) {
+    if (typeof file !== 'string' || !required.has(file))
+      throw new Error(`Unknown implementation path: ${String(file)}`);
+  }
+  const selected = new Set<string>(raw);
+  const subjects = base.subjects.filter(subject => selected.has(subject.path));
+  const packets = boundedPortions(base.cwd, base.binding, subjects, context);
+  return {
+    ...base,
+    subjects,
+    identity: coverageDigest(
+      JSON.stringify([base.identity, 'only', base.files.filter(file => selected.has(file))]),
+    ),
+    portions: packets.portions,
+    unsupported: [...base.unsupported, ...packets.unsupported],
+  };
+}
+
 function supportingFiles(raw: unknown): string[] {
   if (raw === undefined) return [];
   if (!Array.isArray(raw) || raw.some(file => typeof file !== 'string') || raw.length >= 64) {
@@ -198,7 +221,8 @@ export async function implementationCoverage(invocation: CommandInvocation) {
         ? undefined
         : rejectedAttempt(attempts, invocation.options.followUp, context);
     const matches = currentSubjectMatcher(base);
-    const inventory = followUpInventory(base, parent, context, matches);
+    const selection = selectPaths(base, invocation.options.only, context);
+    const inventory = followUpInventory(selection, parent, context, matches);
     if (operation === 'preview') {
       return createResult({
         state: 'healthy',
@@ -222,7 +246,7 @@ export async function implementationCoverage(invocation: CommandInvocation) {
       return createResult({ state: 'healthy', data: coverageStatus(base, attempts, matches) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, 'Select preview, status, or an online run');
-    const portion = selectedPortion(base, inventory, invocation.options, parent, context);
+    const portion = selectedPortion(selection, inventory, invocation.options, parent, context);
     return await submitCoverage(
       inventory,
       portion,

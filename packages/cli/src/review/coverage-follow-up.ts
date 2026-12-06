@@ -18,12 +18,12 @@ export function coverageProjection(binding: string, subject: CoverageSubject, pr
 }
 
 /** Measure the same serialized projections that dispatch will submit. The UUID has fixed width. */
-export function followUpPortions(
+export function boundedPortions(
   cwd: string,
   binding: string,
   subjects: readonly CoverageSubject[],
   context: string[],
-  prior: PriorReview,
+  prior?: PriorReview,
 ) {
   const contextFiles = context.map(file => currentFile(cwd, file));
   const envelope = {
@@ -41,7 +41,7 @@ export function followUpPortions(
   function flush() {
     if (group.length === 0) return;
     const selector = coverageDigest(
-      JSON.stringify([prior.id, ...group.map(subject => subject.identity)]),
+      JSON.stringify([prior?.id, ...group.map(subject => subject.identity)]),
     );
     portions.push({ selector, subjects: group });
     group = [];
@@ -56,8 +56,7 @@ export function followUpPortions(
     ) {
       unsupported.push({
         path: subject.path,
-        reason:
-          'The change, required context and complete reviewer findings cannot fit in a single bounded follow-up',
+        reason: 'The change and its required context or findings cannot fit in one bounded review',
       });
       continue;
     }

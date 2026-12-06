@@ -733,6 +733,11 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
         { flags: '--preview <identity>', description: 'Current inventory identity' },
         { flags: '--portion <selector>', description: 'Portion selected from the inventory' },
         {
+          flags: '--only <paths...>',
+          description:
+            'Select exact required paths for preview and run; status still checks the full change',
+        },
+        {
           flags: '--context <paths...>',
           description: 'Supporting files needed in each selected review',
         },

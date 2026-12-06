@@ -95690,7 +95690,7 @@ function coverageProjection(binding, subject, prior) {
   const path = `.safeword/state/reviews/coverage/${binding}/${coverageDigest(content)}.json`;
   return { path, content };
 }
-function followUpPortions(cwd, binding, subjects, context, prior) {
+function boundedPortions(cwd, binding, subjects, context, prior) {
   const contextFiles = context.map((file) => currentFile(cwd, file));
   const envelope = {
     schema_version: 1,
@@ -95707,7 +95707,7 @@ function followUpPortions(cwd, binding, subjects, context, prior) {
   function flush() {
     if (group.length === 0)
       return;
-    const selector = coverageDigest(JSON.stringify([prior.id, ...group.map((subject) => subject.identity)]));
+    const selector = coverageDigest(JSON.stringify([prior?.id, ...group.map((subject) => subject.identity)]));
     portions.push({ selector, subjects: group });
     group = [];
     bytes = overhead;
@@ -95718,7 +95718,7 @@ function followUpPortions(cwd, binding, subjects, context, prior) {
     if (Buffer.byteLength(projection.content) > MAX_FILE_BYTES || overhead + size > MAX_PACKET_BYTES) {
       unsupported.push({
         path: subject.path,
-        reason: "The change, required context and complete reviewer findings cannot fit in a single bounded follow-up"
+        reason: "The change and its required context or findings cannot fit in one bounded review"
       });
       continue;
     }
@@ -96001,7 +96001,7 @@ function concerns(subject, parent, matches) {
   return parent.subjects.some((item) => matches(subject, item));
 }
 function bounded(current, subjects, context, parent) {
-  return followUpPortions(current.cwd, current.binding, subjects, context, {
+  return boundedPortions(current.cwd, current.binding, subjects, context, {
     id: parent.id,
     findings: parent.findings
   });
@@ -96036,6 +96036,27 @@ function selectedPortion(base, plan, options, parent, context) {
     throw new Error("Select a current bounded portion");
   return portion;
 }
+function selectPaths(base, raw, context) {
+  if (raw === undefined)
+    return base;
+  if (!Array.isArray(raw) || raw.length === 0)
+    throw new Error("Pass exact required paths after --only");
+  const required = new Set(base.files);
+  for (const file of raw) {
+    if (typeof file !== "string" || !required.has(file))
+      throw new Error(`Unknown implementation path: ${String(file)}`);
+  }
+  const selected = new Set(raw);
+  const subjects = base.subjects.filter((subject) => selected.has(subject.path));
+  const packets = boundedPortions(base.cwd, base.binding, subjects, context);
+  return {
+    ...base,
+    subjects,
+    identity: coverageDigest(JSON.stringify([base.identity, "only", base.files.filter((file) => selected.has(file))])),
+    portions: packets.portions,
+    unsupported: [...base.unsupported, ...packets.unsupported]
+  };
+}
 function supportingFiles(raw) {
   if (raw === undefined)
     return [];
@@ -96060,7 +96081,8 @@ async function implementationCoverage(invocation) {
     const base = includeWithdrawnSubjects(current, attempts, context);
     const parent = invocation.options.followUp === undefined ? undefined : rejectedAttempt(attempts, invocation.options.followUp, context);
     const matches = currentSubjectMatcher(base);
-    const inventory = followUpInventory(base, parent, context, matches);
+    const selection = selectPaths(base, invocation.options.only, context);
+    const inventory = followUpInventory(selection, parent, context, matches);
     if (operation === "preview") {
       return createResult({
         state: "healthy",
@@ -96084,7 +96106,7 @@ async function implementationCoverage(invocation) {
       return createResult({ state: "healthy", data: coverageStatus(base, attempts, matches) });
     if (!canDispatch(operation, invocation))
       return invalidOperand(command, "Select preview, status, or an online run");
-    const portion = selectedPortion(base, inventory, invocation.options, parent, context);
+    const portion = selectedPortion(selection, inventory, invocation.options, parent, context);
     return await submitCoverage(inventory, portion, context, parent && { id: parent.id, findings: parent.findings });
   } catch (error) {
     return invalidOperand(command, error instanceof Error ? error.message : "Unable to determine implementation coverage");
@@ -103628,6 +103650,10 @@ var CANONICAL_COMMANDS = [
       { flags: "--ticket <id>", description: "Implementation ticket" },
       { flags: "--preview <identity>", description: "Current inventory identity" },
       { flags: "--portion <selector>", description: "Portion selected from the inventory" },
+      {
+        flags: "--only <paths...>",
+        description: "Select exact required paths for preview and run; status still checks the full change"
+      },
       {
         flags: "--context <paths...>",
         description: "Supporting files needed in each selected review"
