@@ -28,6 +28,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Retry an approval after saving recovers
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ## Rule: scenario-approval.TBU1.NXRMKV.R2 — Ask again only when the decision needs the builder
 
 ### Scenario: Reuse an exact accepted version after a fresh review

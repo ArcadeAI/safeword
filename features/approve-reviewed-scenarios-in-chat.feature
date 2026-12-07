@@ -35,7 +35,16 @@ Feature: Approve reviewed scenarios in the existing chat
       And the project cannot save the decision
       When the builder replies "approve"
       Then the chat reports that saving failed and invites a retry once saving works
+      And the chat withholds confirmation of acceptance
       And planning is still waiting for acceptance
+
+    Scenario: Retry an approval after saving recovers
+      Given the builder's direct approval of the current set failed to save
+      And the chat still shows that decision as unanswered
+      And the project can now save and verify the decision
+      When the builder replies "approve" again to the same question
+      Then the chat confirms one saved acceptance for that version
+      And planning can proceed with that acceptance
 
   @scenario-approval.TBU1.NXRMKV.R2
   Rule: scenario-approval.TBU1.NXRMKV.R2 — Ask again only when the decision needs the builder
