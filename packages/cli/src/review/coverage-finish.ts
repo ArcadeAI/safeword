@@ -92,7 +92,9 @@ async function finishStamp(inventory: Inventory, ticket: string, status: Status,
 
 function nextPortion(inventory: Inventory, attempts: Attempts, status: Status) {
   const eligible = new Set(
-    status.held.filter(row => row.requests.length === 0).map(row => row.identity),
+    status.held
+      .filter(row => row.requests.length === 0 && !row.missingContext)
+      .map(row => row.identity),
   );
   const first = status.held.find(row => eligible.has(row.identity));
   if (!first) return { context: [], portion: undefined };

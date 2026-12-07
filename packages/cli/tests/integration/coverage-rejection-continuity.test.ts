@@ -10,10 +10,11 @@ import * as reviewerFixture from '../review-fixtures.js';
 it('holds a rejected path only while in scope and reattaches its finding when it returns', () => {
   const change = new CoverageCheckout(2);
   const file = (index: number) => path.join(change.root, `source-0${index}.txt`);
-  const finish = () =>
-    JSON.parse(
-      change.invoke(['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json']).stdout,
-    ).data;
+  const finish = () => {
+    const result = change.invoke(['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json']);
+    expect(result.status).toBe(2);
+    return JSON.parse(result.stdout).data;
+  };
   try {
     for (const index of [1, 2]) writeFileSync(file(index), 'reject-this-source');
     const scope = ['--only', 'source-01.txt'];
@@ -33,6 +34,9 @@ it('holds a rejected path only while in scope and reattaches its finding when it
     ]);
     const job = JSON.parse(rejected.stdout).data;
     expect(job.status).toBe('changes_requested');
+    expect(
+      finish().held.find((row: { path: string }) => row.path === 'source-01.txt').requests,
+    ).toEqual([job.review_id]);
     expect(
       finish().held.find((row: { path: string }) => row.path === 'source-02.txt').requests,
     ).toEqual([]);
@@ -164,7 +168,11 @@ it('delivers earlier findings and resolves two successive rejections only for th
     expect(fresh).toHaveLength(1);
     expect(fresh[0]).toContain(first.review_id);
     expect(fresh[0]).toContain(second.review_id);
-    expect(change.coverage('status').uncovered).toEqual(['source-02.txt']);
+    const status = change.coverage('status');
+    expect(status.uncovered).toEqual(['source-02.txt']);
+    expect(status.held).toMatchObject([
+      { path: 'source-02.txt', reason: 'changes_requested', requests: [first.review_id] },
+    ]);
   } finally {
     change.close();
   }

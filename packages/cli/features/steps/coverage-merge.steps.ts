@@ -123,6 +123,11 @@ When('the maintainer resumes the review', function (this: World) {
     assert.deepEqual(progress.uncovered, [file65]);
   }
   const completed = this.checkout.finishWithTrace();
+  assert.equal(
+    completed.status,
+    this.mergeCase.includes('cannot be verified') ? 2 : 0,
+    completed.text,
+  );
   this.report = completed.text;
   this.newPackets = this.checkout
     .receivedPackets()

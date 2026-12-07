@@ -96379,10 +96379,37 @@ function resolvedRequests(approved, related) {
     collect(attempt);
   return resolved;
 }
+function missingContextChecker(cwd) {
+  const available = new Map;
+  return (file) => {
+    if (!available.has(file)) {
+      try {
+        currentFile(cwd, file);
+        available.set(file, true);
+      } catch {
+        available.set(file, false);
+      }
+    }
+    return !available.get(file);
+  };
+}
+function startingContentsChanged(related, subject, comparable) {
+  return related.some((entry) => eligible(entry) && comparable(entry.attempt) && entry.attempt.subjects.some((prior) => prior.path === subject.path && prior.lineage === subject.lineage && prior.identity !== subject.identity));
+}
+function holdDetail(cwd, related, unresolved, changed, missingContext) {
+  if (unresolved.length > 0)
+    return { reason: reasonForHold(cwd, unresolved, related.at(-1)) };
+  if (missingContext)
+    return { missingContext, reason: `required context unavailable: ${missingContext}` };
+  return {
+    reason: changed ? "starting contents or file mode changed" : priorReason(cwd, related.at(-1))
+  };
+}
 function coverageStatus(inventory, attempts, matches) {
   const accepted = new Set;
   const uncovered = new Set(inventory.unsupported.map((item) => item.path));
   const held = [];
+  const missing = missingContextChecker(inventory.cwd);
   const continuity = new Map;
   const comparable = (attempt) => {
     if (attempt.binding === inventory.binding)
@@ -96393,7 +96420,7 @@ function coverageStatus(inventory, attempts, matches) {
     const key = JSON.stringify(original);
     if (!continuity.has(key))
       continuity.set(key, continuesDispatch(inventory.cwd, inventory.lineage, original));
-    return continuity.get(key);
+    return continuity.get(key) === true;
   };
   for (const subject of inventory.subjects) {
     const related = attempts.filter(({ attempt }) => attempt.subjects.some((item) => matches(subject, item)));
@@ -96403,10 +96430,11 @@ function coverageStatus(inventory, attempts, matches) {
     const unresolved = related.filter((entry) => entry.unreadable || entry.uncertain || entry.receipt?.status === "pending" || entry.findings !== undefined && !resolved.has(entry.attempt.id));
     if (unresolved.length > 0 || approved.length === 0) {
       uncovered.add(subject.path);
+      const missingContext = [...contexts].find((file) => missing(file));
       held.push({
         path: subject.path,
         identity: subject.identity,
-        reason: unresolved.length === 0 && related.some((entry) => eligible(entry) && comparable(entry.attempt) && entry.attempt.subjects.some((prior) => prior.path === subject.path && prior.lineage === subject.lineage && prior.identity !== subject.identity)) ? "starting contents or file mode changed" : reasonForHold(inventory.cwd, unresolved, related.at(-1)),
+        ...holdDetail(inventory.cwd, related, unresolved, startingContentsChanged(related, subject, comparable), missingContext),
         requests: unresolved.map((entry) => entry.attempt.id)
       });
       continue;
@@ -96722,7 +96750,7 @@ async function finishStamp(inventory, ticket, status, report) {
   return createResult({ state: "healthy", data: { ...status, report } });
 }
 function nextPortion(inventory, attempts, status) {
-  const eligible = new Set(status.held.filter((row) => row.requests.length === 0).map((row) => row.identity));
+  const eligible = new Set(status.held.filter((row) => row.requests.length === 0 && !row.missingContext).map((row) => row.identity));
   const first = status.held.find((row) => eligible.has(row.identity));
   if (!first)
     return { context: [], portion: undefined };
