@@ -1,0 +1,35 @@
+---
+id: NXRMKV
+slug: approve-reviewed-scenarios-in-chat
+type: feature
+phase: intake
+status: in_progress
+scope:
+  - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
+  - Reuse a recorded decision for demonstrably identical reviewed behavior and scope.
+out_of_scope:
+  - Changes to independent review, other hosts, plan acceptance, merge authority, or delivery of PR 9101.
+done_when:
+  - A builder can approve the presented current decision without copying an identifier.
+  - Reopening or independently reviewing identical decision inputs does not repeat an accepted question.
+  - A changed decision explains its difference before a fresh human answer can count.
+product_plan_contract: v1
+parent: 4C04D5
+parent_job: scenario-approval.TBU1
+milestone: M1
+created: 2026-12-07T00:29:20.746Z
+last_modified: 2026-12-07T00:29:20.746Z
+parent_contract_digest: 7d53d2272b40ebeb7d502cb4a2e4b81746f11218eff69bfb4f33fd7ac8f79423
+---
+
+# Approve reviewed scenarios in the existing chat
+
+**Goal:** Accept the reviewed behavior in the existing chat and see what changed before another decision.
+
+**See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
+
+## Work Log
+
+<!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
+
+- 2026-12-07T00:29:20.746Z Started: Created ticket NXRMKV

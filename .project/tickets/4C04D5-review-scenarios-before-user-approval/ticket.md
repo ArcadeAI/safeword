@@ -17,7 +17,7 @@ done_when:
   - A paired comparison and unseen feature support a keep-or-revert recommendation for the preliminary review.
   - A scorecard by host, document and section shows expected use, observed use, outcome evidence and a keep, shorten, cut or test-again recommendation.
 product_plan_contract: v1
-children: ['ZVN5MQ', 'E3QJ69']
+children: ['ZVN5MQ', 'E3QJ69', 'NXRMKV']
 created: 2026-11-27T22:45:18.912Z
 last_modified: 2026-11-27T22:45:18.912Z
 ---
