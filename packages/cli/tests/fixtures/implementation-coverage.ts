@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
+  closeSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -35,6 +37,7 @@ export class CoverageCheckout {
     writeFileSync(
       path.join(bin, 'claude'),
       String.raw`${claudeReviewerShellPrelude()}
+printf '\nPROVIDER_SUBMISSION %s\n' "$dispatch_id" >> "$0.trace"
 printf '%s' "$payload" > "$0.packet.$dispatch_id"
 if printf '%s' "$payload" | /usr/bin/grep -q 'reject-this-source' && ! printf '%s' "$payload" | /usr/bin/grep -q 'withdrawn'; then
   printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdict":"request_changes","summary":"Repair the implementation","findings":${JSON.stringify(findings)}}\n' "$dispatch_id"
@@ -157,6 +160,25 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       encoding: 'utf8',
     });
     return JSON.parse(stdout).ok;
+  }
+
+  finishWithTrace() {
+    // Both the real CLI progress stream and the scripted transport append to this file.
+    const trace = path.join(this.reviewerRoot, 'bin', 'claude.trace');
+    writeFileSync(trace, '');
+    const output = openSync(trace, 'a');
+    try {
+      const run = spawnSync('bun', [cli, 'review', 'coverage', 'finish', '--ticket', 'ABC123'], {
+        cwd: this.root,
+        env: this.env,
+        timeout: 120_000,
+        stdio: ['ignore', output, output],
+      });
+      if (run.error) throw run.error;
+      return { status: run.status, text: readFileSync(trace, 'utf8') };
+    } finally {
+      closeSync(output);
+    }
   }
 
   receivedPackets(): string[] {

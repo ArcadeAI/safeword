@@ -51,7 +51,7 @@ export function provePartialMergeReuse() {
     git('commit', '-am', 'change starting version of file 65');
     git('switch', 'coverage');
     git('merge', '--no-edit', '-X', 'ours', 'main');
-    const before = checkout.receivedPackets().length;
+    const before = new Set(checkout.receivedPackets());
     const progress = checkout.coverage('status');
     assert.deepEqual(
       progress.uncovered,
@@ -61,7 +61,15 @@ export function provePartialMergeReuse() {
     assert.deepEqual(new Set(progress.review_ids), new Set(original));
     assert.match(JSON.stringify(progress.held), /starting/i);
     assert.notEqual(checkout.stamp().status, 0);
-    assert.equal(checkout.receivedPackets().length, before);
+    const finish = checkout.finishWithTrace();
+    assert.equal(finish.status, 0, finish.text);
+    const events = finish.text.split('PROVIDER_SUBMISSION');
+    assert.equal(events.length, 2, finish.text);
+    assert.match(events[0] ?? '', /source-65\.txt[^\n]*starting/i);
+    const packets = checkout.receivedPackets().filter(packet => !before.has(packet));
+    assert.equal(packets.length, 1);
+    assert.deepEqual([...new Set((packets[0] ?? '').match(/source-\d+\.txt/g))], ['source-65.txt']);
+    assert.equal(checkout.stamp().status, 0);
     return progress.uncovered as string[];
   } finally {
     checkout.close();
