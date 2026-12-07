@@ -22,6 +22,7 @@ import {
   type coverageInventory,
   type CoveragePortion,
   currentFile,
+  type DispatchLineage,
   partition,
 } from './coverage-inventory.js';
 import {
@@ -35,6 +36,7 @@ import {
 interface Attempt {
   readonly id: string;
   readonly binding: string;
+  readonly lineage?: DispatchLineage;
   readonly owner: string;
   readonly subjects: readonly { path: string; identity: string; lineage: string }[];
   readonly targets: readonly string[];
@@ -114,14 +116,29 @@ export function currentAttempts(cwd: string, owner: string) {
       }
       const attempt: Attempt = JSON.parse(envelope.body);
       if (attempt.owner !== owner || attempt.id !== id) throw new Error('Incorrect review binding');
-      const receipt = reviewJobStatus(cwd, id).data as Record<string, unknown> | undefined;
+      const status = reviewJobStatus(cwd, id);
+      const receipt = status.data as Record<string, unknown> | undefined;
+      const uncertain =
+        receipt?.status === 'failed' &&
+        status.errors.every(error => error.code !== 'REVIEW_WORKER_START_FAILED');
       if (typeof receipt?.status !== 'string') return { attempt, receipt, unreadable: true };
-      return { attempt, receipt, findings: coverageFindings(cwd, id), unreadable: false };
+      return {
+        attempt,
+        receipt,
+        findings: coverageFindings(cwd, id),
+        uncertain,
+        unreadable: false,
+      };
     });
 }
 
 export async function submitCoverage(
-  { cwd, owner, binding }: { cwd: string; owner: string; binding: string },
+  {
+    cwd,
+    owner,
+    binding,
+    lineage: dispatchLineage,
+  }: Pick<ReturnType<typeof coverageInventory>, 'cwd' | 'owner' | 'binding' | 'lineage'>,
   portion: CoveragePortion,
   context: string[],
   followUp?: { id: string; findings: readonly string[] },
@@ -146,6 +163,7 @@ export async function submitCoverage(
         saveAttempt(cwd, {
           id,
           binding,
+          lineage: dispatchLineage,
           owner,
           targets,
           subjects: portion.subjects.map(({ path: subjectPath, identity, lineage }) => ({

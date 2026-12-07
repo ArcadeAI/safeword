@@ -152,6 +152,42 @@ function captureFiles(
   return { subjects, archiveSubjects, unsupported };
 }
 
+export interface DispatchLineage {
+  readonly policy: string;
+  readonly base: string;
+  readonly head: string;
+}
+
+/** A new baseline may reuse an original job only along the same first-parent branch history. */
+export function continuesDispatch(
+  cwd: string,
+  current: DispatchLineage,
+  original: DispatchLineage,
+) {
+  if (current.policy !== original.policy) return false;
+  try {
+    const bases = git(cwd, ['merge-base', '--all', original.base, current.base]).toString().trim();
+    if (bases !== original.base) return false;
+    const distance = git(cwd, [
+      'rev-list',
+      '--first-parent',
+      '--count',
+      `${original.head}..${current.head}`,
+    ])
+      .toString()
+      .trim();
+    if (!/^\d+$/u.test(distance)) return false;
+    return (
+      git(cwd, ['rev-parse', '--verify', `${current.head}~${distance}`])
+        .toString()
+        .trim() === original.head
+    );
+  } catch {
+    // Shallow, missing or rewritten history cannot establish continuity.
+    return false;
+  }
+}
+
 export function coverageInventory(directory: string, id: string, context: string[] = []) {
   const cwd = realpathSync(directory);
   const ticket = resolveTicketDirectory(cwd, id);
@@ -203,8 +239,22 @@ export function coverageInventory(directory: string, id: string, context: string
   );
   return {
     cwd,
+    ticketFolder: path.basename(ticket),
     owner: coverageDigest(JSON.stringify([cwd, ticket])),
     binding,
+    lineage: {
+      policy: coverageDigest(
+        JSON.stringify([
+          cwd,
+          ticket,
+          branch,
+          config.crossAgentReview,
+          config.crossAgentReviewRoutes,
+        ]),
+      ),
+      head: git(cwd, ['rev-parse', 'HEAD']).toString().trim(),
+      base: base.sha,
+    },
     identity,
     files,
     subjects,

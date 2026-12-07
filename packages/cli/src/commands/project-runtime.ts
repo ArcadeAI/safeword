@@ -57,7 +57,7 @@ function packageRoot(): string {
     : nodePath.resolve(import.meta.dirname, '../..');
 }
 
-function packagedCliPath(): string {
+export function packagedCliPath(): string {
   const runtimeDirectory = nodePath.basename(import.meta.dirname);
   return nodePath.join(
     packageRoot(),
@@ -66,7 +66,7 @@ function packagedCliPath(): string {
   );
 }
 
-function projectRuntimeEnvironment(projectDirectory: string): NodeJS.ProcessEnv {
+export function projectRuntimeEnvironment(projectDirectory: string): NodeJS.ProcessEnv {
   const environment: NodeJS.ProcessEnv = {
     ...process.env,
     CLAUDE_PROJECT_DIR: projectDirectory,

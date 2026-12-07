@@ -1,0 +1,124 @@
+import type { currentAttempts } from './coverage-attempt.js';
+import { continuesDispatch, coverageDigest, type coverageInventory } from './coverage-inventory.js';
+export type Inventory = ReturnType<typeof coverageInventory>;
+export type Attempts = ReturnType<typeof currentAttempts>;
+
+function eligible(entry: Attempts[number]) {
+  const { receipt, attempt } = entry;
+  return (
+    receipt?.status === 'approved' &&
+    receipt.review_id === attempt.id &&
+    receipt.review_kind === 'quality-review' &&
+    receipt.independence === 'cross-agent' &&
+    typeof receipt.author_agent === 'string' &&
+    typeof receipt.actual_reviewer === 'string' &&
+    receipt.author_agent !== receipt.actual_reviewer &&
+    JSON.stringify(receipt.review_targets) === JSON.stringify(attempt.targets)
+  );
+}
+
+function reasonForHold(unresolved: Attempts, last: Attempts[number] | undefined) {
+  if (unresolved.some(entry => entry.unreadable)) return 'Original review evidence unavailable';
+  if (unresolved.some(entry => entry.uncertain))
+    return 'Paid delivery uncertain; waiting for reviewer result';
+  if (unresolved.some(entry => entry.findings)) return 'changes_requested';
+  return typeof last?.receipt?.status === 'string' ? last.receipt.status : 'uncovered';
+}
+
+type Subject = Inventory['subjects'][number];
+type RegisteredSubject = Attempts[number]['attempt']['subjects'][number];
+
+export function currentSubjectMatcher(inventory: Inventory) {
+  const present = new Set(inventory.subjects.map(subject => subject.identity));
+  return (subject: Subject, registered: RegisteredSubject) => {
+    // Archive identities bind both whole-archive hashes and the individual record. When the
+    // registered identity still exists, there is no ambiguity about which member was reviewed.
+    if (subject.member !== undefined && present.has(registered.identity)) {
+      return subject.identity === registered.identity;
+    }
+    // Changed archive bytes invalidate the whole representation. Retain its original findings.
+    return subject.path === registered.path || subject.lineage === registered.lineage;
+  };
+}
+type Matches = ReturnType<typeof currentSubjectMatcher>;
+
+export function coverageStatus(inventory: Inventory, attempts: Attempts, matches: Matches) {
+  const accepted = new Set<string>();
+  const uncovered = new Set(inventory.unsupported.map(item => item.path));
+  const held = [];
+  const continuity = new Map<string, boolean>();
+  const comparable = (attempt: Attempts[number]['attempt']) => {
+    if (attempt.binding === inventory.binding) return true;
+    const original = attempt.lineage;
+    if (!original) return false;
+    const key = JSON.stringify(original);
+    if (!continuity.has(key))
+      continuity.set(key, continuesDispatch(inventory.cwd, inventory.lineage, original));
+    return continuity.get(key);
+  };
+  for (const subject of inventory.subjects) {
+    const related = attempts.filter(({ attempt }) =>
+      attempt.subjects.some(item => matches(subject, item)),
+    );
+    const contexts = new Set(related.flatMap(entry => entry.attempt.context));
+    const approved = related.filter(
+      entry =>
+        eligible(entry) &&
+        comparable(entry.attempt) &&
+        [...contexts].every(file => entry.attempt.context.includes(file)) &&
+        entry.attempt.subjects.some(item => item.identity === subject.identity),
+    );
+    const unresolved = related.filter(
+      entry =>
+        entry.unreadable ||
+        entry.uncertain ||
+        entry.receipt?.status === 'pending' ||
+        (entry.findings !== undefined &&
+          approved.every(follow => follow.attempt.followUp !== entry.attempt.id)),
+    );
+    if (unresolved.length > 0 || approved.length === 0) {
+      uncovered.add(subject.path);
+      held.push({
+        path: subject.path,
+        identity: subject.identity,
+        reason:
+          unresolved.length === 0 &&
+          related.some(
+            entry =>
+              eligible(entry) &&
+              comparable(entry.attempt) &&
+              entry.attempt.subjects.some(
+                prior =>
+                  prior.path === subject.path &&
+                  prior.lineage === subject.lineage &&
+                  prior.identity !== subject.identity,
+              ),
+          )
+            ? 'starting contents or file mode changed'
+            : reasonForHold(unresolved, related.at(-1)),
+        requests: unresolved.map(entry => entry.attempt.id),
+      });
+      continue;
+    }
+    for (const { attempt } of approved) accepted.add(attempt.id);
+  }
+  const ids = [...accepted].toSorted((a, b) => a.localeCompare(b, 'en'));
+  const routes = attempts
+    .filter(entry => accepted.has(entry.attempt.id))
+    .map(({ attempt, receipt }) => ({
+      id: attempt.id,
+      author: receipt?.author_agent,
+      reviewer: receipt?.actual_reviewer,
+    }));
+  return {
+    command: 'review coverage',
+    coverage_version: 1,
+    routes,
+    status: uncovered.size === 0 && ids.length > 0 ? 'complete' : 'open',
+    uncovered: [...uncovered],
+    unsupported: inventory.unsupported,
+    held,
+    review_ids: ids,
+    identity: coverageDigest(JSON.stringify([inventory.identity, ids])),
+  };
+}
