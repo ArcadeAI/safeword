@@ -430,6 +430,19 @@ function runCodexInternalWorkflows(): number {
   return result.error || result.signal ? 3 : (result.status ?? 3);
 }
 
+function runCoexistenceProof(): number {
+  assert.deepEqual(process.argv.slice(2), ['--proof', 'coexistence', '--require-targets']);
+  const result = spawnSync(
+    process.execPath,
+    [nodePath.join(import.meta.dirname, 'probe-opencode-coexistence.ts')],
+    {
+      stdio: 'inherit',
+      timeout: nativeProofTimeout('native-opencode'),
+    },
+  );
+  return result.status === 0 || result.status === 2 ? result.status : 3;
+}
+
 function runProof(): number {
   try {
     if (process.argv[3] === 'lifecycle' && process.argv[6] === 'feature-examples') {
@@ -464,6 +477,7 @@ function runProof(): number {
       assert.deepEqual(process.argv.slice(2), ['--proof', 'native-opencode', '--require-targets']);
       return runOpenCodeProof();
     }
+    if (process.argv[3] === 'coexistence') return runCoexistenceProof();
     if (process.argv[3] === 'native-codex-internal-workflows') return runCodexInternalWorkflows();
     return runNativeProof(process.argv.slice(2));
   } catch (error) {
