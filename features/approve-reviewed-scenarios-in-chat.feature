@@ -7,10 +7,12 @@ Feature: Approve reviewed scenarios in the existing chat
     @demo
     Scenario: Approve the corrected behavior in the same chat
       Given independent review rejected a draft that omitted what happens after a denied retry
-      And the corrected set cleared independent review before the first approval question appeared
-      And that question shows the denied-retry behavior, the local-only limitation, and that approval opens planning
-      When the builder replies "Approve." directly to that question
+      And the corrected set has since cleared independent review
+      And the builder paused the chat with the question about the corrected local-only behavior unanswered
+      When the builder resumes the same chat and replies "Approve." directly to the outstanding question
       Then the chat confirms one saved acceptance for the corrected set
+      And its transcript shows exactly one approval question, after the corrected set's review receipt
+      And that question showed the denied-retry behavior, the local-only limitation, and that approval opens planning
       And the builder can start planning that version
 
     @rejection
