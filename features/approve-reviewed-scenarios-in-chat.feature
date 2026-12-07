@@ -1,0 +1,74 @@
+@surface.claude-code @surface.openai-codex
+Feature: Approve reviewed scenarios in the existing chat
+
+  @scenario-approval.TBU1.NXRMKV.R1
+  Rule: scenario-approval.TBU1.NXRMKV.R1 — A direct answer accepts the decision the builder just saw
+
+    @demo
+    Scenario: Approve the corrected behavior in the same chat
+      Given independent review rejected a draft that omitted what happens after a denied retry
+      And the corrected set cleared independent review before the first approval question appeared
+      And that question shows the denied-retry behavior, the local-only limitation, and that approval opens planning
+      When the builder replies "Approve." directly to that question
+      Then the chat confirms one saved acceptance for the corrected set
+      And the builder can start planning that version
+
+    @rejection
+    Scenario: An approval answering a different question grants no scenario decision
+      Given a reviewed scenario question is outstanding
+      And the current chat question asks whether to open the review report
+      When the builder answers "approve" to opening the report
+      Then the reviewed scenarios still await a human decision before planning
+
+    Scenario: Recover the outstanding question in a replacement chat
+      Given a reviewed question was presented in a chat the builder can no longer use
+      And the builder has continued the same ticket and seen that question in the replacement chat
+      When the builder replies "approve" directly there
+      Then the replacement chat confirms one acceptance for the presented set
+      And the original prompt can no longer authorize a decision
+
+    @rejection
+    Scenario: A failed save tells the builder how to retry
+      Given the builder has seen the cleared scenarios and their approval question
+      And the project cannot save the decision
+      When the builder replies "approve"
+      Then the chat reports that saving failed and invites a retry once saving works
+      And planning is still waiting for acceptance
+
+  @scenario-approval.TBU1.NXRMKV.R2
+  Rule: scenario-approval.TBU1.NXRMKV.R2 — Ask again only when the decision needs the builder
+
+    Scenario: Reuse an exact accepted version after a fresh review
+      Given the builder accepted the local-only scenarios and has made no correction since
+      And an intervening revision was discarded and the exact approved files, scope, exclusions and limitations were restored
+      When the builder reopens the ticket after independent review clears the restored version under a new review ID
+      Then planning can proceed on the restored version with the original acceptance
+      And the builder sees no new approval question
+
+    @rejection
+    Scenario: A stale reply cannot authorize a broader scope
+      Given the builder has seen an approval question limited to local runs
+      And a revised scope including hosted runs has cleared review before the builder answers
+      When the builder replies "approve" to the local-only question
+      Then planning for the broader scope still requires a fresh answer
+      And the chat explains that hosted runs would now be covered before asking for that answer
+
+    @rejection
+    Scenario: A current rejection blocks reuse despite identical files
+      Given the builder previously accepted a set whose files are unchanged
+      When a fresh independent review rejects it because denied retries still advance the ticket
+      Then planning is blocked and the builder sees that finding without an approval question
+
+    @rejection
+    Scenario: Restoring old files cannot undo a human withdrawal
+      Given the builder accepted a set and later said "withdraw my approval for these scenarios"
+      When the original set is restored and cleared again
+      Then planning waits for the builder to answer a new question about the restored set
+
+    @rejection
+    Scenario: Missing evidence requires a new decision
+      Given the current local-only scenarios have independent clearance
+      And the earlier decision cannot be verified against the scope the builder saw
+      When the builder resumes the ticket
+      Then the chat explains that the earlier scope cannot be confirmed and asks about the current local-only set
+      And planning waits for the current decision

@@ -2,7 +2,7 @@
 id: NXRMKV
 slug: approve-reviewed-scenarios-in-chat
 type: feature
-phase: intake
+phase: scenario-gate
 status: in_progress
 scope:
   - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
@@ -33,3 +33,6 @@ parent_contract_digest: 7d53d2272b40ebeb7d502cb4a2e4b81746f11218eff69bfb4f33fd7a
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-12-07T00:29:20.746Z Started: Created ticket NXRMKV
+- 2026-12-07T00:34:27.635Z Phase: intake → define-behavior
+
+- Saved nine scenarios for independent review.

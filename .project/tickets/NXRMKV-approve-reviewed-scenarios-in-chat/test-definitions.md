@@ -1,0 +1,61 @@
+# Test Definitions: Approve reviewed scenarios in the existing chat
+
+Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
+
+## Rule: scenario-approval.TBU1.NXRMKV.R1 — A direct answer accepts the decision the builder just saw
+
+### Scenario: Approve the corrected behavior in the same chat
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: An approval answering a different question grants no scenario decision
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Recover the outstanding question in a replacement chat
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A failed save tells the builder how to retry
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+## Rule: scenario-approval.TBU1.NXRMKV.R2 — Ask again only when the decision needs the builder
+
+### Scenario: Reuse an exact accepted version after a fresh review
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A stale reply cannot authorize a broader scope
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A current rejection blocks reuse despite identical files
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Restoring old files cannot undo a human withdrawal
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Missing evidence requires a new decision
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
