@@ -167,6 +167,8 @@ The approval owner binds new human decisions to the exact plan and its authentic
 
 ### [Digest-Bound Planning Decisions in the Shared Review Ledger](.project/architecture/digest-bound-planning-decisions-in-the-shared-review-ledger.md)
 
+### [Scenario Consent in Local Host Conversations](.project/architecture/scenario-consent-in-local-host-conversations.md)
+
 ### [Semantically Projected Planning Review Provenance](.project/architecture/semantically-projected-planning-review-provenance.md)
 
 ### [Authenticated Reduced-Independence Planning Review Fallback](.project/architecture/authenticated-reduced-independence-planning-review-fallback.md)
