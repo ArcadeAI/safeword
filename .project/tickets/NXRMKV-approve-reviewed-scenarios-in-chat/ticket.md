@@ -2,7 +2,7 @@
 id: NXRMKV
 slug: approve-reviewed-scenarios-in-chat
 type: feature
-phase: scenario-gate
+phase: define-behavior
 phase_anchors:
   - define-behavior: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/spec.md
   - scenario-gate: features/approve-reviewed-scenarios-in-chat.feature
@@ -39,3 +39,4 @@ parent_contract_digest: 7d53d2272b40ebeb7d502cb4a2e4b81746f11218eff69bfb4f33fd7a
 - 2026-12-07T00:34:27.635Z Phase: intake → define-behavior
 
 - Saved nine scenarios for independent review.
+- Reopened scenario definition after local Claude Code and Codex trials. Both prototypes recorded one decision for each of two independently prepared phrasings. Claude initially acknowledged the reply without naming the saved decision. The revised scenarios require explicit confirmation after verification. Production proof remains outstanding.

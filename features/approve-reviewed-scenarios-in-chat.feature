@@ -5,15 +5,36 @@ Feature: Approve reviewed scenarios in the existing chat
   Rule: scenario-approval.TBU1.NXRMKV.R1 — A direct answer accepts the decision the builder just saw
 
     @demo
-    Scenario: Approve the corrected behavior in the same chat
+    Scenario Outline: Approve the corrected behavior in the same chat
       Given independent review rejected a draft that omitted what happens after a denied retry
       And the corrected set has since cleared independent review
-      And the builder paused the chat with the question about the corrected local-only behavior unanswered
-      When the builder resumes the same chat and replies "Approve." directly to the outstanding question
-      Then the chat confirms one saved acceptance for the corrected set
+      And the builder paused the chat after seeing the prepared question "<question>"
+      When the builder resumes the same chat and replies "<answer>" directly to the outstanding question
+      Then the chat confirms that the corrected local retry behavior was approved
+      And the ticket records exactly one acceptance for that version
       And its transcript shows exactly one approval question, after the corrected set's review receipt
       And that question showed the denied-retry behavior, the local-only limitation, and that approval opens planning
       And the builder can start planning that version
+
+      Examples:
+        | question                                       | answer   |
+        | Approve the local retry rule and start planning? | Approve. |
+        | Ready to plan with the reviewed local retry rule? | go      |
+        | Shall we use this local retry rule for planning?  | yes     |
+
+    @rejection
+    Scenario Outline: Only the prepared question can receive a decision
+      Given the reviewed local retry behavior is awaiting approval
+      And the chat shows <presentation>
+      When the builder replies "go"
+      Then the ticket has zero acceptances and planning stays blocked
+      And the builder must see a freshly prepared approval question before an answer can count
+
+      Examples:
+        | presentation |
+        | an edited version of the prepared question |
+        | the prepared question followed by a question about opening the report |
+        | a quotation of a previous approval question with no current request |
 
     @rejection
     Scenario Outline: An unanswered question from an earlier installation still recognizes its full reply

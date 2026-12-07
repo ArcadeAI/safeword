@@ -10,6 +10,8 @@
 
 ## Proof placement
 
+Vary the prepared question as well as the reply. Check ordinary “yes”, “go” and “approve” on both host entry points. Presenting the right words without a current request, editing the question before display, or appending a second question must leave zero acceptances. After an actual save, assert that the transcript identifies the approved behavior. A generic acknowledgment such as “Received” fails that check. Cover failed readback alongside failed writes, including a retry that produces only one verified acceptance.
+
 In the human-reply table, contrast a direct “approve” with “approve if offline works”, “approve, but allow two retries”, and “did I approve?”. Only the direct answer records acceptance. For compatibility, deliver the original full phrase to an outstanding question created by the prior release through each host hook. Verify one decision for the matching review and none for a different review. In the reuse table, change an exclusion alone while keeping all other inputs identical and require a fresh decision.
 
 For an interrupted decision, replay the real host sequence across process exit and resume in the same chat. Assert one question in the transcript, one acceptance, and planning access after the direct reply. For a replacement chat, deliver a reply from the retired prompt before accepting in the new chat and assert zero decisions from the old prompt. For a failed save or failed readback, assert that the chat withholds confirmation. Restore storage and retry to prove exactly one verified decision for the current set.

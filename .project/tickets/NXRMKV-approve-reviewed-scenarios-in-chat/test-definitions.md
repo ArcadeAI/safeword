@@ -10,6 +10,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Only the prepared question can receive a decision
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: An unanswered question from an earlier installation still recognizes its full reply
 
 - [ ] RED
