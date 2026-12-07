@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { Given, Then, When } from '@cucumber/cucumber';
+
+import { CoverageCheckout } from '../../tests/fixtures/implementation-coverage.js';
+
+const file65 = 'source-65.txt';
+const context = '.safeword/state/fixture-interface.txt';
+interface World {
+  checkout: CoverageCheckout;
+  mergeCase: string;
+  originalPackets: Set<string>;
+  report: string;
+  newPackets: string[];
+}
+
+function expectedReason(result: string) {
+  if (result.includes('starting')) return /source-65\.txt: .*starting/i;
+  if (result.includes('interface')) return /source-65\.txt: .*interface.*changed/i;
+  return /source-65\.txt: .*context.*(unavailable|verif)/i;
+}
+
+function git(world: World, ...args: string[]) {
+  return execFileSync(
+    'git',
+    [
+      '-c',
+      'commit.gpgsign=false',
+      '-c',
+      'user.name=Fixture',
+      '-c',
+      'user.email=fixture@example.invalid',
+      ...args,
+    ],
+    { cwd: world.checkout.root, stdio: 'pipe' },
+  );
+}
+function setup(world: World) {
+  const change = world.checkout;
+  const contextRequired = /interface|cannot be verified/u.test(world.mergeCase);
+  const proofPath = path.join(change.root, context);
+  mkdirSync(path.dirname(proofPath), { recursive: true });
+  writeFileSync(proofPath, 'original interface\n');
+  git(world, 'add', '.');
+  git(world, 'commit', '-m', 'proposed work');
+  for (const index of [0, 1]) {
+    const scope = index === 1 && contextRequired ? ['--only', file65, '--context', context] : [];
+    const preview = change.coverage('preview', ...scope);
+    const portion = preview.portions[scope.length > 0 ? 0 : index];
+    const job = change.coverage(
+      'run',
+      '--preview',
+      preview.identity,
+      '--portion',
+      portion.selector,
+      ...scope,
+    );
+    assert.equal(job.status, 'approved');
+  }
+  assert.equal(change.stamp().status, 0);
+  world.originalPackets = new Set(change.receivedPackets());
+  git(world, 'switch', 'main');
+  if (world.mergeCase.includes('before contents changed')) {
+    writeFileSync(path.join(change.root, file65), 'different starting version\n');
+    git(world, 'commit', '-am', 'updated starting point');
+  } else {
+    git(world, 'commit', '--allow-empty', '-m', 'unrelated main update');
+  }
+  git(world, 'switch', 'coverage');
+  git(world, 'merge', '--no-edit', '-X', 'ours', 'main');
+  if (world.mergeCase.includes('interface changed')) writeFileSync(proofPath, 'new interface\n');
+  if (world.mergeCase.includes('cannot be verified')) rmSync(proofPath);
+  assert.equal(readFileSync(path.join(change.root, file65), 'utf8'), 'item 65\n');
+}
+Given(
+  'files 1 through 65 have eligible approvals on this branch for this ticket',
+  function (this: World) {
+    this.checkout = new CoverageCheckout(65);
+  },
+);
+Given('the maintainer merges main into the branch', function (this: World) {
+  assert.equal(git(this, 'branch', '--show-current').toString().trim(), 'coverage');
+});
+Given(
+  'the reviewed changes and required context for files 1 through 64 are provably identical',
+  function (this: World) {
+    assert.equal(this.checkout.coverage('preview').required.length, 65);
+  },
+);
+Given(/^for file 65 (the .*)$/, function (this: World, comparison: string) {
+  this.mergeCase = comparison;
+  setup(this);
+});
+When('the maintainer resumes the review', function (this: World) {
+  const completed = this.checkout.finishWithTrace();
+  this.report = completed.text;
+  this.newPackets = this.checkout
+    .receivedPackets()
+    .filter(packet => !this.originalPackets.has(packet));
+});
+Then('files 1 through 64 retain approval without a new submission', function (this: World) {
+  for (const packet of this.newPackets)
+    assert.deepEqual([...new Set(packet.match(/source-\d+\.txt/g))], [file65]);
+  assert.match(this.report, /6[45] files approved/);
+});
+Then(
+  /^the maintainer sees (all 65 files approved.*|only file 65 needs review.*)$/,
+  function (this: World, result: string) {
+    const beforeSend = this.report.split('PROVIDER_SUBMISSION', 1)[0] ?? '';
+    if (result.startsWith('all 65')) {
+      assert.match(beforeSend, /65 files approved, 0 outstanding/);
+      assert.equal(this.newPackets.length, 0);
+    } else {
+      assert.match(beforeSend, /64 files approved, 1 outstanding/);
+      assert.match(beforeSend, expectedReason(result));
+    }
+  },
+);
+Then('no repeat review has started before that result is shown', function (this: World) {
+  assert.equal(this.newPackets.length, this.mergeCase.includes('changed') ? 1 : 0);
+  if (this.newPackets.length > 0)
+    assert.match(this.report, /source-65\.txt:[^\n]*\n[\s\S]*PROVIDER_SUBMISSION/);
+});
