@@ -37,6 +37,9 @@ it('holds a rejected path only while in scope and reattaches its finding when it
       finish().held.find((row: { path: string }) => row.path === 'source-02.txt').requests,
     ).toEqual([]);
     rmSync(file(1));
+    expect(
+      finish().held.find((row: { path: string }) => row.path === 'source-02.txt').requests,
+    ).toEqual([]);
     writeFileSync(file(2), 'independent work');
     const open = finish();
     expect(change.coverage('status').uncovered).toEqual(['source-02.txt']);
@@ -119,5 +122,50 @@ it('joins the existing submission after a new commit and holds an overlapping ru
     vi.restoreAllMocks();
     change.close();
     vi.unstubAllEnvs();
+  }
+}, 30_000);
+
+it('delivers earlier findings and resolves two successive rejections only for the selected subject', () => {
+  const change = new CoverageCheckout(2);
+  const set = (i: number, value: string) => {
+    writeFileSync(path.join(change.root, `source-0${i}.txt`), value);
+  };
+  const run = (parent?: string, only?: string) => {
+    const scope = [...(parent ? ['--follow-up', parent] : []), ...(only ? ['--only', only] : [])];
+    const preview = change.coverage('preview', ...scope);
+    return JSON.parse(
+      change.invoke([
+        'review',
+        'coverage',
+        'run',
+        '--json',
+        '--ticket',
+        'ABC123',
+        '--preview',
+        preview.identity,
+        '--portion',
+        preview.portions[0].selector,
+        ...scope,
+      ]).stdout,
+    ).data;
+  };
+  try {
+    set(1, 'reject-this-source');
+    set(2, 'reject-this-source');
+    const first = run();
+    expect(first.status).toBe('changes_requested');
+    set(1, 'reject-this-source again');
+    const second = run(first.review_id, 'source-01.txt');
+    expect(second.status).toBe('changes_requested');
+    const before = new Set(change.receivedPackets());
+    set(1, 'fixed');
+    expect(run(second.review_id, 'source-01.txt').status).toBe('approved');
+    const fresh = change.receivedPackets().filter(packet => !before.has(packet));
+    expect(fresh).toHaveLength(1);
+    expect(fresh[0]).toContain(first.review_id);
+    expect(fresh[0]).toContain(second.review_id);
+    expect(change.coverage('status').uncovered).toEqual(['source-02.txt']);
+  } finally {
+    change.close();
   }
 }, 30_000);

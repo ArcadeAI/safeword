@@ -96358,13 +96358,26 @@ function priorReason(cwd, last) {
 }
 function currentSubjectMatcher(inventory) {
   const present = new Set(inventory.subjects.map((subject) => subject.identity));
-  const paths = new Set(inventory.files);
   return (subject, registered) => {
     if (subject.member !== undefined && present.has(registered.identity)) {
       return subject.identity === registered.identity;
     }
-    return subject.path === registered.path || !paths.has(registered.path) && subject.lineage === registered.lineage;
+    return subject.path === registered.path;
   };
+}
+function resolvedRequests(approved, related) {
+  const relevant = new Set(related.map((entry) => entry.attempt.id));
+  const resolved = new Set;
+  function collect(attempt) {
+    for (const id of [attempt.followUp, ...attempt.ancestorFindings ?? []]) {
+      if (!id || !relevant.has(id))
+        break;
+      resolved.add(id);
+    }
+  }
+  for (const { attempt } of approved)
+    collect(attempt);
+  return resolved;
 }
 function coverageStatus(inventory, attempts, matches) {
   const accepted = new Set;
@@ -96386,7 +96399,8 @@ function coverageStatus(inventory, attempts, matches) {
     const related = attempts.filter(({ attempt }) => attempt.subjects.some((item) => matches(subject, item)));
     const contexts = new Set(related.flatMap((entry) => entry.attempt.context));
     const approved = related.filter((entry) => eligible(entry) && comparable(entry.attempt) && [...contexts].every((file) => entry.attempt.context.includes(file)) && entry.attempt.subjects.some((item) => item.identity === subject.identity));
-    const unresolved = related.filter((entry) => entry.unreadable || entry.uncertain || entry.receipt?.status === "pending" || entry.findings !== undefined && approved.every((follow) => follow.attempt.followUp !== entry.attempt.id));
+    const resolved = resolvedRequests(approved, related);
+    const unresolved = related.filter((entry) => entry.unreadable || entry.uncertain || entry.receipt?.status === "pending" || entry.findings !== undefined && !resolved.has(entry.attempt.id));
     if (unresolved.length > 0 || approved.length === 0) {
       uncovered.add(subject.path);
       held.push({
@@ -96532,7 +96546,7 @@ async function submitCoverage(inventory, portion, context, followUp) {
   const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
   const expectedContents = new Map;
   for (const subject of portion.subjects) {
-    const { content, path: relative } = coverageProjection(binding, subject, followUp);
+    const { content, path: relative } = coverageProjection(binding, subject, followUp && { id: followUp.id, findings: followUp.findings });
     const file = path19.join(directory, path19.basename(relative));
     immutableFile(file, content);
     expectedContents.set(path19.relative(cwd, file), content);
@@ -96562,7 +96576,8 @@ async function submitCoverage(inventory, portion, context, followUp) {
             identity
           })),
           context,
-          followUp: followUp?.id
+          followUp: followUp?.id,
+          ...followUp?.ancestors?.length && { ancestorFindings: followUp.ancestors }
         });
       }
     }
@@ -96793,9 +96808,27 @@ function rejectedAttempt(attempts, id, context) {
   const entry = attempts.find((item) => item.attempt.id === id);
   if (!entry?.findings)
     throw new Error("Select a registered review that requested changes");
-  if (entry.attempt.context.some((file) => !context.includes(file)))
-    throw new Error(`Include the original supporting files with --context: ${entry.attempt.context.join(", ")}`);
-  return { id: entry.attempt.id, findings: entry.findings, subjects: entry.attempt.subjects };
+  const findings = [...entry.findings];
+  const visited = new Set([entry.attempt.id]);
+  let current = entry;
+  for (;; ) {
+    if (current.attempt.context.some((file) => !context.includes(file)))
+      throw new Error(`Include the original supporting files with --context: ${current.attempt.context.join(", ")}`);
+    if (!current.attempt.followUp)
+      break;
+    const parent = attempts.find((row) => row.attempt.id === current.attempt.followUp);
+    if (!parent?.findings || visited.has(parent.attempt.id))
+      throw new Error("The complete original rejection history cannot be verified");
+    visited.add(parent.attempt.id);
+    findings.push(`Earlier rejection ${parent.attempt.id}`, ...parent.findings);
+    current = parent;
+  }
+  return {
+    id: entry.attempt.id,
+    findings,
+    ancestors: [...visited].slice(1),
+    subjects: entry.attempt.subjects
+  };
 }
 function concerns(subject, parent, matches) {
   return parent.subjects.some((item) => matches(subject, item));
@@ -96921,7 +96954,7 @@ async function manualCoverage(invocation, ticket, operation) {
   if (!canDispatch(operation, invocation))
     return invalidOperand(command, "Select preview, status, or an online run");
   const portion = selectedPortion(selection, inventory, invocation.options, parent, context);
-  return await submitCoverage(inventory, portion, context, parent && { id: parent.id, findings: parent.findings });
+  return await submitCoverage(inventory, portion, context, parent && { id: parent.id, findings: parent.findings, ancestors: parent.ancestors });
 }
 var init_implementation_coverage = __esm(() => {
   init_result();

@@ -55,7 +55,6 @@ type RegisteredSubject = Attempts[number]['attempt']['subjects'][number];
 
 export function currentSubjectMatcher(inventory: Inventory) {
   const present = new Set(inventory.subjects.map(subject => subject.identity));
-  const paths = new Set(inventory.files);
   return (subject: Subject, registered: RegisteredSubject) => {
     // Archive identities bind both whole-archive hashes and the individual record. When the
     // registered identity still exists, there is no ambiguity about which member was reviewed.
@@ -63,13 +62,25 @@ export function currentSubjectMatcher(inventory: Inventory) {
       return subject.identity === registered.identity;
     }
     // Changed archive bytes invalidate the whole representation. Retain its original findings.
-    return (
-      subject.path === registered.path ||
-      (!paths.has(registered.path) && subject.lineage === registered.lineage)
-    );
+    // Git inventories renames as a deletion and an addition. Equal bytes at a new path
+    // require their own review and cannot inherit findings from the old logical subject.
+    return subject.path === registered.path;
   };
 }
 type Matches = ReturnType<typeof currentSubjectMatcher>;
+
+function resolvedRequests(approved: Attempts, related: Attempts) {
+  const relevant = new Set(related.map(entry => entry.attempt.id));
+  const resolved = new Set<string>();
+  function collect(attempt: Attempts[number]['attempt']) {
+    for (const id of [attempt.followUp, ...(attempt.ancestorFindings ?? [])]) {
+      if (!id || !relevant.has(id)) break;
+      resolved.add(id);
+    }
+  }
+  for (const { attempt } of approved) collect(attempt);
+  return resolved;
+}
 
 export function coverageStatus(inventory: Inventory, attempts: Attempts, matches: Matches) {
   const accepted = new Set<string>();
@@ -97,13 +108,13 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
         [...contexts].every(file => entry.attempt.context.includes(file)) &&
         entry.attempt.subjects.some(item => item.identity === subject.identity),
     );
+    const resolved = resolvedRequests(approved, related);
     const unresolved = related.filter(
       entry =>
         entry.unreadable ||
         entry.uncertain ||
         entry.receipt?.status === 'pending' ||
-        (entry.findings !== undefined &&
-          approved.every(follow => follow.attempt.followUp !== entry.attempt.id)),
+        (entry.findings !== undefined && !resolved.has(entry.attempt.id)),
     );
     if (unresolved.length > 0 || approved.length === 0) {
       uncovered.add(subject.path);

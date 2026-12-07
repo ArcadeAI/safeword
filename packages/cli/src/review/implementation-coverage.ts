@@ -18,11 +18,28 @@ type Matches = ReturnType<typeof currentSubjectMatcher>;
 function rejectedAttempt(attempts: Attempts, id: unknown, context: string[]) {
   const entry = attempts.find(item => item.attempt.id === id);
   if (!entry?.findings) throw new Error('Select a registered review that requested changes');
-  if (entry.attempt.context.some(file => !context.includes(file)))
-    throw new Error(
-      `Include the original supporting files with --context: ${entry.attempt.context.join(', ')}`,
-    );
-  return { id: entry.attempt.id, findings: entry.findings, subjects: entry.attempt.subjects };
+  const findings = [...entry.findings];
+  const visited = new Set([entry.attempt.id]);
+  let current = entry;
+  for (;;) {
+    if (current.attempt.context.some(file => !context.includes(file)))
+      throw new Error(
+        `Include the original supporting files with --context: ${current.attempt.context.join(', ')}`,
+      );
+    if (!current.attempt.followUp) break;
+    const parent = attempts.find(row => row.attempt.id === current.attempt.followUp);
+    if (!parent?.findings || visited.has(parent.attempt.id))
+      throw new Error('The complete original rejection history cannot be verified');
+    visited.add(parent.attempt.id);
+    findings.push(`Earlier rejection ${parent.attempt.id}`, ...parent.findings);
+    current = parent;
+  }
+  return {
+    id: entry.attempt.id,
+    findings,
+    ancestors: [...visited].slice(1),
+    subjects: entry.attempt.subjects,
+  };
 }
 
 type Rejection = NonNullable<ReturnType<typeof rejectedAttempt>>;
@@ -184,6 +201,6 @@ async function manualCoverage(invocation: CommandInvocation, ticket: string, ope
     inventory,
     portion,
     context,
-    parent && { id: parent.id, findings: parent.findings },
+    parent && { id: parent.id, findings: parent.findings, ancestors: parent.ancestors },
   );
 }

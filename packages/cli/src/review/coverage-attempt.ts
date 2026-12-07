@@ -46,6 +46,7 @@ interface Attempt {
   readonly context: readonly string[];
   readonly contextEvidence?: Readonly<Record<string, string>>;
   readonly followUp?: string;
+  readonly ancestorFindings?: readonly string[];
 }
 
 function immutableFile(file: string, content: string): void {
@@ -157,14 +158,18 @@ export async function submitCoverage(
   inventory: ReturnType<typeof coverageInventory>,
   portion: CoveragePortion,
   context: string[],
-  followUp?: { id: string; findings: readonly string[] },
+  followUp?: { id: string; findings: readonly string[]; ancestors?: readonly string[] },
 ) {
   const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
   const matches = currentSubjectMatcher(inventory);
   const directory = privateDirectory(cwd, ['.safeword', 'state', 'reviews', 'coverage', binding]);
   const expectedContents = new Map<string, string>();
   for (const subject of portion.subjects) {
-    const { content, path: relative } = coverageProjection(binding, subject, followUp);
+    const { content, path: relative } = coverageProjection(
+      binding,
+      subject,
+      followUp && { id: followUp.id, findings: followUp.findings },
+    );
     const file = path.join(directory, path.basename(relative));
     immutableFile(file, content);
     expectedContents.set(path.relative(cwd, file), content);
@@ -204,6 +209,7 @@ export async function submitCoverage(
           })),
           context,
           followUp: followUp?.id,
+          ...(followUp?.ancestors?.length && { ancestorFindings: followUp.ancestors }),
         });
       },
     },
