@@ -2,11 +2,12 @@
 id: NXRMKV
 slug: approve-reviewed-scenarios-in-chat
 type: feature
-phase: plan-execution
+phase: implement
 phase_anchors:
   - define-behavior: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/spec.md
   - scenario-gate: features/approve-reviewed-scenarios-in-chat.feature
   - plan-execution: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/impl-plan.md
+  - implement: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/execution-plan.md
 status: in_progress
 scope:
   - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
