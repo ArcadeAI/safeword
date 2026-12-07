@@ -2,7 +2,7 @@
 id: EY0H4T
 slug: credit-complete-reviews
 type: feature
-phase: plan-implementation
+phase: plan-execution
 phase_anchors:
   - scenario-gate: features/credit-complete-reviews.feature
   - plan-implementation: features/credit-complete-reviews.feature
@@ -32,7 +32,7 @@ last_modified: 2026-12-05T23:37:25.432Z
 
 ## Work Log
 
-- 2026-12-06 Implementation Planning remains open. The owner's recorded acceptance covers the ten scenarios. The supervising chat is collecting a separate decision for permanently unknown paid delivery: one explicitly authorized retry after a duplicate-cost warning, or indefinite waiting. No answer is recorded. Hold further paid plan reviews until the answer arrives.
+- 2026-12-06 Product decision relayed from the supervising chat: the owner replied “go” to allowing one explicitly authorized retry after a duplicate-cost warning when paid delivery cannot be determined. The ten approved scenarios stand. The reply approves offering this behavior. Each actual retry requires a separate decision for that particular submission.
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
