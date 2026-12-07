@@ -3,6 +3,8 @@
 **Status:** Accepted
 **Date:** 2026-08-02
 
+The base-reset interpretation of this extension is superseded in the revised design by [Resume an independent review across sessions and merges](20261206-resume-independent-review.md).
+
 **Proposed extension, 2026-12-05 (EY0H4T).** A capable implementation verifier may
 credit several independent bounded jobs together. The coordinator owns the
 authenticated attempt history, including unresolved adverse outcomes. Both stamp
