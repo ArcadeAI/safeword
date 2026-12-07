@@ -70,6 +70,8 @@ interface ReviewJobRecord {
   readonly started_at: string;
   readonly updated_at: string;
   readonly deadline_at?: string;
+  readonly coverage_attempt?: true;
+  readonly coverage_claimed?: true;
   readonly pid?: number;
   readonly result?: CliResult;
   readonly integrity?: string;
@@ -106,6 +108,22 @@ export function reviewIntegrityKeyExists(): boolean {
 /** Profile-owned inventory of attempts survives removal of a checkout-local job. */
 export function coverageHistoryRoot(): string {
   return nodePath.join(nodePath.dirname(integrityKeyPath()), 'implementation-coverage');
+}
+
+/** Reconcile delivery from the original authenticated job, even when its packet is now stale. */
+export function deliveryUncertain(cwd: string, id: string) {
+  const record = readJob(cwd, id);
+  if (record.coverage_attempt && !record.coverage_claimed) return false;
+  if (record.state === 'canceled') return true;
+  if (record.result?.errors.some(error => error.code === 'REVIEW_WORKER_START_FAILED'))
+    return false;
+  if (record.state === 'failed') return true;
+  return blockedAfterSubmission(record.result);
+}
+
+function blockedAfterSubmission(result: CliResult | undefined) {
+  const data = result?.data as { status?: string } | undefined;
+  return data?.status === 'blocked' && Boolean(result?.effects?.network?.length);
 }
 
 export function coverageHistoryTag(cwd: string, body: string): string {
@@ -1441,13 +1459,14 @@ function reserveReviewJob(input: StartJobRequest) {
       execution: input.execution,
       source_fingerprint: sourceFingerprint,
       ...(planningIdentity !== undefined && { review_identity: planningIdentity }),
+      ...(input.coverage && { coverage_attempt: true as const }),
       started_at: now,
       updated_at: now,
       deadline_at: new Date(Date.now() + reviewWorkerRunBoundMs()).toISOString(),
       pid: process.pid,
     };
-    writeJob(input.cwd, record);
     input.coverage?.register(record.id, coverageContext ?? {});
+    writeJob(input.cwd, record);
     return { existing: false as const, record };
   });
 }
@@ -1582,6 +1601,22 @@ function terminateReviewWorker(pid: number): void {
   }
 }
 
+// A genuine terminal verdict may race the observer's timeout. Only the original worker
+// can reconcile its own coverage job. Never reopen a new worker or an unrelated failure.
+function lateCoverageVerdict(record: ReviewJobRecord, result: CliResult) {
+  const status = (result.data as { status?: string } | undefined)?.status;
+  return (
+    record.coverage_attempt === true &&
+    record.pid === process.pid &&
+    (status === 'approved' || status === 'changes_requested') &&
+    (record.state === 'canceled' ||
+      (record.state === 'failed' &&
+        record.result?.errors.some(error =>
+          ['REVIEW_WORKER_EXITED', 'REVIEW_WORKER_TIMED_OUT'].includes(error.code),
+        )))
+  );
+}
+
 export function completeReviewJob(cwd: string, id: string, result: CliResult): void {
   withJobLock(cwd, id, () => {
     const record = readJob(cwd, id);
@@ -1605,7 +1640,12 @@ export function completeReviewJob(cwd: string, id: string, result: CliResult): v
       });
       return;
     }
-    if (record.state !== 'launching' && record.state !== 'running') return;
+    if (
+      record.state !== 'launching' &&
+      record.state !== 'running' &&
+      !lateCoverageVerdict(record, result)
+    )
+      return;
     const completed: ReviewJobRecord = {
       ...record,
       state: result.state === 'failed' ? 'failed' : 'completed',
@@ -1771,8 +1811,14 @@ export function reviewJobWorkerInput(
     const current = readJob(cwd, id);
     if (current.state !== 'launching' && current.state !== 'running')
       throw new Error('review job is not active');
+    if (
+      current.coverage_attempt &&
+      (current.coverage_claimed || (current.state === 'running' && current.pid !== process.pid))
+    )
+      throw new Error('This coverage job already has a reserved worker');
     const claimed: ReviewJobRecord = {
       ...current,
+      ...(current.coverage_attempt && { coverage_claimed: true as const }),
       state: 'running',
       pid: process.pid,
       updated_at: new Date().toISOString(),

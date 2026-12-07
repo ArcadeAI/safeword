@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { Given, Then, When } from '@cucumber/cucumber';
+import { Before, Given, Then, When } from '@cucumber/cucumber';
 
 import { CoverageCheckout } from '../../tests/fixtures/implementation-coverage.js';
 
@@ -39,7 +39,7 @@ function git(world: World, ...args: string[]) {
     { cwd: world.checkout.root, stdio: 'pipe' },
   );
 }
-function setup(world: World) {
+function approveOriginalWork(world: World) {
   const change = world.checkout;
   const contextRequired = /interface|cannot be verified/u.test(world.mergeCase);
   const proofPath = path.join(change.root, context);
@@ -69,6 +69,10 @@ function setup(world: World) {
   }
   assert.equal(change.stamp().status, 0);
   world.originalPackets = new Set(change.receivedPackets());
+}
+function mergeMain(world: World) {
+  const change = world.checkout;
+  const proofPath = path.join(change.root, context);
   git(world, 'switch', 'main');
   if (world.mergeCase.includes('before contents changed')) {
     writeFileSync(path.join(change.root, file65), 'different starting version\n');
@@ -82,24 +86,35 @@ function setup(world: World) {
   if (world.mergeCase.includes('cannot be verified')) rmSync(proofPath);
   assert.equal(readFileSync(path.join(change.root, file65), 'utf8'), 'item 65\n');
 }
+Before(function (this: World, { pickle }) {
+  const variation = pickle.steps.find(step => step.text.startsWith('for file 65 '));
+  if (variation) this.mergeCase = variation.text.slice('for file 65 '.length);
+});
 Given(
   'files 1 through 65 have eligible approvals on this branch for this ticket',
   function (this: World) {
     this.checkout = new CoverageCheckout(65);
+    approveOriginalWork(this);
   },
 );
 Given('the maintainer merges main into the branch', function (this: World) {
+  mergeMain(this);
   assert.equal(git(this, 'branch', '--show-current').toString().trim(), 'coverage');
 });
 Given(
   'the reviewed changes and required context for files 1 through 64 are provably identical',
   function (this: World) {
+    const progress = this.checkout.coverage('status');
+    assert.deepEqual(
+      progress.uncovered.filter((file: string) => file !== file65),
+      [],
+    );
+    assert.ok(progress.review_ids.includes(this.originalIds[0]));
     assert.equal(this.checkout.coverage('preview').required.length, 65);
   },
 );
 Given(/^for file 65 (the .*)$/, function (this: World, comparison: string) {
-  this.mergeCase = comparison;
-  setup(this);
+  assert.equal(this.mergeCase, comparison);
 });
 When('the maintainer resumes the review', function (this: World) {
   if (this.mergeCase.includes('before contents changed')) {

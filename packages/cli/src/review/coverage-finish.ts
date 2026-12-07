@@ -13,7 +13,7 @@ import {
   runProjectRuntime,
 } from '../commands/project-runtime.js';
 import { resolveTicketDirectory } from '../utils/product-plan-contract.js';
-import { currentAttempts, submitCoverage } from './coverage-attempt.js';
+import { currentAttempts, includeWithdrawnSubjects, submitCoverage } from './coverage-attempt.js';
 import { boundedPortions } from './coverage-follow-up.js';
 import { coverageDigest, coverageInventory } from './coverage-inventory.js';
 import {
@@ -42,6 +42,10 @@ async function finishStamp(inventory: Inventory, ticket: string, status: Status,
   const route = status.routes[0];
   if (typeof route?.author !== 'string' || typeof route.reviewer !== 'string')
     throw new Error('Cannot identify the reviewers for the complete set');
+  if (status.routes.some(item => item.author !== route.author || item.reviewer !== route.reviewer))
+    throw new Error(
+      'The contributing reviews use different routes; the stamp requires one shared author and reviewer',
+    );
   const folder = inventory.ticketFolder;
   const verify = () => {
     const check = spawnSync(
@@ -141,8 +145,9 @@ function mustHold(
 export async function finishCoverage(invocation: CommandInvocation, ticket: string) {
   let previous: string | undefined;
   for (;;) {
-    const inventory = coverageInventory(invocation.cwd, ticket);
-    const attempts = currentAttempts(inventory.cwd, inventory.owner);
+    const current = coverageInventory(invocation.cwd, ticket);
+    const attempts = currentAttempts(current.cwd, current.owner);
+    const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
     const report = [
       `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
@@ -162,7 +167,7 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
     const choice = nextPortion(inventory, attempts, status);
     if (!choice.portion) return held();
     const { portion, context } = choice;
-    if (coverageInventory(inventory.cwd, ticket).identity !== inventory.identity) continue;
+    if (coverageInventory(inventory.cwd, ticket).identity !== current.identity) continue;
     previous = status.identity;
     const result = await submitCoverage(inventory, portion, context);
     if ((result.data as { status?: string } | undefined)?.status !== 'approved') return result;

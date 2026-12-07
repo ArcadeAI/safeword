@@ -40,7 +40,12 @@ function reasonForHold(cwd: string, unresolved: Attempts, last: Attempts[number]
   if (unresolved.some(entry => entry.unreadable)) return 'Original review evidence unavailable';
   if (unresolved.some(entry => entry.uncertain))
     return 'Paid delivery uncertain; waiting for reviewer result';
+  if (unresolved.some(entry => entry.receipt?.status === 'pending')) return 'pending';
   if (unresolved.some(entry => entry.findings)) return 'changes_requested';
+  return priorReason(cwd, last);
+}
+
+function priorReason(cwd: string, last: Attempts[number] | undefined) {
   if (last?.receipt?.status === 'stale') return contextReason(cwd, last.attempt);
   return typeof last?.receipt?.status === 'string' ? last.receipt.status : 'uncovered';
 }
@@ -50,6 +55,7 @@ type RegisteredSubject = Attempts[number]['attempt']['subjects'][number];
 
 export function currentSubjectMatcher(inventory: Inventory) {
   const present = new Set(inventory.subjects.map(subject => subject.identity));
+  const paths = new Set(inventory.files);
   return (subject: Subject, registered: RegisteredSubject) => {
     // Archive identities bind both whole-archive hashes and the individual record. When the
     // registered identity still exists, there is no ambiguity about which member was reviewed.
@@ -57,7 +63,10 @@ export function currentSubjectMatcher(inventory: Inventory) {
       return subject.identity === registered.identity;
     }
     // Changed archive bytes invalidate the whole representation. Retain its original findings.
-    return subject.path === registered.path || subject.lineage === registered.lineage;
+    return (
+      subject.path === registered.path ||
+      (!paths.has(registered.path) && subject.lineage === registered.lineage)
+    );
   };
 }
 type Matches = ReturnType<typeof currentSubjectMatcher>;

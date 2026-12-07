@@ -67194,6 +67194,7 @@ __export(exports_job, {
   coverageFindings: () => coverageFindings,
   coverageHistoryRoot: () => coverageHistoryRoot,
   coverageHistoryTag: () => coverageHistoryTag,
+  deliveryUncertain: () => deliveryUncertain,
   executableRedGate: () => executableRedGate,
   readReviewRouteProofs: () => readReviewRouteProofs,
   retrospectiveCloseTag: () => retrospectiveCloseTag,
@@ -67240,6 +67241,22 @@ function integrityKeyPath() {
 }
 function coverageHistoryRoot() {
   return nodePath68.join(nodePath68.dirname(integrityKeyPath()), "implementation-coverage");
+}
+function deliveryUncertain(cwd, id) {
+  const record = readJob(cwd, id);
+  if (record.coverage_attempt && !record.coverage_claimed)
+    return false;
+  if (record.state === "canceled")
+    return true;
+  if (record.result?.errors.some((error) => error.code === "REVIEW_WORKER_START_FAILED"))
+    return false;
+  if (record.state === "failed")
+    return true;
+  return blockedAfterSubmission(record.result);
+}
+function blockedAfterSubmission(result) {
+  const data = result?.data;
+  return data?.status === "blocked" && Boolean(result?.effects?.network?.length);
 }
 function coverageHistoryTag(cwd, body) {
   return createHmac("sha256", readOrCreateIntegrityKey()).update(realpathSync12.native(cwd)).update("\x00implementation-coverage/v1\x00").update(body).digest("hex");
@@ -68157,13 +68174,14 @@ function reserveReviewJob(input) {
       execution: input.execution,
       source_fingerprint: sourceFingerprint,
       ...planningIdentity !== undefined && { review_identity: planningIdentity },
+      ...input.coverage && { coverage_attempt: true },
       started_at: now,
       updated_at: now,
       deadline_at: new Date(Date.now() + reviewWorkerRunBoundMs()).toISOString(),
       pid: process.pid
     };
-    writeJob(input.cwd, record);
     input.coverage?.register(record.id, coverageContext ?? {});
+    writeJob(input.cwd, record);
     return { existing: false, record };
   });
 }
@@ -68285,6 +68303,10 @@ function terminateReviewWorker(pid) {
     process.kill(-pid, "SIGTERM");
   } catch {}
 }
+function lateCoverageVerdict(record, result) {
+  const status = result.data?.status;
+  return record.coverage_attempt === true && record.pid === process.pid && (status === "approved" || status === "changes_requested") && (record.state === "canceled" || record.state === "failed" && record.result?.errors.some((error) => ["REVIEW_WORKER_EXITED", "REVIEW_WORKER_TIMED_OUT"].includes(error.code)));
+}
 function completeReviewJob(cwd, id, result) {
   withJobLock(cwd, id, () => {
     const record = readJob(cwd, id);
@@ -68308,7 +68330,7 @@ function completeReviewJob(cwd, id, result) {
       });
       return;
     }
-    if (record.state !== "launching" && record.state !== "running")
+    if (record.state !== "launching" && record.state !== "running" && !lateCoverageVerdict(record, result))
       return;
     const completed = {
       ...record,
@@ -68418,8 +68440,11 @@ function reviewJobWorkerInput(cwd, id) {
     const current = readJob(cwd, id);
     if (current.state !== "launching" && current.state !== "running")
       throw new Error("review job is not active");
+    if (current.coverage_attempt && (current.coverage_claimed || current.state === "running" && current.pid !== process.pid))
+      throw new Error("This coverage job already has a reserved worker");
     const claimed = {
       ...current,
+      ...current.coverage_attempt && { coverage_claimed: true },
       state: "running",
       pid: process.pid,
       updated_at: new Date().toISOString()
@@ -96296,217 +96321,6 @@ var init_coverage_follow_up = __esm(() => {
   init_packet();
 });
 
-// src/review/coverage-attempt.ts
-import { randomUUID as randomUUID21 } from "crypto";
-import {
-  closeSync as closeSync18,
-  constants as constants12,
-  existsSync as existsSync83,
-  fstatSync as fstatSync12,
-  linkSync as linkSync4,
-  lstatSync as lstatSync33,
-  mkdirSync as mkdirSync34,
-  openSync as openSync18,
-  readdirSync as readdirSync39,
-  readFileSync as readFileSync112,
-  realpathSync as realpathSync30,
-  unlinkSync as unlinkSync10,
-  writeFileSync as writeFileSync43
-} from "fs";
-import path19 from "path";
-function immutableFile(file, content) {
-  try {
-    writeFileSync43(file, content, { flag: "wx", mode: 384 });
-  } catch (error) {
-    if (error.code !== "EEXIST")
-      throw error;
-    const fd = openSync18(file, constants12.O_RDONLY | constants12.O_NOFOLLOW);
-    try {
-      if (!fstatSync12(fd).isFile() || fstatSync12(fd).size !== Buffer.byteLength(content) || readFileSync112(fd, "utf8") !== content)
-        throw new Error("Stored coverage input differs from the captured change", { cause: error });
-    } finally {
-      closeSync18(fd);
-    }
-  }
-}
-function privateDirectory(root, parts) {
-  let directory = root;
-  for (const part of parts) {
-    directory = path19.join(directory, part);
-    try {
-      mkdirSync34(directory, { mode: 448 });
-    } catch (error) {
-      if (error.code !== "EEXIST")
-        throw error;
-    }
-    if (!lstatSync33(directory).isDirectory() || realpathSync30(directory) !== directory) {
-      throw new Error("The coverage store requires a private directory inside this checkout");
-    }
-  }
-  return directory;
-}
-function saveAttempt(cwd, attempt) {
-  const directory = path19.join(coverageHistoryRoot(), attempt.owner);
-  mkdirSync34(directory, { recursive: true, mode: 448 });
-  const body = JSON.stringify(attempt);
-  const target = path19.join(directory, attempt.id);
-  const encoded = JSON.stringify({ body, tag: coverageHistoryTag(cwd, body) });
-  if (existsSync83(target)) {
-    immutableFile(target, encoded);
-    return;
-  }
-  const temporary = path19.join(directory, `.register-${randomUUID21()}`);
-  writeFileSync43(temporary, encoded, { flag: "wx", mode: 384 });
-  try {
-    linkSync4(temporary, target);
-  } catch (error) {
-    if (error.code !== "EEXIST")
-      throw error;
-    immutableFile(target, encoded);
-  } finally {
-    unlinkSync10(temporary);
-  }
-}
-function currentAttempts(cwd, owner) {
-  const directory = path19.join(coverageHistoryRoot(), owner);
-  if (!existsSync83(directory))
-    return [];
-  return readdirSync39(directory).filter((id) => /^[a-f0-9-]{36}$/u.test(id)).map((id) => {
-    const envelope = JSON.parse(readFileSync112(path19.join(directory, id), "utf8"));
-    if (typeof envelope.body !== "string" || envelope.tag !== coverageHistoryTag(cwd, envelope.body)) {
-      throw new Error("A registered coverage attempt cannot be authenticated");
-    }
-    const attempt = JSON.parse(envelope.body);
-    if (attempt.owner !== owner || attempt.id !== id)
-      throw new Error("Incorrect review binding");
-    const status = reviewJobStatus(cwd, id);
-    const receipt = status.data;
-    const uncertain = receipt?.status === "failed" && status.errors.every((error) => error.code !== "REVIEW_WORKER_START_FAILED");
-    if (typeof receipt?.status !== "string")
-      return { attempt, receipt, unreadable: true };
-    return {
-      attempt,
-      receipt,
-      findings: coverageFindings(cwd, id),
-      uncertain,
-      unreadable: false
-    };
-  });
-}
-async function submitCoverage({
-  cwd,
-  owner,
-  binding,
-  lineage: dispatchLineage
-}, portion, context, followUp) {
-  const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
-  const expectedContents = new Map;
-  for (const subject of portion.subjects) {
-    const { content, path: relative } = coverageProjection(binding, subject, followUp);
-    const file = path19.join(directory, path19.basename(relative));
-    immutableFile(file, content);
-    expectedContents.set(path19.relative(cwd, file), content);
-  }
-  const targets = expectedContents.keys().toArray();
-  return startReviewJob({
-    cwd,
-    kind: "quality-review",
-    targets,
-    context,
-    coverage: {
-      expectedContents,
-      register(id, contextEvidence) {
-        saveAttempt(cwd, {
-          id,
-          binding,
-          contextEvidence,
-          lineage: dispatchLineage,
-          owner,
-          targets,
-          subjects: portion.subjects.map(({ path: subjectPath, identity, lineage }) => ({
-            path: subjectPath,
-            lineage,
-            identity
-          })),
-          context,
-          followUp: followUp?.id
-        });
-      }
-    }
-  });
-}
-function originalChange(cwd, relative) {
-  const file = path19.join(cwd, relative);
-  if (realpathSync30(file) !== file)
-    throw new Error("Original coverage input is unavailable");
-  const fd = openSync18(file, constants12.O_RDONLY | constants12.O_NOFOLLOW);
-  try {
-    const stat = fstatSync12(fd);
-    if (!stat.isFile() || stat.size > 256 * 1024)
-      throw new Error("Original coverage input exceeds its bound");
-    const bytes = readFileSync112(fd);
-    if (path19.basename(file, ".json") !== coverageDigest(bytes))
-      throw new Error("Original review content changed");
-    return JSON.parse(bytes.toString("utf8")).change;
-  } finally {
-    closeSync18(fd);
-  }
-}
-function withdrawnTargets(files, attempts) {
-  const withdrawn = new Map;
-  const nativePaths = new Set(files);
-  function collect(entry) {
-    for (const [index, subject] of entry.attempt.subjects.entries()) {
-      if (nativePaths.has(subject.path))
-        continue;
-      const original = entry.attempt.targets[index];
-      if (!original)
-        throw new Error("Incomplete registered coverage targets");
-      const originals = withdrawn.get(subject.path) ?? new Set;
-      originals.add(original);
-      withdrawn.set(subject.path, originals);
-    }
-  }
-  for (const entry of attempts) {
-    if (entry.findings || entry.unreadable)
-      collect(entry);
-  }
-  return withdrawn;
-}
-function includeWithdrawnSubjects(inventory, attempts, context) {
-  const withdrawn = withdrawnTargets(inventory.files, attempts);
-  if (withdrawn.size === 0)
-    return inventory;
-  for (const [relative, originals] of withdrawn) {
-    inventory.files.push(relative);
-    try {
-      const present = lstatSync33(path19.join(inventory.cwd, relative), { throwIfNoEntry: false });
-      const current = present ? currentFile(inventory.cwd, relative) : undefined;
-      const content = JSON.stringify({
-        path: relative,
-        withdrawn: true,
-        original_subjects: [...originals].toSorted((a, b) => a.localeCompare(b)).map((target) => originalChange(inventory.cwd, target)),
-        current
-      });
-      const identity = coverageDigest(content);
-      inventory.subjects.push({ path: relative, identity, lineage: identity, content });
-    } catch (error) {
-      inventory.unsupported.push({ path: relative, reason: String(error) });
-    }
-  }
-  const identities = inventory.subjects.map((subject) => subject.identity);
-  return {
-    ...inventory,
-    identity: coverageDigest(JSON.stringify([inventory.identity, identities])),
-    portions: partition(inventory.subjects, context)
-  };
-}
-var init_coverage_attempt = __esm(() => {
-  init_coverage_follow_up();
-  init_coverage_inventory();
-  init_job();
-});
-
 // src/review/coverage-status.ts
 function eligible(entry) {
   const { receipt, attempt } = entry;
@@ -96531,19 +96345,25 @@ function reasonForHold(cwd, unresolved, last) {
     return "Original review evidence unavailable";
   if (unresolved.some((entry) => entry.uncertain))
     return "Paid delivery uncertain; waiting for reviewer result";
+  if (unresolved.some((entry) => entry.receipt?.status === "pending"))
+    return "pending";
   if (unresolved.some((entry) => entry.findings))
     return "changes_requested";
+  return priorReason(cwd, last);
+}
+function priorReason(cwd, last) {
   if (last?.receipt?.status === "stale")
     return contextReason(cwd, last.attempt);
   return typeof last?.receipt?.status === "string" ? last.receipt.status : "uncovered";
 }
 function currentSubjectMatcher(inventory) {
   const present = new Set(inventory.subjects.map((subject) => subject.identity));
+  const paths = new Set(inventory.files);
   return (subject, registered) => {
     if (subject.member !== undefined && present.has(registered.identity)) {
       return subject.identity === registered.identity;
     }
-    return subject.path === registered.path || subject.lineage === registered.lineage;
+    return subject.path === registered.path || !paths.has(registered.path) && subject.lineage === registered.lineage;
   };
 }
 function coverageStatus(inventory, attempts, matches) {
@@ -96602,6 +96422,228 @@ var init_coverage_status = __esm(() => {
   init_coverage_inventory();
 });
 
+// src/review/coverage-attempt.ts
+import { randomUUID as randomUUID21 } from "crypto";
+import {
+  closeSync as closeSync18,
+  constants as constants12,
+  existsSync as existsSync83,
+  fstatSync as fstatSync12,
+  linkSync as linkSync4,
+  lstatSync as lstatSync33,
+  mkdirSync as mkdirSync34,
+  openSync as openSync18,
+  readdirSync as readdirSync39,
+  readFileSync as readFileSync112,
+  realpathSync as realpathSync30,
+  unlinkSync as unlinkSync10,
+  writeFileSync as writeFileSync43
+} from "fs";
+import path19 from "path";
+function immutableFile(file, content) {
+  try {
+    writeFileSync43(file, content, { flag: "wx", mode: 384 });
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    const fd = openSync18(file, constants12.O_RDONLY | constants12.O_NOFOLLOW);
+    try {
+      if (!fstatSync12(fd).isFile() || fstatSync12(fd).size !== Buffer.byteLength(content) || readFileSync112(fd, "utf8") !== content)
+        throw new Error("Stored coverage input differs from the captured change", { cause: error });
+    } finally {
+      closeSync18(fd);
+    }
+  }
+}
+function privateDirectory(root, parts) {
+  let directory = root;
+  for (const part of parts) {
+    directory = path19.join(directory, part);
+    try {
+      mkdirSync34(directory, { mode: 448 });
+    } catch (error) {
+      if (error.code !== "EEXIST")
+        throw error;
+    }
+    if (!lstatSync33(directory).isDirectory() || realpathSync30(directory) !== directory) {
+      throw new Error("The coverage store requires a private directory inside this checkout");
+    }
+  }
+  return directory;
+}
+function readAttempt(cwd, target, owner, id) {
+  const envelope = JSON.parse(readFileSync112(target, "utf8"));
+  if (typeof envelope.body !== "string" || envelope.tag !== coverageHistoryTag(cwd, envelope.body)) {
+    throw new Error("A registered coverage attempt cannot be authenticated");
+  }
+  const attempt = JSON.parse(envelope.body);
+  if (attempt.owner !== owner || attempt.id !== id)
+    throw new Error("Incorrect review binding");
+  return attempt;
+}
+function saveAttempt(cwd, attempt) {
+  const directory = path19.join(coverageHistoryRoot(), attempt.owner);
+  mkdirSync34(directory, { recursive: true, mode: 448 });
+  const body = JSON.stringify(attempt);
+  const target = path19.join(directory, attempt.id);
+  const encoded = JSON.stringify({ body, tag: coverageHistoryTag(cwd, body) });
+  if (existsSync83(target)) {
+    const original = readAttempt(cwd, target, attempt.owner, attempt.id);
+    const same = JSON.stringify({ ...attempt, lineage: original.lineage }) === JSON.stringify(original);
+    if (!same || !original.lineage || !attempt.lineage || !continuesDispatch(cwd, attempt.lineage, original.lineage))
+      throw new Error("The existing review belongs to a different dispatch; inspect coverage status");
+    return;
+  }
+  const temporary = path19.join(directory, `.register-${randomUUID21()}`);
+  writeFileSync43(temporary, encoded, { flag: "wx", mode: 384 });
+  try {
+    linkSync4(temporary, target);
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    immutableFile(target, encoded);
+  } finally {
+    unlinkSync10(temporary);
+  }
+}
+function currentAttempts(cwd, owner) {
+  const directory = path19.join(coverageHistoryRoot(), owner);
+  if (!existsSync83(directory))
+    return [];
+  return readdirSync39(directory).filter((id) => /^[a-f0-9-]{36}$/u.test(id)).map((id) => {
+    const attempt = readAttempt(cwd, path19.join(directory, id), owner, id);
+    const status = reviewJobStatus(cwd, id);
+    const receipt = status.data;
+    if (typeof receipt?.status !== "string")
+      return { attempt, receipt, unreadable: true };
+    const uncertain = ["failed", "blocked", "canceled", "stale"].includes(receipt?.status) && deliveryUncertain(cwd, id);
+    return {
+      attempt,
+      receipt,
+      findings: coverageFindings(cwd, id),
+      uncertain,
+      unreadable: false
+    };
+  });
+}
+async function submitCoverage(inventory, portion, context, followUp) {
+  const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
+  const matches = currentSubjectMatcher(inventory);
+  const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
+  const expectedContents = new Map;
+  for (const subject of portion.subjects) {
+    const { content, path: relative } = coverageProjection(binding, subject, followUp);
+    const file = path19.join(directory, path19.basename(relative));
+    immutableFile(file, content);
+    expectedContents.set(path19.relative(cwd, file), content);
+  }
+  const targets = expectedContents.keys().toArray();
+  return startReviewJob({
+    cwd,
+    kind: "quality-review",
+    targets,
+    context,
+    coverage: {
+      expectedContents,
+      register(id, contextEvidence) {
+        const held = currentAttempts(cwd, owner).find((entry) => entry.attempt.id !== id && (entry.unreadable || entry.uncertain || entry.receipt?.status === "pending") && entry.attempt.subjects.some((prior) => portion.subjects.some((subject) => matches(subject, prior))));
+        if (held)
+          throw new Error(`Review ${held.attempt.id} has unresolved delivery; collect its result before dispatch`);
+        saveAttempt(cwd, {
+          id,
+          binding,
+          contextEvidence,
+          lineage: dispatchLineage,
+          owner,
+          targets,
+          subjects: portion.subjects.map(({ path: subjectPath, identity, lineage }) => ({
+            path: subjectPath,
+            lineage,
+            identity
+          })),
+          context,
+          followUp: followUp?.id
+        });
+      }
+    }
+  });
+}
+function originalChange(cwd, relative) {
+  const file = path19.join(cwd, relative);
+  if (realpathSync30(file) !== file)
+    throw new Error("Original coverage input is unavailable");
+  const fd = openSync18(file, constants12.O_RDONLY | constants12.O_NOFOLLOW);
+  try {
+    const stat = fstatSync12(fd);
+    if (!stat.isFile() || stat.size > 256 * 1024)
+      throw new Error("Original coverage input exceeds its bound");
+    const bytes = readFileSync112(fd);
+    if (path19.basename(file, ".json") !== coverageDigest(bytes))
+      throw new Error("Original review content changed");
+    return JSON.parse(bytes.toString("utf8")).change;
+  } finally {
+    closeSync18(fd);
+  }
+}
+function withdrawnTargets(inventory, attempts) {
+  const withdrawn = new Map;
+  const nativePaths = new Set(inventory.files);
+  function sameBranch(attempt) {
+    return attempt.lineage && continuesDispatch(inventory.cwd, inventory.lineage, attempt.lineage);
+  }
+  function collect(entry) {
+    for (const [index, subject] of entry.attempt.subjects.entries()) {
+      if (nativePaths.has(subject.path))
+        continue;
+      const original = entry.attempt.targets[index];
+      if (!original)
+        throw new Error("Incomplete registered coverage targets");
+      const originals = withdrawn.get(subject.path) ?? new Set;
+      originals.add(original);
+      withdrawn.set(subject.path, originals);
+    }
+  }
+  for (const entry of attempts) {
+    if (entry.unreadable || entry.findings && !sameBranch(entry.attempt))
+      collect(entry);
+  }
+  return withdrawn;
+}
+function includeWithdrawnSubjects(inventory, attempts, context) {
+  const withdrawn = withdrawnTargets(inventory, attempts);
+  if (withdrawn.size === 0)
+    return inventory;
+  for (const [relative, originals] of withdrawn) {
+    inventory.files.push(relative);
+    try {
+      const present = lstatSync33(path19.join(inventory.cwd, relative), { throwIfNoEntry: false });
+      const current = present ? currentFile(inventory.cwd, relative) : undefined;
+      const content = JSON.stringify({
+        path: relative,
+        withdrawn: true,
+        original_subjects: [...originals].toSorted((a, b) => a.localeCompare(b)).map((target) => originalChange(inventory.cwd, target)),
+        current
+      });
+      const identity = coverageDigest(content);
+      inventory.subjects.push({ path: relative, identity, lineage: identity, content });
+    } catch (error) {
+      inventory.unsupported.push({ path: relative, reason: String(error) });
+    }
+  }
+  const identities = inventory.subjects.map((subject) => subject.identity);
+  return {
+    ...inventory,
+    identity: coverageDigest(JSON.stringify([inventory.identity, identities])),
+    portions: partition(inventory.subjects, context)
+  };
+}
+var init_coverage_attempt = __esm(() => {
+  init_coverage_follow_up();
+  init_coverage_inventory();
+  init_coverage_status();
+  init_job();
+});
+
 // src/review/coverage-finish.ts
 import { spawnSync as spawnSync32 } from "child_process";
 import { readFileSync as readFileSync113, writeSync as writeSync5 } from "fs";
@@ -96621,6 +96663,8 @@ async function finishStamp(inventory, ticket, status, report) {
   const route = status.routes[0];
   if (typeof route?.author !== "string" || typeof route.reviewer !== "string")
     throw new Error("Cannot identify the reviewers for the complete set");
+  if (status.routes.some((item) => item.author !== route.author || item.reviewer !== route.reviewer))
+    throw new Error("The contributing reviews use different routes; the stamp requires one shared author and reviewer");
   const folder = inventory.ticketFolder;
   const verify = () => {
     const check = spawnSync32("bun", [
@@ -96696,8 +96740,9 @@ function mustHold(invocation, status, previous, reportIdentity) {
 async function finishCoverage(invocation, ticket) {
   let previous;
   for (;; ) {
-    const inventory = coverageInventory(invocation.cwd, ticket);
-    const attempts = currentAttempts(inventory.cwd, inventory.owner);
+    const current = coverageInventory(invocation.cwd, ticket);
+    const attempts = currentAttempts(current.cwd, current.owner);
+    const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
     const report = [
       `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
@@ -96722,7 +96767,7 @@ async function finishCoverage(invocation, ticket) {
     if (!choice.portion)
       return held();
     const { portion, context } = choice;
-    if (coverageInventory(inventory.cwd, ticket).identity !== inventory.identity)
+    if (coverageInventory(inventory.cwd, ticket).identity !== current.identity)
       continue;
     previous = status.identity;
     const result = await submitCoverage(inventory, portion, context);

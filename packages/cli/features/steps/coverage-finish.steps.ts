@@ -85,6 +85,10 @@ Then(
   function (this: World) {
     // All processes ran without stdin; a client carried only an opaque report identity.
     assert.equal(this.checkout.receivedPackets().length, 2);
-    assert.doesNotMatch(this.visible.join('\n'), /select a portion|supply a review ID/i);
+    for (const message of this.visible) {
+      const [counts, ...details] = message.split('\n');
+      assert.match(counts ?? '', /^\d+ files approved, \d+ outstanding$/u);
+      for (const line of details) assert.match(line, /^source-\d+\.txt: uncovered$/u);
+    }
   },
 );

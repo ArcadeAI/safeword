@@ -18,6 +18,7 @@ import path from 'node:path';
 
 import { coverageProjection } from './coverage-follow-up.js';
 import {
+  continuesDispatch,
   coverageDigest,
   type coverageInventory,
   type CoveragePortion,
@@ -25,10 +26,12 @@ import {
   type DispatchLineage,
   partition,
 } from './coverage-inventory.js';
+import { currentSubjectMatcher } from './coverage-status.js';
 import {
   coverageFindings,
   coverageHistoryRoot,
   coverageHistoryTag,
+  deliveryUncertain,
   reviewJobStatus,
   startReviewJob,
 } from './job.js';
@@ -80,6 +83,19 @@ function privateDirectory(root: string, parts: string[]): string {
   return directory;
 }
 
+function readAttempt(cwd: string, target: string, owner: string, id: string): Attempt {
+  const envelope = JSON.parse(readFileSync(target, 'utf8'));
+  if (
+    typeof envelope.body !== 'string' ||
+    envelope.tag !== coverageHistoryTag(cwd, envelope.body)
+  ) {
+    throw new Error('A registered coverage attempt cannot be authenticated');
+  }
+  const attempt: Attempt = JSON.parse(envelope.body);
+  if (attempt.owner !== owner || attempt.id !== id) throw new Error('Incorrect review binding');
+  return attempt;
+}
+
 function saveAttempt(cwd: string, attempt: Attempt): void {
   const directory = path.join(coverageHistoryRoot(), attempt.owner);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
@@ -87,7 +103,19 @@ function saveAttempt(cwd: string, attempt: Attempt): void {
   const target = path.join(directory, attempt.id);
   const encoded = JSON.stringify({ body, tag: coverageHistoryTag(cwd, body) });
   if (existsSync(target)) {
-    immutableFile(target, encoded);
+    const original = readAttempt(cwd, target, attempt.owner, attempt.id);
+    // Rejoining the same worker preserves the original dispatch head and its evidence.
+    const same =
+      JSON.stringify({ ...attempt, lineage: original.lineage }) === JSON.stringify(original);
+    if (
+      !same ||
+      !original.lineage ||
+      !attempt.lineage ||
+      !continuesDispatch(cwd, attempt.lineage, original.lineage)
+    )
+      throw new Error(
+        'The existing review belongs to a different dispatch; inspect coverage status',
+      );
     return;
   }
   const temporary = path.join(directory, `.register-${randomUUID()}`);
@@ -108,21 +136,13 @@ export function currentAttempts(cwd: string, owner: string) {
   return readdirSync(directory)
     .filter(id => /^[a-f0-9-]{36}$/u.test(id))
     .map(id => {
-      const envelope = JSON.parse(readFileSync(path.join(directory, id), 'utf8'));
-      if (
-        typeof envelope.body !== 'string' ||
-        envelope.tag !== coverageHistoryTag(cwd, envelope.body)
-      ) {
-        throw new Error('A registered coverage attempt cannot be authenticated');
-      }
-      const attempt: Attempt = JSON.parse(envelope.body);
-      if (attempt.owner !== owner || attempt.id !== id) throw new Error('Incorrect review binding');
+      const attempt = readAttempt(cwd, path.join(directory, id), owner, id);
       const status = reviewJobStatus(cwd, id);
       const receipt = status.data as Record<string, unknown> | undefined;
-      const uncertain =
-        receipt?.status === 'failed' &&
-        status.errors.every(error => error.code !== 'REVIEW_WORKER_START_FAILED');
       if (typeof receipt?.status !== 'string') return { attempt, receipt, unreadable: true };
+      const uncertain =
+        ['failed', 'blocked', 'canceled', 'stale'].includes(receipt?.status) &&
+        deliveryUncertain(cwd, id);
       return {
         attempt,
         receipt,
@@ -134,16 +154,13 @@ export function currentAttempts(cwd: string, owner: string) {
 }
 
 export async function submitCoverage(
-  {
-    cwd,
-    owner,
-    binding,
-    lineage: dispatchLineage,
-  }: Pick<ReturnType<typeof coverageInventory>, 'cwd' | 'owner' | 'binding' | 'lineage'>,
+  inventory: ReturnType<typeof coverageInventory>,
   portion: CoveragePortion,
   context: string[],
   followUp?: { id: string; findings: readonly string[] },
 ) {
+  const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
+  const matches = currentSubjectMatcher(inventory);
   const directory = privateDirectory(cwd, ['.safeword', 'state', 'reviews', 'coverage', binding]);
   const expectedContents = new Map<string, string>();
   for (const subject of portion.subjects) {
@@ -161,6 +178,18 @@ export async function submitCoverage(
     coverage: {
       expectedContents,
       register(id, contextEvidence) {
+        const held = currentAttempts(cwd, owner).find(
+          entry =>
+            entry.attempt.id !== id &&
+            (entry.unreadable || entry.uncertain || entry.receipt?.status === 'pending') &&
+            entry.attempt.subjects.some(prior =>
+              portion.subjects.some(subject => matches(subject, prior)),
+            ),
+        );
+        if (held)
+          throw new Error(
+            `Review ${held.attempt.id} has unresolved delivery; collect its result before dispatch`,
+          );
         saveAttempt(cwd, {
           id,
           binding,
@@ -198,9 +227,15 @@ function originalChange(cwd: string, relative: string): unknown {
   }
 }
 
-function withdrawnTargets(files: string[], attempts: ReturnType<typeof currentAttempts>) {
+function withdrawnTargets(
+  inventory: ReturnType<typeof coverageInventory>,
+  attempts: ReturnType<typeof currentAttempts>,
+) {
   const withdrawn = new Map<string, Set<string>>();
-  const nativePaths = new Set(files);
+  const nativePaths = new Set(inventory.files);
+  function sameBranch(attempt: Attempt) {
+    return attempt.lineage && continuesDispatch(inventory.cwd, inventory.lineage, attempt.lineage);
+  }
   function collect(entry: (typeof attempts)[number]) {
     for (const [index, subject] of entry.attempt.subjects.entries()) {
       if (nativePaths.has(subject.path)) continue;
@@ -212,18 +247,18 @@ function withdrawnTargets(files: string[], attempts: ReturnType<typeof currentAt
     }
   }
   for (const entry of attempts) {
-    if (entry.findings || entry.unreadable) collect(entry);
+    if (entry.unreadable || (entry.findings && !sameBranch(entry.attempt))) collect(entry);
   }
   return withdrawn;
 }
 
-/** Require an explicit resolution when a rejected change disappears from the Git diff. */
+/** Keep ambiguous withdrawals visible. Proven withdrawals remain in the immutable attempt history. */
 export function includeWithdrawnSubjects(
   inventory: ReturnType<typeof coverageInventory>,
   attempts: ReturnType<typeof currentAttempts>,
   context: string[],
 ) {
-  const withdrawn = withdrawnTargets(inventory.files, attempts);
+  const withdrawn = withdrawnTargets(inventory, attempts);
   if (withdrawn.size === 0) return inventory;
   for (const [relative, originals] of withdrawn) {
     inventory.files.push(relative);
