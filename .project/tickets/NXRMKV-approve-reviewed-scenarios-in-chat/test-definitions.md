@@ -42,7 +42,7 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario: A current rejection blocks reuse despite identical files
+### Scenario: Planning waits for current clearance despite identical files
 
 - [ ] RED
 - [ ] GREEN

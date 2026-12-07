@@ -54,10 +54,16 @@ Feature: Approve reviewed scenarios in the existing chat
       And the chat explains that hosted runs would now be covered before asking for that answer
 
     @rejection
-    Scenario: A current rejection blocks reuse despite identical files
+    Scenario Outline: Planning waits for current clearance despite identical files
       Given the builder previously accepted a set whose files are unchanged
-      When a fresh independent review rejects it because denied retries still advance the ticket
-      Then planning is blocked and the builder sees that finding without an approval question
+      When the fresh independent review is <review state>
+      Then planning is blocked without an approval question
+      And the builder sees <explanation>
+
+      Examples:
+        | review state                                     | explanation                                    |
+        | still pending                                    | that the current review is still running       |
+        | rejecting because denied retries advance tickets | the finding that denied retries advance tickets |
 
     @rejection
     Scenario: Restoring old files cannot undo a human withdrawal
