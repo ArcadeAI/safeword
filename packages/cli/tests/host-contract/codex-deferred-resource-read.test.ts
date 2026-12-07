@@ -9,7 +9,13 @@ const target = path.join(import.meta.dirname, '../../codex-plugin/internal/testi
 const body = readFileSync(target, 'utf8');
 const marker = 'SAFEWORD:TESTING_CORE_START';
 
-function observe(shell: string, cache: boolean, delivered = body, key = 'skill', directive = '') {
+function observe(
+  shell: string,
+  cache: boolean,
+  delivered = body,
+  key = 'skill',
+  { directive = '', intermediate = [] }: { directive?: string; intermediate?: string[] } = {},
+) {
   const call = (id: string, input: string, output: string) => [
     { type: 'response_item', payload: { type: 'custom_tool_call', call_id: id, input } },
     { type: 'response_item', payload: { type: 'custom_tool_call_output', call_id: id, output } },
@@ -18,6 +24,7 @@ function observe(shell: string, cache: boolean, delivered = body, key = 'skill',
   const entries = cache
     ? [
         ...call('read', `${source}store("skill", r.output); text("Retrieved.");`, 'Retrieved.'),
+        ...intermediate.flatMap((input, index) => call(`preview-${index}`, input, 'Preview')),
         ...call('emit', `${directive}text(load(${JSON.stringify(key)}));`, delivered),
       ]
     : call('read', `${source}text(r.output);`, delivered);
@@ -59,10 +66,23 @@ it('requires the full stored output and the same storage key', () => {
 
 it('recognizes a complete stored read displayed with an output budget', () => {
   const budget = '// @exec: {"max_output_tokens": 30000}\n';
-  expect(observe(`cat "${target}"`, true, body, 'skill', budget)).toMatchObject({
+  expect(observe(`cat "${target}"`, true, body, 'skill', { directive: budget })).toMatchObject({
     callIds: ['read', 'emit'],
   });
-  expect(() => observe(`cat "${target}"`, true, body.slice(1), 'skill', budget)).toThrow(
-    'INTERNAL_WORKFLOW_UNMET',
-  );
+  expect(() =>
+    observe(`cat "${target}"`, true, body.slice(1), 'skill', { directive: budget }),
+  ).toThrow('INTERNAL_WORKFLOW_UNMET');
+});
+
+it('preserves a stored read across a labeled two-file preview and requires the later exact display', () => {
+  const preview = [
+    'const a = load("skill");',
+    'const b = load("guide");',
+    'text("Skill" + a + "Guide" + b);',
+  ].join('\n');
+  const read = (content: string, ...intermediate: string[]) =>
+    observe(`cat "${target}"`, true, content, 'skill', { intermediate });
+  expect(read(body, preview)).toMatchObject({ callIds: ['read', 'emit'], entryIndex: 5 });
+  expect(() => read(body.slice(1), preview)).toThrow('INTERNAL_WORKFLOW_UNMET');
+  expect(() => read(body, `${preview}store("skill", b);`)).toThrow('INTERNAL_WORKFLOW_UNMET');
 });

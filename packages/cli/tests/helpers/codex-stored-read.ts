@@ -7,10 +7,15 @@ const storeCall =
 const outputBudget = /^\/\/ @exec: \{[ \t]*"max_output_tokens":[ \t]*\d+[ \t]*\}\r?\n/u;
 const emitCall = /^text\(load\("(\w+)"\)\);$/u;
 
+// String literals are normalized before matching this read-only, labeled preview.
+const labeledPairPreview =
+  /^const (?<first>[a-zA-Z_]\w*) = load\(""\);\s+const (?<second>[a-zA-Z_]\w*) = load\(""\);\s+text\("" \+ \k<first> \+ "" \+ \k<second>\);$/u;
+
 // These intermediate displays inspect stored strings without writing to storage.
 function inspection(input: string): boolean {
   const expression = input.replaceAll(/"(?:[^"\\]|\\.)*"/gu, '""');
   return (
+    labeledPairPreview.test(expression) ||
     /^text\(load\(""\)(?:\.slice\(\d+, \d+\)| \+ "" \+ load\(""\))?\);$/u.test(expression) ||
     /^text\(JSON\.stringify\(\{\w+:load\(""\)\.length(?:,\w+:load\(""\)\.length)*\}\)\);$/u.test(
       expression,
