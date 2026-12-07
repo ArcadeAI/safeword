@@ -3569,7 +3569,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
         ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
-        ".claude/skills/bdd/TDD.md": "edc424ddc2c030455a020943b216887db6ffedc38a5c19dacaac85a42f3746ca",
+        ".claude/skills/bdd/TDD.md": "a79c5fb420dc3970c5e0d21419603187b3e130b7940bee3b7bdbec9518aa5a12",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
         ".claude/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
@@ -104411,12 +104411,15 @@ var CANONICAL_COMMANDS = [
       environment: MACHINE_ENVIRONMENT
     }
   }),
-  command2("review coverage", "Preview, review or check portions of one implementation change", "mutate", {
+  command2("review coverage", "Finish or resume implementation review, or use preview, run and status for individual portions", "mutate", {
     syntax: "coverage <operation>",
     networkPolicy: "declared",
     commandOptions: [
       { flags: "--ticket <id>", description: "Implementation ticket" },
-      { flags: "--preview <identity>", description: "Current inventory identity" },
+      {
+        flags: "--preview <identity>",
+        description: "Inventory identity for run, or the displayed report identity for finish --json"
+      },
       { flags: "--portion <selector>", description: "Portion selected from the inventory" },
       {
         flags: "--only <paths...>",

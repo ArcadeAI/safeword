@@ -723,14 +723,18 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
   ),
   command(
     'review coverage',
-    'Preview, review or check portions of one implementation change',
+    'Finish or resume implementation review, or use preview, run and status for individual portions',
     'mutate',
     {
       syntax: 'coverage <operation>',
       networkPolicy: 'declared',
       commandOptions: [
         { flags: '--ticket <id>', description: 'Implementation ticket' },
-        { flags: '--preview <identity>', description: 'Current inventory identity' },
+        {
+          flags: '--preview <identity>',
+          description:
+            'Inventory identity for run, or the displayed report identity for finish --json',
+        },
         { flags: '--portion <selector>', description: 'Portion selected from the inventory' },
         {
           flags: '--only <paths...>',
