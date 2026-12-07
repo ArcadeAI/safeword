@@ -47,11 +47,11 @@ const artifactsBySurface: Record<ReviewSurface, { contract: string; entryPoint: 
     entryPoint: '.cursor/rules/safeword-quality-reviewing.mdc',
   },
   'OpenAI Codex': {
-    contract: 'packages/cli/codex-plugin/skills/finish-review/SKILL.md',
+    contract: 'packages/cli/codex-plugin/internal/finish-review/SKILL.md',
     entryPoint: 'packages/cli/codex-plugin/skills/quality-review/SKILL.md',
   },
   'OpenAI Codex Cloud': {
-    contract: 'packages/cli/codex-plugin/skills/finish-review/SKILL.md',
+    contract: 'packages/cli/codex-plugin/internal/finish-review/SKILL.md',
     entryPoint: 'packages/cli/codex-plugin/skills/quality-review/SKILL.md',
   },
 };

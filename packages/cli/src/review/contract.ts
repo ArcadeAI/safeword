@@ -125,7 +125,12 @@ export interface ExecutionPlanProofSpecification {
   readonly qualifies_as: 'real_boundary' | 'partial_or_structural';
   readonly currency: 'current_required' | 'compatible_earlier_allowed';
   readonly invocation:
-    | { readonly type: 'command'; readonly cwd: string; readonly argv: readonly string[] }
+    | {
+        readonly type: 'command';
+        readonly cwd: string;
+        readonly argv: readonly string[];
+        readonly timeoutMs?: number;
+      }
     | {
         readonly type: 'review_receipt';
         readonly kind: string;

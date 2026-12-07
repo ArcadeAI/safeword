@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { DELIVERY_CHECKLIST_CATEGORIES } from '../execution-plan/delivery-checklist.js';
+import { commandArguments, validDeliveryTimeout } from '../execution-plan/delivery-command.js';
 import type {
   ExecutionPlanDeliveryDefinition,
   ExecutionPlanProofSpecification,
@@ -49,15 +50,6 @@ function uniqueNonblankStrings(value: unknown, allowEmpty: boolean): value is st
   if (!Array.isArray(value) || (!allowEmpty && value.length === 0)) return false;
   if (!value.every(isNonblank)) return false;
   return new Set(value).size === value.length;
-}
-
-function commandArguments(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    isNonblank(value[0]) &&
-    value.every(argument => typeof argument === 'string')
-  );
 }
 
 function deniedOutput(
@@ -177,7 +169,10 @@ function commandInvocationFailure(
   value: Record<string, unknown>,
   path: string,
 ): string | undefined {
-  if (!hasExactKeys(value, ['type', 'cwd', 'argv'])) {
+  const { timeoutMs, ...command } = value;
+  if (timeoutMs !== undefined && !validDeliveryTimeout(timeoutMs))
+    return `${path}.timeoutMs is outside the supported delivery budget`;
+  if (!hasExactKeys(command, ['type', 'cwd', 'argv'])) {
     return `${path} must contain exactly type, cwd, and argv`;
   }
   if (typeof value.cwd !== 'string' || !isProjectContainedPath(value.cwd)) {
