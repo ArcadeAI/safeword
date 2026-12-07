@@ -46,6 +46,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Opening a second chat leaves the original question with its owner
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: A failed recording tells the builder how to retry
 
 - [ ] RED

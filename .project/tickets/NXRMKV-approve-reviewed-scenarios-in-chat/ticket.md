@@ -2,7 +2,7 @@
 id: NXRMKV
 slug: approve-reviewed-scenarios-in-chat
 type: feature
-phase: implement
+phase: scenario-gate
 phase_anchors:
   - define-behavior: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/spec.md
   - scenario-gate: features/approve-reviewed-scenarios-in-chat.feature
@@ -13,6 +13,7 @@ scope:
   - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
   - Reuse a recorded decision for demonstrably identical reviewed behavior and scope.
 out_of_scope:
+  - Independently proving that a person typed a reply the owning host delivered as user input. Automated input can arrive through the same channel.
   - Changes to independent review, other hosts, plan acceptance, merge authority, or delivery of PR 9101.
 done_when:
   - A builder can approve the presented current decision without copying an identifier.

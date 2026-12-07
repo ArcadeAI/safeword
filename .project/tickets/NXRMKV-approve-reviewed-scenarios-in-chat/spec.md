@@ -24,7 +24,7 @@ In the #9101 trial the builder had to switch to another Terminal and paste a rev
 
 #### scenario-approval.TBU1.NXRMKV.R1 — A direct answer accepts the decision the builder just saw
 
-After independent clearance, show the behavior, its material limitations, and what acceptance authorizes. Safeword prepares one question for this ticket, chat and reviewed version. Its wording can vary. A direct human “approve”, “yes”, or “go” records one decision only when the builder saw that prepared question. An altered or additional question, or a repeat of the same words without a current request, grants nothing. Present the current decision afresh before accepting an answer in those cases.
+After independent clearance, show the behavior, its material limitations, and what acceptance authorizes. Safeword prepares one question for this ticket, chat and reviewed version. Its wording can vary. A direct, unqualified affirmative such as “approved” or “do it” records one decision when the owning host delivers it as the user’s answer to that question. An altered or additional question, or a repeat of the same words without a current request, grants nothing. Present the current decision afresh before accepting an answer in those cases.
 
 Once the authenticated decision has been saved and verified, tell the builder which behavior was approved. If saving or verification fails, explain what failed, say that planning is waiting, and allow a retry. Keep the existing full approval phrase working for a pending prompt from an earlier installation. A correction, unrelated answer, ambiguous approval, or reply in another chat grants nothing. The builder can ask for changes in ordinary language.
 

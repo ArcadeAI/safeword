@@ -21,6 +21,8 @@ Feature: Approve reviewed scenarios in the existing chat
         | Approve the local retry rule and start planning? | Approve. |
         | Ready to plan with the reviewed local retry rule? | go      |
         | Shall we use this local retry rule for planning?  | yes     |
+        | Approve the local retry rule and start planning? | approved |
+        | Ready to plan with the reviewed local retry rule? | do it   |
 
     @rejection
     Scenario Outline: Only the prepared question can receive a decision
@@ -64,11 +66,22 @@ Feature: Approve reviewed scenarios in the existing chat
 
     Scenario: Recover the outstanding question in a replacement chat
       Given a reviewed question was presented in a chat the builder can no longer use
-      And the builder has continued the same ticket and seen that question in the replacement chat
+      And the builder asks to see the pending decision in the replacement chat
+      And the replacement chat shows the outstanding question exactly once
       And a late "approve" has arrived from the original chat
       When the builder replies "approve" directly to the question in the replacement chat
       Then the only recorded acceptance is the builder's reply in the replacement chat
       And the late reply from the original chat recorded zero decisions
+
+    @rejection
+    Scenario: Opening a second chat leaves the original question with its owner
+      Given the original chat showed the reviewed approval question
+      And the builder opened the same ticket in a second chat without requesting the decision
+      And the builder said "go" there
+      When the builder returns to the original question and replies "approved"
+      Then the second chat's transcript contains no approval question
+      And its "go" recorded zero acceptances
+      And the ticket records exactly one acceptance from the original chat and planning can begin
 
     @rejection
     Scenario: An agent quoting the approval word cannot accept its own work
@@ -96,6 +109,7 @@ Feature: Approve reviewed scenarios in the existing chat
       And the project can now save and verify the decision
       When the builder replies "approve" again to the same question
       Then the chat confirms one saved acceptance for that version
+      And the ticket contains exactly one acceptance for that version
       And planning can proceed with that acceptance
 
       Examples:
