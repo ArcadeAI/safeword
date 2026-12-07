@@ -7,6 +7,7 @@ import { proveArchivePreview } from '../fixtures/coverage-archive-proof.js';
 import { proveVersionCompatibility } from '../fixtures/coverage-compatibility.js';
 import { proveBoundedFollowUp } from '../fixtures/coverage-follow-up-proof.js';
 import { proveMemberFollowUp } from '../fixtures/coverage-member-follow-up.js';
+import { provePartialMergeReuse } from '../fixtures/coverage-merge.js';
 import { proveSelectedPaths } from '../fixtures/coverage-selected-paths.js';
 import { CoverageCheckout } from '../fixtures/implementation-coverage.js';
 
@@ -73,3 +74,7 @@ it.skipIf(!hasReleaseTag)(
   },
   300_000,
 );
+
+it('explains partial approval reuse after merging main', () => {
+  expect(provePartialMergeReuse()).toEqual(['source-65.txt']);
+}, 300_000);
