@@ -10,6 +10,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: An unanswered question from an earlier installation still recognizes its full reply
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: An approval answering a different question grants no scenario decision
 
 - [ ] RED

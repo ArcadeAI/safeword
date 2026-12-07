@@ -16,6 +16,18 @@ Feature: Approve reviewed scenarios in the existing chat
       And the builder can start planning that version
 
     @rejection
+    Scenario Outline: An unanswered question from an earlier installation still recognizes its full reply
+      Given the earlier installation presented an approval question that is still current after upgrade
+      When the builder replies with the old full phrase containing <review ID>
+      Then the ticket has <count> acceptances for that question
+      And planning is <state>
+
+      Examples:
+        | review ID                  | count | state   |
+        | the ID from that question  | one   | allowed |
+        | an ID from a different set | zero  | blocked |
+
+    @rejection
     Scenario: An approval answering a different question grants no scenario decision
       Given a reviewed scenario question is outstanding
       And the current chat question asks whether to open the review report
@@ -91,6 +103,7 @@ Feature: Approve reviewed scenarios in the existing chat
         | change                              | consequence                                |
         | an example now allows two retries   | a second retry would now be allowed        |
         | a new limitation excludes offline use | the builder must be online to retry      |
+        | the removal of the read-only exclusion | retrying read-only tasks would now be covered |
 
     @rejection
     Scenario Outline: Planning waits for current clearance despite identical files
