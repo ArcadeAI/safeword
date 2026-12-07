@@ -2,7 +2,7 @@
 id: NXRMKV
 slug: approve-reviewed-scenarios-in-chat
 type: feature
-phase: define-behavior
+phase: scenario-gate
 phase_anchors:
   - define-behavior: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/spec.md
   - scenario-gate: features/approve-reviewed-scenarios-in-chat.feature
