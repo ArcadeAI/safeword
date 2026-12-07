@@ -2,7 +2,7 @@
 id: EY0H4T
 slug: credit-complete-reviews
 type: feature
-phase: plan-execution
+phase: implement
 phase_anchors:
   - scenario-gate: features/credit-complete-reviews.feature
   - plan-implementation: features/credit-complete-reviews.feature
