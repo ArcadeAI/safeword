@@ -25,9 +25,16 @@ Feature: Approve reviewed scenarios in the existing chat
     Scenario: Recover the outstanding question in a replacement chat
       Given a reviewed question was presented in a chat the builder can no longer use
       And the builder has continued the same ticket and seen that question in the replacement chat
-      When the builder replies "approve" directly there
-      Then the replacement chat confirms one acceptance for the presented set
-      And the original prompt can no longer authorize a decision
+      And a late "approve" has arrived from the original chat
+      When the builder replies "approve" directly to the question in the replacement chat
+      Then the only recorded acceptance is the builder's reply in the replacement chat
+      And the late reply from the original chat recorded zero decisions
+
+    @rejection
+    Scenario: An agent quoting the approval word cannot accept its own work
+      Given the chat is waiting for the builder's decision on a cleared scenario set
+      When the agent sends a chat message quoting "approve" without a reply from the builder
+      Then the ticket has zero scenario acceptances and planning stays blocked
 
     @rejection
     Scenario: A failed save tells the builder how to retry
@@ -62,6 +69,7 @@ Feature: Approve reviewed scenarios in the existing chat
       And a revised scope including hosted runs has cleared review before the builder answers
       When the builder replies "approve" to the local-only question
       Then planning for the broader scope still requires a fresh answer
+      And that reply records no acceptance for either version
       And the chat explains that hosted runs would now be covered before asking for that answer
 
     @rejection

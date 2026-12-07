@@ -22,6 +22,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: An agent quoting the approval word cannot accept its own work
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: A failed save tells the builder how to retry
 
 - [ ] RED
