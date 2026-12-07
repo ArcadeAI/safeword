@@ -13,6 +13,7 @@ interface World {
   checkout: CoverageCheckout;
   mergeCase: string;
   originalPackets: Set<string>;
+  originalIds: string[];
   report: string;
   newPackets: string[];
 }
@@ -46,10 +47,15 @@ function setup(world: World) {
   writeFileSync(proofPath, 'original interface\n');
   git(world, 'add', '.');
   git(world, 'commit', '-m', 'proposed work');
-  for (const index of [0, 1]) {
-    const scope = index === 1 && contextRequired ? ['--only', file65, '--context', context] : [];
+  const files: string[] = change.coverage('preview').required;
+  const split = contextRequired ? 64 : 63;
+  world.originalIds = [];
+  for (const targets of [files.slice(0, split), files.slice(split)]) {
+    const scope = ['--only', ...targets];
+    if (contextRequired && targets.includes(file65)) scope.push('--context', context);
     const preview = change.coverage('preview', ...scope);
-    const portion = preview.portions[scope.length > 0 ? 0 : index];
+    const portion = preview.portions[0];
+    assert.deepEqual(portion.targets, targets);
     const job = change.coverage(
       'run',
       '--preview',
@@ -59,6 +65,7 @@ function setup(world: World) {
       ...scope,
     );
     assert.equal(job.status, 'approved');
+    world.originalIds.push(job.review_id);
   }
   assert.equal(change.stamp().status, 0);
   world.originalPackets = new Set(change.receivedPackets());
@@ -95,6 +102,11 @@ Given(/^for file 65 (the .*)$/, function (this: World, comparison: string) {
   setup(this);
 });
 When('the maintainer resumes the review', function (this: World) {
+  if (this.mergeCase.includes('before contents changed')) {
+    const progress = this.checkout.coverage('status');
+    assert.deepEqual(new Set(progress.review_ids), new Set(this.originalIds));
+    assert.deepEqual(progress.uncovered, [file65]);
+  }
   const completed = this.checkout.finishWithTrace();
   this.report = completed.text;
   this.newPackets = this.checkout
