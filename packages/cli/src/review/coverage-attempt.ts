@@ -41,6 +41,7 @@ interface Attempt {
   readonly subjects: readonly { path: string; identity: string; lineage: string }[];
   readonly targets: readonly string[];
   readonly context: readonly string[];
+  readonly contextEvidence?: Readonly<Record<string, string>>;
   readonly followUp?: string;
 }
 
@@ -159,10 +160,11 @@ export async function submitCoverage(
     context,
     coverage: {
       expectedContents,
-      register(id) {
+      register(id, contextEvidence) {
         saveAttempt(cwd, {
           id,
           binding,
+          contextEvidence,
           lineage: dispatchLineage,
           owner,
           targets,

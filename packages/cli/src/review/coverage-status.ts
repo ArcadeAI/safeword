@@ -1,5 +1,10 @@
 import type { currentAttempts } from './coverage-attempt.js';
-import { continuesDispatch, coverageDigest, type coverageInventory } from './coverage-inventory.js';
+import {
+  continuesDispatch,
+  coverageDigest,
+  type coverageInventory,
+  currentFile,
+} from './coverage-inventory.js';
 export type Inventory = ReturnType<typeof coverageInventory>;
 export type Attempts = ReturnType<typeof currentAttempts>;
 
@@ -17,11 +22,26 @@ function eligible(entry: Attempts[number]) {
   );
 }
 
-function reasonForHold(unresolved: Attempts, last: Attempts[number] | undefined) {
+function contextReason(cwd: string, attempt: Attempts[number]['attempt']) {
+  for (const file of attempt.context) {
+    const expected = attempt.contextEvidence?.[file];
+    if (!expected) return 'previous required context cannot be verified';
+    try {
+      if (coverageDigest(JSON.stringify(currentFile(cwd, file))) !== expected)
+        return `required interface changed: ${file}`;
+    } catch {
+      return `required context unavailable: ${file}`;
+    }
+  }
+  return 'previous reviewed evidence cannot be verified';
+}
+
+function reasonForHold(cwd: string, unresolved: Attempts, last: Attempts[number] | undefined) {
   if (unresolved.some(entry => entry.unreadable)) return 'Original review evidence unavailable';
   if (unresolved.some(entry => entry.uncertain))
     return 'Paid delivery uncertain; waiting for reviewer result';
   if (unresolved.some(entry => entry.findings)) return 'changes_requested';
+  if (last?.receipt?.status === 'stale') return contextReason(cwd, last.attempt);
   return typeof last?.receipt?.status === 'string' ? last.receipt.status : 'uncovered';
 }
 
@@ -95,7 +115,7 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
               ),
           )
             ? 'starting contents or file mode changed'
-            : reasonForHold(unresolved, related.at(-1)),
+            : reasonForHold(inventory.cwd, unresolved, related.at(-1)),
         requests: unresolved.map(entry => entry.attempt.id),
       });
       continue;

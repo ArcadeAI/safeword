@@ -295,6 +295,15 @@ function verifyCapturedCoverage(
   }
 }
 
+function coverageContextIdentity(packet: ReviewPacket) {
+  return Object.fromEntries(
+    (packet.context_files ?? []).map(file => [
+      file.path,
+      createHash('sha256').update(JSON.stringify(file)).digest('hex'),
+    ]),
+  );
+}
+
 function reviewIdentity(
   cwd: string,
   kind: ReviewKind,
@@ -308,6 +317,7 @@ function reviewIdentity(
   },
 ): {
   fingerprint: string;
+  coverageContext?: Readonly<Record<string, string>>;
   excludedTargets: readonly string[];
   reviewIdentity?: PlanningReviewIdentity;
 } {
@@ -360,6 +370,7 @@ function reviewIdentity(
     }
     return {
       fingerprint: hash.digest('hex'),
+      coverageContext: options.expectedContents && coverageContextIdentity(packet),
       excludedTargets: prepared.excludedTargets,
       reviewIdentity: planningIdentity,
     };
@@ -1390,12 +1401,8 @@ interface StartJobRequest {
   readonly progress?: Pick<ProgressReporter, 'heartbeat' | 'managed' | 'start'>;
   readonly coverage?: {
     readonly expectedContents: ReadonlyMap<string, string>;
-    readonly register: (id: string) => void;
+    readonly register: (id: string, context: Readonly<Record<string, string>>) => void;
   };
-}
-
-function registerCoverageAttempt(input: StartJobRequest, id: string): void {
-  input.coverage?.register(id);
 }
 
 function dispatchIdentity(input: StartJobRequest, context: readonly string[]) {
@@ -1406,19 +1413,23 @@ function dispatchIdentity(input: StartJobRequest, context: readonly string[]) {
   });
 }
 
-export async function startReviewJob(input: StartJobRequest): Promise<CliResult> {
+function reserveReviewJob(input: StartJobRequest) {
   const context = input.context ?? [];
-  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = dispatchIdentity(
-    input,
-    context,
-  );
+  const {
+    fingerprint: sourceFingerprint,
+    reviewIdentity: planningIdentity,
+    coverageContext,
+  } = dispatchIdentity(input, context);
   const targets = canonicalReviewTargets(planningIdentity, input.targets);
   mkdirSync(jobsDirectory(input.cwd), { recursive: true, mode: 0o700 });
-  const reserved = withFileLock(nodePath.join(jobsDirectory(input.cwd), 'start.lock'), () => {
+  return withFileLock(nodePath.join(jobsDirectory(input.cwd), 'start.lock'), () => {
     const existing =
       runningJob(input.cwd, input.kind, sourceFingerprint) ??
       reusableApprovedJob(input.cwd, input.kind, sourceFingerprint);
-    if (existing !== undefined) return { existing: true as const, record: existing };
+    if (existing !== undefined) {
+      input.coverage?.register(existing.id, coverageContext ?? {});
+      return { existing: true as const, record: existing };
+    }
     const now = new Date().toISOString();
     const record: ReviewJobRecord = {
       schema_version: 1,
@@ -1436,9 +1447,14 @@ export async function startReviewJob(input: StartJobRequest): Promise<CliResult>
       pid: process.pid,
     };
     writeJob(input.cwd, record);
+    input.coverage?.register(record.id, coverageContext ?? {});
     return { existing: false as const, record };
   });
-  registerCoverageAttempt(input, reserved.record.id);
+}
+
+export async function startReviewJob(input: StartJobRequest): Promise<CliResult> {
+  const reserved = reserveReviewJob(input);
+  const { context = [], targets } = reserved.record;
   if (reserved.existing) return currentResult(input.cwd, reserved.record);
   const record = reserved.record;
   const id = record.id;
