@@ -22,6 +22,13 @@ Feature: Approve reviewed scenarios in the existing chat
       When the builder answers "approve" to opening the report
       Then the reviewed scenarios still await a human decision before planning
 
+    @rejection
+    Scenario: A conditional approval asks for a change
+      Given the builder has been asked to approve a cleared set that allows one retry
+      When the builder replies "approve, but allow two retries"
+      Then the chat takes up the request for two retries
+      And the ticket has zero acceptances and planning is still waiting
+
     Scenario: Recover the outstanding question in a replacement chat
       Given a reviewed question was presented in a chat the builder can no longer use
       And the builder has continued the same ticket and seen that question in the replacement chat

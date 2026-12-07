@@ -10,6 +10,8 @@
 
 ## Proof placement
 
+In the human-reply table, contrast a direct “approve” with “approve if offline works”, “approve, but allow two retries”, and “did I approve?”. Only the direct answer records acceptance. For compatibility, deliver the original full phrase to an outstanding question created by the prior release through each host hook. Verify one decision for the matching review and none for a different review. In the reuse table, change an exclusion alone while keeping all other inputs identical and require a fresh decision.
+
 For an interrupted decision, replay the real host sequence across process exit and resume in the same chat. Assert one question in the transcript, one acceptance, and planning access after the direct reply. For a replacement chat, deliver a reply from the retired prompt before accepting in the new chat and assert zero decisions from the old prompt. For a failed save or failed readback, assert that the chat withholds confirmation. Restore storage and retry to prove exactly one verified decision for the current set.
 
 Run each representative example through the local Claude Code and Codex scenario handoff using the host’s registered hooks, a real saved ticket and the planning-entry check. Compare the visible transcript with the durable decision from a fresh process. Supply known independent review results at the provider boundary. For the demo, read the transcript from the rejected draft through clearance and acceptance. Replay these same examples through each host adapter to prove the surface wiring.
