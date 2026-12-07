@@ -431,7 +431,6 @@ function runCodexInternalWorkflows(): number {
 }
 
 function runCoexistenceProof(): number {
-  assert.deepEqual(process.argv.slice(2), ['--proof', 'coexistence', '--require-targets']);
   const result = spawnSync(
     process.execPath,
     [nodePath.join(import.meta.dirname, 'probe-opencode-coexistence.ts')],
@@ -443,22 +442,24 @@ function runCoexistenceProof(): number {
   return result.status === 0 || result.status === 2 ? result.status : 3;
 }
 
+function runLifecycleProof(args: readonly string[]): number {
+  const componentOnly = args.length > 3;
+  assert.deepEqual(args, [
+    '--proof',
+    'lifecycle',
+    '--require-targets',
+    ...(componentOnly ? ['--component', 'feature-examples'] : []),
+  ]);
+  const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-lifecycle-'));
+  const report = nodePath.join(directory, 'cucumber.json');
+  console.log(`Lifecycle feature report: ${report}`);
+  runHeadlessExamples(nodePath.resolve(import.meta.dirname, '../../..'), report, 'lifecycle');
+  return componentOnly ? 0 : runCoexistenceProof();
+}
+
 function runProof(): number {
   try {
-    if (process.argv[3] === 'lifecycle' && process.argv[6] === 'feature-examples') {
-      assert.deepEqual(process.argv.slice(2), [
-        '--proof',
-        'lifecycle',
-        '--require-targets',
-        '--component',
-        'feature-examples',
-      ]);
-      const directory = mkdtempSync(nodePath.join(tmpdir(), 'safeword-headless-lifecycle-'));
-      const report = nodePath.join(directory, 'cucumber.json');
-      console.log(`Lifecycle feature report: ${report}`);
-      runHeadlessExamples(nodePath.resolve(import.meta.dirname, '../../..'), report, 'lifecycle');
-      return 0;
-    }
+    if (process.argv[3] === 'lifecycle') return runLifecycleProof(process.argv.slice(2));
     if (process.argv[3] === 'portable-components') {
       assert.deepEqual(process.argv.slice(2), [
         '--proof',
@@ -477,7 +478,10 @@ function runProof(): number {
       assert.deepEqual(process.argv.slice(2), ['--proof', 'native-opencode', '--require-targets']);
       return runOpenCodeProof();
     }
-    if (process.argv[3] === 'coexistence') return runCoexistenceProof();
+    if (process.argv[3] === 'coexistence') {
+      assert.deepEqual(process.argv.slice(2), ['--proof', 'coexistence', '--require-targets']);
+      return runCoexistenceProof();
+    }
     if (process.argv[3] === 'native-codex-internal-workflows') return runCodexInternalWorkflows();
     return runNativeProof(process.argv.slice(2));
   } catch (error) {
