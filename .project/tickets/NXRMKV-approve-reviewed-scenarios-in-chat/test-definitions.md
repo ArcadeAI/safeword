@@ -78,7 +78,7 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario: Restoring old files cannot undo a human withdrawal
+### Scenario: Restoring old files cannot undo the builder's later decision
 
 - [ ] RED
 - [ ] GREEN

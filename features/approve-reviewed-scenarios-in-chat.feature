@@ -77,7 +77,7 @@ Feature: Approve reviewed scenarios in the existing chat
 
     Scenario: Reuse an exact accepted version after a fresh review
       Given the builder accepted the local-only scenarios and has made no correction since
-      And an intervening revision was discarded and the exact approved files, scope, exclusions and limitations were restored
+      And the agent discarded its own unrequested revision and restored the exact approved files, scope, exclusions and limitations
       When the builder reopens the ticket after independent review clears the restored version under a new review ID
       Then planning can proceed on the restored version with the original acceptance
       And the builder sees no new approval question
@@ -118,10 +118,15 @@ Feature: Approve reviewed scenarios in the existing chat
         | rejecting because denied retries advance tickets | the finding that denied retries advance tickets |
 
     @rejection
-    Scenario: Restoring old files cannot undo a human withdrawal
-      Given the builder accepted a set and later said "withdraw my approval for these scenarios"
+    Scenario Outline: Restoring old files cannot undo the builder's later decision
+      Given the builder accepted a set and later said "<decision>"
       When the original set is restored and cleared again
       Then planning waits for the builder to answer a new question about the restored set
+
+      Examples:
+        | decision                                 |
+        | withdraw my approval for these scenarios |
+        | change the retry limit to two            |
 
     @rejection
     Scenario: Missing evidence requires a new decision
