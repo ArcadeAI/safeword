@@ -6,6 +6,7 @@ phase: plan-execution
 phase_anchors:
   - define-behavior: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/spec.md
   - scenario-gate: features/approve-reviewed-scenarios-in-chat.feature
+  - plan-execution: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/impl-plan.md
 status: in_progress
 scope:
   - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
