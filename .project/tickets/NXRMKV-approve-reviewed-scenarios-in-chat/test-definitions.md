@@ -42,6 +42,12 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: A change within the same scope needs a new decision
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ### Scenario: Planning waits for current clearance despite identical files
 
 - [ ] RED

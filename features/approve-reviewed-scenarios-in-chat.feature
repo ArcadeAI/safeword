@@ -54,6 +54,19 @@ Feature: Approve reviewed scenarios in the existing chat
       And the chat explains that hosted runs would now be covered before asking for that answer
 
     @rejection
+    Scenario Outline: A change within the same scope needs a new decision
+      Given the builder accepted the local-only retry scenarios
+      And the local-only scope is unchanged
+      When independent review clears a revision whose only difference is <change>
+      Then the chat explains <consequence> before asking for a fresh decision
+      And the earlier acceptance cannot open planning for the revision
+
+      Examples:
+        | change                              | consequence                                |
+        | an example now allows two retries   | a second retry would now be allowed        |
+        | a new limitation excludes offline use | the builder must be online to retry      |
+
+    @rejection
     Scenario Outline: Planning waits for current clearance despite identical files
       Given the builder previously accepted a set whose files are unchanged
       When the fresh independent review is <review state>
