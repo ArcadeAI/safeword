@@ -46,13 +46,13 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario: A failed save tells the builder how to retry
+### Scenario: A failed recording tells the builder how to retry
 
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
 
-### Scenario: Retry an approval after saving recovers
+### Scenario: Retry an approval after recording recovers
 
 - [ ] RED
 - [ ] GREEN

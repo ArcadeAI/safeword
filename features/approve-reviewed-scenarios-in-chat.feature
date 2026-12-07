@@ -77,21 +77,31 @@ Feature: Approve reviewed scenarios in the existing chat
       Then the ticket has zero scenario acceptances and planning stays blocked
 
     @rejection
-    Scenario: A failed save tells the builder how to retry
+    Scenario Outline: A failed recording tells the builder how to retry
       Given the builder has seen the cleared scenarios and their approval question
-      And the project cannot save the decision
+      And the project <failure>
       When the builder replies "approve"
-      Then the chat reports that saving failed and invites a retry once saving works
+      Then the chat explains <reason> and invites a retry once the problem is resolved
       And the chat withholds confirmation of acceptance
-      And planning is still waiting for acceptance
+      And the chat says planning is waiting and the builder cannot start planning
 
-    Scenario: Retry an approval after saving recovers
-      Given the builder's direct approval of the current set failed to save
+      Examples:
+        | failure                                           | reason                              |
+        | cannot write the decision                         | the approval could not be saved     |
+        | writes the decision but cannot verify it on readback | the saved approval could not be verified |
+
+    Scenario Outline: Retry an approval after recording recovers
+      Given the builder's first approval of the current set <failure>
       And the chat still shows that decision as unanswered
       And the project can now save and verify the decision
       When the builder replies "approve" again to the same question
       Then the chat confirms one saved acceptance for that version
       And planning can proceed with that acceptance
+
+      Examples:
+        | failure                               |
+        | could not be saved                    |
+        | was saved but could not be verified   |
 
   @scenario-approval.TBU1.NXRMKV.R2
   Rule: scenario-approval.TBU1.NXRMKV.R2 — Ask again only when the decision needs the builder
