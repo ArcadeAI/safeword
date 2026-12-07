@@ -11,11 +11,14 @@ phase_anchors:
 status: in_progress
 scope:
   - Credit bounded independent implementation reviews whose combined current coverage satisfies the existing implementation gate.
+  - Let the maintainer finish and resume a review without managing portions, including after merging main into the same branch.
 out_of_scope:
   - Changing review policy, independence, human acceptance, or merge authority.
 done_when:
   - A complete set can pass through the implementation gate and be checked again on resume.
   - An incomplete, stale, rejected, or ineligible set reports the remaining work and cannot pass.
+  - Resuming shows progress and completes eligible reviews without duplicate submissions or manual review IDs.
+  - After merging main, each repeat review is explained before dispatch and eligible approvals survive a verified identical comparison.
 product_plan_contract: v1
 created: 2026-12-05T23:37:25.432Z
 last_modified: 2026-12-05T23:37:25.432Z
@@ -39,3 +42,4 @@ last_modified: 2026-12-05T23:37:25.432Z
 - The dispatch, archive and bounded follow-up review IDs and entry points are in [dispatch-handoff.md](./dispatch-handoff.md). At `46c89ff54`, the targeted Cucumber lane exercised all nine approved scenarios (14 expanded cases). The compatibility fixture used the released `v2.0.1` writer and reader, verified that its single-review stamp still counts, and checked that only the new reader recognizes a current aggregate stamp. A forged identity and a subsequent source edit both failed verification in the disposable checkout.
 - Implementation exit remains open. For “A smaller change still uses one review,” the pre-change release already passes the actor-facing example. The installed `review gate executable-red` reports `EXECUTABLE_RED_GATE_BLOCKED` because it has no trusted failing proof for that scenario. The released behavior is the required compatibility contract. For “An ineligible portion cannot finish the review,” the same gate reports stale declared proof inputs. The ledger retains the original RED history and its independent review finding.
 - 2026-12-06 Reopened scenario review. The owner chose to keep the existing one-review behavior as a compatibility regression. Eight scenarios describe the new review behavior. The two earlier approvals above apply to the original nine.
+- 2026-12-06 The owner requested two UX examples after 27 approvals lost credit when M3 merged main. The eight-example review is superseded. The previous implementation plan requires a fresh comparison to discard all old approvals. After scenario signoff, revise and review that plan before implementing reuse.

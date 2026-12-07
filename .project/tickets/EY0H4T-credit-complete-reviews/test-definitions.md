@@ -20,6 +20,12 @@ Historical run `09ae99759` exercised the 65-file case. Its declared proof inputs
 - [ ] GREEN
 - [ ] REFACTOR
 
+### Scenario: Finish an interrupted review without managing the portions
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
 ## Rule: credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
 ### Scenario: An ineligible portion cannot finish the review
@@ -55,6 +61,12 @@ Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. Historical run 
 - [ ] REFACTOR
 
 ### Scenario: Retry uses the fresh approval after a reviewed file changed
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Explain what needs review after merging main
 
 - [ ] RED
 - [ ] GREEN

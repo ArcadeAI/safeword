@@ -6,3 +6,7 @@
 - A complete single-review approval remains sufficient. The regression in `packages/cli/tests/integration/implementation-coverage.test.ts` exercises the released writer and verifies that both releases accept its single approval. Keep the current single-review writer covered as well. Other review phases keep their current rules.
 
 The review-evidence contract suite will compare receipts for the same path under the wrong ticket, repository, change identity and independence policy. It will change the reviewed context without editing the target. Packet coverage tests will pair an authenticated review of a supported archive with an unreadable archive and a removed file. The latter inputs stay uncovered until the reviewer can establish the change it actually saw.
+
+The normal finish and resume path is exercised from a fresh maintainer session with a counting reviewer. Capture the progress the maintainer saw, submissions before and after interruption, packet sizes and user inputs. The existing manual portion commands remain available.
+
+For a merge of main into the same ticket branch, compare each change and its required context to the original reviewed inputs under the current review policy. A matching final file alone cannot establish equivalence. Use a real Git merge and capture the report before the first repeat submission. Also check added or removed paths, unavailable prior evidence, changed eligibility and unresolved rejections in the coordinator tests.

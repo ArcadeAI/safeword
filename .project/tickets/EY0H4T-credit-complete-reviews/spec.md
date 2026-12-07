@@ -24,11 +24,11 @@
 
 #### credit-complete-reviews.SWM1.R1 — Require complete, current, independent coverage
 
-The implementation gate credits only the work actually covered by eligible current approvals for this change under the configured policy. Multiple portions may cover it together. Duplicate coverage adds no credit. Single-review callers keep their existing behavior.
+The implementation gate credits only the work actually covered by eligible current approvals for this change under the configured policy. Multiple portions may cover it together. Duplicate coverage adds no credit. Single-review callers keep their existing behavior. A maintainer can ask Safeword to finish the review. Safeword forms the portions, tracks progress, and resumes after interruption without asking the maintainer to select files or supply review IDs. An already approved file needs no duplicate submission while its approval remains valid.
 
 #### credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
-If a portion is missing, has an unresolved rejection, cannot be reviewed, or its sources or required context change, the gate identifies what still needs review. Retrying must preserve the limits on each review and cannot convert an unsuccessful review into an approval. Edited or removed inputs are accounted for. The same checks apply when a saved approval is reused.
+If a portion is missing, has an unresolved rejection, cannot be reviewed, or its sources or required context change, the gate identifies what still needs review. Retrying must preserve the limits on each review and cannot convert an unsuccessful review into an approval. Edited or removed inputs are accounted for. The same checks apply when a saved approval is reused. After merging main into the same branch, retain eligible approvals for changes whose before and after contents and required review context can be proved identical. Before starting a repeat review, show which files need it and why. If that comparison cannot be verified, the affected file needs another review.
 
 ## Shape
 
