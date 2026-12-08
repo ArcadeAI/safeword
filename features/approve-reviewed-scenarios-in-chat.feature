@@ -180,3 +180,25 @@ Feature: Approve reviewed scenarios in the existing chat
       When the builder resumes the ticket
       Then the chat explains that the earlier scope cannot be confirmed and asks about the current local-only set
       And planning waits for the current decision
+
+    Scenario: Confirming an approved behavior keeps planning open
+      Given one retry has current independent clearance and the builder's approval
+      When the builder says "one retry is fine"
+      Then planning proceeds with one retry under the original approval without another question
+
+    Scenario: A tentative change pauses planning for one focused question
+      Given one retry has current independent clearance and the builder's approval
+      When the builder says "maybe two retries?"
+      Then planning waits with exactly one question asking whether to keep one retry or change to two
+      And the ticket still records only the original approval
+
+    Scenario Outline: Resolve a tentative change in the same conversation
+      Given planning is waiting on whether to keep the approved one retry or change to two
+      And the original one-retry behavior still has current independent clearance
+      When the builder answers "<answer>"
+      Then <outcome>
+
+      Examples:
+        | answer      | outcome                                                                    |
+        | keep one    | planning proceeds on the original approval without another signoff         |
+        | make it two | the old approval retires and two retries need review and a fresh decision  |

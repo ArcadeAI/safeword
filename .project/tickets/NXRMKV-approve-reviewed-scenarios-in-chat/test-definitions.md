@@ -101,3 +101,21 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
+
+### Scenario: Confirming an approved behavior keeps planning open
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: A tentative change pauses planning for one focused question
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
+
+### Scenario: Resolve a tentative change in the same conversation
+
+- [ ] RED
+- [ ] GREEN
+- [ ] REFACTOR
