@@ -1,7 +1,8 @@
-// Run against two disposable projects whose scenarios have cleared independent review.
+// Run against four disposable projects whose scenarios have cleared independent review.
 // SAFEWORD_SIGNOFF_FIXTURES identifies their parent and its qualification.json.
 import { spawnSync } from 'node:child_process';
 import {
+  existsSync,
   globSync,
   mkdirSync,
   mkdtempSync,
@@ -26,7 +27,10 @@ function requireSetup(condition: unknown, reason: string): asserts condition {
 }
 
 requireSetup(process.argv.slice(2).join(' ') === '--step 1', 'only step 1 has been implemented');
-requireSetup(process.env.SAFEWORD_SIGNOFF_FIXTURES, 'provide two reviewed disposable projects');
+requireSetup(
+  process.env.SAFEWORD_SIGNOFF_FIXTURES,
+  'provide a reviewed disposable project per host and case',
+);
 const fixtures = realpathSync(process.env.SAFEWORD_SIGNOFF_FIXTURES);
 requireSetup(
   fixtures.startsWith(realpathSync(tmpdir()) + path.sep) || fixtures.startsWith('/private/tmp/'),
@@ -129,10 +133,14 @@ function verifyNativeTurns(host: Host, session: string, cwd: string, denied: boo
 }
 
 function runCase(host: Host, kind: Case) {
-  const cwd = realpathSync(path.join(fixtures, host));
+  const cwd = realpathSync(path.join(fixtures, host + '-' + kind));
   requireSetup(
     path.dirname(cwd) === fixtures,
     'host checkout must be inside the disposable parent',
+  );
+  requireSetup(
+    !existsSync(path.join(cwd, '.safeword/state/scenario-handoff')),
+    `${host} ${kind} already has scenario handoff state; use a freshly reviewed checkout`,
   );
   const state = () => read(path.join(cwd, ticket));
   const count = () =>
