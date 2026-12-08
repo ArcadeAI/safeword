@@ -22,10 +22,10 @@ Historical run `09ae99759` exercised the 65-file case. Its declared proof inputs
 
 ### Scenario: Finish an interrupted review without managing the portions
 
-The RED entry records the later replay against the historical product. The original implementation predates this replay.
+The RED entry points to the corrected replay against historical product 94f885cac. The original implementation predates this replay.
 
-- [x] RED b7cf24f8c (replay against 94f885cac)
-- [ ] GREEN
+- [x] RED 5e98dca61
+- [x] GREEN 5e98dca61
 - [ ] REFACTOR
 
 ## Rule: credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
