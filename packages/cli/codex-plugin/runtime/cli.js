@@ -68295,6 +68295,7 @@ __export(exports_job, {
   scenarioReviews: () => scenarioReviews,
   startReviewJob: () => startReviewJob,
   submitReviewContinuation: () => submitReviewContinuation,
+  unsentReplacement: () => unsentReplacement,
   validRetrospectiveCloseTag: () => validRetrospectiveCloseTag,
   withFileLock: () => withFileLock
 });
@@ -68335,6 +68336,8 @@ function coverageHistoryRoot() {
 }
 function deliveryUncertain(cwd, id) {
   const record = readJob(cwd, id);
+  if (record.replacement && !record.replacement_sent)
+    return false;
   if (record.coverage_attempt && !record.coverage_claimed)
     return false;
   if (record.state === "canceled")
@@ -68344,6 +68347,10 @@ function deliveryUncertain(cwd, id) {
   if (record.state === "failed")
     return true;
   return blockedAfterSubmission(record.result);
+}
+function unsentReplacement(cwd, id) {
+  const record = readJob(cwd, id);
+  return Boolean(record.replacement && !record.replacement_sent && ["completed", "failed", "canceled"].includes(record.state));
 }
 function blockedAfterSubmission(result) {
   const data = result?.data;
@@ -69534,7 +69541,7 @@ function claimReplacementSend(cwd, id, reviewer) {
     if (!retry || current.replacement_sent || current.pid !== process.pid || current.state !== "running" || retry.author === reviewer)
       throw new Error("The one independent replacement submission is unavailable");
     withJobLock(cwd, retry.original, () => {
-      if (Date.now() >= retry.expires || !deliveryUncertain(cwd, retry.original) || replacementPolicy(cwd, retry.author) !== retry.policy || !hasCurrentFingerprint(cwd, current) || coverageInventory(cwd, retry.ticket).identity !== retry.scope)
+      if (Date.now() >= retry.expires || !deliveryUncertain(cwd, retry.original) || replacementPolicy(cwd, retry.author) !== retry.policy || !hasCurrentFingerprint(cwd, current) || coverageInventory(cwd, retry.ticket, [...current.context ?? []]).identity !== retry.scope)
         throw new Error("The original disposition, retry scope or confirmation changed before dispatch");
       writeJob(cwd, { ...current, replacement_sent: true });
     });
@@ -96461,7 +96468,7 @@ function coverageStatus(inventory, attempts, matches) {
     const contexts = new Set(related.flatMap((entry) => entry.attempt.context));
     const approved = related.filter((entry) => eligible(entry) && comparable(entry.attempt) && [...contexts].every((file) => entry.attempt.context.includes(file)) && entry.attempt.subjects.some((item) => item.identity === subject.identity));
     const resolved = resolvedRequests(approved, related);
-    const coveredFamily = new Set(approved.map(({ attempt }) => attempt.replacementOf ?? attempt.id));
+    const coveredFamily = new Set(related.filter((entry) => eligible(entry) || entry.findings !== undefined).map(({ attempt }) => attempt.replacementOf ?? attempt.id));
     for (const { attempt } of related) {
       if (resolved.has(attempt.id))
         coveredFamily.add(attempt.replacementOf ?? attempt.id);
@@ -96608,13 +96615,12 @@ function currentAttempts(cwd, owner) {
       receipt,
       findings: coverageFindings(cwd, id),
       uncertain,
-      unreadable: false
+      unreadable: false,
+      unsent: Boolean(attempt.replacementOf && unsentReplacement(cwd, id))
     };
   });
 }
-async function submitCoverage(inventory, portion, context, followUp) {
-  const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
-  const matches = currentSubjectMatcher(inventory);
+function capturePortion(cwd, binding, portion, followUp) {
   const directory = privateDirectory(cwd, [".safeword", "state", "reviews", "coverage", binding]);
   const expectedContents = new Map;
   for (const subject of portion.subjects) {
@@ -96623,6 +96629,12 @@ async function submitCoverage(inventory, portion, context, followUp) {
     immutableFile(file, content);
     expectedContents.set(path19.relative(cwd, file), content);
   }
+  return expectedContents;
+}
+async function submitCoverage(inventory, portion, context, followUp) {
+  const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
+  const matches = currentSubjectMatcher(inventory);
+  const expectedContents = capturePortion(cwd, binding, portion, followUp);
   const targets = expectedContents.keys().toArray();
   return startReviewJob({
     cwd,
@@ -96632,7 +96644,10 @@ async function submitCoverage(inventory, portion, context, followUp) {
     coverage: {
       expectedContents,
       register(id, contextEvidence) {
-        const held = currentAttempts(cwd, owner).find((entry) => entry.attempt.id !== id && (entry.unreadable || entry.uncertain || entry.receipt?.status === "pending") && entry.attempt.subjects.some((prior) => portion.subjects.some((subject) => matches(subject, prior))));
+        const attempts = currentAttempts(cwd, owner);
+        const outstanding = attempts.filter((entry) => entry.attempt.id !== id && (entry.unreadable || entry.uncertain || entry.receipt?.status === "pending") && entry.attempt.subjects.some((prior) => portion.subjects.some((subject) => matches(subject, prior))));
+        const unresolved = outstanding.length > 0 && new Set(coverageStatus({ ...inventory, subjects: [...portion.subjects] }, attempts, matches).held.flatMap((item) => item.requests));
+        const held = unresolved && outstanding.find((entry) => unresolved.has(entry.attempt.id));
         if (held)
           throw new Error(`Review ${held.attempt.id} has unresolved delivery; collect its result before dispatch`);
         const author = resolveRunIdentity().runtime;
@@ -96658,7 +96673,7 @@ async function submitCoverage(inventory, portion, context, followUp) {
     }
   });
 }
-function originalChange(cwd, relative) {
+function originalProjection(cwd, relative) {
   const file = path19.join(cwd, relative);
   if (realpathSync30(file) !== file)
     throw new Error("Original coverage input is unavailable");
@@ -96670,7 +96685,7 @@ function originalChange(cwd, relative) {
     const bytes = readFileSync112(fd);
     if (path19.basename(file, ".json") !== coverageDigest(bytes))
       throw new Error("Original review content changed");
-    return JSON.parse(bytes.toString("utf8")).change;
+    return JSON.parse(bytes.toString("utf8"));
   } finally {
     closeSync18(fd);
   }
@@ -96711,7 +96726,7 @@ function includeWithdrawnSubjects(inventory, attempts, context) {
       const content = JSON.stringify({
         path: relative,
         withdrawn: true,
-        original_subjects: [...originals].toSorted((a, b) => a.localeCompare(b)).map((target) => originalChange(inventory.cwd, target)),
+        original_subjects: [...originals].toSorted((a, b) => a.localeCompare(b)).map((target) => originalProjection(inventory.cwd, target).change),
         current
       });
       const identity = coverageDigest(content);
@@ -96727,37 +96742,37 @@ function includeWithdrawnSubjects(inventory, attempts, context) {
     portions: partition(inventory.subjects, context)
   };
 }
-function checkOriginalContext(cwd, original) {
-  for (const file of original.context) {
-    if (original.contextEvidence?.[file] !== coverageDigest(JSON.stringify(currentFile(cwd, file))))
-      throw new Error("The original review context has changed");
-  }
+function replacementOffer(inventory, original) {
+  const { cwd, ticketFolder } = inventory;
+  if (!original.author || original.author === "unknown" || !original.lineage)
+    throw new Error("The original review author or lineage cannot be verified");
+  const current = coverageInventory(cwd, ticketFolder, [...original.context]);
+  if (!continuesDispatch(cwd, current.lineage, original.lineage) || replacementPolicy(cwd, original.author) !== original.retryPolicy)
+    throw new Error("The original branch or reviewer policy cannot be verified");
+  const projections = original.targets.map((target) => originalProjection(cwd, target));
+  const subjects = original.subjects.flatMap((prior, index) => {
+    const change = projections[index]?.change;
+    if (!change)
+      throw new Error("The original packet is incomplete");
+    const member = change.member ?? (change.before_count === undefined ? undefined : "(archive metadata)");
+    return current.subjects.filter((subject) => subject.path === prior.path && subject.member === member);
+  });
+  const feedback = projections[0]?.follow_up;
+  const bounded = boundedPortions(cwd, current.binding, subjects, [...original.context], feedback);
+  const [portion] = bounded.portions;
+  if (!portion || bounded.portions.length !== 1 || bounded.unsupported.length > 0)
+    throw new Error("The current subjects cannot be reviewed in one bounded replacement");
+  return { current, portion, feedback, author: original.author };
 }
-function checkReplacementScope(inventory, original) {
-  if (!original.author || original.author === "unknown")
-    throw new Error("Cannot verify the author of the original review");
-  const current = coverageInventory(inventory.cwd, inventory.ticketFolder);
-  const subjects = new Set(current.subjects.map((subject) => subject.identity));
-  if (current.identity !== inventory.identity || original.binding !== current.binding || original.subjects.some((subject) => !subjects.has(subject.identity)) || !original.lineage || !continuesDispatch(current.cwd, current.lineage, original.lineage))
-    throw new Error("The original review scope has changed");
-  checkOriginalContext(current.cwd, original);
-  if (replacementPolicy(current.cwd, original.author) !== original.retryPolicy)
-    throw new Error("The original reviewer policy changed or cannot be verified");
-  return original.author;
-}
-function startConfirmedReplacement(inventory, original, expires) {
-  const { cwd, owner, ticketFolder, identity } = inventory;
-  const author = checkReplacementScope(inventory, original);
-  const expectedContents = new Map(original.targets.map((target) => {
-    const file = currentFile(cwd, target);
-    if (coverageDigest(file.content) !== path19.basename(target, ".json"))
-      throw new Error("The original captured review packet changed");
-    return [target, file.content];
-  }));
+function startConfirmedReplacement(offer, original, expires) {
+  const { current: inventory, portion, feedback, author } = offer;
+  const { cwd, owner, ticketFolder, identity, binding } = inventory;
+  const expectedContents = capturePortion(cwd, binding, portion, feedback);
+  const targets = expectedContents.keys().toArray();
   return startReviewJob({
     cwd,
     kind: "quality-review",
-    targets: original.targets,
+    targets,
     context: original.context,
     coverage: {
       expectedContents,
@@ -96770,17 +96785,26 @@ function startConfirmedReplacement(inventory, original, expires) {
         policy: replacementPolicy(cwd, author)
       },
       register(id, contextEvidence) {
-        checkReplacementScope(inventory, original);
+        if (coverageInventory(cwd, ticketFolder, [...original.context]).identity !== identity)
+          throw new Error("The confirmed scope changed before reservation");
         const attempts = currentAttempts(cwd, owner);
         const source = attempts.find((entry) => entry.attempt.id === original.id);
-        if (Date.now() >= expires || !source?.uncertain || original.replacementOf || attempts.some((entry) => entry.attempt.replacementOf === original.id) || JSON.stringify(contextEvidence) !== JSON.stringify(original.contextEvidence))
+        if (Date.now() >= expires || !source?.uncertain || original.replacementOf || attempts.some((entry) => entry.attempt.replacementOf === original.id && !entry.unsent))
           throw new Error("The original review or its one-time confirmation is no longer eligible");
         const held = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory)).held;
-        if (original.subjects.some((subject) => held.every((row) => !(row.identity === subject.identity && row.requests.every((request) => request === original.id || original.followUp === request || original.ancestorFindings?.includes(request))))))
+        if (portion.subjects.some((subject) => held.every((row) => !(row.identity === subject.identity && row.requests.every((request) => request === original.id || original.followUp === request || original.ancestorFindings?.includes(request))))))
           throw new Error("The original review has new or unresolved findings");
         saveAttempt(cwd, {
           ...original,
           id,
+          binding,
+          targets,
+          contextEvidence,
+          subjects: portion.subjects.map((subject) => ({
+            path: subject.path,
+            identity: subject.identity,
+            lineage: subject.lineage
+          })),
           replacementOf: original.id,
           lineage: inventory.lineage
         });
@@ -96897,7 +96921,7 @@ async function finishCoverage(invocation, ticket) {
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const replaced = new Set(attempts.map((entry) => entry.attempt.replacementOf));
+    const replaced = new Set(attempts.filter((entry) => !entry.unsent).map((entry) => entry.attempt.replacementOf));
     const outstanding = new Set(status.held.flatMap((row) => row.requests));
     const retryable = attempts.filter(({ attempt, uncertain }) => uncertain && outstanding.has(attempt.id) && !attempt.replacementOf && !replaced.has(attempt.id)).map((entry) => entry.attempt.id);
     const report = [
@@ -97006,7 +97030,7 @@ function currentRetry(inventory, original) {
   const source = attempts.find((entry) => entry.attempt.id === original);
   if (!source || source.attempt.replacementOf)
     throw new Error("Select an original review registered to this ticket");
-  const used = attempts.find((entry) => entry.attempt.replacementOf === original);
+  const used = attempts.find((entry) => entry.attempt.replacementOf === original && !entry.unsent);
   const settled = used?.attempt.id ?? (source.uncertain ? undefined : original);
   return { source, disposition: settled ? reviewJobStatus(inventory.cwd, settled) : undefined };
 }
@@ -97021,8 +97045,8 @@ function retryCoverage(invocation, ticket) {
   const { source, disposition: prior } = currentRetry(inventory, original);
   if (prior)
     return prior;
-  checkReplacementScope(inventory, source.attempt);
-  const warning = `Retry review ${original} for ${inventory.ticketFolder} once? The original and replacement may both be charged.`;
+  const offer = replacementOffer(inventory, source.attempt);
+  const warning = `Retry review ${original} for ${inventory.ticketFolder}, current scope ${offer.current.identity.slice(0, 12)} (${offer.portion.subjects.length} subjects), once? The original and replacement may both be charged.`;
   if (invocation.offline || readReviewPolicy(inventory.cwd) === "off")
     return wait("Independent dispatch is unavailable. Waiting for the original review.");
   if (!canConfirm(invocation)) {
@@ -97034,11 +97058,10 @@ function retryCoverage(invocation, ticket) {
       const { disposition: result } = currentRetry(inventory, original);
       if (result)
         return result;
-      const issued = Date.now();
       const confirmed = confirmPaidReplacement(warning);
       if (!confirmed)
         return wait("Confirmation closed or unavailable. Waiting for the original review.");
-      return currentRetry(inventory, original).disposition ?? startConfirmedReplacement(inventory, source.attempt, issued + 120000);
+      return currentRetry(inventory, original).disposition ?? startConfirmedReplacement(offer, source.attempt, Date.now() + 120000);
     });
   } catch (error) {
     if (error.code === "EEXIST")

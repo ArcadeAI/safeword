@@ -124,12 +124,23 @@ export function coverageHistoryRoot(): string {
 /** Reconcile delivery from the original authenticated job, even when its packet is now stale. */
 export function deliveryUncertain(cwd: string, id: string) {
   const record = readJob(cwd, id);
+  if (record.replacement && !record.replacement_sent) return false;
   if (record.coverage_attempt && !record.coverage_claimed) return false;
   if (record.state === 'canceled') return true;
   if (record.result?.errors.some(error => error.code === 'REVIEW_WORKER_START_FAILED'))
     return false;
   if (record.state === 'failed') return true;
   return blockedAfterSubmission(record.result);
+}
+
+/** A signed terminal reservation that never crossed the provider boundary spent nothing. */
+export function unsentReplacement(cwd: string, id: string): boolean {
+  const record = readJob(cwd, id);
+  return Boolean(
+    record.replacement &&
+    !record.replacement_sent &&
+    ['completed', 'failed', 'canceled'].includes(record.state),
+  );
 }
 
 function blockedAfterSubmission(result: CliResult | undefined) {
@@ -1828,7 +1839,7 @@ function claimReplacementSend(cwd: string, id: string, reviewer: string) {
         !deliveryUncertain(cwd, retry.original) ||
         replacementPolicy(cwd, retry.author) !== retry.policy ||
         !hasCurrentFingerprint(cwd, current) ||
-        coverageInventory(cwd, retry.ticket).identity !== retry.scope
+        coverageInventory(cwd, retry.ticket, [...(current.context ?? [])]).identity !== retry.scope
       )
         throw new Error(
           'The original disposition, retry scope or confirmation changed before dispatch',

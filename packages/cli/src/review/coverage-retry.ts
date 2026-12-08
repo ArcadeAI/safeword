@@ -3,8 +3,8 @@ import path from 'node:path';
 import type { CommandInvocation } from '../cli-protocol/handler.js';
 import { createResult } from '../cli-protocol/result.js';
 import {
-  checkReplacementScope,
   currentAttempts,
+  replacementOffer,
   startConfirmedReplacement,
 } from './coverage-attempt.js';
 import { confirmPaidReplacement, hasSeparateConfirmation } from './coverage-confirmation.js';
@@ -24,7 +24,7 @@ function currentRetry(inventory: ReturnType<typeof coverageInventory>, original:
   const source = attempts.find(entry => entry.attempt.id === original);
   if (!source || source.attempt.replacementOf)
     throw new Error('Select an original review registered to this ticket');
-  const used = attempts.find(entry => entry.attempt.replacementOf === original);
+  const used = attempts.find(entry => entry.attempt.replacementOf === original && !entry.unsent);
   const settled = used?.attempt.id ?? (source.uncertain ? undefined : original);
   return { source, disposition: settled ? reviewJobStatus(inventory.cwd, settled) : undefined };
 }
@@ -40,8 +40,8 @@ export function retryCoverage(invocation: CommandInvocation, ticket: string) {
   const inventory = coverageInventory(invocation.cwd, ticket);
   const { source, disposition: prior } = currentRetry(inventory, original);
   if (prior) return prior;
-  checkReplacementScope(inventory, source.attempt);
-  const warning = `Retry review ${original} for ${inventory.ticketFolder} once? The original and replacement may both be charged.`;
+  const offer = replacementOffer(inventory, source.attempt);
+  const warning = `Retry review ${original} for ${inventory.ticketFolder}, current scope ${offer.current.identity.slice(0, 12)} (${offer.portion.subjects.length} subjects), once? The original and replacement may both be charged.`;
   if (invocation.offline || readReviewPolicy(inventory.cwd) === 'off')
     return wait('Independent dispatch is unavailable. Waiting for the original review.');
   if (!canConfirm(invocation)) {
@@ -54,13 +54,12 @@ export function retryCoverage(invocation: CommandInvocation, ticket: string) {
     return withFileLock(lock, () => {
       const { disposition: result } = currentRetry(inventory, original);
       if (result) return result;
-      const issued = Date.now();
       const confirmed = confirmPaidReplacement(warning);
       if (!confirmed)
         return wait('Confirmation closed or unavailable. Waiting for the original review.');
       return (
         currentRetry(inventory, original).disposition ??
-        startConfirmedReplacement(inventory, source.attempt, issued + 120_000)
+        startConfirmedReplacement(offer, source.attempt, Date.now() + 120_000)
       );
     });
   } catch (error) {

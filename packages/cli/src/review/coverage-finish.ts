@@ -151,7 +151,9 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const replaced = new Set(attempts.map(entry => entry.attempt.replacementOf));
+    const replaced = new Set(
+      attempts.filter(entry => !entry.unsent).map(entry => entry.attempt.replacementOf),
+    );
     const outstanding = new Set(status.held.flatMap(row => row.requests));
     const retryable = attempts
       .filter(

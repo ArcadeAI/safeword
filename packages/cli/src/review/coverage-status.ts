@@ -160,7 +160,9 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
     );
     const resolved = resolvedRequests(approved, related);
     const coveredFamily = new Set(
-      approved.map(({ attempt }) => attempt.replacementOf ?? attempt.id),
+      related
+        .filter(entry => eligible(entry) || entry.findings !== undefined)
+        .map(({ attempt }) => attempt.replacementOf ?? attempt.id),
     );
     for (const { attempt } of related) {
       if (resolved.has(attempt.id)) coveredFamily.add(attempt.replacementOf ?? attempt.id);

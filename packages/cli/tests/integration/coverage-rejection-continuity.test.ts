@@ -58,14 +58,25 @@ it('holds a rejected path only while in scope and reattaches its finding when it
   }
 }, 300_000);
 
-it.each(['approval', 'lost response'])(
+it.each([
+  ['approval', 'complete'],
+  ['lost response', 'open'],
+  ['rejection', 'open'],
+])(
   'double click and caller crash send one replacement with %s',
-  async outcome => {
+  async (outcome, expectedStatus) => {
     vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
     const root = reviewerFixture.createTrustedReviewerDirectory('coverage-barrier-');
     const barrier = path.join(root, 'bin', 'claude.paused');
     const sent = path.join(root, 'bin', 'claude.submitted');
-    const prelude = reviewerFixture.claudeReviewerShellPrelude();
+    const prelude = reviewerFixture.claudeReviewerShellPrelude().replace(
+      'set -eu',
+      `set -eu
+if [ -f "$0.probe" ]; then
+  touch "$0.probing"
+  while [ -f "$0.probe" ]; do sleep 0.02; done
+fi`,
+    );
     vi.spyOn(reviewerFixture, 'createTrustedReviewerDirectory').mockReturnValueOnce(root);
     vi.spyOn(reviewerFixture, 'claudeReviewerShellPrelude').mockReturnValueOnce(
       `${prelude}\nprintf "%s\\n" "$dispatch_id" >> "$0.submitted"\nwhile [ -f "$0.paused" ]; do sleep 0.05; done\nif [ -f "$0.lose" ]; then exit 1; fi\n`,
@@ -161,16 +172,49 @@ it.each(['approval', 'lost response'])(
       expect(offered.status).toBe(2);
       expect(JSON.parse(offered.stdout).findings[0].message).toContain('may both be charged');
       const target = path.join(change.root, paths[0] ?? '');
-      const original = readFileSync(target);
-      writeFileSync(target, 'changed after original');
-      const stale = change.invoke(retry);
-      expect(JSON.parse(stale.stdout).errors[0].message).toContain(
-        'original review scope has changed',
+
+      writeFileSync(
+        target,
+        outcome === 'rejection' ? 'reject-this-source' : 'changed after original',
       );
-      writeFileSync(target, original);
+      const stale = change.invoke(retry);
+      expect(stale.status).toBe(2);
+      expect(JSON.parse(stale.stdout).findings[0].message).toContain('current scope');
+      expect(JSON.parse(stale.stdout).findings[0].message).not.toEqual(
+        JSON.parse(offered.stdout).findings[0].message,
+      );
       expect(existsSync(path.join(root, 'bin', 'confirmations'))).toBe(false);
       expect(select('close')).toContain('Waiting for the original review');
       expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
+      if (outcome === 'approval') {
+        const probe = path.join(root, 'bin', 'claude.probe');
+        writeFileSync(probe, '');
+        const reserved = JSON.parse(select('reserve')).data;
+        try {
+          await vi.waitFor(
+            () => {
+              expect(existsSync(path.join(root, 'bin', 'claude.probing'))).toBe(true);
+            },
+            { timeout: 5000 },
+          );
+          writeFileSync(target, 'changed during the confirmed reservation');
+        } finally {
+          rmSync(probe, { force: true });
+        }
+        await vi.waitFor(
+          () => {
+            const r = change.invoke(['review', 'status', reserved.review_id, '--json']);
+            expect(JSON.parse(r.stdout).data.status).not.toBe('pending');
+          },
+          { timeout: 10_000 },
+        );
+        expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
+        expect(
+          JSON.parse(
+            change.invoke(['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json']).stdout,
+          ).data.retryable_reviews,
+        ).toEqual([first.review_id]);
+      }
       select('race');
       const joined = JSON.parse(select('click')).data;
       expect(joined.status).toBe('pending');
@@ -179,7 +223,7 @@ it.each(['approval', 'lost response'])(
         readFileSync(path.join(root, 'bin', 'confirmations'), 'utf8')
           .trim()
           .split('\n'),
-      ).toEqual(['close', 'click']);
+      ).toEqual(outcome === 'approval' ? ['close', 'reserve', 'click'] : ['close', 'click']);
       if (outcome === 'lost response') writeFileSync(path.join(root, 'bin', 'claude.lose'), '');
       rmSync(barrier);
       await vi.waitFor(
@@ -190,8 +234,9 @@ it.each(['approval', 'lost response'])(
         { timeout: 10_000 },
       );
       const status = change.coverage('status');
-      expect(status.status).toBe(outcome === 'approval' ? 'complete' : 'open');
-      if (outcome === 'lost response') {
+      expect(status.status).toBe(expectedStatus);
+      if (outcome === 'approval') expect(change.finishWithTrace().status).toBe(0);
+      else if (outcome === 'lost response') {
         const resumed = change.invoke([
           'review',
           'coverage',
@@ -204,6 +249,33 @@ it.each(['approval', 'lost response'])(
         expect(JSON.parse(select('click')).data.review_id).toBe(joined.review_id);
       }
       expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(2);
+      if (outcome === 'rejection') {
+        expect(status.held[0].requests).toEqual([joined.review_id]);
+        writeFileSync(target, 'rejection fixed');
+        const args = ['--follow-up', joined.review_id];
+        const p = change.coverage('preview', ...args);
+        const repair = change.invoke([
+          'review',
+          'coverage',
+          'run',
+          '--ticket',
+          'ABC123',
+          '--json',
+          ...args,
+          '--preview',
+          p.identity,
+          '--portion',
+          p.portions[0].selector,
+        ]);
+        expect(JSON.parse(repair.stdout).data.review_id).toBeTruthy();
+        await vi.waitFor(
+          () => {
+            expect(change.coverage('status').status).toBe('complete');
+          },
+          { timeout: 10_000 },
+        );
+        expect(change.finishWithTrace().status).toBe(0);
+      }
     } finally {
       rmSync(barrier, { force: true });
       vi.restoreAllMocks();
