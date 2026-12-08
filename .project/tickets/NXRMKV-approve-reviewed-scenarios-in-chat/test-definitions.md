@@ -119,3 +119,7 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 - [ ] RED
 - [ ] GREEN
 - [ ] REFACTOR
+
+## Feature-level cross-scenario refactor
+
+- [ ] cross-scenario
