@@ -3569,7 +3569,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
         ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
-        ".claude/skills/bdd/TDD.md": "280578a03ccfcf1229ab5cbba2ef12cf59fb0293350ef1e85b54d26361299b62",
+        ".claude/skills/bdd/TDD.md": "07b143b4e4618c09614558f797bdac772f78b20257a5a96f0244c0552939bbab",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
         ".claude/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
@@ -96385,7 +96385,7 @@ function reasonForHold(cwd, unresolved, last) {
     return "Original review evidence unavailable";
   const waiting = unresolved.filter((entry) => entry.uncertain);
   if (waiting.length > 0)
-    return `Paid delivery uncertain; waiting for reviewer result (${waiting.map((entry) => entry.attempt.id).join(", ")})`;
+    return `Review delivery uncertain; waiting for reviewer result (${waiting.map((entry) => entry.attempt.id).join(", ")})`;
   if (unresolved.some((entry) => entry.receipt?.status === "pending"))
     return "pending";
   if (unresolved.some((entry) => entry.findings))
@@ -96921,9 +96921,6 @@ async function finishCoverage(invocation, ticket) {
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const replaced = new Set(attempts.filter((entry) => !entry.unsent).map((entry) => entry.attempt.replacementOf));
-    const outstanding = new Set(status.held.flatMap((row) => row.requests));
-    const retryable = attempts.filter(({ attempt, uncertain }) => uncertain && outstanding.has(attempt.id) && !attempt.replacementOf && !replaced.has(attempt.id)).map((entry) => entry.attempt.id);
     const report = [
       `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
       ...status.held.map((row) => `${row.path}: ${row.reason}`),
@@ -96938,7 +96935,7 @@ async function finishCoverage(invocation, ticket) {
       return finishStamp(inventory, ticket, status, report);
     const held = () => createResult({
       state: "action_required",
-      data: { ...status, report, report_identity: reportIdentity, retryable_reviews: retryable },
+      data: { ...status, report, report_identity: reportIdentity },
       findings: [{ code: "COVERAGE_OUTSTANDING", severity: "warning", message: report }]
     });
     if (mustHold(invocation, status, previous, reportIdentity))

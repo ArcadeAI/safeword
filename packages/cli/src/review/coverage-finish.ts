@@ -151,19 +151,6 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const replaced = new Set(
-      attempts.filter(entry => !entry.unsent).map(entry => entry.attempt.replacementOf),
-    );
-    const outstanding = new Set(status.held.flatMap(row => row.requests));
-    const retryable = attempts
-      .filter(
-        ({ attempt, uncertain }) =>
-          uncertain &&
-          outstanding.has(attempt.id) &&
-          !attempt.replacementOf &&
-          !replaced.has(attempt.id),
-      )
-      .map(entry => entry.attempt.id);
     const report = [
       `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
       ...status.held.map(row => `${row.path}: ${row.reason}`),
@@ -175,7 +162,7 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
     const held = () =>
       createResult({
         state: 'action_required',
-        data: { ...status, report, report_identity: reportIdentity, retryable_reviews: retryable },
+        data: { ...status, report, report_identity: reportIdentity },
         findings: [{ code: 'COVERAGE_OUTSTANDING', severity: 'warning', message: report }],
       });
     if (mustHold(invocation, status, previous, reportIdentity)) return held();

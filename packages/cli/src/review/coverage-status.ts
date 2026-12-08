@@ -40,7 +40,7 @@ function reasonForHold(cwd: string, unresolved: Attempts, last: Attempts[number]
   if (unresolved.some(entry => entry.unreadable)) return 'Original review evidence unavailable';
   const waiting = unresolved.filter(entry => entry.uncertain);
   if (waiting.length > 0)
-    return `Paid delivery uncertain; waiting for reviewer result (${waiting.map(entry => entry.attempt.id).join(', ')})`;
+    return `Review delivery uncertain; waiting for reviewer result (${waiting.map(entry => entry.attempt.id).join(', ')})`;
   if (unresolved.some(entry => entry.receipt?.status === 'pending')) return 'pending';
   if (unresolved.some(entry => entry.findings)) return 'changes_requested';
   return priorReason(cwd, last);

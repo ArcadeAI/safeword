@@ -145,7 +145,7 @@ fi`,
         ]);
         const data = JSON.parse(report.stdout).data;
         expect(data.report).toContain(first.review_id);
-        expect(data.retryable_reviews).toEqual([first.review_id]);
+        expect(report.stdout).not.toMatch(/retryable_reviews|double charge/iu);
         expect(data.report).not.toMatch(/confirm|double charge/iu);
       }
       expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
@@ -212,8 +212,8 @@ fi`,
         expect(
           JSON.parse(
             change.invoke(['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json']).stdout,
-          ).data.retryable_reviews,
-        ).toEqual([first.review_id]);
+          ).data.report,
+        ).toContain(first.review_id);
       }
       select('race');
       const joined = JSON.parse(select('click')).data;
@@ -245,7 +245,7 @@ fi`,
           'ABC123',
           '--json',
         ]);
-        expect(JSON.parse(resumed.stdout).data.retryable_reviews).toEqual([]);
+        expect(resumed.stdout).not.toContain('retryable_reviews');
         expect(JSON.parse(select('click')).data.review_id).toBe(joined.review_id);
       }
       expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(2);

@@ -9291,7 +9291,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/SPLITTING.md':
         'e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708',
       '.claude/skills/bdd/TDD.md':
-        '280578a03ccfcf1229ab5cbba2ef12cf59fb0293350ef1e85b54d26361299b62',
+        '07b143b4e4618c09614558f797bdac772f78b20257a5a96f0244c0552939bbab',
       '.claude/skills/bdd/VERIFY.md':
         '85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31',
       '.claude/skills/brainstorm/SKILL.md':

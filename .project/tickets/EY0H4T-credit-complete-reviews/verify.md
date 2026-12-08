@@ -20,13 +20,21 @@ The original stamp reader gave a trusted local status lookup five seconds. In a 
 - After merging main, all 602 default Cucumber cases passed. The native Harbor harness passed its Python and Node checks and confirmed Docker rewards of zero for the untouched task and one for the solved task. The generated pytest command could not start because the Harbor lock does not provide pytest.
 - Repository-wide mypy stopped on two pre-existing modules named `run` under the Harbor and GEPA experiments. The dependency lane reported a low-severity minimatch advisory and filelock advisories in both uv locks. The affected paths match main. Go build and tests passed.
 
-**Gherkin:** The feature-specific acceptance lane passed all nine approved scenarios, including six outline rows, for 14 executed cases. The signed feature remains tagged `@wip` pending formal exit.
+**Earlier Gherkin run:** The feature-specific acceptance lane passed the then-approved nine scenarios, including six outline rows, for 14 executed cases. The signed feature remains tagged `@wip` pending formal exit.
 
 **PR Scope:** ✅ The branch contains the coverage coordinator, CLI, shared stamp writer and verifier, generated host surfaces, guidance, ticket and executable proofs. The M3 scorecards and paid trial artifacts belong to its separate PR.
 
-## Native gates still open
+## Prior native gate results
 
 1. All nine executable RED gate queries still require action. Seven have no matching receipt, including “A smaller change still uses one review,” which the exact 2.0.1 writer and reader already pass. The gate reports stale declared proof inputs for “The last approved portion completes a 65-file review” and “An ineligible portion cannot finish the review.” The historical ledger entries and review outcomes remain intact.
 2. The delivery proof recorder returned `proof_subject_dirty` in the bound checkout. Git reports two private, untracked scenario-handoff records. The clean verification checkout returned `review_required` because it has no admitted execution-plan review. Neither private records nor receipts were moved.
 
 The cross-scenario refactor row and contributor checklist remain open. The operator's successful M3 implementation stamp belongs to M3.
+
+## Revised ten-scenario scope and optional retry
+
+The revised feature runs as 18 cases. The focused suite passed 107 tests, including a counting transport with concurrent clicks, a killed caller and a fresh session. The final rejection case first failed because the lost original was still blocking a findings-linked repair. After the fix, the replacement rejection stayed open until the independent follow-up approved the changed file.
+
+On a disposable two-file checkout, three fresh native Codex chats showed one approval, the same original review ID and one outstanding file. All three ended without asking for confirmation. The transport recorded exactly the two original submissions across setup and all three chats. Three OpenCode chats also kept the two original submissions. In the first Claude trial, one of the three chats called the retry a decision for the maintainer. Removing retry metadata from ordinary finish stopped the direct decision prompt, but Claude still volunteered the retry option. The final guide confines ordinary resume to progress and waiting. The selected retry procedure remains in the CLI reference. Confirmation tests used a test authenticator. The separate macOS capability probe did not request biometric input. No live replacement was authorized or sent.
+
+The latest ten-scenario executable RED gate check reported three stale receipts and seven missing receipts. Passing implementation tests do not supply those historical receipts. The ticket remains in implementation pending its own exit checks.
