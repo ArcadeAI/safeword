@@ -174,3 +174,11 @@ export function readReviewPolicy(cwd: string): ReviewPolicy {
     return 'prefer';
   }
 }
+
+/** Bind an exceptional replacement to the effective route, including profile/model overrides. */
+export function replacementPolicy(cwd: string, author: SupportedReviewAuthor): string {
+  return JSON.stringify([
+    readReviewPolicy(cwd),
+    readConfiguredReviewRoutes(cwd, author) ?? builtInReviewRoutes(cwd, author),
+  ]);
+}

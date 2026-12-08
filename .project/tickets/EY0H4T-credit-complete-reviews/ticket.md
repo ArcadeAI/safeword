@@ -32,6 +32,8 @@ last_modified: 2026-12-05T23:37:25.432Z
 
 ## Work Log
 
+- 2026-12-07 Alex approved quiet recovery and an optional single paid retry, relayed by the supervising chat. Finish and resume check the original and display progress. Three chat openings must produce zero prompts and zero resubmissions. Selecting retry shows the possible double charge and requires one verified confirmation for that submission. Another verified surface can collect the confirmation. Closing the request means wait. Reconcile the original before sending and use a counting transport to prove a double click and crash can send at most one replacement. This decision authorizes the design only.
+
 - 2026-12-06 Product decision relayed from the supervising chat: the owner replied “go” to allowing one explicitly authorized retry after a duplicate-cost warning when paid delivery cannot be determined. The ten approved scenarios stand. The reply approves offering this behavior. Each actual retry requires a separate decision for that particular submission.
 
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->

@@ -44,6 +44,7 @@ import { EXECUTION_PLAN_REVIEW_RUBRIC_SHA256 } from './execution-plan-rubric.gen
 import { PLAN_REVIEW_RUBRIC_SHA256 } from './plan-rubric.generated.js';
 import { PRODUCT_PLAN_REVIEW_RUBRIC_SHA256 } from './product-plan-rubric.generated.js';
 import { reviewerPromptInstructions } from './review-rubric.js';
+import { beforeReviewerSubmission } from './scope.js';
 
 export {
   deliveryCompatibilityReviewRubric,
@@ -1863,6 +1864,7 @@ async function runCandidate(
     attempt.effort === undefined
       ? process.env
       : { ...process.env, SAFEWORD_REVIEW_EFFORT_CLAUDE: attempt.effort };
+  beforeReviewerSubmission(reviewer);
   const child = spawn(
     executable,
     reviewerArguments(reviewer, model, schemaPath, argumentEnvironment, packet),

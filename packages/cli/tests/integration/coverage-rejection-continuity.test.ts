@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { expect, it, vi } from 'vitest';
 
@@ -57,77 +58,161 @@ it('holds a rejected path only while in scope and reattaches its finding when it
   }
 }, 300_000);
 
-it('joins the existing submission after a new commit and holds an overlapping run after uncertain delivery', async () => {
-  vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
-  const root = reviewerFixture.createTrustedReviewerDirectory('coverage-barrier-');
-  const barrier = path.join(root, 'bin', 'claude.paused');
-  const sent = path.join(root, 'bin', 'claude.submitted');
-  const prelude = reviewerFixture.claudeReviewerShellPrelude();
-  vi.spyOn(reviewerFixture, 'createTrustedReviewerDirectory').mockReturnValueOnce(root);
-  vi.spyOn(reviewerFixture, 'claudeReviewerShellPrelude').mockReturnValueOnce(
-    `${prelude}\nprintf "%s\\n" "$dispatch_id" >> "$0.submitted"\nwhile [ -f "$0.paused" ]; do sleep 0.05; done\n`,
-  );
-  const change = new CoverageCheckout(2);
-  writeFileSync(barrier, '');
-  try {
-    const request = (paths: string[]) => {
-      const scope = ['--only', ...paths],
-        preview = change.coverage('preview', ...scope);
-      return JSON.parse(
-        change.invoke([
+it.each(['approval', 'lost response'])(
+  'double click and caller crash send one replacement with %s',
+  async outcome => {
+    vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
+    const root = reviewerFixture.createTrustedReviewerDirectory('coverage-barrier-');
+    const barrier = path.join(root, 'bin', 'claude.paused');
+    const sent = path.join(root, 'bin', 'claude.submitted');
+    const prelude = reviewerFixture.claudeReviewerShellPrelude();
+    vi.spyOn(reviewerFixture, 'createTrustedReviewerDirectory').mockReturnValueOnce(root);
+    vi.spyOn(reviewerFixture, 'claudeReviewerShellPrelude').mockReturnValueOnce(
+      `${prelude}\nprintf "%s\\n" "$dispatch_id" >> "$0.submitted"\nwhile [ -f "$0.paused" ]; do sleep 0.05; done\nif [ -f "$0.lose" ]; then exit 1; fi\n`,
+    );
+    const change = new CoverageCheckout(2);
+    writeFileSync(barrier, '');
+    try {
+      const request = (paths: string[]) => {
+        const scope = ['--only', ...paths],
+          preview = change.coverage('preview', ...scope);
+        return JSON.parse(
+          change.invoke([
+            'review',
+            'coverage',
+            'run',
+            '--ticket',
+            'ABC123',
+            '--preview',
+            preview.identity,
+            '--portion',
+            preview.portions[0].selector,
+            ...scope,
+            '--json',
+          ]).stdout,
+        );
+      };
+      const paths = ['source-01.txt', 'source-02.txt'];
+      const first = request(paths).data;
+      expect(first.status).toBe('pending');
+      await vi.waitFor(
+        () => {
+          expect(existsSync(sent)).toBe(true);
+        },
+        { timeout: 10_000 },
+      );
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'commit.gpgsign=false',
+          '-c',
+          'user.name=Fixture',
+          '-c',
+          'user.email=fixture@example.invalid',
+          'commit',
+          '--allow-empty',
+          '-m',
+          'unrelated',
+        ],
+        { cwd: change.root },
+      );
+      expect(request(paths).data.review_id).toBe(first.review_id);
+      expect(request(paths.slice(0, 1)).errors[0].message).toContain(first.review_id);
+      const canceled = change.invoke(['review', 'cancel', first.review_id, '--json']);
+      expect(JSON.parse(canceled.stdout).data.status).toBe('canceled');
+      expect(change.coverage('status').held[0].reason).toContain('delivery uncertain');
+      expect(request(paths).errors[0].message).toContain(first.review_id);
+      for (let opening = 0; opening < 3; opening++) {
+        const report = change.invoke([
           'review',
           'coverage',
-          'run',
+          'finish',
           '--ticket',
           'ABC123',
-          '--preview',
-          preview.identity,
-          '--portion',
-          preview.portions[0].selector,
-          ...scope,
           '--json',
-        ]).stdout,
+        ]);
+        const data = JSON.parse(report.stdout).data;
+        expect(data.report).toContain(first.review_id);
+        expect(data.retryable_reviews).toEqual([first.review_id]);
+        expect(data.report).not.toMatch(/confirm|double charge/iu);
+      }
+      expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
+      const driver = fileURLToPath(
+        new URL('../fixtures/coverage-retry-driver.mjs', import.meta.url),
       );
-    };
-    const paths = ['source-01.txt', 'source-02.txt'];
-    const first = request(paths).data;
-    expect(first.status).toBe('pending');
-    await vi.waitFor(
-      () => {
-        expect(existsSync(sent)).toBe(true);
-      },
-      { timeout: 10_000 },
-    );
-    execFileSync(
-      'git',
-      [
-        '-c',
-        'commit.gpgsign=false',
-        '-c',
-        'user.name=Fixture',
-        '-c',
-        'user.email=fixture@example.invalid',
-        'commit',
-        '--allow-empty',
-        '-m',
-        'unrelated',
-      ],
-      { cwd: change.root },
-    );
-    expect(request(paths).data.review_id).toBe(first.review_id);
-    expect(request(paths.slice(0, 1)).errors[0].message).toContain(first.review_id);
-    const canceled = change.invoke(['review', 'cancel', first.review_id, '--json']);
-    expect(JSON.parse(canceled.stdout).data.status).toBe('canceled');
-    expect(change.coverage('status').held[0].reason).toContain('delivery uncertain');
-    expect(request(paths).errors[0].message).toContain(first.review_id);
-    expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
-  } finally {
-    rmSync(barrier, { force: true });
-    vi.restoreAllMocks();
-    change.close();
-    vi.unstubAllEnvs();
-  }
-}, 30_000);
+      const select = (mode: string) => {
+        const r = change.invoke([mode, first.review_id], undefined, driver);
+        expect(r.status, r.stdout + r.stderr).toBe(0);
+        return r.stdout;
+      };
+      const retry = [
+        'review',
+        'coverage',
+        'retry',
+        '--ticket',
+        'ABC123',
+        '--original',
+        first.review_id,
+        '--no-input',
+        '--json',
+      ];
+      const offered = change.invoke(retry);
+      expect(offered.status).toBe(2);
+      expect(JSON.parse(offered.stdout).findings[0].message).toContain('may both be charged');
+      const target = path.join(change.root, paths[0] ?? '');
+      const original = readFileSync(target);
+      writeFileSync(target, 'changed after original');
+      const stale = change.invoke(retry);
+      expect(JSON.parse(stale.stdout).errors[0].message).toContain(
+        'original review scope has changed',
+      );
+      writeFileSync(target, original);
+      expect(existsSync(path.join(root, 'bin', 'confirmations'))).toBe(false);
+      expect(select('close')).toContain('Waiting for the original review');
+      expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(1);
+      select('race');
+      const joined = JSON.parse(select('click')).data;
+      expect(joined.status).toBe('pending');
+      expect(joined.review_id).not.toBe(first.review_id);
+      expect(
+        readFileSync(path.join(root, 'bin', 'confirmations'), 'utf8')
+          .trim()
+          .split('\n'),
+      ).toEqual(['close', 'click']);
+      if (outcome === 'lost response') writeFileSync(path.join(root, 'bin', 'claude.lose'), '');
+      rmSync(barrier);
+      await vi.waitFor(
+        () => {
+          const r = change.invoke(['review', 'status', joined.review_id, '--json']);
+          expect(JSON.parse(r.stdout).data.status).not.toBe('pending');
+        },
+        { timeout: 10_000 },
+      );
+      const status = change.coverage('status');
+      expect(status.status).toBe(outcome === 'approval' ? 'complete' : 'open');
+      if (outcome === 'lost response') {
+        const resumed = change.invoke([
+          'review',
+          'coverage',
+          'finish',
+          '--ticket',
+          'ABC123',
+          '--json',
+        ]);
+        expect(JSON.parse(resumed.stdout).data.retryable_reviews).toEqual([]);
+        expect(JSON.parse(select('click')).data.review_id).toBe(joined.review_id);
+      }
+      expect(readFileSync(sent, 'utf8').trim().split('\n')).toHaveLength(2);
+    } finally {
+      rmSync(barrier, { force: true });
+      vi.restoreAllMocks();
+      change.close();
+      vi.unstubAllEnvs();
+    }
+  },
+  30_000,
+);
 
 it('delivers earlier findings and resolves two successive rejections only for the selected subject', () => {
   const change = new CoverageCheckout(2);

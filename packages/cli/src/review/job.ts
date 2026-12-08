@@ -39,6 +39,7 @@ import {
   type SupportedReviewAuthor,
 } from './contract.js';
 import { hostContinuationCompletion } from './coordinator.js';
+import { coverageInventory } from './coverage-inventory.js';
 import { validateExecutionPlanOutput } from './execution-plan-output.js';
 import { intakeReceipt, needsIndependentIntakeReview } from './intake-receipt.js';
 import { type PlanningContractUse, prepareReviewPacket, toReviewPath } from './packet.js';
@@ -47,6 +48,7 @@ import {
   productParentContextIdentity,
 } from './planning-context-identity.js';
 import { isPlanningReviewIdentity, type PlanningReviewIdentity } from './planning-role-context.js';
+import { replacementPolicy } from './policy.js';
 import {
   hasRequiredPlanningEvidence,
   hasValidReviewerOutputBody,
@@ -72,6 +74,15 @@ interface ReviewJobRecord {
   readonly deadline_at?: string;
   readonly coverage_attempt?: true;
   readonly coverage_claimed?: true;
+  readonly replacement_sent?: true;
+  readonly replacement?: {
+    original: string;
+    ticket: string;
+    scope: string;
+    expires: number;
+    author: SupportedReviewAuthor;
+    policy: string;
+  };
   readonly pid?: number;
   readonly result?: CliResult;
   readonly integrity?: string;
@@ -1419,6 +1430,7 @@ interface StartJobRequest {
   readonly progress?: Pick<ProgressReporter, 'heartbeat' | 'managed' | 'start'>;
   readonly coverage?: {
     readonly expectedContents: ReadonlyMap<string, string>;
+    readonly replacement?: NonNullable<ReviewJobRecord['replacement']>;
     readonly register: (id: string, context: Readonly<Record<string, string>>) => void;
   };
 }
@@ -1460,6 +1472,7 @@ function reserveReviewJob(input: StartJobRequest) {
       source_fingerprint: sourceFingerprint,
       ...(planningIdentity !== undefined && { review_identity: planningIdentity }),
       ...(input.coverage && { coverage_attempt: true as const }),
+      replacement: input.coverage?.replacement,
       started_at: now,
       updated_at: now,
       deadline_at: new Date(Date.now() + reviewWorkerRunBoundMs()).toISOString(),
@@ -1797,6 +1810,34 @@ export function submitReviewContinuation(
   }
 }
 
+function claimReplacementSend(cwd: string, id: string, reviewer: string) {
+  withJobLock(cwd, id, () => {
+    const current = readJob(cwd, id);
+    const retry = current.replacement;
+    if (
+      !retry ||
+      current.replacement_sent ||
+      current.pid !== process.pid ||
+      current.state !== 'running' ||
+      retry.author === reviewer
+    )
+      throw new Error('The one independent replacement submission is unavailable');
+    withJobLock(cwd, retry.original, () => {
+      if (
+        Date.now() >= retry.expires ||
+        !deliveryUncertain(cwd, retry.original) ||
+        replacementPolicy(cwd, retry.author) !== retry.policy ||
+        !hasCurrentFingerprint(cwd, current) ||
+        coverageInventory(cwd, retry.ticket).identity !== retry.scope
+      )
+        throw new Error(
+          'The original disposition, retry scope or confirmation changed before dispatch',
+        );
+      writeJob(cwd, { ...current, replacement_sent: true });
+    });
+  });
+}
+
 export function reviewJobWorkerInput(
   cwd: string,
   id: string,
@@ -1806,6 +1847,8 @@ export function reviewJobWorkerInput(
   readonly context: readonly string[];
   readonly execution?: RedExecutionRequest;
   readonly sourceFingerprint: string;
+  readonly replacementAuthor?: SupportedReviewAuthor;
+  readonly beforeSubmission?: (reviewer: string) => void;
 } {
   const record = withJobLock(cwd, id, () => {
     const current = readJob(cwd, id);
@@ -1823,8 +1866,7 @@ export function reviewJobWorkerInput(
       pid: process.pid,
       updated_at: new Date().toISOString(),
     };
-    writeJob(cwd, claimed);
-    return claimed;
+    return writeJob(cwd, claimed);
   });
   return {
     kind: record.kind,
@@ -1832,6 +1874,12 @@ export function reviewJobWorkerInput(
     context: record.context ?? [],
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint,
+    ...(record.replacement && {
+      replacementAuthor: record.replacement.author,
+      beforeSubmission: (reviewer: string) => {
+        claimReplacementSend(cwd, id, reviewer);
+      },
+    }),
   };
 }
 

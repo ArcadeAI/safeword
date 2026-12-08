@@ -16,17 +16,19 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
+import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
+import type { ReviewAuthor } from './contract.js';
 import { coverageProjection } from './coverage-follow-up.js';
 import {
   continuesDispatch,
   coverageDigest,
-  type coverageInventory,
+  coverageInventory,
   type CoveragePortion,
   currentFile,
   type DispatchLineage,
   partition,
 } from './coverage-inventory.js';
-import { currentSubjectMatcher } from './coverage-status.js';
+import { coverageStatus, currentSubjectMatcher } from './coverage-status.js';
 import {
   coverageFindings,
   coverageHistoryRoot,
@@ -35,6 +37,7 @@ import {
   reviewJobStatus,
   startReviewJob,
 } from './job.js';
+import { replacementPolicy } from './policy.js';
 
 interface Attempt {
   readonly id: string;
@@ -45,6 +48,9 @@ interface Attempt {
   readonly targets: readonly string[];
   readonly context: readonly string[];
   readonly contextEvidence?: Readonly<Record<string, string>>;
+  readonly author?: ReviewAuthor;
+  readonly retryPolicy?: string;
+  readonly replacementOf?: string;
   readonly followUp?: string;
   readonly ancestorFindings?: readonly string[];
 }
@@ -107,7 +113,12 @@ function saveAttempt(cwd: string, attempt: Attempt): void {
     const original = readAttempt(cwd, target, attempt.owner, attempt.id);
     // Rejoining the same worker preserves the original dispatch head and its evidence.
     const same =
-      JSON.stringify({ ...attempt, lineage: original.lineage }) === JSON.stringify(original);
+      JSON.stringify({
+        ...attempt,
+        author: original.author,
+        retryPolicy: original.retryPolicy,
+        lineage: original.lineage,
+      }) === JSON.stringify(original);
     if (
       !same ||
       !original.lineage ||
@@ -195,10 +206,13 @@ export async function submitCoverage(
           throw new Error(
             `Review ${held.attempt.id} has unresolved delivery; collect its result before dispatch`,
           );
+        const author = resolveRunIdentity().runtime;
         saveAttempt(cwd, {
           id,
           binding,
           contextEvidence,
+          author,
+          retryPolicy: author === 'unknown' ? undefined : replacementPolicy(cwd, author),
           lineage: dispatchLineage,
           owner,
           targets,
@@ -291,4 +305,105 @@ export function includeWithdrawnSubjects(
     identity: coverageDigest(JSON.stringify([inventory.identity, identities])),
     portions: partition(inventory.subjects, context),
   };
+}
+
+function checkOriginalContext(cwd: string, original: Attempt) {
+  for (const file of original.context) {
+    if (original.contextEvidence?.[file] !== coverageDigest(JSON.stringify(currentFile(cwd, file))))
+      throw new Error('The original review context has changed');
+  }
+}
+
+export function checkReplacementScope(
+  inventory: ReturnType<typeof coverageInventory>,
+  original: Attempt,
+) {
+  if (!original.author || original.author === 'unknown')
+    throw new Error('Cannot verify the author of the original review');
+  const current = coverageInventory(inventory.cwd, inventory.ticketFolder);
+  const subjects = new Set(current.subjects.map(subject => subject.identity));
+  if (
+    current.identity !== inventory.identity ||
+    original.binding !== current.binding ||
+    original.subjects.some(subject => !subjects.has(subject.identity)) ||
+    !original.lineage ||
+    !continuesDispatch(current.cwd, current.lineage, original.lineage)
+  )
+    throw new Error('The original review scope has changed');
+  checkOriginalContext(current.cwd, original);
+  if (replacementPolicy(current.cwd, original.author) !== original.retryPolicy)
+    throw new Error('The original reviewer policy changed or cannot be verified');
+  return original.author;
+}
+
+/** Reuse the original captured packet, including the complete findings on a follow-up. */
+export function startConfirmedReplacement(
+  inventory: ReturnType<typeof coverageInventory>,
+  original: Attempt,
+  expires: number,
+) {
+  const { cwd, owner, ticketFolder, identity } = inventory;
+  const author = checkReplacementScope(inventory, original);
+  const expectedContents = new Map(
+    original.targets.map(target => {
+      const file = currentFile(cwd, target);
+      if (coverageDigest(file.content) !== path.basename(target, '.json'))
+        throw new Error('The original captured review packet changed');
+      return [target, file.content];
+    }),
+  );
+  return startReviewJob({
+    cwd,
+    kind: 'quality-review',
+    targets: original.targets,
+    context: original.context,
+    coverage: {
+      expectedContents,
+      replacement: {
+        original: original.id,
+        ticket: ticketFolder,
+        scope: identity,
+        expires,
+        author,
+        policy: replacementPolicy(cwd, author),
+      },
+      register(id, contextEvidence) {
+        checkReplacementScope(inventory, original);
+        const attempts = currentAttempts(cwd, owner);
+        const source = attempts.find(entry => entry.attempt.id === original.id);
+        if (
+          Date.now() >= expires ||
+          !source?.uncertain ||
+          original.replacementOf ||
+          attempts.some(entry => entry.attempt.replacementOf === original.id) ||
+          JSON.stringify(contextEvidence) !== JSON.stringify(original.contextEvidence)
+        )
+          throw new Error('The original review or its one-time confirmation is no longer eligible');
+        const held = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory)).held;
+        if (
+          original.subjects.some(subject =>
+            held.every(
+              row =>
+                !(
+                  row.identity === subject.identity &&
+                  row.requests.every(
+                    request =>
+                      request === original.id ||
+                      original.followUp === request ||
+                      original.ancestorFindings?.includes(request),
+                  )
+                ),
+            ),
+          )
+        )
+          throw new Error('The original review has new or unresolved findings');
+        saveAttempt(cwd, {
+          ...original,
+          id,
+          replacementOf: original.id,
+          lineage: inventory.lineage,
+        });
+      },
+    },
+  });
 }

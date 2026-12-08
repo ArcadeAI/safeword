@@ -38,8 +38,9 @@ function contextReason(cwd: string, attempt: Attempts[number]['attempt']) {
 
 function reasonForHold(cwd: string, unresolved: Attempts, last: Attempts[number] | undefined) {
   if (unresolved.some(entry => entry.unreadable)) return 'Original review evidence unavailable';
-  if (unresolved.some(entry => entry.uncertain))
-    return 'Paid delivery uncertain; waiting for reviewer result';
+  const waiting = unresolved.filter(entry => entry.uncertain);
+  if (waiting.length > 0)
+    return `Paid delivery uncertain; waiting for reviewer result (${waiting.map(entry => entry.attempt.id).join(', ')})`;
   if (unresolved.some(entry => entry.receipt?.status === 'pending')) return 'pending';
   if (unresolved.some(entry => entry.findings)) return 'changes_requested';
   return priorReason(cwd, last);
@@ -158,11 +159,17 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
         entry.attempt.subjects.some(item => item.identity === subject.identity),
     );
     const resolved = resolvedRequests(approved, related);
+    const coveredFamily = new Set(
+      approved.map(({ attempt }) => attempt.replacementOf ?? attempt.id),
+    );
+    for (const { attempt } of related) {
+      if (resolved.has(attempt.id)) coveredFamily.add(attempt.replacementOf ?? attempt.id);
+    }
     const unresolved = related.filter(
       entry =>
         entry.unreadable ||
-        entry.uncertain ||
-        entry.receipt?.status === 'pending' ||
+        ((entry.uncertain || entry.receipt?.status === 'pending') &&
+          !coveredFamily.has(entry.attempt.replacementOf ?? entry.attempt.id)) ||
         (entry.findings !== undefined && !resolved.has(entry.attempt.id)),
     );
     if (unresolved.length > 0 || approved.length === 0) {

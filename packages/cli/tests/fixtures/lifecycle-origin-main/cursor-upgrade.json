@@ -2,5 +2,5 @@
   "integration": "cursor",
   "operation": "upgrade",
   "result_sha256": "e9206dcd5541c42df9ef4548dea36082a34cd33603b53da6fb2b7e6961f8b229",
-  "tree_sha256": "f72b4d01c30452016bc33969b1aa0aa4fd8be7838f329396dd0913fa182ed39c"
+  "tree_sha256": "fb2bfee293227c147654d6ea61ed4bccfd350f9c1b22bcb6436e0affa21dab2d"
 }
