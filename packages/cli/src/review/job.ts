@@ -147,8 +147,12 @@ export function unsentReplacement(cwd: string, id: string): boolean {
 }
 
 function blockedAfterSubmission(result: CliResult | undefined) {
-  const data = result?.data as { status?: string } | undefined;
-  return data?.status === 'blocked' && Boolean(result?.effects?.network?.length);
+  const data = result?.data as { status?: string; refused_before_inference?: boolean } | undefined;
+  return (
+    data?.status === 'blocked' &&
+    data.refused_before_inference !== true &&
+    Boolean(result?.effects?.network?.length)
+  );
 }
 
 export function coverageHistoryTag(cwd: string, body: string): string {

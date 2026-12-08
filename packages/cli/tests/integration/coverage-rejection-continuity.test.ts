@@ -58,6 +58,38 @@ it('holds a rejected path only while in scope and reattaches its finding when it
   }
 }, 300_000);
 
+it.each([
+  { cost: 0, expectedExit: 0, packets: 1 },
+  { cost: 0.01, expectedExit: 2, packets: 0 },
+])(
+  'reconciles a terminal login error with reported cost $cost',
+  ({ cost, expectedExit, packets }) => {
+    const root = reviewerFixture.createTrustedReviewerDirectory('coverage-login-');
+    const signedOut = path.join(root, 'bin', 'claude.signed-out');
+    const prelude = reviewerFixture.claudeReviewerShellPrelude();
+    vi.spyOn(reviewerFixture, 'createTrustedReviewerDirectory').mockReturnValueOnce(root);
+    vi.spyOn(reviewerFixture, 'claudeReviewerShellPrelude').mockReturnValueOnce(
+      `${prelude}
+if [ -f "$0.signed-out" ]; then
+  echo '{"type":"result","is_error":true,"result":"Not logged in · Please run /login","total_cost_usd":${cost},"modelUsage":{}}'
+  exit 1
+fi`,
+    );
+    const change = new CoverageCheckout(1);
+    try {
+      writeFileSync(signedOut, '');
+      expect(change.finishWithTrace().status).toBe(2);
+      rmSync(signedOut);
+      expect(change.finishWithTrace().status).toBe(expectedExit);
+      expect(change.receivedPackets()).toHaveLength(packets);
+    } finally {
+      change.close();
+      vi.restoreAllMocks();
+    }
+  },
+  30_000,
+);
+
 it('resumes a review canceled during route probing without asking for a paid retry', async () => {
   vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
   const root = reviewerFixture.createTrustedReviewerDirectory('coverage-probe-');

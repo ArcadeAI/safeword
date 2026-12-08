@@ -62760,7 +62760,7 @@ var PRODUCT_PLAN_RUBRIC_START = "<!-- SAFEWORD:PRODUCT_PLAN_RUBRIC_START -->", P
 // src/review/scope.ts
 import { AsyncLocalStorage } from "async_hooks";
 function withReviewScope(run, beforeSubmission) {
-  const scope = { beforeSubmission };
+  const scope = { beforeSubmission, submissions: 0, refusedBeforeInference: 0 };
   return reviewScope2.run(scope, async () => ({ result: await run(), scope }));
 }
 function recordFinalizedScope(excludedTargets) {
@@ -62769,7 +62769,15 @@ function recordFinalizedScope(excludedTargets) {
     scope.excludedTargets = [...excludedTargets];
 }
 function beforeReviewerSubmission(reviewer) {
-  reviewScope2.getStore()?.beforeSubmission?.(reviewer);
+  const scope = reviewScope2.getStore();
+  scope?.beforeSubmission?.(reviewer);
+  if (scope)
+    scope.submissions++;
+}
+function recordRefusedSubmission() {
+  const scope = reviewScope2.getStore();
+  if (scope)
+    scope.refusedBeforeInference++;
 }
 var reviewScope2;
 var init_scope = __esm(() => {
@@ -64933,6 +64941,16 @@ function classifyExit(stdout, stderr, otherwise) {
   return /not logged in|sign in|authenticat(?:e|ion)|unauthorized|login required|(?:missing|invalid|provide|set|configure)[^\n]{0,40}api key/iu.test(`${stdout}
 ${stderr}`) ? "not_authenticated" : otherwise;
 }
+function refusedBeforeInference(reviewer, code, stdout) {
+  if (reviewer !== "claude" || code !== 1)
+    return false;
+  try {
+    const result = JSON.parse(stdout);
+    return isRecord8(result) && result.type === "result" && result.is_error === true && result.result === "Not logged in \xB7 Please run /login" && result.total_cost_usd === 0 && isRecord8(result.modelUsage) && Object.keys(result.modelUsage).length === 0;
+  } catch {
+    return false;
+  }
+}
 function stopWindowsReviewer(child, pid) {
   const streamClosed = (stream) => stream === null || stream.closed;
   const childClosed = () => child.exitCode !== null && streamClosed(child.stdout) && streamClosed(child.stderr);
@@ -65324,6 +65342,8 @@ async function runCandidate(executable, attempt, timeoutMs) {
               return;
             }
             if (code !== 0) {
+              if (refusedBeforeInference(reviewer, code, stdout))
+                recordRefusedSubmission();
               reject(new ReviewRuntimeError(classifyExit(stdout, stderr, "process_failed"), `${reviewer} review failed (${code ?? "signal"}): ${stderr.trim()}`));
               return;
             }
@@ -67100,12 +67120,17 @@ async function runReview(input) {
       { code: exhausted.code, message: exhausted.message, retryable: true }
     ]
   };
-  if (scope.excludedTargets === undefined)
+  const refusedBeforeInference = input.beforeSubmission !== undefined && exhausted !== undefined && scope.submissions > 0 && scope.refusedBeforeInference === scope.submissions;
+  if (scope.excludedTargets === undefined && !refusedBeforeInference)
     return publicResult;
   const data = publicResult.data;
   return {
     ...publicResult,
-    data: { ...data, excluded_targets: scope.excludedTargets }
+    data: {
+      ...data,
+      ...scope.excludedTargets && { excluded_targets: scope.excludedTargets },
+      ...refusedBeforeInference && { refused_before_inference: true }
+    }
   };
 }
 var PLANNING_REVIEW_EFFORT = "medium", MAX_TERMINAL_REVIEWER_TEXT_LENGTH = 2000, FAILURE_CAUSES, RUNTIME_WIDE_FAILURES, NON_ATTEMPT_FAILURES, ALTERNATE_MODEL_SKIP_FAILURES;
@@ -68369,7 +68394,7 @@ function unsentReplacement(cwd, id) {
 }
 function blockedAfterSubmission(result) {
   const data = result?.data;
-  return data?.status === "blocked" && Boolean(result?.effects?.network?.length);
+  return data?.status === "blocked" && data.refused_before_inference !== true && Boolean(result?.effects?.network?.length);
 }
 function coverageHistoryTag(cwd, body) {
   return createHmac("sha256", readOrCreateIntegrityKey()).update(realpathSync15.native(cwd)).update("\x00implementation-coverage/v1\x00").update(body).digest("hex");

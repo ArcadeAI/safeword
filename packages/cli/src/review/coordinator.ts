@@ -2121,10 +2121,19 @@ export async function runReview(input: ReviewRunInput): Promise<CliResult> {
             { code: exhausted.code, message: exhausted.message, retryable: true },
           ],
         };
-  if (scope.excludedTargets === undefined) return publicResult;
+  const refusedBeforeInference =
+    input.beforeSubmission !== undefined &&
+    exhausted !== undefined &&
+    scope.submissions > 0 &&
+    scope.refusedBeforeInference === scope.submissions;
+  if (scope.excludedTargets === undefined && !refusedBeforeInference) return publicResult;
   const data = publicResult.data as Record<string, unknown> | undefined;
   return {
     ...publicResult,
-    data: { ...data, excluded_targets: scope.excludedTargets },
+    data: {
+      ...data,
+      ...(scope.excludedTargets && { excluded_targets: scope.excludedTargets }),
+      ...(refusedBeforeInference && { refused_before_inference: true }),
+    },
   };
 }
