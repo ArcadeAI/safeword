@@ -10,6 +10,16 @@
 
 ## Proof placement
 
+For R2, start each case with the same independently cleared and approved one-retry behavior. Check the visible question and planning result after reloading the ticket.
+
+| Builder's turn | Expected result |
+| --- | --- |
+| “One retry is fine.” | Planning stays open under the original approval, with no question. |
+| “Make it two retries.” | The old approval retires. Two retries need review and a fresh decision. |
+| “Maybe two retries?” | Planning pauses and the chat asks once whether to keep one or change to two. A resume does not repeat the question. |
+| “Keep one” in answer to that question | The pause ends. With the same clearance, planning proceeds on the original approval, with no new signoff. |
+| “Make it two” in answer to that question | The old approval retires. Restoring the files cannot revive it. |
+
 Vary the prepared question as well as the reply. Check ordinary “yes”, “go” and “approve” on both host entry points. Presenting the right words without a current request, editing the question before display, or appending a second question must leave zero acceptances. After an actual save, assert that the transcript identifies the approved behavior. A generic acknowledgment such as “Received” fails that check. Cover failed readback alongside failed writes, including a retry that produces only one verified acceptance.
 
 In the human-reply table, contrast a direct “approve” with “approve if offline works”, “approve, but allow two retries”, and “did I approve?”. Only the direct answer records acceptance. For compatibility, deliver the original full phrase to an outstanding question created by the prior release through each host hook. Verify one decision for the matching review and none for a different review. In the reuse table, change an exclusion alone while keeping all other inputs identical and require a fresh decision.

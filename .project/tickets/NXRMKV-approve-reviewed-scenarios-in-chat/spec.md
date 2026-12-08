@@ -36,6 +36,8 @@ Reuse requires current independent clearance and a verifiable authenticated acce
 
 The builder’s latest explicit correction takes precedence. A request to change or withdraw the approved scenarios ends reliance on earlier acceptances for this ticket, even if an agent later restores old files. Present the cleared set again. A direct answer to a superseded question grants no acceptance. Show the current decision before taking a new answer.
 
+After approval, a comment confirming the agreed behavior leaves planning open. If the builder suggests a specific alternative but leaves it unclear whether to adopt it, pause planning and ask one focused question that names both choices. Keeping the original behavior reuses its approval while the same inputs still have clearance. Choosing the change retires the old approval and sends the changed behavior through review. Ordinary conversation needs no clarification.
+
 <!-- markdownlint-enable MD001 -->
 
 ## Surfaces
