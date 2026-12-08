@@ -16,7 +16,7 @@
 
 **Lint:** Targeted Python checks passed. The configured ESLint run ignores the two M3 TypeScript helpers. Forcing their inclusion reports that they fall outside the TypeScript project configuration.
 
-**Typecheck:** ❌ The repository-wide strict Python check reaches type analysis. It reports 1,248 errors, each matching a file, line and diagnostic on main under the same discovery rules. The separate workflow-routing check reported 56 diagnostics including imported modules. At integration commit `1693280a6`, the diagnostics matched the earlier output exactly. The 19 changed Harbor modules and two package markers have zero diagnostics. TypeScript checks passed. The owner accepted this scope and assigned the remaining errors to [the Python type-check cleanup](../RGMQS5-clear-inherited-python-errors/ticket.md). [Discovery verification](../GX9MXZ-distinguish-python-experiments-for-type-checking/ticket.md)
+**Typecheck:** Both strict Python checks passed on the integrated branch at `b61046982`. The repository check covered 99 sources and the separate workflow-routing check covered four. Both ran with `--no-incremental`. The [Python cleanup](https://github.com/ArcadeAI/safeword/pull/9138) fixed the 1,248 previously reported repository diagnostics. TypeScript checks passed in CI on the same head.
 
 **Dep Drift:** The branch pins the existing transitive cross-spawn dependency at 7.1.1. The frozen Bun install and GitHub high-severity audit passed.
 
@@ -32,7 +32,7 @@ On the previous merge base, the original single-receipt gate refused the impleme
 
 After the merge from main, the coordinator credited 28 current cross-agent approvals across 266 paths on `c37ee4488`. All findings have approved follow-ups. The first stamp attempt on the integrated work exceeded the verifier’s five-second lookup budget. The [coverage prerequisite](https://github.com/ArcadeAI/safeword/pull/9125) repaired the timeout under independent review `d8865417-2167-4eb2-a7c9-6f5988f5c7b4`. At `7046e015b` all ten delivery checks passed. Recording those checks updated one runtime counter. Only that file needed another approval, `76cfc0c2-692a-4028-baca-acfaf8cb722e`. The repaired verifier stamped all 29 approvals, and a fresh process accepted the stamp. The current PR description records the final recheck after publishing this evidence. [Current-base receipts](m3-review.md#review-after-merging-main)
 
-The owner accepted the narrower Python cleanup. The repository-wide strict Python check still fails, which blocks Safeword’s done gate. Merge authorization remains pending. [Python cleanup](https://github.com/ArcadeAI/safeword/issues/9109)
+After the Python cleanup merged at `b61046982`, the coordinator credited 29 prior reviews and reported 81 paths still needing review. Of these, 80 are eligible for submission. The remaining path, `experiments/harbor/uv.lock`, contains 640,091 bytes and exceeds the 262,144-byte whole-file limit. The production reader accepts a bounded diff for `bun.lock` only. In a read-only diagnostic the same diff builder produced an 11,851-byte representation for the Harbor lockfile, reproduced the changed bytes from the baseline and matched the full source digest. Crediting the file still requires support on the normal review path and an independent review. The earlier implementation stamp covers the pre-cleanup branch.
 
 ## Surface evidence
 
