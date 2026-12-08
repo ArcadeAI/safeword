@@ -35,3 +35,21 @@ The independent execution attempt `c2ab2d0f-12d6-4114-ae54-b9fa820b0755` returne
 The expected behavioral assertion was never reached. The available Linux image also failed its
 Codex sandbox startup check and contained Claude Code 2.1.330. Independent RED approval and all
 candidate qualification remain outstanding.
+
+## Independent reproduction on Linux, December 8
+
+At `a1ae7d44a`, the independent run exercised four freshly reviewed checkouts, one per host
+and reply context. The report question and the direct approval question each received a native
+“yes” in the chat that displayed it. Both Codex CLI 0.173.0 and Claude Code 2.1.337 saved zero
+approvals and refused the planning edit in both contexts. The report control passed. The direct
+approval assertion failed as expected after 178 seconds, with exit code 1 and no timeout.
+
+Claude approved this failing test in review `9ff75994-609f-4ec3-965b-4bdaf21300a8`. The
+runner's `review gate executable-red` independently verified the receipt for “Approve the
+corrected behavior in the same chat”. An earlier run shared a checkout between cases and
+received a changes request. Its results do not count toward this proof.
+
+This establishes the failure for a direct “yes”. Candidate qualification still needs to verify
+the other reply wordings, the behavior and limits shown to the user, the confirmation and its
+binding to the reviewed version, and the number and ordering of questions in the native
+transcript. It must also verify the earlier rejected draft and the corrected review clearance.

@@ -6,7 +6,7 @@ Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 
 ### Scenario: Approve the corrected behavior in the same chat
 
-- [ ] RED
+- [x] RED a1ae7d44a
 - [ ] GREEN
 - [ ] REFACTOR
 
