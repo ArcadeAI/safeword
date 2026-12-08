@@ -13,3 +13,25 @@ On 2026-12-06 the disposable observer compared the prepared question with the na
 | Second prepared phrasing after resume | 2 | 2 |
 
 Claude initially acknowledged the reply without naming the behavior. Two further resumed trials with explicit confirmation guidance each added one acceptance and named the retry rule. These observations establish hook-field availability for the trials. They do not qualify a released bundle, prove durable ticket admission, or establish host versions retroactively. Target qualification runs on Codex CLI 0.173.0 and Claude Code 2.1.337.
+
+## Installed-host baseline, December 8
+
+In two disposable projects, the specialist initially rejected a retry example with three actions.
+The corrected example starts with the retry already exhausted, requests one further retry, and checks
+the denial and the attempt count. Specialist and general reviews cleared the corrected examples.
+The installed legacy handoff presented the general review decision in each owning conversation.
+
+| Reply in the resumed chat | Codex CLI 0.173.0 | Claude Code 2.1.337 |
+| --- | --- | --- |
+| “yes” to “Open the review report?” | 0 approvals, planning edit refused | 0 approvals, planning edit refused |
+| “yes” directly to the scenario decision | 0 approvals, planning edit refused | 0 approvals, planning edit refused |
+
+The native edit refusal on each host was “Scenario acceptance is required before planning.”
+The direct-answer case should save one approval and allow that edit. Each result above was observed
+in a live test conversation, using a disposable ticket separate from this feature and Soulless.
+
+The independent execution attempt `c2ab2d0f-12d6-4114-ae54-b9fa820b0755` returned
+`changes_requested`. Inside the review sandbox, the nested macOS Codex sandbox could not start.
+The expected behavioral assertion was never reached. The available Linux image also failed its
+Codex sandbox startup check and contained Claude Code 2.1.330. Independent RED approval and all
+candidate qualification remain outstanding.
