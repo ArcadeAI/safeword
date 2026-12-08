@@ -15,7 +15,7 @@
     },
     {
       "path": "hooks/hooks.json",
-      "sha256": "de30c0343f07a667729ff4c681a00f8c7b4d827957785330240ec0085a980310"
+      "sha256": "27a4374060d8fa8a42aee58537ad4317f511f6f9c6b2a58df5ef76af7aaa18dd"
     },
     {
       "path": "package.json",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "aefc1dcc79f0330c1c5f6565eab4ee0a48ecb7b1d912831a502ae773b80e7fa1"
+      "sha256": "5d736b14a3f22ee73e349f12cecf28d06a2e88d470e7a4248f334e683842cf58"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "25011bcd3906e39bcb09d315f320db2c8c08faa2c3371841f5b2f1b5ea78197d"
+      "sha256": "b3c404ed6e80a6cb7827d650a96dc9457df68d0ea9df41b30282e7a2ec9751bc"
     },
     {
       "path": "runtime/event-groups.json",
@@ -492,6 +492,10 @@
     {
       "path": "runtime/hooks/post-tool-bypass-warn.ts",
       "sha256": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956"
+    },
+    {
+      "path": "runtime/hooks/post-tool-coverage-progress.ts",
+      "sha256": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17"
     },
     {
       "path": "runtime/hooks/post-tool-dependency-readiness.ts",
@@ -1500,6 +1504,10 @@
     {
       "path": "templates/hooks/post-tool-bypass-warn.ts",
       "sha256": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956"
+    },
+    {
+      "path": "templates/hooks/post-tool-coverage-progress.ts",
+      "sha256": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17"
     },
     {
       "path": "templates/hooks/post-tool-dependency-readiness.ts",

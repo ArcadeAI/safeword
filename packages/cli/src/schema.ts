@@ -1055,6 +1055,9 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
     '.safeword/hooks/stop-reentry.ts': { template: 'hooks/stop-reentry.ts' },
     '.safeword/hooks/stop-retro-filing.ts': { template: 'hooks/stop-retro-filing.ts' },
     '.safeword/hooks/stop-retro.ts': { template: 'hooks/stop-retro.ts' },
+    '.safeword/hooks/post-tool-coverage-progress.ts': {
+      template: 'hooks/post-tool-coverage-progress.ts',
+    },
     '.safeword/hooks/scenario-handoff.ts': { template: 'hooks/scenario-handoff.ts' },
     '.safeword/hooks/lib/scenario-handoff.ts': { template: 'hooks/lib/scenario-handoff.ts' },
     '.safeword/hooks/stop-self-report.ts': { template: 'hooks/stop-self-report.ts' },

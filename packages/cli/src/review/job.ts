@@ -74,6 +74,8 @@ interface ReviewJobRecord {
   readonly deadline_at?: string;
   readonly coverage_attempt?: true;
   readonly coverage_claimed?: true;
+  /** Absent on older jobs whose worker did not track the send boundary. */
+  readonly coverage_submitted?: boolean;
   readonly replacement_sent?: true;
   readonly replacement?: {
     original: string;
@@ -125,7 +127,8 @@ export function coverageHistoryRoot(): string {
 export function deliveryUncertain(cwd: string, id: string) {
   const record = readJob(cwd, id);
   if (record.replacement && !record.replacement_sent) return false;
-  if (record.coverage_attempt && !record.coverage_claimed) return false;
+  if (record.coverage_attempt && (!record.coverage_claimed || record.coverage_submitted === false))
+    return false;
   if (record.state === 'canceled') return true;
   if (record.result?.errors.some(error => error.code === 'REVIEW_WORKER_START_FAILED'))
     return false;
@@ -1821,6 +1824,15 @@ export function submitReviewContinuation(
   }
 }
 
+function markCoverageSubmission(cwd: string, id: string) {
+  withJobLock(cwd, id, () => {
+    const current = readJob(cwd, id);
+    if (current.state !== 'running' || current.pid !== process.pid)
+      throw new Error('This worker no longer owns the coverage review');
+    if (!current.coverage_submitted) writeJob(cwd, { ...current, coverage_submitted: true });
+  });
+}
+
 function claimReplacementSend(cwd: string, id: string, reviewer: string) {
   withJobLock(cwd, id, () => {
     const current = readJob(cwd, id);
@@ -1873,6 +1885,7 @@ export function reviewJobWorkerInput(
     const claimed: ReviewJobRecord = {
       ...current,
       ...(current.coverage_attempt && { coverage_claimed: true as const }),
+      ...(current.coverage_attempt && !current.replacement && { coverage_submitted: false }),
       state: 'running',
       pid: process.pid,
       updated_at: new Date().toISOString(),
@@ -1885,6 +1898,12 @@ export function reviewJobWorkerInput(
     context: record.context ?? [],
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint,
+    ...(record.coverage_attempt &&
+      !record.replacement && {
+        beforeSubmission: () => {
+          markCoverageSubmission(cwd, id);
+        },
+      }),
     ...(record.replacement && {
       replacementAuthor: record.replacement.author,
       beforeSubmission: (reviewer: string) => {

@@ -9344,6 +9344,8 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
     hook_files: {
       '.safeword/hooks/post-tool-bypass-warn.ts':
         '33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956',
+      '.safeword/hooks/post-tool-coverage-progress.ts':
+        'd31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17',
       '.safeword/hooks/post-tool-dependency-readiness.ts':
         '6418539671ace93e5df04b4ee4d74b9f28b241ec81bbcf2588017702d3b092f6',
       '.safeword/hooks/post-tool-lint.ts':
@@ -9446,6 +9448,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
         '4d8bebe51f8e0160cbd954c539c217793362e4878dffbdb7b5a1cc527db4f33e',
         '8181faff2ffc1e802bb47d826b3649c94c83dbe33b22df9f60ed62275e66114d',
       ],
+      PostToolUseFailure: ['1178fda2bda5504ec7be87a5817c53c19680948f66ee9f54d131d7c55fc86b58'],
       PostToolUse: [
         '02e010df74c5114d87b115f0252fbda3a5dd8610fb5e7177c116a4cc9ea8c088',
         '49e2bc8bce947a8c427873963acab1bc872b11cda942e6a6617ec5af4d30a0cc',
@@ -11022,6 +11025,15 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
         },
       ],
       matcher: 'Edit|Write|MultiEdit|NotebookEdit',
+    },
+    '1178fda2bda5504ec7be87a5817c53c19680948f66ee9f54d131d7c55fc86b58': {
+      hooks: [
+        {
+          command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/post-tool-coverage-progress.ts',
+          type: 'command',
+        },
+      ],
+      matcher: 'Bash',
     },
     '167b3fe8cf355f66018c6c0f774b6d2e73ebecc81d4659701f9bfe45e1001722': {
       hooks: [

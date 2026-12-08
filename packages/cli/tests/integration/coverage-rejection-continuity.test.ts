@@ -58,6 +58,72 @@ it('holds a rejected path only while in scope and reattaches its finding when it
   }
 }, 300_000);
 
+it('resumes a review canceled during route probing without asking for a paid retry', async () => {
+  vi.stubEnv('SAFEWORD_REVIEW_FOREGROUND_MS', '0');
+  const root = reviewerFixture.createTrustedReviewerDirectory('coverage-probe-');
+  const barrier = path.join(root, 'bin', 'claude.pause');
+  const probing = path.join(root, 'bin', 'claude.probing');
+  const prelude = reviewerFixture.claudeReviewerShellPrelude().replace(
+    'set -eu',
+    () => `set -eu
+if [ -f "$0.pause" ]; then
+  touch "$0.probing"
+  while [ -f "$0.pause" ]; do sleep 0.02; done
+fi`,
+  );
+  vi.spyOn(reviewerFixture, 'createTrustedReviewerDirectory').mockReturnValueOnce(root);
+  vi.spyOn(reviewerFixture, 'claudeReviewerShellPrelude').mockReturnValueOnce(prelude);
+  const change = new CoverageCheckout(1);
+  try {
+    writeFileSync(barrier, '');
+    const preview = change.coverage('preview');
+    const start = () =>
+      change.invoke([
+        'review',
+        'coverage',
+        'run',
+        '--ticket',
+        'ABC123',
+        '--json',
+        '--preview',
+        preview.identity,
+        '--portion',
+        preview.portions[0].selector,
+      ]);
+    const first = JSON.parse(start().stdout).data;
+    expect(first.status).toBe('pending');
+    await vi.waitFor(
+      () => {
+        expect(existsSync(probing)).toBe(true);
+      },
+      { timeout: 10_000 },
+    );
+    const cancel = change.invoke(['review', 'cancel', first.review_id, '--json']);
+    expect(JSON.parse(cancel.stdout).data.status).toBe('canceled');
+    rmSync(barrier);
+    expect(change.coverage('status').held[0].requests).toEqual([]);
+    const resumed = JSON.parse(start().stdout).data;
+    expect(resumed.review_id).toBeTruthy();
+    expect(resumed.review_id).not.toBe(first.review_id);
+    await vi.waitFor(
+      () => {
+        expect(change.coverage('status').status).toBe('complete');
+      },
+      {
+        timeout: 15_000,
+      },
+    );
+    expect(
+      readFileSync(path.join(root, 'bin', 'claude.trace'), 'utf8').match(/PROVIDER_SUBMISSION/gu),
+    ).toHaveLength(1);
+  } finally {
+    rmSync(barrier, { force: true });
+    change.close();
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  }
+}, 60_000);
+
 it.each([
   ['approval', 'complete'],
   ['lost response', 'open'],

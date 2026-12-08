@@ -14,6 +14,7 @@ interface World {
   mergeCase: string;
   originalPackets: Set<string>;
   originalIds: string[];
+  priorCredit: { review_ids: string[]; uncovered: string[] };
   report: string;
   newPackets: string[];
 }
@@ -104,24 +105,22 @@ Given('the maintainer merges main into the branch', function (this: World) {
 Given(
   'the reviewed changes and required context for files 1 through 64 are provably identical',
   function (this: World) {
-    const progress = this.checkout.coverage('status');
-    assert.deepEqual(
-      progress.uncovered.filter((file: string) => file !== file65),
-      [],
-    );
-    assert.ok(progress.review_ids.includes(this.originalIds[0]));
-    assert.equal(this.checkout.coverage('preview').required.length, 65);
+    // The merge leaves both versions of files 1–64 unchanged. Only file 65 can have context.
+    for (const parent of ['HEAD^1', 'main^']) {
+      const next = parent === 'HEAD^1' ? 'HEAD' : 'main';
+      assert.equal(
+        git(this, 'diff', '--name-only', parent, next, '--', 'source-*', ':(exclude)source-65.txt')
+          .length,
+        0,
+      );
+    }
   },
 );
 Given(/^for file 65 (the .*)$/, function (this: World, comparison: string) {
   assert.equal(this.mergeCase, comparison);
 });
 When('the maintainer resumes the review', function (this: World) {
-  if (this.mergeCase.includes('before contents changed')) {
-    const progress = this.checkout.coverage('status');
-    assert.deepEqual(new Set(progress.review_ids), new Set(this.originalIds));
-    assert.deepEqual(progress.uncovered, [file65]);
-  }
+  this.priorCredit = this.checkout.coverage('status');
   const completed = this.checkout.finishWithTrace();
   assert.equal(
     completed.status,
@@ -134,6 +133,16 @@ When('the maintainer resumes the review', function (this: World) {
     .filter(packet => !this.originalPackets.has(packet));
 });
 Then('files 1 through 64 retain approval without a new submission', function (this: World) {
+  assert.deepEqual(
+    this.priorCredit.uncovered.filter(file => file !== file65),
+    [],
+  );
+  const [firstReview] = this.originalIds;
+  assert.ok(firstReview && this.priorCredit.review_ids.includes(firstReview));
+  if (this.mergeCase.includes('before contents changed')) {
+    assert.deepEqual(new Set(this.priorCredit.review_ids), new Set(this.originalIds));
+    assert.deepEqual(this.priorCredit.uncovered, [file65]);
+  }
   for (const packet of this.newPackets)
     assert.deepEqual([...new Set(packet.match(/source-\d+\.txt/g))], [file65]);
   assert.match(this.report, /6[45] files approved/);

@@ -3597,6 +3597,7 @@ var init_historical_catalogue_generated = __esm(() => {
       },
       hook_files: {
         ".safeword/hooks/post-tool-bypass-warn.ts": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956",
+        ".safeword/hooks/post-tool-coverage-progress.ts": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17",
         ".safeword/hooks/post-tool-dependency-readiness.ts": "6418539671ace93e5df04b4ee4d74b9f28b241ec81bbcf2588017702d3b092f6",
         ".safeword/hooks/post-tool-lint.ts": "a1779513108c3f0dc6296bb765752507c65f3ff9c29af35e1e28878ace079f06",
         ".safeword/hooks/post-tool-quality.ts": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a",
@@ -3667,6 +3668,7 @@ var init_historical_catalogue_generated = __esm(() => {
           "4d8bebe51f8e0160cbd954c539c217793362e4878dffbdb7b5a1cc527db4f33e",
           "8181faff2ffc1e802bb47d826b3649c94c83dbe33b22df9f60ed62275e66114d"
         ],
+        PostToolUseFailure: ["1178fda2bda5504ec7be87a5817c53c19680948f66ee9f54d131d7c55fc86b58"],
         PostToolUse: [
           "02e010df74c5114d87b115f0252fbda3a5dd8610fb5e7177c116a4cc9ea8c088",
           "49e2bc8bce947a8c427873963acab1bc872b11cda942e6a6617ec5af4d30a0cc",
@@ -4710,6 +4712,15 @@ var init_historical_catalogue_generated = __esm(() => {
           }
         ],
         matcher: "Edit|Write|MultiEdit|NotebookEdit"
+      },
+      "1178fda2bda5504ec7be87a5817c53c19680948f66ee9f54d131d7c55fc86b58": {
+        hooks: [
+          {
+            command: 'bun "$CLAUDE_PROJECT_DIR"/.safeword/hooks/post-tool-coverage-progress.ts',
+            type: "command"
+          }
+        ],
+        matcher: "Bash"
       },
       "167b3fe8cf355f66018c6c0f774b6d2e73ebecc81d4659701f9bfe45e1001722": {
         hooks: [
@@ -15302,6 +15313,7 @@ var init_config = __esm(() => {
       matchedHookWithIf("Bash", "Bash(git checkout*)", `bun ${HOOKS_DIR}/pre-tool-stale-main.ts`),
       matchedHookWithIf("Bash", "Bash(git switch*)", `bun ${HOOKS_DIR}/pre-tool-stale-main.ts`)
     ],
+    PostToolUseFailure: [matchedHook("Bash", `bun ${HOOKS_DIR}/post-tool-coverage-progress.ts`)],
     PostToolUse: [
       matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/post-tool-lint.ts`),
       matchedHook(`${EDIT_TOOLS}|Bash`, `bun ${HOOKS_DIR}/post-tool-quality.ts`),
@@ -16725,6 +16737,9 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".safeword/hooks/stop-reentry.ts": { template: "hooks/stop-reentry.ts" },
       ".safeword/hooks/stop-retro-filing.ts": { template: "hooks/stop-retro-filing.ts" },
       ".safeword/hooks/stop-retro.ts": { template: "hooks/stop-retro.ts" },
+      ".safeword/hooks/post-tool-coverage-progress.ts": {
+        template: "hooks/post-tool-coverage-progress.ts"
+      },
       ".safeword/hooks/scenario-handoff.ts": { template: "hooks/scenario-handoff.ts" },
       ".safeword/hooks/lib/scenario-handoff.ts": { template: "hooks/lib/scenario-handoff.ts" },
       ".safeword/hooks/stop-self-report.ts": { template: "hooks/stop-self-report.ts" },
@@ -68338,7 +68353,7 @@ function deliveryUncertain(cwd, id) {
   const record = readJob(cwd, id);
   if (record.replacement && !record.replacement_sent)
     return false;
-  if (record.coverage_attempt && !record.coverage_claimed)
+  if (record.coverage_attempt && (!record.coverage_claimed || record.coverage_submitted === false))
     return false;
   if (record.state === "canceled")
     return true;
@@ -69534,6 +69549,15 @@ function submitReviewContinuation(cwd, id, tier, output, options) {
     return invalidJobResult(id);
   }
 }
+function markCoverageSubmission(cwd, id) {
+  withJobLock(cwd, id, () => {
+    const current = readJob(cwd, id);
+    if (current.state !== "running" || current.pid !== process.pid)
+      throw new Error("This worker no longer owns the coverage review");
+    if (!current.coverage_submitted)
+      writeJob(cwd, { ...current, coverage_submitted: true });
+  });
+}
 function claimReplacementSend(cwd, id, reviewer) {
   withJobLock(cwd, id, () => {
     const current = readJob(cwd, id);
@@ -69557,6 +69581,7 @@ function reviewJobWorkerInput(cwd, id) {
     const claimed = {
       ...current,
       ...current.coverage_attempt && { coverage_claimed: true },
+      ...current.coverage_attempt && !current.replacement && { coverage_submitted: false },
       state: "running",
       pid: process.pid,
       updated_at: new Date().toISOString()
@@ -69569,6 +69594,11 @@ function reviewJobWorkerInput(cwd, id) {
     context: record.context ?? [],
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint,
+    ...record.coverage_attempt && !record.replacement && {
+      beforeSubmission: () => {
+        markCoverageSubmission(cwd, id);
+      }
+    },
     ...record.replacement && {
       replacementAuthor: record.replacement.author,
       beforeSubmission: (reviewer) => {
