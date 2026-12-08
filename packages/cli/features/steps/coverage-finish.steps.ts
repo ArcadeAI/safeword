@@ -1,28 +1,15 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 
 import { Given, Then, When } from '@cucumber/cucumber';
 
 import { CoverageCheckout } from '../../tests/fixtures/implementation-coverage.js';
 
-interface FinishReport {
-  report: string;
-  report_identity?: string;
-  status: string;
-  review_ids: string[];
-}
 interface World {
   checkout: CoverageCheckout;
-  finishReport: FinishReport;
+  session: ReturnType<CoverageCheckout['startFinish']>;
+  exited: Promise<unknown[]>;
   visible: string[];
-}
-function finish(turn: World, continuation?: string): FinishReport {
-  const args = ['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json'];
-  if (continuation) args.push('--preview', continuation);
-  const result = turn.checkout.invoke(args);
-  const envelope = JSON.parse(result.stdout);
-  assert.ok(envelope.data?.report, result.stderr + result.stdout);
-  turn.visible.push(envelope.data.report);
-  return envelope.data;
 }
 
 Given(
@@ -36,24 +23,42 @@ Given('every submitted file will be approved on its first review', function (thi
   assert.equal(this.checkout.receivedPackets().length, 0);
 });
 When('the maintainer asks Safeword to finish the review', function (this: World) {
-  const display = finish(this);
-  assert.ok(display.report_identity);
-  this.finishReport = finish(this, display.report_identity);
+  this.session = this.checkout.startFinish();
+  this.exited = once(this.session, 'close');
 });
 When(
   'the session ends after the first portion is approved but before the next is submitted',
-  function (this: World) {
+  async function (this: World) {
+    let visible = '';
+    let summary = '';
+    let interrupted = false;
+    this.session.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      summary += chunk;
+    });
+    this.session.stderr.setEncoding('utf8').on('data', (chunk: string) => {
+      visible += chunk;
+      if (
+        !interrupted &&
+        visible.includes('64 files approved, 1 outstanding\nsource-65.txt: uncovered\n')
+      ) {
+        interrupted = this.session.kill('SIGTERM');
+      }
+    });
+    const [, signal] = await this.exited;
+    assert.ok(interrupted, visible + summary);
+    assert.equal(signal, 'SIGTERM');
+    this.visible.push(visible);
     assert.equal(this.checkout.receivedPackets().length, 1);
-    assert.equal(this.finishReport.review_ids.length, 1);
-    assert.match(this.finishReport.report, /64 files approved, 1 outstanding/);
+    assert.equal(this.checkout.coverage('status').review_ids.length, 1);
   },
 );
 When(
   'the maintainer asks Safeword to finish the review in a fresh session',
   function (this: World) {
-    const display = finish(this);
-    assert.ok(display.report_identity);
-    this.finishReport = finish(this, display.report_identity);
+    // A new process receives only the ticket. It has no cursor, review IDs or stdin.
+    const result = this.checkout.finishWithTrace();
+    assert.equal(result.status, 0, result.text);
+    this.visible.push(result.text);
   },
 );
 Then(
@@ -65,8 +70,9 @@ Then(
 Then(
   'the implementation can exit with all 65 files independently approved',
   function (this: World) {
-    assert.equal(this.finishReport.status, 'complete');
-    assert.equal(this.finishReport.review_ids.length, 2);
+    const status = this.checkout.coverage('status');
+    assert.equal(status.status, 'complete');
+    assert.equal(status.review_ids.length, 2);
     assert.equal(this.checkout.stamp().status, 0);
   },
 );
@@ -83,12 +89,10 @@ Then("each file was submitted exactly once within the reviewer's limit", functio
 Then(
   'neither session asked the maintainer to choose files, form portions, or supply review IDs',
   function (this: World) {
-    // All processes ran without stdin; a client carried only an opaque report identity.
     assert.equal(this.checkout.receivedPackets().length, 2);
-    for (const message of this.visible) {
-      const [counts, ...details] = message.split('\n');
-      assert.match(counts ?? '', /^\d+ files approved, \d+ outstanding$/u);
-      for (const line of details) assert.match(line, /^source-\d+\.txt: uncovered$/u);
+    assert.equal(this.visible.length, 2);
+    for (const output of this.visible) {
+      assert.doesNotMatch(output, /choose files|supply review IDs|select a portion/iu);
     }
   },
 );

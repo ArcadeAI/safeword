@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   closeSync,
   mkdirSync,
@@ -160,6 +160,15 @@ printf '{"schema_version":1,"dispatch_id":"%s","reviewer_agent":"claude","verdic
       encoding: 'utf8',
     });
     return JSON.parse(stdout).ok;
+  }
+
+  startFinish() {
+    return spawn('bun', [cli, 'review', 'coverage', 'finish', '--ticket', 'ABC123'], {
+      cwd: this.root,
+      env: this.env,
+      timeout: 120_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
   }
 
   finishWithTrace() {

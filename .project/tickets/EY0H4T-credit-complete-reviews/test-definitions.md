@@ -22,7 +22,9 @@ Historical run `09ae99759` exercised the 65-file case. Its declared proof inputs
 
 ### Scenario: Finish an interrupted review without managing the portions
 
-- [ ] RED
+The RED entry records the later replay against the historical product. The original implementation predates this replay.
+
+- [x] RED b7cf24f8c (replay against 94f885cac)
 - [ ] GREEN
 - [ ] REFACTOR
 
@@ -69,7 +71,7 @@ Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. Historical run 
 ### Scenario: Explain what needs review after merging main
 
 - [x] RED 94f885cac
-- [ ] GREEN
+- [x] GREEN b7cf24f8c
 - [ ] REFACTOR
 
 ## Whole-ticket refactor
