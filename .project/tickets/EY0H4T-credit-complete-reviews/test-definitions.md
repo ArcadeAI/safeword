@@ -22,9 +22,9 @@ Historical run `09ae99759` exercised the 65-file case. Its declared proof inputs
 
 ### Scenario: Finish an interrupted review without managing the portions
 
-The RED entry points to the corrected replay against historical product 94f885cac. The original implementation predates this replay.
+The RED entry identifies the failing historical product. The GREEN entry identifies the passing corrected replay. The independent review took place after implementation.
 
-- [x] RED 5e98dca61
+- [x] RED 94f885cac
 - [x] GREEN 5e98dca61
 - [ ] REFACTOR
 
