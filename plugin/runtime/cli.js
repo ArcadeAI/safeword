@@ -81948,6 +81948,38 @@ export const Safeword = async input => {
     return event?.properties?.sessionID ?? event?.properties?.info?.id;
   }
 
+  async function coverageDisplay(sessionID) {
+    // Ask the local host only on a buffered continuation. A missing or compacted
+    // observation holds the command until a fresh report can be displayed.
+    try {
+      const { data } = await input.client.session.messages({
+        path: { id: sessionID }, query: { directory: input.directory, limit: 16 },
+        signal: AbortSignal.timeout(1500),
+      });
+      const observations = [];
+      let size = 0;
+      for (const { info, parts } of data) {
+        if (info.sessionID !== sessionID || info.role !== 'assistant') continue;
+        for (const part of parts) {
+          if (part.sessionID !== sessionID || part.messageID !== info.id) continue;
+          if (part.type === 'tool' && ['bash', 'shell'].includes(part.tool) &&
+              part.state?.status === 'completed' && part.state.output.includes('"report_identity"')) {
+            size += part.state.output.length;
+            observations.push({ output: part.state.output });
+          } else if (part.type === 'text' && !part.synthetic && !part.ignored &&
+                     part.text.includes(' outstanding')) {
+            size += part.text.length;
+            observations.push({ text: part.text });
+          }
+          if (size > 2 * 1024 * 1024) return [];
+        }
+      }
+      return observations;
+    } catch {
+      return [];
+    }
+  }
+
   async function recordLifecycle(event, sessionID, callID) {
     if (!input?.directory || typeof sessionID !== 'string' || sessionID.length === 0) return;
     const classification = await classifyProject(input.directory);
@@ -81997,6 +82029,10 @@ export const Safeword = async input => {
           ? path.resolve(input.directory, output.args.workdir)
           : input.directory;
         const scoped = directory === classification.directory ? envelope : { ...envelope, cwd: directory };
+        const command = scoped.tool_input.command;
+        if (scoped.tool_name === 'Bash' && command.includes('coverage') && command.includes('--preview')) {
+          scoped.coverage_display = await coverageDisplay(hookInput.sessionID);
+        }
         result = await dispatch(await readBoundIdentity(), scoped, classification.directory);
       } catch (error) {
         if (error instanceof UnavailableDispatcher) throw new Error(REPAIR);
@@ -98526,6 +98562,114 @@ var init_go_lint = __esm(() => {
   init_process();
 });
 
+// src/review/buffered-display.ts
+import { createHash as createHash56 } from "crypto";
+import { closeSync as closeSync20, constants as constants13, fstatSync as fstatSync13, openSync as openSync20, readSync as readSync8 } from "fs";
+function continuationIdentity(command) {
+  const segments = splitShellSegments(command);
+  for (const segment of segments) {
+    const words = commandWords(segment);
+    const index = words.findIndex((word, i) => word === "review" && words[i + 1] === "coverage" && words[i + 2] === "finish");
+    if (index === -1)
+      continue;
+    const args = words.slice(index + 3);
+    if (!args.includes("--json"))
+      continue;
+    const previews = args.filter((word) => word === "--preview" || word.startsWith("--preview="));
+    const [option] = previews;
+    if (!option)
+      continue;
+    if (segments.length !== 1 || previews.length !== 1)
+      return "";
+    return option === "--preview" ? args[args.indexOf(option) + 1] ?? "" : option.slice("--preview=".length);
+  }
+  return;
+}
+function matchingReport(line, preview) {
+  const { data, state } = JSON.parse(line);
+  if (state !== "action_required" || data?.command !== "review coverage" || data.report_identity !== preview || typeof data.identity !== "string" || typeof data.report !== "string")
+    return;
+  const digest = createHash56("sha256").update(JSON.stringify([data.identity, data.report])).digest("hex");
+  return digest === preview ? data.report : undefined;
+}
+function reportFromOutput(output, preview) {
+  for (const line of output.split(`
+`)) {
+    if (!line.startsWith("{") || !line.includes('"report_identity"'))
+      continue;
+    try {
+      const report = matchingReport(line, preview);
+      if (report)
+        return report;
+    } catch {}
+  }
+  return;
+}
+function observedCoverageDisplay(events, preview) {
+  if (!/^[a-f0-9]{64}$/u.test(preview))
+    return false;
+  let report;
+  for (const event of events) {
+    if ("output" in event) {
+      report = reportFromOutput(event.output, preview) ?? report;
+    } else if (report && `
+${event.text.trim()}
+`.includes(`
+${report}
+`)) {
+      return true;
+    }
+  }
+  return false;
+}
+function conversationObservation(line) {
+  const { type, payload } = JSON.parse(line);
+  if (type !== "response_item" || !payload)
+    return [];
+  if (["function_call_output", "custom_tool_call_output"].includes(payload.type) && typeof payload.output === "string")
+    return [{ output: payload.output }];
+  if (payload.type !== "message" || payload.role !== "assistant" || payload.channel === "analysis" || !Array.isArray(payload.content))
+    return [];
+  return payload.content.filter((part) => part.type === "output_text" && typeof part.text === "string").map((part) => ({ text: part.text }));
+}
+function* conversationEvents(lines) {
+  for (const line of lines)
+    if (line)
+      yield* conversationObservation(line);
+}
+function codexObservedDisplay(transcript, session, preview) {
+  if (!transcript || !session)
+    return false;
+  let fd;
+  try {
+    fd = openSync20(transcript, constants13.O_RDONLY | constants13.O_NOFOLLOW | constants13.O_NONBLOCK);
+    const stat = fstatSync13(fd);
+    if (!stat.isFile())
+      return false;
+    const header = Buffer.alloc(Math.min(stat.size, 256 * 1024));
+    readSync8(fd, header, 0, header.length, 0);
+    const meta = JSON.parse(header.toString().split(`
+`, 1)[0] ?? "");
+    if (meta.type !== "session_meta" || meta.payload.id !== session)
+      return false;
+    const tail = Buffer.alloc(Math.min(stat.size, 4 * 1024 * 1024));
+    readSync8(fd, tail, 0, tail.length, stat.size - tail.length);
+    const lines = tail.toString().split(`
+`);
+    if (tail.length !== stat.size)
+      lines.shift();
+    return observedCoverageDisplay(conversationEvents(lines), preview);
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined)
+      closeSync20(fd);
+  }
+}
+var init_buffered_display = __esm(() => {
+  init_shell_segments();
+});
+
 // src/commands/codex-hook.ts
 import { spawnSync as spawnSync35 } from "child_process";
 import {
@@ -98559,6 +98703,8 @@ function parseCodexHookInput(raw) {
       return;
     const input = value;
     return {
+      transcript_path: optionalString(input, "transcript_path"),
+      coverage_display: Array.isArray(input.coverage_display) ? input.coverage_display : undefined,
       cwd: optionalString(input, "cwd"),
       hook_event_name: optionalString(input, "hook_event_name"),
       last_assistant_message: optionalString(input, "last_assistant_message"),
@@ -99008,12 +99154,26 @@ function maybeDenyTestDefinitionsWrite(projectDirectory, targetPath) {
   deny2(`Cannot create test-definitions.md for ${ticketFolder} until ticket.md declares ${missing.join(", ")}.`);
   return true;
 }
+function missingCoverageDisplay(input) {
+  const command = input.tool_input?.command;
+  if (!command?.includes("coverage"))
+    return false;
+  if (!["Bash", "exec_command", "functions.exec_command", "shell_command"].includes(input.tool_name ?? ""))
+    return false;
+  const preview = continuationIdentity(command);
+  if (preview === undefined)
+    return false;
+  return process26.env.SAFEWORD_AGENT_RUNTIME === "opencode" ? !observedCoverageDisplay(input.coverage_display ?? [], preview) : !codexObservedDisplay(input.transcript_path, input.session_id, preview);
+}
 function runEnrolledPreToolUse(rawInput, projectDirectory, qualityResult) {
   if (emitPackagedPreToolResult(qualityResult))
     return;
   const input = parseCodexHookInput(rawInput);
   if (!input)
     return;
+  recordEnrolledToolUse(projectDirectory, input);
+}
+function recordEnrolledToolUse(projectDirectory, input) {
   rememberCodexRunIdentity({
     projectDirectory,
     sessionId: input.session_id,
@@ -99209,6 +99369,15 @@ function requireNativeProject(input, event) {
 `);
   process26.exit(event === "pre-tool-use" ? 2 : 0);
 }
+async function holdUndisplayedReview(event, directory) {
+  if (event !== "pre-tool-use" || !hasSafewordProjectMarker2(directory))
+    return false;
+  const input = parseCodexHookInput(await readStdin());
+  if (!input || !missingCoverageDisplay(input))
+    return false;
+  deny2("Show the current coverage report in this conversation before continuing the review.");
+  return true;
+}
 async function codexHook(event, options = {}) {
   const normalized = normalizeEvent(event);
   if (normalized === undefined) {
@@ -99217,7 +99386,9 @@ async function codexHook(event, options = {}) {
     return;
   }
   const input = options.pluginHook === true ? parseCodexHookInput(await readStdin()) : undefined;
-  const projectDirectory = resolveCodexProjectDirectory(input?.cwd ?? process26.cwd());
+  const projectDirectory = resolveCodexProjectDirectory(input?.cwd);
+  if (await holdUndisplayedReview(normalized, projectDirectory))
+    return;
   if (options.pluginHook === true) {
     requireNativeProject(input, normalized);
     try {
@@ -99240,6 +99411,7 @@ var init_codex_hook = __esm(() => {
   init_profile_proof();
   init_project_directory2();
   init_owned_paths();
+  init_buffered_display();
   init_schema();
   init_configured_paths();
   MODULE_DIRECTORY = import.meta.dirname;

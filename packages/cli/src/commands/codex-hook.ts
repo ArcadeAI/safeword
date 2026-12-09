@@ -29,6 +29,12 @@ import {
 } from '../codex-plugin/profile-proof.js';
 import { resolveCodexProjectDirectory } from '../codex-plugin/project-directory.js';
 import { generateOwnedPathsModule } from '../owned-paths.js';
+import {
+  codexObservedDisplay,
+  continuationIdentity,
+  type DisplayObservation,
+  observedCoverageDisplay,
+} from '../review/buffered-display.js';
 import { SAFEWORD_SCHEMA } from '../schema.js';
 import { hasSafewordProjectMarker, resolveNamespaceRoot } from '../utils/configured-paths.js';
 
@@ -39,6 +45,8 @@ type AdditionalContextHookEvent = 'PostToolUse' | 'SessionStart' | 'UserPromptSu
 type SupportedCodexHookEvent = CodexPluginHookEvent;
 
 interface CodexHookInput extends ScenarioEvent {
+  transcript_path?: string;
+  coverage_display?: DisplayObservation[];
   cwd?: string;
   hook_event_name?: string;
   session_id?: string;
@@ -120,6 +128,8 @@ function parseCodexHookInput(raw: string): CodexHookInput | undefined {
     if (typeof value !== 'object' || value === null) return undefined;
     const input = value as Record<string, unknown>;
     return {
+      transcript_path: optionalString(input, 'transcript_path'),
+      coverage_display: Array.isArray(input.coverage_display) ? input.coverage_display : undefined,
       cwd: optionalString(input, 'cwd'),
       hook_event_name: optionalString(input, 'hook_event_name'),
       last_assistant_message: optionalString(input, 'last_assistant_message'),
@@ -753,6 +763,22 @@ function maybeDenyTestDefinitionsWrite(projectDirectory: string, targetPath: str
   return true;
 }
 
+function missingCoverageDisplay(input: CodexHookInput): boolean {
+  const command = input.tool_input?.command;
+  if (!command?.includes('coverage')) return false;
+  if (
+    !['Bash', 'exec_command', 'functions.exec_command', 'shell_command'].includes(
+      input.tool_name ?? '',
+    )
+  )
+    return false;
+  const preview = continuationIdentity(command);
+  if (preview === undefined) return false;
+  return process.env.SAFEWORD_AGENT_RUNTIME === 'opencode'
+    ? !observedCoverageDisplay(input.coverage_display ?? [], preview)
+    : !codexObservedDisplay(input.transcript_path, input.session_id, preview);
+}
+
 function runEnrolledPreToolUse(
   rawInput: string,
   projectDirectory: string,
@@ -763,6 +789,10 @@ function runEnrolledPreToolUse(
   const input = parseCodexHookInput(rawInput);
   if (!input) return;
 
+  recordEnrolledToolUse(projectDirectory, input);
+}
+
+function recordEnrolledToolUse(projectDirectory: string, input: CodexHookInput): void {
   rememberCodexRunIdentity({
     projectDirectory,
     sessionId: input.session_id,
@@ -1019,6 +1049,17 @@ function requireNativeProject(
   process.exit(event === 'pre-tool-use' ? 2 : 0);
 }
 
+async function holdUndisplayedReview(
+  event: SupportedCodexHookEvent,
+  directory: string,
+): Promise<boolean> {
+  if (event !== 'pre-tool-use' || !hasSafewordProjectMarker(directory)) return false;
+  const input = parseCodexHookInput(await readStdin());
+  if (!input || !missingCoverageDisplay(input)) return false;
+  deny('Show the current coverage report in this conversation before continuing the review.');
+  return true;
+}
+
 export async function codexHook(
   event: string,
   options: { pluginHook?: boolean } = {},
@@ -1030,7 +1071,8 @@ export async function codexHook(
   }
   // Native commands start outside project configuration; the host supplies cwd.
   const input = options.pluginHook === true ? parseCodexHookInput(await readStdin()) : undefined;
-  const projectDirectory = resolveCodexProjectDirectory(input?.cwd ?? process.cwd());
+  const projectDirectory = resolveCodexProjectDirectory(input?.cwd);
+  if (await holdUndisplayedReview(normalized, projectDirectory)) return;
   if (options.pluginHook === true) {
     requireNativeProject(input, normalized);
     try {

@@ -104,3 +104,9 @@ The positive Touch ID control passed on archived commit `2d172c6e1` with product
 The coordinator reported that a second isolated run also went from two packets to three. Neither run verified a Cancel gesture. The first fixture's `after_cancel` key names the intended step. Cancellation and visibility of the duplicate-cost warning remain unverified. Manual retry testing has stopped.
 
 After adding the Cursor setup contract the implementation inventory reached 65 required files. The complete released single-packet request returned `REVIEW_PACKET_INVALID` at its 64-file limit. Bounded follow-ups must include the union of required supporting files from all relevant attempts for each subject. Approval of a packet with less supporting context supplies no current credit. The Cursor install follow-up exercises the actual installed hook on an unrelated shell command; it and the buffered continuation regression passed. The latest tagged run passed all 942 steps.
+
+### Buffered display in Codex and OpenCode
+
+On the pre-repair package, both shell hooks allowed a continuation in a session with no displayed report. The offline diagnostic stopped before submission. The repaired packaged Codex hook and OpenCode profile plug-in with its built dispatcher each held absent, altered, user-authored and other-session reports. Both also held an ambiguous preview argument. Each released the matching assistant report and the isolated reviewer received one packet. These checks exercise the host adapters using supplied local session records. They do not measure live host timing.
+
+Independent review 54f1895a-7b29-4d83-b815-e4ca235b87ca requested a correction to command recognition. Review 4ab67cc9-3981-425c-96bd-57bd3ee41b46 approved the updated source and tests. The four shipped TDD guides and both packaged help commands also passed the focused contract check. The seven open historical cases above retain their individual dispositions.
