@@ -64,7 +64,13 @@ When(
 Then(
   'the maintainer sees how many files already have approval and how many still need it',
   function (this: World) {
-    assert.ok(this.visible.some(message => message.includes('64 files approved, 1 outstanding')));
+    const resumed = this.visible[1] ?? '';
+    const submission = resumed.indexOf('PROVIDER_SUBMISSION');
+    assert.notEqual(submission, -1, resumed);
+    assert.match(
+      resumed.slice(0, submission),
+      /64 files approved, 1 outstanding\nsource-65\.txt: uncovered\n/u,
+    );
   },
 );
 Then(

@@ -16,6 +16,7 @@ interface World {
   originalIds: string[];
   priorCredit: { review_ids: string[]; uncovered: string[] };
   report: string;
+  finishStatus: number | null;
   newPackets: string[];
 }
 
@@ -122,11 +123,7 @@ Given(/^for file 65 (the .*)$/, function (this: World, comparison: string) {
 When('the maintainer resumes the review', function (this: World) {
   this.priorCredit = this.checkout.coverage('status');
   const completed = this.checkout.finishWithTrace();
-  assert.equal(
-    completed.status,
-    this.mergeCase.includes('cannot be verified') ? 2 : 0,
-    completed.text,
-  );
+  this.finishStatus = completed.status;
   this.report = completed.text;
   this.newPackets = this.checkout
     .receivedPackets()
@@ -136,6 +133,12 @@ Then('files 1 through 64 retain approval without a new submission', function (th
   assert.deepEqual(
     this.priorCredit.uncovered.filter(file => file !== file65),
     [],
+    'Resume must preserve current approvals for matching files after the merge',
+  );
+  assert.equal(
+    this.finishStatus,
+    this.mergeCase.includes('cannot be verified') ? 2 : 0,
+    this.report,
   );
   const [firstReview] = this.originalIds;
   assert.ok(firstReview && this.priorCredit.review_ids.includes(firstReview));
