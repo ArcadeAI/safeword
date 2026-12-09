@@ -294,6 +294,20 @@ All scenarios green → before reconciling the plan, do one pass over the **whol
 
 Quiet implement mode means the RED/GREEN/REFACTOR reviews stayed internal. At implement exit, summarize scenarios completed, review/refactor work performed, `$safeword:quality-review` findings handled, test evidence, commits recorded, and any deferred risks.
 
+For a large implementation review, start or resume with `safeword review coverage finish --ticket <ticket> --json` in its checkout. Use the same command after merging main. Keep approvals whose change and required context still match. Show which files need fresh review when their starting contents, final contents or required interface change, or the earlier context cannot be verified.
+
+1. **Waiting (`COVERAGE_WAITING`).** The status check succeeded and the original submission is still open. Finish this chat by copying the complete `data.handoff` into your final answer. It already contains the final Next line. The maintainer has no work to do.
+
+2. **Work to submit.** Your next **chat message** is the actual multiline text of `data.report`. Copy it into a standalone progress message, including the counts, filenames and reasons. A promise to show progress or text inside a shell call leaves this step unfinished. Send the message first. In the following tool call, continue the same command with `--preview <data.report_identity>`.
+   Cursor may display the report in a native hook message before it runs the continuation. When that message says progress was displayed, continue automatically with the same command.
+3. Apply the same steps to each changed report. Stop on completion, a blocker, a repeated report without progress, or a report you cannot display.
+
+A maintainer at a terminal can run `safeword review coverage finish --ticket <ticket>` to see progress directly. For explicit selection or additional supporting files, use `safeword review coverage preview --ticket <ticket> --json`, then `safeword review coverage run --ticket <ticket> --preview <identity> --portion <selector> --json`. Use the same supporting files with `--context` on preview and run.
+
+After a changes-requested result, correct the work and pass `--follow-up <rejected-review-id>` to **both** preview and run. Use the follow-up preview's identity and selectors. It includes the full original findings and sizes each portion before dispatch. Check `safeword review coverage status --ticket <ticket> --json` for the current contributing reviews and outstanding work. Once complete, pass `--coverage` in place of `--review-id <id>` to the implementation stamp writer. A single review still uses its existing ID.
+
+For gzip tar evidence, use a trusted Python 3.12 interpreter at patch 14 or newer on the command's PATH. Archives are limited to 8 MiB compressed, 16 MiB expanded and 4096 members. A regular member must contain UTF-8 text and fit within 256 KiB. Every supported file, directory record and archive summary must receive current coverage. Unsupported inputs stay named in preview and status.
+
 Then reconcile the plan.
 
 ## Implement exit: reconcile the plan

@@ -683,6 +683,7 @@ async function runReviewWorker(invocation: CommandInvocation): Promise<CliResult
       kind: persistedInput.kind,
       targets: persistedInput.targets,
       context: persistedInput.context,
+      beforeSubmission: persistedInput.beforeSubmission,
       executionAttestation: attestation,
       progress: invocation.progress,
     });

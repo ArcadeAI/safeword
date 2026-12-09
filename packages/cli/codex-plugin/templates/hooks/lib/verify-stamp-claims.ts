@@ -146,7 +146,7 @@ function baseExemptFiles(projectDirectory: string, base: string, files: string[]
  * Current branch plus staged, unstaged, and untracked work, relative to the
  * project directory, less what the merge base marks generated or vendored.
  */
-function currentWorkFiles(projectDirectory: string): string[] {
+export function currentWorkFiles(projectDirectory: string): string[] {
   const base = closestDefaultMergeBase(projectDirectory);
   if (base.state !== 'found') return [];
 
@@ -216,6 +216,13 @@ export function verifiedStamps(
     .filter(stamp => stamp.scope === scope)
     .reverse()
     .filter(stamp => {
+      if (stamp.coverageId !== undefined) {
+        const ticket = scope.slice(0, scope.indexOf(':'));
+        return (
+          stamp.scope === reviewScope(ticket, 'phase', 'implement') &&
+          readReceipt.coverage(ticket, stamp.author, stamp.reviewer).identity === stamp.coverageId
+        );
+      }
       if (stamp.skipReason !== undefined || !claimsCoordinatorVerdict(stamp.independence))
         return true;
       if (stamp.reviewId === undefined) return false;

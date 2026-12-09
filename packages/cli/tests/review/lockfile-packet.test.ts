@@ -70,6 +70,40 @@ describe('bounded logical review of large lockfile changes', () => {
     },
   );
 
+  it('reviews a nested uv.lock dependency update against the complete tracked source', () => {
+    const f = fixture();
+    const target = 'app/uv.lock';
+    const filename = nodePath.join(f.root, target);
+    mkdirSync(nodePath.dirname(filename));
+    const before = Array.from(
+      { length: 6000 },
+      (_, i) => `[[package]]\nname = "dep-${i}"\nversion = "1.0.0"\n`,
+    ).join('\n');
+    writeFileSync(filename, before);
+    f.git('add', target);
+    f.commit('tracked Python lockfile');
+    f.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const source = before.replace('version = "1.0.0"', 'version = "1.0.1"');
+    writeFileSync(filename, source);
+
+    const packet = prepareReviewPacket(f.root, 'quality-review', [target]);
+    try {
+      expect(packet.packet.logical_files).toHaveLength(1);
+      expect(packet.packet.logical_files[0]).toMatchObject({
+        path: target,
+        content: expect.stringContaining('+version = "1.0.1"'),
+        representation: {
+          kind: 'git-diff',
+          base_path: target,
+          base_sha256: digest(before),
+          source_sha256: digest(source),
+        },
+      });
+    } finally {
+      packet.cleanup();
+    }
+  });
+
   it('retains committed resolution edits when local main is ahead of the remote', () => {
     const f = fixture();
     const lock = JSON.parse(f.before);

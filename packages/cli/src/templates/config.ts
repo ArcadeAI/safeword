@@ -389,12 +389,17 @@ export const CURSOR_HOOKS = {
   // Blocking commit gate (a REFACTOR commit may not touch test files). Cursor's
   // timeout is longer than the adapter's inner timeout, so Safeword can return a
   // clear denial message before Cursor falls back to opaque cancellation.
+  afterShellExecution: [{ command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts' }],
+  postToolUseFailure: [
+    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', matcher: 'Shell' },
+  ],
   beforeShellExecution: [
     {
       command: 'bun ./.safeword/hooks/cursor/before-shell-execution.ts',
       failClosed: true,
       timeout: 12,
     },
+    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', failClosed: true },
   ],
   // Observational: triggers lint on edited files. Fail-open — a lint crash must
   // not block the edit.
@@ -526,6 +531,7 @@ export const SETTINGS_HOOKS = {
     matchedHookWithIf('Bash', 'Bash(git checkout*)', `bun ${HOOKS_DIR}/pre-tool-stale-main.ts`),
     matchedHookWithIf('Bash', 'Bash(git switch*)', `bun ${HOOKS_DIR}/pre-tool-stale-main.ts`),
   ],
+  PostToolUseFailure: [matchedHook('Bash', `bun ${HOOKS_DIR}/post-tool-coverage-progress.ts`)],
   PostToolUse: [
     matchedHook(EDIT_TOOLS, `bun ${HOOKS_DIR}/post-tool-lint.ts`),
     matchedHook(`${EDIT_TOOLS}|Bash`, `bun ${HOOKS_DIR}/post-tool-quality.ts`),

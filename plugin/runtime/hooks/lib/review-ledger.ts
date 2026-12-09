@@ -33,6 +33,7 @@ export interface ReviewStamp {
    * whether that review approved and whether its sources have moved since.
    */
   reviewId?: string;
+  coverageId?: string;
 }
 
 export type CrossAgentReviewPolicy = 'prefer' | 'off';
@@ -72,7 +73,8 @@ function isSatisfyingStamp(stamp: ReviewStamp): boolean {
     stamp.skipReason === undefined &&
     stamp.independence !== undefined &&
     COORDINATOR_CLAIMS.has(stamp.independence) &&
-    stamp.reviewId === undefined
+    stamp.reviewId === undefined &&
+    stamp.coverageId === undefined
   )
     return false;
 
@@ -89,7 +91,7 @@ export function isSatisfyingCoordinatorReviewStamp(id: string, stamp: ReviewStam
   return (
     stamp.scope === id &&
     stamp.skipReason === undefined &&
-    stamp.reviewId !== undefined &&
+    (stamp.reviewId !== undefined || stamp.coverageId !== undefined) &&
     stamp.independence !== undefined &&
     COORDINATOR_CLAIMS.has(stamp.independence) &&
     isSatisfyingStamp(stamp)
@@ -354,7 +356,8 @@ export function formatReviewStamp(
 export function parseReviewStamps(logContent: string): ReviewStamp[] {
   const stamps: ReviewStamp[] = [];
   for (const line of logContent.split('\n')) {
-    const match = REVIEW_LINE.exec(line);
+    const coverage = / coverage-id:([a-f0-9]{64})$/u.exec(line);
+    const match = REVIEW_LINE.exec(coverage ? line.slice(0, coverage.index) : line);
     if (match?.[1] === undefined) continue;
     const model = match[2];
     const author = match[3] as ReviewStamp['author'];
@@ -363,6 +366,16 @@ export function parseReviewStamps(logContent: string): ReviewStamp[] {
     const reviewId = match[6];
     const skipReason = match[7];
     const stamp: ReviewStamp = { scope: match[1] };
+    if (coverage) {
+      if (
+        !match[1].endsWith(':phase@implement') ||
+        independence !== 'cross-agent' ||
+        skipReason ||
+        reviewId
+      )
+        continue;
+      stamp.coverageId = coverage[1];
+    }
     if (model !== undefined) stamp.model = model;
     if (author !== undefined) stamp.author = author;
     if (reviewer !== undefined) stamp.reviewer = reviewer;

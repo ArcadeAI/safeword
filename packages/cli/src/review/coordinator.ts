@@ -43,6 +43,7 @@ import { withReviewScope } from './scope.js';
 type ReviewProgress = Pick<ProgressReporter, 'start' | 'heartbeat'>;
 
 type ReviewRunInput = {
+  readonly beforeSubmission?: (reviewer: string) => void;
   readonly cwd: string;
   readonly kind: ReviewKind;
   readonly targets: readonly string[];
@@ -2104,7 +2105,10 @@ function planningRoutes(
 }
 
 export async function runReview(input: ReviewRunInput): Promise<CliResult> {
-  const { result, scope } = await withReviewScope(() => runReviewCore(input));
+  const { result, scope } = await withReviewScope(
+    () => runReviewCore(input),
+    input.beforeSubmission,
+  );
   const exhausted = result.findings.find(finding => finding.code === 'REVIEW_ROUTES_EXHAUSTED');
   const publicResult =
     exhausted === undefined || result.errors.some(error => error.code === exhausted.code)
@@ -2116,10 +2120,19 @@ export async function runReview(input: ReviewRunInput): Promise<CliResult> {
             { code: exhausted.code, message: exhausted.message, retryable: true },
           ],
         };
-  if (scope.excludedTargets === undefined) return publicResult;
+  const refusedBeforeInference =
+    input.beforeSubmission !== undefined &&
+    exhausted !== undefined &&
+    scope.submissions > 0 &&
+    scope.refusedBeforeInference === scope.submissions;
+  if (scope.excludedTargets === undefined && !refusedBeforeInference) return publicResult;
   const data = publicResult.data as Record<string, unknown> | undefined;
   return {
     ...publicResult,
-    data: { ...data, excluded_targets: scope.excludedTargets },
+    data: {
+      ...data,
+      ...(scope.excludedTargets && { excluded_targets: scope.excludedTargets }),
+      ...(refusedBeforeInference && { refused_before_inference: true }),
+    },
   };
 }

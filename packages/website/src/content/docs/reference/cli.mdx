@@ -101,6 +101,7 @@ canonical commands below.
 | `ticket coding-authorization`           | observe     | Check whether current reviewed plans authorize coding                                                                                            |
 | `ticket record-delivery-proof`          | mutate      | Run and retain one reviewed delivery proof                                                                                                       |
 | `review run`                            | mutate      | Run an independent adversarial review; report data.excluded_targets and REVIEW_TARGET_ATTRIBUTE_UNAVAILABLE or REVIEW_NO_ELIGIBLE_TARGETS errors |
+| `review coverage`                       | mutate      | Finish or resume implementation review, or use preview, run and status for individual portions                                                   |
 | `review status`                         | mutate      | Collect a durable independent review                                                                                                             |
 | `review advance-intake`                 | mutate      | Record the approved Product Plan and enter scenario definition                                                                                   |
 | `review continue`                       | mutate      | Complete a sealed planning review continuation                                                                                                   |
@@ -360,6 +361,8 @@ mark it `linguist-generated=true`. The result reports its path in
 `data.excluded_targets`; every eligible authored target still reaches the
 reviewer unchanged. An unmarked oversized target or a review with no eligible
 targets fails before reviewer launch.
+
+For implementation coverage, `safeword review coverage finish --ticket <id>` displays progress, checks the original jobs and continues eligible work. Run it again after an interruption or merge. An uncertain submission stays visible by ID. Existing approvals are retained while the coordinator waits for the original result. The `review coverage verify` operation checks the claimed implementation stamp against current coverage.
 
 For completed durable reviews, `review status` authenticates the stored result
 and revalidates the current packet. Its `data.review_excluded_targets` contains

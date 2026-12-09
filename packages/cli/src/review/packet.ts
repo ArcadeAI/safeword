@@ -66,9 +66,9 @@ export {
 export { ReviewPacketError } from './packet-error.js';
 export { PlanningContextError } from './planning-context-error.js';
 
-const MAX_FILE_COUNT = 64;
-const MAX_FILE_BYTES = 256 * 1024;
-const MAX_PACKET_BYTES = 1024 * 1024;
+export const MAX_FILE_COUNT = 64;
+export const MAX_FILE_BYTES = 256 * 1024;
+export const MAX_PACKET_BYTES = 1024 * 1024;
 
 export interface PreparedReviewPacket {
   readonly packet: ReviewPacket;
@@ -1030,7 +1030,8 @@ function capturePolicy(
       'REVIEW_TARGET_TOO_LARGE',
     );
   }
-  const eligible = kind === 'quality-review' && nodePath.basename(file.relative) === 'bun.lock';
+  const name = nodePath.basename(file.relative);
+  const eligible = kind === 'quality-review' && (name === 'bun.lock' || name === 'uv.lock');
   if (!eligible || generatedTargets(root, [file]).has(file.relative)) return 'deferred';
   if (file.size > MAX_LOCKFILE_SOURCE_BYTES) {
     throw new ReviewPacketError(

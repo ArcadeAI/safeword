@@ -44,6 +44,7 @@ import { EXECUTION_PLAN_REVIEW_RUBRIC_SHA256 } from './execution-plan-rubric.gen
 import { PLAN_REVIEW_RUBRIC_SHA256 } from './plan-rubric.generated.js';
 import { PRODUCT_PLAN_REVIEW_RUBRIC_SHA256 } from './product-plan-rubric.generated.js';
 import { reviewerPromptInstructions } from './review-rubric.js';
+import { beforeReviewerSubmission, recordRefusedSubmission } from './scope.js';
 
 export {
   deliveryCompatibilityReviewRubric,
@@ -1415,6 +1416,30 @@ function classifyExit(stdout: string, stderr: string, otherwise: ReviewFailure):
     : otherwise;
 }
 
+// Only a native terminal error envelope with explicit zero usage settles delivery.
+// A diagnostic containing login words can also follow a paid or interrupted turn.
+function refusedBeforeInference(
+  reviewer: ReviewAgent,
+  code: number | null,
+  stdout: string,
+): boolean {
+  if (reviewer !== 'claude' || code !== 1) return false;
+  try {
+    const result: unknown = JSON.parse(stdout);
+    return (
+      isRecord(result) &&
+      result.type === 'result' &&
+      result.is_error === true &&
+      result.result === 'Not logged in · Please run /login' &&
+      result.total_cost_usd === 0 &&
+      isRecord(result.modelUsage) &&
+      Object.keys(result.modelUsage).length === 0
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Stops a reviewer and everything it started. A reviewer's own children inherit
  * its pipes, so killing only the direct process leaves them running and the
@@ -1863,6 +1888,7 @@ async function runCandidate(
     attempt.effort === undefined
       ? process.env
       : { ...process.env, SAFEWORD_REVIEW_EFFORT_CLAUDE: attempt.effort };
+  beforeReviewerSubmission(reviewer);
   const child = spawn(
     executable,
     reviewerArguments(reviewer, model, schemaPath, argumentEnvironment, packet),
@@ -1941,6 +1967,7 @@ async function runCandidate(
               return;
             }
             if (code !== 0) {
+              if (refusedBeforeInference(reviewer, code, stdout)) recordRefusedSubmission();
               reject(
                 new ReviewRuntimeError(
                   classifyExit(stdout, stderr, 'process_failed'),

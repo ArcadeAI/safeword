@@ -151,6 +151,17 @@
         ]
       }
     ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun --no-env-file --cwd \"${CLAUDE_PLUGIN_ROOT}\" \"${CLAUDE_PLUGIN_ROOT}\"/runtime/dispatch.js PostToolUseFailure -- bun \"${CLAUDE_PLUGIN_ROOT}\"/runtime/hooks/post-tool-coverage-progress.ts"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",

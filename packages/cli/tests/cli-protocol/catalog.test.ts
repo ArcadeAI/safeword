@@ -163,6 +163,7 @@ describe('CLI command catalog', () => {
       'ticket coding-authorization',
       'ticket record-delivery-proof',
       'review run',
+      'review coverage',
       'review status',
       'review advance-intake',
       'review continue',

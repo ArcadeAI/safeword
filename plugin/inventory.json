@@ -15,7 +15,7 @@
     },
     {
       "path": "hooks/hooks.json",
-      "sha256": "de30c0343f07a667729ff4c681a00f8c7b4d827957785330240ec0085a980310"
+      "sha256": "27a4374060d8fa8a42aee58537ad4317f511f6f9c6b2a58df5ef76af7aaa18dd"
     },
     {
       "path": "package.json",
@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "0376c397dca1d6983dcccc2b8af5565b9a5f982ea4713e11084c695a5f616af5"
+      "sha256": "4b7737c2b5df80915821058f6f8f32bcad908e88c7e0f08bfbdbf06a5a91ae28"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "58bd55a5911ded8b81d99a5e4777c2d00144e8764d68133d1dca12ba22fcedca"
+      "sha256": "f4df89a40ad0faa899a40396da010cd7682dfdfe6eb00425544012d74efa7cc5"
     },
     {
       "path": "runtime/event-groups.json",
@@ -367,7 +367,7 @@
     },
     {
       "path": "runtime/hooks/lib/read-receipt.ts",
-      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
+      "sha256": "22fb33cba59125e78abb9b6af1e817cdb527a808df89ccd846f9ff9c69b84375"
     },
     {
       "path": "runtime/hooks/lib/readiness-pointer.ts",
@@ -415,7 +415,7 @@
     },
     {
       "path": "runtime/hooks/lib/review-ledger.ts",
-      "sha256": "cf3dad9fe02dda34d8bfe150a20d5ecd89023338bc8c9619557ece0d35b6b650"
+      "sha256": "d909cfcea1283eacca9675bd69ca00b524ab1552d4686b98db409c5b0d404237"
     },
     {
       "path": "runtime/hooks/lib/review-receipt.ts",
@@ -431,7 +431,7 @@
     },
     {
       "path": "runtime/hooks/lib/safeword-cli.ts",
-      "sha256": "d317c21f6fd4c4e7e13afd1e6a379c7a16b1586e8478014ca9feb5913cf03758"
+      "sha256": "5d357809617e6f94a256e6bded1600a64b78b755662e6c44d8420441cf61a23c"
     },
     {
       "path": "runtime/hooks/lib/safeword-context.ts",
@@ -479,7 +479,7 @@
     },
     {
       "path": "runtime/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
+      "sha256": "23494356d90733d0e324f8b9eccd3b3e70ad3bb2c14a02db73218b136add91b9"
     },
     {
       "path": "runtime/hooks/lib/version.ts",
@@ -492,6 +492,10 @@
     {
       "path": "runtime/hooks/post-tool-bypass-warn.ts",
       "sha256": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956"
+    },
+    {
+      "path": "runtime/hooks/post-tool-coverage-progress.ts",
+      "sha256": "1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99"
     },
     {
       "path": "runtime/hooks/post-tool-dependency-readiness.ts",
@@ -651,7 +655,7 @@
     },
     {
       "path": "runtime/hooks/write-review-stamp.ts",
-      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
+      "sha256": "a60ba043886b9da6ac0c4679a8d6f237636b19ff99de359ddcc664b14b892fa7"
     },
     {
       "path": "skills/audit/SKILL.md",
@@ -689,7 +693,7 @@
     },
     {
       "path": "skills/bdd/TDD.md",
-      "sha256": "ba6343c8c02e8746faabea8f614549025753516aa543de82596f615e7dbb5dec"
+      "sha256": "1ef02e83ec93156c3e75540516d8397ed43ca7869889113a09567c795a1732fe"
     },
     {
       "path": "skills/bdd/VERIFY.md",
@@ -1375,7 +1379,7 @@
     },
     {
       "path": "templates/hooks/lib/read-receipt.ts",
-      "sha256": "5a1ca24e69092b6073a350829d62077bbbc565ded074cf2d4cd9e597c5d2638e"
+      "sha256": "22fb33cba59125e78abb9b6af1e817cdb527a808df89ccd846f9ff9c69b84375"
     },
     {
       "path": "templates/hooks/lib/readiness-pointer.ts",
@@ -1423,7 +1427,7 @@
     },
     {
       "path": "templates/hooks/lib/review-ledger.ts",
-      "sha256": "cf3dad9fe02dda34d8bfe150a20d5ecd89023338bc8c9619557ece0d35b6b650"
+      "sha256": "d909cfcea1283eacca9675bd69ca00b524ab1552d4686b98db409c5b0d404237"
     },
     {
       "path": "templates/hooks/lib/review-receipt.ts",
@@ -1439,7 +1443,7 @@
     },
     {
       "path": "templates/hooks/lib/safeword-cli.ts",
-      "sha256": "d317c21f6fd4c4e7e13afd1e6a379c7a16b1586e8478014ca9feb5913cf03758"
+      "sha256": "5d357809617e6f94a256e6bded1600a64b78b755662e6c44d8420441cf61a23c"
     },
     {
       "path": "templates/hooks/lib/safeword-context.ts",
@@ -1487,7 +1491,7 @@
     },
     {
       "path": "templates/hooks/lib/verify-stamp-claims.ts",
-      "sha256": "f07fb80c3a2e60fd701205d5f9e48f7b601d89a862ac0565238656f88c713afe"
+      "sha256": "23494356d90733d0e324f8b9eccd3b3e70ad3bb2c14a02db73218b136add91b9"
     },
     {
       "path": "templates/hooks/lib/version.ts",
@@ -1500,6 +1504,10 @@
     {
       "path": "templates/hooks/post-tool-bypass-warn.ts",
       "sha256": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956"
+    },
+    {
+      "path": "templates/hooks/post-tool-coverage-progress.ts",
+      "sha256": "1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99"
     },
     {
       "path": "templates/hooks/post-tool-dependency-readiness.ts",
@@ -1659,7 +1667,7 @@
     },
     {
       "path": "templates/hooks/write-review-stamp.ts",
-      "sha256": "9720c9685f89f827ec3905d8e506a21e0801e024ab3cdba054e1343619c4a401"
+      "sha256": "a60ba043886b9da6ac0c4679a8d6f237636b19ff99de359ddcc664b14b892fa7"
     },
     {
       "path": "templates/personas-template.md",
@@ -1727,7 +1735,7 @@
     },
     {
       "path": "templates/skills/bdd/TDD.md",
-      "sha256": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3"
+      "sha256": "c3852b03340edd4a77d3ba58ca6de741a6d8f5ea6ef347f4bed49aeb0bb5cf3b"
     },
     {
       "path": "templates/skills/bdd/VERIFY.md",

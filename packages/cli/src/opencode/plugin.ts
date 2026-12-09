@@ -210,6 +210,38 @@ export const Safeword = async input => {
     return event?.properties?.sessionID ?? event?.properties?.info?.id;
   }
 
+  async function coverageDisplay(sessionID) {
+    // Ask the local host only on a buffered continuation. A missing or compacted
+    // observation holds the command until a fresh report can be displayed.
+    try {
+      const { data } = await input.client.session.messages({
+        path: { id: sessionID }, query: { directory: input.directory, limit: 16 },
+        signal: AbortSignal.timeout(1500),
+      });
+      const observations = [];
+      let size = 0;
+      for (const { info, parts } of data) {
+        if (info.sessionID !== sessionID || info.role !== 'assistant') continue;
+        for (const part of parts) {
+          if (part.sessionID !== sessionID || part.messageID !== info.id) continue;
+          if (part.type === 'tool' && ['bash', 'shell'].includes(part.tool) &&
+              part.state?.status === 'completed' && part.state.output.includes('"report_identity"')) {
+            size += part.state.output.length;
+            observations.push({ output: part.state.output });
+          } else if (part.type === 'text' && !part.synthetic && !part.ignored &&
+                     part.text.includes(' outstanding')) {
+            size += part.text.length;
+            observations.push({ text: part.text });
+          }
+          if (size > 2 * 1024 * 1024) return [];
+        }
+      }
+      return observations;
+    } catch {
+      return [];
+    }
+  }
+
   async function recordLifecycle(event, sessionID, callID) {
     if (!input?.directory || typeof sessionID !== 'string' || sessionID.length === 0) return;
     const classification = await classifyProject(input.directory);
@@ -259,6 +291,10 @@ export const Safeword = async input => {
           ? path.resolve(input.directory, output.args.workdir)
           : input.directory;
         const scoped = directory === classification.directory ? envelope : { ...envelope, cwd: directory };
+        const command = scoped.tool_input.command;
+        if (scoped.tool_name === 'Bash' && command.includes('coverage') && command.includes('--preview')) {
+          scoped.coverage_display = await coverageDisplay(hookInput.sessionID);
+        }
         result = await dispatch(await readBoundIdentity(), scoped, classification.directory);
       } catch (error) {
         if (error instanceof UnavailableDispatcher) throw new Error(REPAIR);

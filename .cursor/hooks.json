@@ -22,6 +22,10 @@
         "command": "bun ./.safeword/hooks/cursor/before-shell-execution.ts",
         "failClosed": true,
         "timeout": 12
+      },
+      {
+        "command": "bun ./.safeword/hooks/post-tool-coverage-progress.ts",
+        "failClosed": true
       }
     ],
     "afterFileEdit": [
@@ -43,6 +47,17 @@
       {
         "command": "bun ./.safeword/hooks/cursor/stop.ts",
         "loop_limit": 1
+      }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "bun ./.safeword/hooks/post-tool-coverage-progress.ts"
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "bun ./.safeword/hooks/post-tool-coverage-progress.ts",
+        "matcher": "Shell"
       }
     ]
   }

@@ -70,6 +70,19 @@ interface ReviewJobRecord {
   readonly started_at: string;
   readonly updated_at: string;
   readonly deadline_at?: string;
+  readonly coverage_attempt?: true;
+  readonly coverage_claimed?: true;
+  /** Absent on older jobs whose worker did not track the send boundary. */
+  readonly coverage_submitted?: boolean;
+  readonly replacement_sent?: true;
+  readonly replacement?: {
+    original: string;
+    ticket: string;
+    scope: string;
+    expires: number;
+    author: SupportedReviewAuthor;
+    policy: string;
+  };
   readonly pid?: number;
   readonly result?: CliResult;
   readonly integrity?: string;
@@ -101,6 +114,51 @@ function integrityKeyPath(): string {
 /** Whether review jobs can be authenticated without creating observe-time state. */
 export function reviewIntegrityKeyExists(): boolean {
   return existsSync(integrityKeyPath());
+}
+
+/** Profile-owned inventory of attempts survives removal of a checkout-local job. */
+export function coverageHistoryRoot(): string {
+  return nodePath.join(nodePath.dirname(integrityKeyPath()), 'implementation-coverage');
+}
+
+/** Reconcile delivery from the original authenticated job, even when its packet is now stale. */
+export function deliveryUncertain(cwd: string, id: string) {
+  const record = readJob(cwd, id);
+  if (record.replacement && !record.replacement_sent) return false;
+  if (record.coverage_attempt && (!record.coverage_claimed || record.coverage_submitted === false))
+    return false;
+  if (record.state === 'canceled') return true;
+  if (record.result?.errors.some(error => error.code === 'REVIEW_WORKER_START_FAILED'))
+    return false;
+  if (record.state === 'failed') return true;
+  return blockedAfterSubmission(record.result);
+}
+
+/** A signed terminal reservation that never crossed the provider boundary spent nothing. */
+export function unsentReplacement(cwd: string, id: string): boolean {
+  const record = readJob(cwd, id);
+  return Boolean(
+    record.replacement &&
+    !record.replacement_sent &&
+    ['completed', 'failed', 'canceled'].includes(record.state),
+  );
+}
+
+function blockedAfterSubmission(result: CliResult | undefined) {
+  const data = result?.data as { status?: string; refused_before_inference?: boolean } | undefined;
+  return (
+    data?.status === 'blocked' &&
+    data.refused_before_inference !== true &&
+    Boolean(result?.effects?.network?.length)
+  );
+}
+
+export function coverageHistoryTag(cwd: string, body: string): string {
+  return createHmac('sha256', readOrCreateIntegrityKey())
+    .update(realpathSync.native(cwd))
+    .update('\0implementation-coverage/v1\0')
+    .update(body)
+    .digest('hex');
 }
 
 function readOrCreateIntegrityKey(): Buffer {
@@ -265,6 +323,32 @@ function packetWithTicketPreimage(
   };
 }
 
+function verifyCapturedCoverage(
+  packet: ReviewPacket,
+  expectedContents?: ReadonlyMap<string, string>,
+): void {
+  if (!expectedContents) {
+    return;
+  }
+
+  const expected = expectedContents;
+  if (
+    packet.logical_files.length !== expected.size ||
+    packet.logical_files.some(file => expected.get(file.path) !== file.content)
+  ) {
+    throw new Error('The coverage portion changed before the coordinator captured it');
+  }
+}
+
+function coverageContextIdentity(packet: ReviewPacket) {
+  return Object.fromEntries(
+    (packet.context_files ?? []).map(file => [
+      file.path,
+      createHash('sha256').update(JSON.stringify(file)).digest('hex'),
+    ]),
+  );
+}
+
 function reviewIdentity(
   cwd: string,
   kind: ReviewKind,
@@ -274,9 +358,11 @@ function reviewIdentity(
     readonly execution?: RedExecutionRequest;
     readonly planningContractUse: PlanningContractUse;
     readonly ticketPreimage?: { readonly path: string; readonly content: string };
+    readonly expectedContents?: ReadonlyMap<string, string>;
   },
 ): {
   fingerprint: string;
+  coverageContext?: Readonly<Record<string, string>>;
   excludedTargets: readonly string[];
   reviewIdentity?: PlanningReviewIdentity;
 } {
@@ -291,6 +377,7 @@ function reviewIdentity(
   });
   try {
     const packet = packetWithTicketPreimage(prepared.packet, options.ticketPreimage);
+    verifyCapturedCoverage(packet, options.expectedContents);
     const planningIdentity = createPlanningReviewIdentity(packet);
     const projectedContext = planningFingerprintContext(packet, planningIdentity);
     const hash = createHash('sha256');
@@ -328,6 +415,7 @@ function reviewIdentity(
     }
     return {
       fingerprint: hash.digest('hex'),
+      coverageContext: options.expectedContents && coverageContextIdentity(packet),
       excludedTargets: prepared.excludedTargets,
       reviewIdentity: planningIdentity,
     };
@@ -749,6 +837,17 @@ function plainRecord(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/** Retain an authenticated adverse disposition even after its review context changes. */
+export function coverageFindings(cwd: string, id: string): readonly string[] | undefined {
+  const record = readJob(cwd, id);
+  const data = plainRecord(record.result?.data);
+  if (data?.status !== 'changes_requested') return undefined;
+  const output = plainRecord(data.reviewer_output);
+  if (!output || !Array.isArray(output.findings))
+    throw new Error('Cannot read the original review findings');
+  return [String(output.summary), ...output.findings.map(finding => JSON.stringify(finding))];
 }
 
 function authenticatedTerminalReceipt(
@@ -1338,29 +1437,44 @@ function canonicalReviewTargets(
   return identity === undefined ? requested : identity.targets.map(target => target.path);
 }
 
-export async function startReviewJob(input: {
+interface StartJobRequest {
   readonly cwd: string;
   readonly kind: ReviewKind;
   readonly targets: readonly string[];
   readonly context?: readonly string[];
   readonly execution?: RedExecutionRequest;
   readonly progress?: Pick<ProgressReporter, 'heartbeat' | 'managed' | 'start'>;
-}): Promise<CliResult> {
+  readonly coverage?: {
+    readonly expectedContents: ReadonlyMap<string, string>;
+    readonly register: (id: string, context: Readonly<Record<string, string>>) => void;
+  };
+}
+
+function dispatchIdentity(input: StartJobRequest, context: readonly string[]) {
+  return reviewIdentity(input.cwd, input.kind, input.targets, context, {
+    execution: input.execution,
+    planningContractUse: 'dispatch',
+    expectedContents: input.coverage?.expectedContents,
+  });
+}
+
+function reserveReviewJob(input: StartJobRequest) {
   const context = input.context ?? [];
-  const { fingerprint: sourceFingerprint, reviewIdentity: planningIdentity } = reviewIdentity(
-    input.cwd,
-    input.kind,
-    input.targets,
-    context,
-    { execution: input.execution, planningContractUse: 'dispatch' },
-  );
+  const {
+    fingerprint: sourceFingerprint,
+    reviewIdentity: planningIdentity,
+    coverageContext,
+  } = dispatchIdentity(input, context);
   const targets = canonicalReviewTargets(planningIdentity, input.targets);
   mkdirSync(jobsDirectory(input.cwd), { recursive: true, mode: 0o700 });
-  const reserved = withFileLock(nodePath.join(jobsDirectory(input.cwd), 'start.lock'), () => {
+  return withFileLock(nodePath.join(jobsDirectory(input.cwd), 'start.lock'), () => {
     const existing =
       runningJob(input.cwd, input.kind, sourceFingerprint) ??
       reusableApprovedJob(input.cwd, input.kind, sourceFingerprint);
-    if (existing !== undefined) return { existing: true as const, record: existing };
+    if (existing !== undefined) {
+      input.coverage?.register(existing.id, coverageContext ?? {});
+      return { existing: true as const, record: existing };
+    }
     const now = new Date().toISOString();
     const record: ReviewJobRecord = {
       schema_version: 1,
@@ -1372,14 +1486,21 @@ export async function startReviewJob(input: {
       execution: input.execution,
       source_fingerprint: sourceFingerprint,
       ...(planningIdentity !== undefined && { review_identity: planningIdentity }),
+      ...(input.coverage && { coverage_attempt: true as const }),
       started_at: now,
       updated_at: now,
       deadline_at: new Date(Date.now() + reviewWorkerRunBoundMs()).toISOString(),
       pid: process.pid,
     };
+    input.coverage?.register(record.id, coverageContext ?? {});
     writeJob(input.cwd, record);
     return { existing: false as const, record };
   });
+}
+
+export async function startReviewJob(input: StartJobRequest): Promise<CliResult> {
+  const reserved = reserveReviewJob(input);
+  const { context = [], targets } = reserved.record;
   if (reserved.existing) return currentResult(input.cwd, reserved.record);
   const record = reserved.record;
   const id = record.id;
@@ -1507,6 +1628,22 @@ function terminateReviewWorker(pid: number): void {
   }
 }
 
+// A genuine terminal verdict may race the observer's timeout. Only the original worker
+// can reconcile its own coverage job. Never reopen a new worker or an unrelated failure.
+function lateCoverageVerdict(record: ReviewJobRecord, result: CliResult) {
+  const status = (result.data as { status?: string } | undefined)?.status;
+  return (
+    record.coverage_attempt === true &&
+    record.pid === process.pid &&
+    (status === 'approved' || status === 'changes_requested') &&
+    (record.state === 'canceled' ||
+      (record.state === 'failed' &&
+        record.result?.errors.some(error =>
+          ['REVIEW_WORKER_EXITED', 'REVIEW_WORKER_TIMED_OUT'].includes(error.code),
+        )))
+  );
+}
+
 export function completeReviewJob(cwd: string, id: string, result: CliResult): void {
   withJobLock(cwd, id, () => {
     const record = readJob(cwd, id);
@@ -1530,7 +1667,12 @@ export function completeReviewJob(cwd: string, id: string, result: CliResult): v
       });
       return;
     }
-    if (record.state !== 'launching' && record.state !== 'running') return;
+    if (
+      record.state !== 'launching' &&
+      record.state !== 'running' &&
+      !lateCoverageVerdict(record, result)
+    )
+      return;
     const completed: ReviewJobRecord = {
       ...record,
       state: result.state === 'failed' ? 'failed' : 'completed',
@@ -1682,6 +1824,15 @@ export function submitReviewContinuation(
   }
 }
 
+function markCoverageSubmission(cwd: string, id: string) {
+  withJobLock(cwd, id, () => {
+    const current = readJob(cwd, id);
+    if (current.state !== 'running' || current.pid !== process.pid)
+      throw new Error('This worker no longer owns the coverage review');
+    if (!current.coverage_submitted) writeJob(cwd, { ...current, coverage_submitted: true });
+  });
+}
+
 export function reviewJobWorkerInput(
   cwd: string,
   id: string,
@@ -1691,19 +1842,28 @@ export function reviewJobWorkerInput(
   readonly context: readonly string[];
   readonly execution?: RedExecutionRequest;
   readonly sourceFingerprint: string;
+  readonly beforeSubmission?: (reviewer: string) => void;
 } {
   const record = withJobLock(cwd, id, () => {
     const current = readJob(cwd, id);
     if (current.state !== 'launching' && current.state !== 'running')
       throw new Error('review job is not active');
+    if (
+      current.coverage_attempt &&
+      (current.coverage_claimed || (current.state === 'running' && current.pid !== process.pid))
+    )
+      throw new Error('This coverage job already has a reserved worker');
+    if (current.replacement)
+      throw new Error('Legacy replacement jobs cannot start a new submission');
     const claimed: ReviewJobRecord = {
       ...current,
+      ...(current.coverage_attempt && { coverage_claimed: true as const }),
+      ...(current.coverage_attempt && { coverage_submitted: false }),
       state: 'running',
       pid: process.pid,
       updated_at: new Date().toISOString(),
     };
-    writeJob(cwd, claimed);
-    return claimed;
+    return writeJob(cwd, claimed);
   });
   return {
     kind: record.kind,
@@ -1711,6 +1871,11 @@ export function reviewJobWorkerInput(
     context: record.context ?? [],
     execution: record.execution,
     sourceFingerprint: record.source_fingerprint,
+    ...(record.coverage_attempt && {
+      beforeSubmission: () => {
+        markCoverageSubmission(cwd, id);
+      },
+    }),
   };
 }
 

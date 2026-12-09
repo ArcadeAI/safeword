@@ -729,6 +729,42 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
       },
     },
   ),
+  command(
+    'review coverage',
+    'Finish or resume implementation review, or use preview, run and status for individual portions',
+    'mutate',
+    {
+      syntax: 'coverage <operation>',
+      networkPolicy: 'declared',
+      commandOptions: [
+        { flags: '--ticket <id>', description: 'Implementation ticket' },
+        {
+          flags: '--preview <identity>',
+          description:
+            'Inventory identity for run, or the displayed report identity for finish --json',
+        },
+        { flags: '--portion <selector>', description: 'Portion selected from the inventory' },
+        {
+          flags: '--only <paths...>',
+          description:
+            'Select exact required paths for preview and run; status still checks the full change',
+        },
+        {
+          flags: '--context <paths...>',
+          description: 'Supporting files needed in each selected review',
+        },
+        {
+          flags: '--follow-up <id>',
+          description:
+            'Repartition with complete rejected findings during preview and submit a linked portion during run',
+        },
+      ],
+      fixture: {
+        argv: ['review', 'coverage', 'preview', '--ticket', 'ABC123'],
+        environment: MACHINE_ENVIRONMENT,
+      },
+    },
+  ),
   command('review status', 'Collect a durable independent review', 'mutate', {
     syntax: 'status [review-id]',
     fixture: {

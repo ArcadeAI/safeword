@@ -20,6 +20,48 @@ import { spawnSync } from 'node:child_process';
 import type { ReviewReceipt } from './review-receipt.js';
 import { receiptReviewCandidates, reviewChildEnvironment } from '../run-review.js';
 import { trustedEnvironment } from './safeword-cli.js';
+import { askTrustedSafeword } from './safeword-cli.js';
+
+export function readCoverageStamp(
+  project: string,
+  ticket: string,
+  author?: string,
+  reviewer?: string,
+  deadline = Date.now() + TOTAL_BUDGET_MS,
+) {
+  const result = askTrustedSafeword(
+    project,
+    ['review', 'coverage', 'status', '--ticket', ticket],
+    run => {
+      if (run.status !== 0) return undefined;
+      try {
+        const data = JSON.parse(run.stdout).data;
+        if (data?.command !== 'review coverage' || data.coverage_version !== 1) return undefined;
+        if (data.status !== 'complete')
+          return { reason: `Implementation review is open: ${(data.uncovered ?? []).join(', ')}` };
+        if (
+          !Array.isArray(data.routes) ||
+          !data.routes.length ||
+          !/^[a-f0-9]{64}$/u.test(data.identity)
+        )
+          return undefined;
+        const matches = data.routes.every(
+          (route: { author: string; reviewer: string }) =>
+            (!author || route.author === author) && (!reviewer || route.reviewer === reviewer),
+        );
+        if (!matches)
+          return { reason: 'The claimed reviewers differ from the coordinator-reviewed portions' };
+        return { identity: String(data.identity), ids: data.review_ids as string[] };
+      } catch {
+        return undefined;
+      }
+    },
+    deadline,
+  );
+  return result.kind === 'answered'
+    ? result.value
+    : { reason: 'A compatible trusted CLI could not verify implementation coverage' };
+}
 
 /**
  * Per-route and total budgets. This runs inside blocking hooks (PreToolUse,
@@ -118,11 +160,21 @@ export function readReviewReceipt(
 export function createReviewReceiptReader(
   projectDirectory: string,
   totalBudgetMs = TOTAL_BUDGET_MS,
-): (id: string) => ReviewReceipt | undefined {
+) {
   const deadline = Date.now() + totalBudgetMs;
   const receipts = new Map<string, ReviewReceipt | undefined>();
-  return id => {
+  const coverage = new Map<string, ReturnType<typeof readCoverageStamp>>();
+  function read(id: string) {
     if (!receipts.has(id)) receipts.set(id, readReviewReceipt(id, projectDirectory, deadline));
     return receipts.get(id);
+  }
+  read.coverage = (ticket: string, author?: string, reviewer?: string) => {
+    const key = JSON.stringify([ticket, author, reviewer]);
+    const cached = coverage.get(key);
+    if (cached) return cached;
+    const result = readCoverageStamp(projectDirectory, ticket, author, reviewer, deadline);
+    coverage.set(key, result);
+    return result;
   };
+  return read;
 }
