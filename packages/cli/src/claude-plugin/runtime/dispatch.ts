@@ -7,6 +7,7 @@ import { parse, type ParseError } from 'jsonc-parser';
 
 import { isDogfoodRepo } from '../../../templates/hooks/lib/dogfood.js';
 import { writeDurableFile } from '../../codex-plugin/durable-write.js';
+import { recordScenarioStartup } from '../../lifecycle/scenario-startup.js';
 import { claudeAssetMatches } from '../asset-integrity.js';
 import { claudeLegacyMutations, migrateClaudeLegacyAutomatically } from '../cleanup.js';
 import {
@@ -57,6 +58,7 @@ interface PluginInventoryV1 {
 }
 
 interface HookInput {
+  readonly hook_event_name?: string;
   readonly agent_type?: string;
   readonly command_name?: string;
   readonly tool_name?: string;
@@ -302,6 +304,8 @@ function recordExecutionProof(
 ): void {
   if (event !== 'SessionStart' && event !== 'UserPromptSubmit') return;
   const projectRoot = canonicalClaudeProjectRoot(input.cwd ?? process.cwd());
+  if (event === 'SessionStart' && input.hook_event_name === event)
+    recordScenarioStartup(projectRoot, 'claude', pluginRoot, input.session_id);
   writeDurableRecord(claudeProofDirectory(), `${claudeProjectDigest(projectRoot)}.json`, {
     schema_version: 2,
     project_root: projectRoot,

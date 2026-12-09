@@ -24,6 +24,7 @@ import { writeDurableFile } from './durable-write.js';
 import {
   type CodexHostProcessIdentity,
   type CodexHostProcessObservation,
+  isCodexHostProcessIdentity,
   observeCodexHostProcesses,
   sameCodexHost,
 } from './host-process.js';
@@ -989,17 +990,6 @@ function isActivationReceiptV1(value: unknown): value is CodexActivationReceiptV
     typeof receipt.activated_at === 'string' &&
     !Number.isNaN(Date.parse(receipt.activated_at)) &&
     isCodexHostProcessIdentity(receipt.host)
-  );
-}
-
-function isCodexHostProcessIdentity(value: unknown): value is CodexHostProcessIdentity {
-  if (typeof value !== 'object' || value === null) return false;
-  const host = value as Partial<CodexHostProcessIdentity>;
-  return (
-    Number.isSafeInteger(host.pid) &&
-    (host.pid ?? 0) > 0 &&
-    typeof host.started_at === 'string' &&
-    !Number.isNaN(Date.parse(host.started_at))
   );
 }
 

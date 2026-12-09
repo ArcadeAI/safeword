@@ -95,21 +95,78 @@ export function codexHostsFromProcessTable(
 }
 
 export function observeCodexHostProcesses(): CodexHostProcessObservation {
-  if (process.platform === 'win32') {
-    const result = spawnSync(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-Command', WINDOWS_PROCESS_COMMAND],
-      { encoding: 'utf8', timeout: 2000 },
-    );
-    if (result.status !== 0) return { available: false, running: [], current: null };
-    return codexHostsFromProcessTable(result.stdout, process.ppid, 'windows');
-  }
-  const result = spawnSync('ps', ['-axo', 'pid=,ppid=,lstart=,command='], {
-    encoding: 'utf8',
+  const table = readProcessTable();
+  return table
+    ? codexHostsFromProcessTable(table.output, process.ppid, table.format)
+    : { available: false, running: [], current: null };
+}
+
+function readProcessTable(includeProgram = false) {
+  const format = process.platform === 'win32' ? 'windows' : 'posix';
+  const options = {
+    encoding: 'utf8' as const,
     timeout: 2000,
-  });
-  if (result.status !== 0) return { available: false, running: [], current: null };
-  return codexHostsFromProcessTable(result.stdout, process.ppid);
+    env: { ...process.env, LC_ALL: 'C' },
+    maxBuffer: 16 * 1024 * 1024,
+  };
+  const columns = includeProgram
+    ? 'pid=,ppid=,lstart=,ucomm=,command='
+    : 'pid=,ppid=,lstart=,command=';
+  const windowsCommand = includeProgram
+    ? WINDOWS_PROCESS_COMMAND.replace('$_.CommandLine)', '($_.Name + " " + $_.CommandLine))')
+    : WINDOWS_PROCESS_COMMAND;
+  const result =
+    format === 'windows'
+      ? spawnSync(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', windowsCommand],
+          options,
+        )
+      : spawnSync('ps', ['-axww', '-o', columns], options);
+  return result.status === 0 && result.stdout.trim()
+    ? ({ output: result.stdout, format } as const)
+    : undefined;
+}
+
+/** Include standalone hosts and dispatched hooks that can outlive their parent. */
+function isScenarioWriter(row: ProcessRow): boolean {
+  // The first column is the kernel process name. A CLI's displayed argv can
+  // contain unquoted paths with spaces or be replaced by its process title.
+  const command = row.command.replaceAll('\\', '/');
+  if (/^(?:claude|codex)(?:\.exe)?(?:\s|$)/u.test(command)) return true;
+  if (!/^(?:bun|node)(?:\.exe)?\s/iu.test(command)) return false;
+  return (
+    /\/(?:@openai\/codex\/bin\/codex|@anthropic-ai\/claude-code\/cli)\.js["']?(?:\s|$)/u.test(
+      command,
+    ) ||
+    /\/runtime\/(?:dispatch|cli)\.js["']?\s+(?:codex hook|hook|SessionStart|UserPromptSubmit|PreToolUse|PostToolUse|Stop)(?:\s|$)/u.test(
+      command,
+    ) ||
+    /\/(?:runtime|\.safeword)\/hooks\/[^\s"']+\.[cm]?[jt]s["']?(?:\s|$)/u.test(command)
+  );
+}
+
+export function scenarioWritersFromProcessTable(output: string, format: 'windows' | 'posix') {
+  const rows = format === 'windows' ? parseWindowsProcessRows(output) : parseProcessRows(output);
+  return rows.length > 0 && rows.length === output.trim().split('\n').length
+    ? rows.filter(row => isScenarioWriter(row)).map(({ pid, started_at }) => ({ pid, started_at }))
+    : undefined;
+}
+
+export function observeScenarioWriters(): CodexHostProcessIdentity[] | undefined {
+  const table = readProcessTable(true);
+  return table && scenarioWritersFromProcessTable(table.output, table.format);
+}
+
+export function isCodexHostProcessIdentity(value: unknown): value is CodexHostProcessIdentity {
+  if (typeof value !== 'object' || value === null) return false;
+  const host = value as Partial<CodexHostProcessIdentity>;
+  return (
+    Number.isSafeInteger(host.pid) &&
+    (host.pid ?? 0) > 0 &&
+    typeof host.started_at === 'string' &&
+    !Number.isNaN(Date.parse(host.started_at))
+  );
 }
 
 export function sameCodexHost(

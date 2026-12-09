@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { codexHostsFromProcessTable } from '../../src/codex-plugin/host-process.js';
+import {
+  codexHostsFromProcessTable,
+  scenarioWritersFromProcessTable,
+} from '../../src/codex-plugin/host-process.js';
 
 const TABLE = `
   741     1 Fri Jul 31 16:02:31 2026 /Applications/ChatGPT.app/Contents/MacOS/ChatGPT
@@ -12,6 +15,25 @@ malformed row
 `;
 const POSIX_START = new Date('Fri Jul 31 16:02:45 2026').toISOString();
 const SECOND_POSIX_START = new Date('Sun Aug  2 09:07:09 2026').toISOString();
+
+it('captures both standalone hosts and their in-flight Safeword hooks, including orphaned hooks', () => {
+  const commands = [
+    'codex /usr/local/bin/codex exec resume',
+    'claude /Users/operator/Library/Application Support/Claude/claude',
+    'bun --no-env-file --cwd /plugins/safeword /plugins/safeword/runtime/cli.js hook codex stop --plugin-hook',
+    'bun --no-env-file --cwd "/plugin cache/safeword" "/plugin cache/safeword/runtime/dispatch.js" Stop -- bun',
+    'bun /plugins/safeword/runtime/hooks/stop-quality.ts',
+    'node /usr/bin/node /usr/local/lib/node_modules/@openai/codex/bin/codex.js exec',
+    'node /usr/bin/node /usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js',
+    'git log --grep=codex',
+    'echo /bin/echo /usr/local/bin/codex app-server',
+  ];
+  const rows = commands.map((c, i) => `${i + 10} 1 Fri Jul 31 16:02:45 2026 ${c}`).join('\n');
+  expect(scenarioWritersFromProcessTable(rows, 'posix')?.map(writer => writer.pid)).toEqual([
+    10, 11, 12, 13, 14, 15, 16,
+  ]);
+  expect(scenarioWritersFromProcessTable(`${rows}\nunreadable process`, 'posix')).toBeUndefined();
+});
 
 describe('Codex app-server process identity', () => {
   it('finds every running host and the current process ancestry', () => {
