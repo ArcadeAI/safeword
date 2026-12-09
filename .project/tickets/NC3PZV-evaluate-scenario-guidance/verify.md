@@ -34,6 +34,12 @@ After the merge from main, the coordinator credited 28 current cross-agent appro
 
 After the Python cleanup merged at `b61046982`, the coordinator credited 29 prior reviews and reported 81 paths still needing review. Of these, 80 are eligible for submission. The remaining path, `experiments/harbor/uv.lock`, contains 640,091 bytes and exceeds the 262,144-byte whole-file limit. The production reader accepts a bounded diff for `bun.lock` only. In a read-only diagnostic the same diff builder produced an 11,851-byte representation for the Harbor lockfile, reproduced the changed bytes from the baseline and matched the full source digest. Crediting the file still requires support on the normal review path and an independent review. The earlier implementation stamp covers the pre-cleanup branch.
 
+On December 8 the coordinator rechecked M3 at `13936fa8e` and credited 264 files from the earlier reviews. Independent Claude reviews `07bc365c-dcce-48de-ad3d-0f92afdce066` (64 files) and `74fcc9b5-48be-4dce-ba59-414561474953` (16 files) raised the count to 344. The remaining file was the Harbor Python lockfile.
+
+[The reader patch](https://github.com/ArcadeAI/safeword/pull/9351) enabled the existing verified Git patch format for tracked `uv.lock` files. The regression first failed on the 256 KiB limit. With the patch all 135 packet and review-job tests passed. Independent review `891f3803-7872-4a09-8fd6-f297348b8990` approved the reader source and regression. A separate Claude review, `6439459c-8e7f-4bb7-8bff-b4985dbefde3`, approved the filelock version and distribution-hash changes in the actual 640,091-byte M3 lockfile.
+
+The patched coordinator reported 345 approved files, zero outstanding and 32 contributing reviews. Its finish command stamped aggregate `ab0897436f67299fd06b1d8486409ff12eca1a18b458d96b82318a01d74241b4`. A fresh process using the independently reviewed candidate as its verifier accepted that identity. With default verifier discovery on this machine, the command returned `verified: false`. The default installation still needs the coordinator and reader changes.
+
 ## Surface evidence
 
 | Surface | Observed comparison | Evidence limit |
