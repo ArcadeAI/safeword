@@ -18,11 +18,11 @@ import path from 'node:path';
 
 import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import type { ReviewAuthor } from './contract.js';
-import { boundedPortions, coverageProjection } from './coverage-follow-up.js';
+import { coverageProjection } from './coverage-follow-up.js';
 import {
   continuesDispatch,
   coverageDigest,
-  coverageInventory,
+  type coverageInventory,
   type CoveragePortion,
   currentFile,
   type DispatchLineage,
@@ -38,7 +38,6 @@ import {
   startReviewJob,
   unsentReplacement,
 } from './job.js';
-import { replacementPolicy } from './policy.js';
 
 interface Attempt {
   readonly id: string;
@@ -235,7 +234,8 @@ export async function submitCoverage(
           binding,
           contextEvidence,
           author,
-          retryPolicy: author === 'unknown' ? undefined : replacementPolicy(cwd, author),
+          // Keep the legacy key position when comparing an existing signed record.
+          retryPolicy: undefined,
           lineage: dispatchLineage,
           owner,
           targets,
@@ -331,109 +331,4 @@ export function includeWithdrawnSubjects(
     identity: coverageDigest(JSON.stringify([inventory.identity, identities])),
     portions: partition(inventory.subjects, context),
   };
-}
-
-/** Select the same logical files/members at the new revision, with the complete original findings. */
-export function replacementOffer(
-  inventory: ReturnType<typeof coverageInventory>,
-  original: Attempt,
-) {
-  const { cwd, ticketFolder } = inventory;
-  if (!original.author || original.author === 'unknown' || !original.lineage)
-    throw new Error('The original review author or lineage cannot be verified');
-  const current = coverageInventory(cwd, ticketFolder, [...original.context]);
-  if (
-    !continuesDispatch(cwd, current.lineage, original.lineage) ||
-    replacementPolicy(cwd, original.author) !== original.retryPolicy
-  )
-    throw new Error('The original branch or reviewer policy cannot be verified');
-  const projections = original.targets.map(target => originalProjection(cwd, target));
-  const subjects = original.subjects.flatMap((prior, index) => {
-    const change = projections[index]?.change;
-    if (!change) throw new Error('The original packet is incomplete');
-    const member =
-      change.member ?? (change.before_count === undefined ? undefined : '(archive metadata)');
-    return current.subjects.filter(
-      subject => subject.path === prior.path && subject.member === member,
-    );
-  });
-  const feedback = projections[0]?.follow_up;
-  const bounded = boundedPortions(cwd, current.binding, subjects, [...original.context], feedback);
-  const [portion] = bounded.portions;
-  if (!portion || bounded.portions.length !== 1 || bounded.unsupported.length > 0)
-    throw new Error('The current subjects cannot be reviewed in one bounded replacement');
-  return { current, portion, feedback, author: original.author };
-}
-
-export function startConfirmedReplacement(
-  offer: ReturnType<typeof replacementOffer>,
-  original: Attempt,
-  expires: number,
-) {
-  const { current: inventory, portion, feedback, author } = offer;
-  const { cwd, owner, ticketFolder, identity, binding } = inventory;
-  const expectedContents = capturePortion(cwd, binding, portion, feedback);
-  const targets = expectedContents.keys().toArray();
-  return startReviewJob({
-    cwd,
-    kind: 'quality-review',
-    targets,
-    context: original.context,
-    coverage: {
-      expectedContents,
-      replacement: {
-        original: original.id,
-        ticket: ticketFolder,
-        scope: identity,
-        expires,
-        author,
-        policy: replacementPolicy(cwd, author),
-      },
-      register(id, contextEvidence) {
-        if (coverageInventory(cwd, ticketFolder, [...original.context]).identity !== identity)
-          throw new Error('The confirmed scope changed before reservation');
-        const attempts = currentAttempts(cwd, owner);
-        const source = attempts.find(entry => entry.attempt.id === original.id);
-        if (
-          Date.now() >= expires ||
-          !source?.uncertain ||
-          original.replacementOf ||
-          attempts.some(entry => entry.attempt.replacementOf === original.id && !entry.unsent)
-        )
-          throw new Error('The original review or its one-time confirmation is no longer eligible');
-        const held = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory)).held;
-        if (
-          portion.subjects.some(subject =>
-            held.every(
-              row =>
-                !(
-                  row.identity === subject.identity &&
-                  row.requests.every(
-                    request =>
-                      request === original.id ||
-                      original.followUp === request ||
-                      original.ancestorFindings?.includes(request),
-                  )
-                ),
-            ),
-          )
-        )
-          throw new Error('The original review has new or unresolved findings');
-        saveAttempt(cwd, {
-          ...original,
-          id,
-          binding,
-          targets,
-          contextEvidence,
-          subjects: portion.subjects.map(subject => ({
-            path: subject.path,
-            identity: subject.identity,
-            lineage: subject.lineage,
-          })),
-          replacementOf: original.id,
-          lineage: inventory.lineage,
-        });
-      },
-    },
-  });
 }

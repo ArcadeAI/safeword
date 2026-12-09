@@ -28,7 +28,7 @@ The implementation gate credits only the work actually covered by eligible curre
 
 #### credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
-If a portion is missing, has an unresolved rejection, cannot be reviewed, or its sources or required context change, the gate identifies what still needs review. Retrying must preserve the limits on each review and cannot convert an unsuccessful review into an approval. Edited or removed inputs are accounted for. The same checks apply when a saved approval is reused. After merging main into the same branch, retain eligible approvals for changes whose before and after contents and required review context can be proved identical. Before starting a repeat review, show which files need it and why. If that comparison cannot be verified, the affected file needs another review.
+If a portion is missing, has an unresolved rejection, cannot be reviewed, or its sources or required context change, the gate identifies what still needs review. Retrying must preserve the limits on each review and cannot convert an unsuccessful review into an approval. When delivery is uncertain, keep current approvals and wait for the original result without sending another review for that work. Edited or removed inputs are accounted for. The same checks apply when a saved approval is reused. After merging main into the same branch, retain eligible approvals for changes whose before and after contents and required review context can be proved identical. Before starting a repeat review, show which files need it and why. If that comparison cannot be verified, the affected file needs another review.
 
 ## Shape
 

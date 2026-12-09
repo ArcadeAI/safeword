@@ -13,6 +13,7 @@ scope:
   - Credit bounded independent implementation reviews whose combined current coverage satisfies the existing implementation gate.
   - Let the maintainer finish and resume a review without managing portions, including after merging main into the same branch.
 out_of_scope:
+  - Sending a replacement for a review whose delivery is uncertain, including device authentication for that purpose.
   - Changing review policy, independence, human acceptance, or merge authority.
 done_when:
   - A complete set can pass through the implementation gate and be checked again on resume.
@@ -31,6 +32,8 @@ last_modified: 2026-12-05T23:37:25.432Z
 **See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
 
 ## Work Log
+
+- 2026-12-08 Alex removed the optional paid replacement from scope: “yeah. we dont include any touch id stuff”. This supersedes the December 6 and 7 retry decisions. Keep existing approvals and wait for the original result. Historical controls remain evidence for the retired design only.
 
 - 2026-12-07 Alex approved quiet recovery and an optional single paid retry, relayed by the supervising chat. Finish and resume check the original and display progress. Three chat openings must produce zero prompts and zero resubmissions. Selecting retry shows the possible double charge and requires one verified confirmation for that submission. Another verified surface can collect the confirmation. Closing the request means wait. Reconcile the original before sending and use a counting transport to prove a double click and crash can send at most one replacement. This decision authorizes the design only.
 

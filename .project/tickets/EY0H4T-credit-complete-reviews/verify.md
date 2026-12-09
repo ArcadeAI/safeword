@@ -31,7 +31,7 @@ The original stamp reader gave a trusted local status lookup five seconds. In a 
 
 The cross-scenario refactor row and contributor checklist remain open. The operator's successful M3 implementation stamp belongs to M3.
 
-## Revised ten-scenario scope and optional retry
+## Historical qualification before the optional retry was removed
 
 The revised feature runs as 18 cases. The focused suite passed 107 tests, including a counting transport with concurrent clicks, a killed caller and a fresh session. The final rejection case first failed because the lost original was still blocking a findings-linked repair. After the fix, the replacement rejection stayed open until the independent follow-up approved the changed file.
 
@@ -95,7 +95,9 @@ The full CLI suite at c481aeea3 exposed an install contract: the existing Cursor
 
 After connectivity returned, a fresh Cursor session loaded both managed before-shell hooks in the restored order. The client displayed file 65 and the merge reason 6.52 seconds before the one new reviewer packet. It finished 65/65. All four previously failing installation checks passed on the isolated ordering commit 2d172c6e1. The repaired OpenCode interruption trial displayed the report 5.29 seconds before its only new packet. These trials demonstrate successful display ordering. A four-host release claim still requires a missing-display control for the supported Codex and OpenCode workflows.
 
-The separate Touch ID fixture uses an archived c481aeea3 runtime, a private home, a counting shell reviewer, and a macOS profile that denies outbound IP connections. Its read-only check began with two packets and one uncertain original. The OS reported enrolled biometric capability without opening a challenge. Only a genuine device-owner interaction can complete the positive control.
+### Historical controls for the retired retry
+
+These observations describe earlier builds and impose no delivery requirement. The separate Touch ID fixture uses an archived c481aeea3 runtime, a private home, a counting shell reviewer, and a macOS profile that denies outbound IP connections. Its read-only check began with two packets and one uncertain original. The OS reported enrolled biometric capability without opening a challenge. Only a genuine device-owner interaction can complete the positive control.
 
 The positive Touch ID control passed on archived commit `2d172c6e1` with production networking blocked. Alex confirmed using Touch ID on the first macOS dialog for original review `db95412d-0f64-41d3-a062-50e4ad5bdc1f`. The candidate used a fresh `LAContext`. The retry exited 0 and sent one local replacement, taking the packet count from two to three. Read-only status confirmed complete coverage. Repeating the action returned the same approved job, `311ee522-48b1-49ea-85f9-1addc91a8e58`, and the count stayed at three.
 

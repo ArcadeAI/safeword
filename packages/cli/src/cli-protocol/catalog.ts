@@ -735,10 +735,6 @@ const CANONICAL_COMMANDS: readonly CommandDefinition[] = [
           description:
             'Inventory identity for run, or the displayed report identity for finish --json',
         },
-        {
-          flags: '--original <id>',
-          description: 'Original uncertain review selected for one verified retry',
-        },
         { flags: '--portion <selector>', description: 'Portion selected from the inventory' },
         {
           flags: '--only <paths...>',

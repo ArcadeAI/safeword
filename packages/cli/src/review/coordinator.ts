@@ -43,7 +43,6 @@ import { withReviewScope } from './scope.js';
 type ReviewProgress = Pick<ProgressReporter, 'start' | 'heartbeat'>;
 
 type ReviewRunInput = {
-  readonly replacementAuthor?: SupportedReviewAuthor;
   readonly beforeSubmission?: (reviewer: string) => void;
   readonly cwd: string;
   readonly kind: ReviewKind;
@@ -1923,7 +1922,7 @@ function runAfterPrimaryFailure(
 
 // eslint-disable-next-line complexity -- The Cursor author is routed through planning only; legacy non-planning dispatch remains separate.
 async function runReviewCore(input: ReviewRunInput): Promise<CliResult> {
-  const author = input.replacementAuthor ?? resolveRunIdentity({}, { env: process.env }).runtime;
+  const author = resolveRunIdentity({}, { env: process.env }).runtime;
   const policy = readReviewPolicy(input.cwd);
   if (policy === 'off') return policyOffResult(input, author);
   const routes = reviewRoutePlan(author);

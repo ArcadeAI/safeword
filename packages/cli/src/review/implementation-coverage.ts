@@ -4,7 +4,6 @@ import { currentAttempts, includeWithdrawnSubjects, submitCoverage } from './cov
 import { finishCoverage, verifyCoverage } from './coverage-finish.js';
 import { boundedPortions } from './coverage-follow-up.js';
 import { coverageDigest, coverageInventory } from './coverage-inventory.js';
-import { retryCoverage } from './coverage-retry.js';
 import {
   type Attempts,
   coverageStatus,
@@ -146,7 +145,6 @@ export async function implementationCoverage(invocation: CommandInvocation) {
   if (typeof ticket !== 'string')
     return invalidOperand(command, 'Select the implementation ticket with --ticket');
   try {
-    if (operation === 'retry') return await retryCoverage(invocation, ticket);
     if (operation === 'verify') return verifyCoverage(invocation, ticket);
     if (operation === 'finish') {
       if (readReviewPolicy(invocation.cwd) === 'off')
