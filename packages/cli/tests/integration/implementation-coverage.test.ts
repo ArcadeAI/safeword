@@ -114,18 +114,27 @@ it.each([true, false])(
       }
       const scope = ['--context', context, '--only', target];
       const submit = (
-        preview: { identity: string; portions: [{ selector: string }, ...{ selector: string }[]] },
-        args: string[],
-      ) =>
-        change.coverage(
+        preview: { identity: string; portions: [{ selector: string }] },
+        options: string[],
+        expectedExit: number,
+      ) => {
+        const result = change.invoke([
+          'review',
+          'coverage',
           'run',
+          '--ticket',
+          'ABC123',
+          '--json',
           '--preview',
           preview.identity,
           '--portion',
           preview.portions[0].selector,
-          ...args,
-        );
-      const rejected = submit(change.coverage('preview', ...scope), scope);
+          ...options,
+        ]);
+        expect(result.status, result.stdout + result.stderr).toBe(expectedExit);
+        return JSON.parse(result.stdout).data;
+      };
+      const rejected = submit(change.coverage('preview', ...scope), scope, 2);
       expect(rejected.status).toBe('changes_requested');
       unlinkSync(name);
       writeFileSync(path.join(change.root, target), 'corrected\n');
@@ -141,7 +150,7 @@ it.each([true, false])(
       }
       const preview = change.coverage('preview', ...followUp);
       expect(change.receivedPackets()).toHaveLength(1);
-      expect(submit(preview, followUp).status).toBe('approved');
+      expect(submit(preview, followUp, 0).status).toBe('approved');
       const projections = change
         .receivedPackets()
         .flatMap(text =>

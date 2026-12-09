@@ -15,13 +15,20 @@ it('holds only findings from a review registered for this ticket', () => {
     expect(change.coverage('status').held).toMatchObject([{ path: target, requests: [] }]);
 
     const preview = change.coverage('preview');
-    const bound = change.coverage(
+    const result = change.invoke([
+      'review',
+      'coverage',
       'run',
+      '--ticket',
+      'ABC123',
+      '--json',
       '--preview',
       preview.identity,
       '--portion',
       preview.portions[0].selector,
-    );
+    ]);
+    expect(result.status, result.stdout + result.stderr).toBe(2);
+    const bound = JSON.parse(result.stdout).data;
     expect(bound.status).toBe('changes_requested');
     expect(change.coverage('status').held).toMatchObject([
       { path: target, requests: [bound.review_id] },
