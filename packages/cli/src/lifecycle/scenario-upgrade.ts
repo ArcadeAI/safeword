@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { observeApplicableClaudePlugins } from '../claude-plugin/profile.js';
 import type { AgentIntegration } from '../cli-protocol/agent-selection.js';
 import { type CliResult, combineEffects } from '../cli-protocol/result.js';
 import { writeDurableFile } from '../codex-plugin/durable-write.js';
@@ -9,15 +10,34 @@ import {
   observeScenarioWriters,
   sameCodexHost,
 } from '../codex-plugin/host-process.js';
+import { selectedCodexPluginRoot } from '../codex-plugin/operations.js';
+import { reviewIntegrityKeyExists, scenarioDecisionTag } from '../review/integrity-key.js';
 import { withFileLock } from '../review/job.js';
 import { hasSafewordProjectMarker } from '../utils/configured-paths.js';
-import { SCENARIO_UPGRADE_PENDING as PENDING } from './scenario-startup.js';
+import {
+  SCENARIO_UPGRADE_PENDING as PENDING,
+  verifiedScenarioStartup,
+} from './scenario-startup.js';
 
-export function reportScenarioUpgrade(cwd: string, result: CliResult): CliResult {
+function selectedScenarioBundles(cwd: string) {
+  const observed = observeApplicableClaudePlugins(cwd);
+  const installation = observed.installations.length === 1 ? observed.installations[0] : undefined;
+  const claude = installation?.health === 'current' ? installation.plugin?.installPath : undefined;
+  return {
+    claude: typeof claude === 'string' ? claude : undefined,
+    codex: selectedCodexPluginRoot(),
+  };
+}
+
+export function reportScenarioUpgrade(
+  cwd: string,
+  result: CliResult,
+  bundles = selectedScenarioBundles,
+): CliResult {
   const pending = path.join(cwd, PENDING);
   if (!existsSync(pending) || existsSync(path.join(path.dirname(pending), 'active.json')))
     return result;
-  const reason = pendingUpgradeReason(pending);
+  const reason = pendingUpgradeReason(cwd, pending) ?? startupReason(cwd, bundles);
   return {
     ...result,
     findings: [
@@ -31,9 +51,28 @@ export function reportScenarioUpgrade(cwd: string, result: CliResult): CliResult
   };
 }
 
-function pendingUpgradeReason(file: string): string {
+function startupReason(cwd: string, select: typeof selectedScenarioBundles) {
   try {
-    const saved = JSON.parse(readFileSync(file, 'utf8'));
+    const roots = select(cwd);
+    const missing = (['codex', 'claude'] as const).filter(host => {
+      const root = roots[host];
+      return !root || !verifiedScenarioStartup(cwd, host, root);
+    });
+    if (missing.length > 0) {
+      const hosts = missing.map(host => (host === 'codex' ? 'Codex' : 'Claude Code')).join(' and ');
+      return `Start ${hosts} in this project with the selected Safeword plugin enabled.`;
+    }
+    return 'Both selected plugins have restarted. The project still uses the original approval protocol.';
+  } catch {
+    return 'Safeword could not verify the selected plugin installations.';
+  }
+}
+
+function pendingUpgradeReason(cwd: string, file: string): string | undefined {
+  try {
+    const { tag, ...saved } = JSON.parse(readFileSync(file, 'utf8'));
+    if (!reviewIntegrityKeyExists() || tag !== snapshotTag(cwd, saved))
+      return 'Safeword could not verify the saved upgrade record.';
     const running = observeScenarioWriters();
     if (
       !running ||
@@ -43,7 +82,7 @@ function pendingUpgradeReason(file: string): string {
       return 'Safeword could not verify the old process inventory.';
     if (running.some(live => saved.writers.some((old: typeof live) => sameCodexHost(old, live))))
       return 'An earlier Codex or Claude Code process is still running.';
-    return 'Both installed plugins still need verified startup evidence.';
+    return undefined;
   } catch {
     return 'Safeword could not read the saved upgrade record.';
   }
@@ -54,6 +93,10 @@ function captureScenarioUpgrade() {
   const capturedAt = new Date().toISOString();
   const writers = observeScenarioWriters();
   return { captured_at: capturedAt, writers };
+}
+
+function snapshotTag(cwd: string, snapshot: ReturnType<typeof captureScenarioUpgrade>) {
+  return scenarioDecisionTag(cwd, `install-snapshot-v2\0${JSON.stringify(snapshot)}`);
 }
 
 export function rememberScenarioUpgrade(
@@ -81,7 +124,8 @@ export function rememberScenarioUpgrade(
         return false;
       }
     }
-    writeDurableFile(pending, `${JSON.stringify(observation)}\n`, { mode: 0o600 });
+    const record = { ...observation, tag: snapshotTag(cwd, observation) };
+    writeDurableFile(pending, `${JSON.stringify(record)}\n`, { mode: 0o600 });
     return true;
   });
 }

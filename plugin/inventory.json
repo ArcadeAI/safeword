@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "70046deab04d2e6b9fe064d5fb75602f921bab2b2039e252d85da94c737d0aee"
+      "sha256": "6a3f52a422134316f797a07f0a17c47de0c0f7b7dac4d379a730ca1e42705ea7"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "9231a5328acd3d93a858755ceeb86f8e44da2ee22682c208e17d05bbdb1a8d39"
+      "sha256": "099542ecbb49eb4e2ccd5fe032d8ce904d238f183f0eff4fe6b04d934571d8ce"
     },
     {
       "path": "runtime/event-groups.json",

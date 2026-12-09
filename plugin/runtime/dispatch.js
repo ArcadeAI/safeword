@@ -9172,17 +9172,22 @@ function scenarioDecisionTag(cwd, content) {
 var SCENARIO_UPGRADE_DIRECTORY = '.safeword/state/scenario-upgrade';
 var SCENARIO_UPGRADE_PENDING = path.join(SCENARIO_UPGRADE_DIRECTORY, 'pending.json');
 var digest = content => createHash('sha256').update(content).digest('hex');
-function recordScenarioStartup(cwd, host, plugin, session) {
-  const pending = path.join(cwd, SCENARIO_UPGRADE_PENDING);
-  if (!session?.trim() || !existsSync3(pending)) return;
+function bundleIdentity(host, plugin) {
   const root = realpathSync2(plugin);
-  const record2 = {
+  return {
     host,
     bundle_root: root,
     runtime_sha256: digest(readFileSync3(path.join(root, 'runtime/cli.js'))),
     manifest_sha256: digest(
       readFileSync3(path.join(root, host === 'claude' ? 'hooks/hooks.json' : 'hooks.json')),
     ),
+  };
+}
+function recordScenarioStartup(cwd, host, plugin, session) {
+  const pending = path.join(cwd, SCENARIO_UPGRADE_PENDING);
+  if (!session?.trim() || !existsSync3(pending)) return;
+  const record2 = {
+    ...bundleIdentity(host, plugin),
     snapshot_sha256: digest(readFileSync3(pending)),
     recorded_at: /* @__PURE__ */ new Date().toISOString(),
   };
