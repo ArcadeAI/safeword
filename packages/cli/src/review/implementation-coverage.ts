@@ -1,9 +1,14 @@
 import type { CommandInvocation } from '../cli-protocol/handler.js';
 import { createResult, invalidOperand } from '../cli-protocol/result.js';
 import { currentAttempts, includeWithdrawnSubjects, submitCoverage } from './coverage-attempt.js';
+import {
+  committedAbsence,
+  type DeletedContext,
+  deletedContext,
+} from './coverage-deleted-context.js';
 import { finishCoverage, verifyCoverage } from './coverage-finish.js';
 import { boundedPortions } from './coverage-follow-up.js';
-import { coverageDigest, coverageInventory } from './coverage-inventory.js';
+import { continuesDispatch, coverageDigest, coverageInventory } from './coverage-inventory.js';
 import {
   type Attempts,
   coverageStatus,
@@ -42,7 +47,37 @@ function rejectedAttempt(attempts: Attempts, id: unknown, context: string[]) {
   };
 }
 
-type Rejection = NonNullable<ReturnType<typeof rejectedAttempt>>;
+type Rejection = NonNullable<ReturnType<typeof rejectedAttempt>> & {
+  deletedContext?: DeletedContext[];
+};
+
+function recoverContext(
+  files: string[],
+  selected: Inventory,
+  parent: Rejection,
+  attempts: Attempts,
+) {
+  const matches = currentSubjectMatcher(selected);
+  const subjects = selected.subjects.filter(subject => concerns(subject, parent, matches));
+  const related = attempts.filter(
+    ({ attempt }) =>
+      (attempt.binding === selected.binding ||
+        (attempt.lineage && continuesDispatch(selected.cwd, selected.lineage, attempt.lineage))) &&
+      subjects.some(subject => attempt.subjects.some(prior => matches(subject, prior))),
+  );
+  return files.map(file => {
+    const digests = new Set<string>();
+    for (const { attempt } of related) {
+      if (!attempt.context.includes(file)) continue;
+      const recorded = attempt.deletedContext?.[file] ?? [attempt.contextEvidence?.[file]];
+      for (const digest of recorded) {
+        if (!digest) throw new Error(`Cannot authenticate historical required context: ${file}`);
+        digests.add(digest);
+      }
+    }
+    return deletedContext(selected.cwd, file, digests);
+  });
+}
 
 function concerns(subject: Subject, parent: Rejection, matches: Matches) {
   return parent.subjects.some(item => matches(subject, item));
@@ -57,6 +92,7 @@ function bounded(
   return boundedPortions(current.cwd, current.binding, subjects, context, {
     id: parent.id,
     findings: parent.findings,
+    deletedContext: parent.deletedContext,
   });
 }
 
@@ -71,7 +107,14 @@ function followUpInventory(
   const result = bounded(current, selected, context, parent);
   return {
     ...current,
-    identity: coverageDigest(JSON.stringify([current.identity, parent.id, parent.findings])),
+    identity: coverageDigest(
+      JSON.stringify([
+        current.identity,
+        parent.id,
+        parent.findings,
+        ...(parent.deletedContext ?? []),
+      ]),
+    ),
     portions: result.portions,
     unsupported: [...current.unsupported, ...result.unsupported],
   };
@@ -84,7 +127,7 @@ function selectedPortion(
   parent: Rejection | undefined,
   context: string[],
 ) {
-  if (parent && options.preview === base.identity) {
+  if (parent && !parent.deletedContext && options.preview === base.identity) {
     const matches = currentSubjectMatcher(base);
     const original = base.portions.find(item => item.selector === options.portion);
     if (!original?.subjects.some(subject => concerns(subject, parent, matches)))
@@ -163,16 +206,22 @@ export async function implementationCoverage(invocation: CommandInvocation) {
 async function manualCoverage(invocation: CommandInvocation, ticket: string, operation: unknown) {
   const command = 'review coverage';
   const context = supportingFiles(invocation.options.context);
-  const current = coverageInventory(invocation.cwd, ticket, context);
+  const deleted = invocation.options.followUp
+    ? context.filter(file => committedAbsence(invocation.cwd, file))
+    : [];
+  const liveContext = context.filter(file => !deleted.includes(file));
+  const current = coverageInventory(invocation.cwd, ticket, liveContext);
   const attempts = currentAttempts(current.cwd, current.owner);
   const base = includeWithdrawnSubjects(current, attempts, context);
-  const parent =
+  const parent: Rejection | undefined =
     invocation.options.followUp === undefined
       ? undefined
       : rejectedAttempt(attempts, invocation.options.followUp, context);
   const matches = currentSubjectMatcher(base);
-  const selection = selectPaths(base, invocation.options.only, context);
-  const inventory = followUpInventory(selection, parent, context, matches);
+  const selection = selectPaths(base, invocation.options.only, liveContext);
+  if (parent && deleted.length > 0)
+    parent.deletedContext = recoverContext(deleted, selection, parent, attempts);
+  const inventory = followUpInventory(selection, parent, liveContext, matches);
   if (operation === 'preview') {
     return createResult({
       state: 'healthy',
@@ -196,11 +245,6 @@ async function manualCoverage(invocation: CommandInvocation, ticket: string, ope
     return createResult({ state: 'healthy', data: coverageStatus(base, attempts, matches) });
   if (!canDispatch(operation, invocation))
     return invalidOperand(command, 'Select preview, status, or an online run');
-  const portion = selectedPortion(selection, inventory, invocation.options, parent, context);
-  return await submitCoverage(
-    inventory,
-    portion,
-    context,
-    parent && { id: parent.id, findings: parent.findings, ancestors: parent.ancestors },
-  );
+  const portion = selectedPortion(selection, inventory, invocation.options, parent, liveContext);
+  return await submitCoverage(inventory, portion, context, parent);
 }

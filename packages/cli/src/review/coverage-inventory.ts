@@ -26,7 +26,7 @@ export interface CoveragePortion {
   readonly subjects: readonly CoverageSubject[];
 }
 
-function git(cwd: string, args: readonly string[], maxBuffer = 1024 * 1024): Buffer {
+export function coverageGit(cwd: string, args: readonly string[], maxBuffer = 1024 * 1024): Buffer {
   return execFileSync('git', ['--no-replace-objects', ...args], {
     cwd,
     maxBuffer,
@@ -49,7 +49,7 @@ export function currentFile(cwd: string, relative: string) {
 
 function baselineEntries(cwd: string, base: string, files: readonly string[]) {
   if (files.length === 0) return new Map<string, string>();
-  const entries = git(cwd, [
+  const entries = coverageGit(cwd, [
     'ls-tree',
     '-z',
     base,
@@ -78,7 +78,10 @@ function deletedContent(cwd: string, entry: string | undefined, relative: string
   if (!entry) throw new Error('No reviewable baseline or current file');
   const oid = entry.split(' ', 3)[2]?.split('\t', 1)[0];
   if (!oid || !/^[a-f0-9]{40,64}$/u.test(oid)) throw new Error('Invalid baseline blob');
-  const before = decodeReviewText(git(cwd, ['cat-file', 'blob', oid], 256 * 1024), relative);
+  const before = decodeReviewText(
+    coverageGit(cwd, ['cat-file', 'blob', oid], 256 * 1024),
+    relative,
+  );
   if (before.includes('\0')) throw new Error('Unsupported binary deletion');
   return { deleted: true, before };
 }
@@ -166,9 +169,11 @@ export function continuesDispatch(
 ) {
   if (current.policy !== original.policy) return false;
   try {
-    const bases = git(cwd, ['merge-base', '--all', original.base, current.base]).toString().trim();
+    const bases = coverageGit(cwd, ['merge-base', '--all', original.base, current.base])
+      .toString()
+      .trim();
     if (bases !== original.base) return false;
-    const distance = git(cwd, [
+    const distance = coverageGit(cwd, [
       'rev-list',
       '--first-parent',
       '--count',
@@ -178,7 +183,7 @@ export function continuesDispatch(
       .trim();
     if (!/^\d+$/u.test(distance)) return false;
     return (
-      git(cwd, ['rev-parse', '--verify', `${current.head}~${distance}`])
+      coverageGit(cwd, ['rev-parse', '--verify', `${current.head}~${distance}`])
         .toString()
         .trim() === original.head
     );
@@ -194,7 +199,7 @@ export function coverageInventory(directory: string, id: string, context: string
   if (!ticket) throw new Error('Select an existing implementation ticket');
   const base = closestDefaultMergeBase(cwd);
   if (base.state !== 'found') throw new Error('Cannot identify the change baseline');
-  const branch = git(cwd, ['symbolic-ref', 'HEAD']).toString('utf8').trim();
+  const branch = coverageGit(cwd, ['symbolic-ref', 'HEAD']).toString('utf8').trim();
   const configPath = path.join(cwd, '.safeword/config.json');
   const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, 'utf8')) : {};
   const binding = coverageDigest(
@@ -213,12 +218,12 @@ export function coverageInventory(directory: string, id: string, context: string
     .toSorted((a, b) => a.localeCompare(b, 'en'));
   const entries = baselineEntries(cwd, base.sha, files);
   const staged = new Set(
-    git(cwd, ['diff', '--cached', '--no-renames', '--relative', '--name-only', '-z'])
+    coverageGit(cwd, ['diff', '--cached', '--no-renames', '--relative', '--name-only', '-z'])
       .toString('utf8')
       .split('\0'),
   );
   const unstaged = new Set(
-    git(cwd, ['diff', '--no-renames', '--relative', '--name-only', '-z'])
+    coverageGit(cwd, ['diff', '--no-renames', '--relative', '--name-only', '-z'])
       .toString('utf8')
       .split('\0'),
   );
@@ -252,7 +257,7 @@ export function coverageInventory(directory: string, id: string, context: string
           config.crossAgentReviewRoutes,
         ]),
       ),
-      head: git(cwd, ['rev-parse', 'HEAD']).toString().trim(),
+      head: coverageGit(cwd, ['rev-parse', 'HEAD']).toString().trim(),
       base: base.sha,
     },
     identity,

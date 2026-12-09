@@ -18,7 +18,8 @@ import path from 'node:path';
 
 import { resolveRunIdentity } from '../../templates/hooks/lib/run-identity.js';
 import type { ReviewAuthor } from './contract.js';
-import { coverageProjection } from './coverage-follow-up.js';
+import { requireContinuedAbsence } from './coverage-deleted-context.js';
+import { coverageProjection, type PriorReview } from './coverage-follow-up.js';
 import {
   continuesDispatch,
   coverageDigest,
@@ -47,6 +48,7 @@ interface Attempt {
   readonly subjects: readonly { path: string; identity: string; lineage: string }[];
   readonly targets: readonly string[];
   readonly context: readonly string[];
+  readonly deletedContext?: Readonly<Record<string, readonly string[]>>;
   readonly contextEvidence?: Readonly<Record<string, string>>;
   readonly author?: ReviewAuthor;
   readonly retryPolicy?: string;
@@ -170,7 +172,7 @@ function capturePortion(
   cwd: string,
   binding: string,
   portion: CoveragePortion,
-  followUp?: { id: string; findings: readonly string[] },
+  followUp?: PriorReview,
 ) {
   const directory = privateDirectory(cwd, ['.safeword', 'state', 'reviews', 'coverage', binding]);
   const expectedContents = new Map<string, string>();
@@ -178,7 +180,11 @@ function capturePortion(
     const { content, path: relative } = coverageProjection(
       binding,
       subject,
-      followUp && { id: followUp.id, findings: followUp.findings },
+      followUp && {
+        id: followUp.id,
+        findings: followUp.findings,
+        deletedContext: followUp.deletedContext,
+      },
     );
     const file = path.join(directory, path.basename(relative));
     immutableFile(file, content);
@@ -191,20 +197,27 @@ export async function submitCoverage(
   inventory: ReturnType<typeof coverageInventory>,
   portion: CoveragePortion,
   context: string[],
-  followUp?: { id: string; findings: readonly string[]; ancestors?: readonly string[] },
+  followUp?: PriorReview & { ancestors?: readonly string[] },
 ) {
   const { cwd, owner, binding, lineage: dispatchLineage } = inventory;
   const matches = currentSubjectMatcher(inventory);
   const expectedContents = capturePortion(cwd, binding, portion, followUp);
   const targets = expectedContents.keys().toArray();
+  const deleted = followUp?.deletedContext;
+  const deletedIdentities =
+    deleted &&
+    Object.fromEntries(
+      deleted.map(item => [item.path, item.previous.map(version => version.digest)]),
+    );
   return startReviewJob({
     cwd,
     kind: 'quality-review',
     targets,
-    context,
+    context: context.filter(file => !deletedIdentities || !Object.hasOwn(deletedIdentities, file)),
     coverage: {
       expectedContents,
       register(id, contextEvidence) {
+        requireContinuedAbsence(cwd, deleted);
         const attempts = currentAttempts(cwd, owner);
         const outstanding = attempts.filter(
           entry =>
@@ -233,6 +246,7 @@ export async function submitCoverage(
           id,
           binding,
           contextEvidence,
+          ...(deletedIdentities && { deletedContext: deletedIdentities }),
           author,
           // Keep the legacy key position when comparing an existing signed record.
           retryPolicy: undefined,

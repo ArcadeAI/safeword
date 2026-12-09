@@ -1,4 +1,6 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { unlinkSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { expect, it } from 'vitest';
 
@@ -78,3 +80,91 @@ it.skipIf(!hasReleaseTag)(
 it('explains partial approval reuse after merging main', () => {
   expect(provePartialMergeReuse()).toEqual(['source-65.txt']);
 }, 300_000);
+
+it.each([true, false])(
+  'recovers deleted review context only with authenticated Git history (committed = %s)',
+  committed => {
+    const change = new CoverageCheckout(1);
+    const target = 'source-01.txt';
+    const context = '.project/tickets/ABC123-coverage/interface.md';
+    const priorText = 'Use the original interface.\n';
+    const name = path.join(change.root, context);
+    const commit = (message: string) =>
+      execFileSync(
+        'git',
+        [
+          '-c',
+          'commit.gpgsign=false',
+          '-c',
+          'user.name=Fixture',
+          '-c',
+          'user.email=fixture@example.invalid',
+          'commit',
+          '-m',
+          message,
+        ],
+        { cwd: change.root },
+      );
+    try {
+      writeFileSync(name, priorText);
+      writeFileSync(path.join(change.root, target), 'reject-this-source\n');
+      if (committed) {
+        execFileSync('git', ['add', context], { cwd: change.root });
+        commit('Specify required context');
+      }
+      const scope = ['--context', context, '--only', target];
+      const submit = (
+        preview: { identity: string; portions: [{ selector: string }, ...{ selector: string }[]] },
+        args: string[],
+      ) =>
+        change.coverage(
+          'run',
+          '--preview',
+          preview.identity,
+          '--portion',
+          preview.portions[0].selector,
+          ...args,
+        );
+      const rejected = submit(change.coverage('preview', ...scope), scope);
+      expect(rejected.status).toBe('changes_requested');
+      unlinkSync(name);
+      writeFileSync(path.join(change.root, target), 'corrected\n');
+      execFileSync('git', ['add', '-A'], { cwd: change.root });
+      commit('Revise implementation after withdrawing context');
+      const followUp = [...scope, '--follow-up', rejected.review_id];
+      if (!committed) {
+        expect(() => change.coverage('preview', ...followUp)).toThrow(
+          /authenticated historical context unavailable/i,
+        );
+        expect(change.receivedPackets()).toHaveLength(1);
+        return;
+      }
+      const preview = change.coverage('preview', ...followUp);
+      expect(change.receivedPackets()).toHaveLength(1);
+      expect(submit(preview, followUp).status).toBe('approved');
+      const projections = change
+        .receivedPackets()
+        .flatMap(text =>
+          JSON.parse(text.trimEnd().split('\n').at(-1) ?? '').logical_files.map(
+            (file: { content: string }) => JSON.parse(file.content),
+          ),
+        );
+      const explanation = projections.find(projection => projection.follow_up)?.follow_up;
+      expect(explanation.id).toBe(rejected.review_id);
+      expect(explanation.deletedContext).toHaveLength(1);
+      expect(explanation.deletedContext[0]).toMatchObject({
+        path: context,
+        current: 'deleted',
+        previous: [{ content: priorText }],
+      });
+      expect(change.stamp().status).toBe(0);
+      writeFileSync(name, 'restored interface\n');
+      expect(change.coverage('status').uncovered).toContain(target);
+      expect(change.stamp().status).not.toBe(0);
+      expect(change.receivedPackets()).toHaveLength(2);
+    } finally {
+      change.close();
+    }
+  },
+  300_000,
+);

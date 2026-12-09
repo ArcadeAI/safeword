@@ -824,7 +824,8 @@ async function runPreToolUse(projectDirectory: string): Promise<void> {
     : { error: snapshot.error, stderr: '', stdout: '' };
   if (snapshot.directory) rmSync(snapshot.directory, { recursive: true, force: true });
 
-  runEnrolledPreToolUse(rawInput, projectDirectory, qualityResult);
+  if (!holdUndisplayedReview(parseCodexHookInput(rawInput)))
+    runEnrolledPreToolUse(rawInput, projectDirectory, qualityResult);
 }
 
 async function runSessionStart(projectDirectory: string): Promise<void> {
@@ -1049,15 +1050,18 @@ function requireNativeProject(
   process.exit(event === 'pre-tool-use' ? 2 : 0);
 }
 
-async function holdUndisplayedReview(
-  event: SupportedCodexHookEvent,
-  directory: string,
-): Promise<boolean> {
-  if (event !== 'pre-tool-use' || !hasSafewordProjectMarker(directory)) return false;
-  const input = parseCodexHookInput(await readStdin());
+function holdUndisplayedReview(input: CodexHookInput | undefined): boolean {
   if (!input || !missingCoverageDisplay(input)) return false;
   deny('Show the current coverage report in this conversation before continuing the review.');
   return true;
+}
+
+function checkDelegatedReviewDisplay(
+  event: SupportedCodexHookEvent,
+  directory: string,
+  input: CodexHookInput | undefined,
+): void {
+  if (event === 'pre-tool-use' && hasSafewordProjectMarker(directory)) holdUndisplayedReview(input);
 }
 
 export async function codexHook(
@@ -1072,7 +1076,6 @@ export async function codexHook(
   // Native commands start outside project configuration; the host supplies cwd.
   const input = options.pluginHook === true ? parseCodexHookInput(await readStdin()) : undefined;
   const projectDirectory = resolveCodexProjectDirectory(input?.cwd);
-  if (await holdUndisplayedReview(normalized, projectDirectory)) return;
   if (options.pluginHook === true) {
     requireNativeProject(input, normalized);
     try {
@@ -1084,7 +1087,10 @@ export async function codexHook(
       // Proof is advisory state. A read-only or malformed CODEX_HOME must never
       // prevent the packaged hook itself from protecting the project.
     }
-    if (legacyCodexEventIsViable(projectDirectory, normalized)) return;
+    if (legacyCodexEventIsViable(projectDirectory, normalized)) {
+      checkDelegatedReviewDisplay(normalized, projectDirectory, input);
+      return;
+    }
   }
   await CODEX_HOOK_RUNNERS[normalized](projectDirectory);
 }

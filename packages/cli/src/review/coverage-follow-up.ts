@@ -1,3 +1,4 @@
+import type { DeletedContext } from './coverage-deleted-context.js';
 import {
   coverageDigest,
   type CoveragePortion,
@@ -6,9 +7,14 @@ import {
 } from './coverage-inventory.js';
 import { MAX_FILE_BYTES, MAX_FILE_COUNT, MAX_PACKET_BYTES } from './packet.js';
 
-interface PriorReview {
+export interface PriorReview {
+  deletedContext?: DeletedContext[];
   id: string;
   findings: readonly string[];
+}
+
+function deletedCount(prior?: PriorReview) {
+  return prior?.deletedContext?.length ?? 0;
 }
 
 export function coverageProjection(binding: string, subject: CoverageSubject, prior?: PriorReview) {
@@ -26,6 +32,7 @@ export function boundedPortions(
   prior?: PriorReview,
 ) {
   const contextFiles = context.map(file => currentFile(cwd, file));
+  const contextCount = contextFiles.length + deletedCount(prior);
   const envelope = {
     schema_version: 1,
     dispatch_id: '00000000-0000-0000-0000-000000000000',
@@ -51,6 +58,7 @@ export function boundedPortions(
     const projection = coverageProjection(binding, subject, prior);
     const size = Buffer.byteLength(JSON.stringify(projection));
     if (
+      contextCount >= MAX_FILE_COUNT ||
       Buffer.byteLength(projection.content) > MAX_FILE_BYTES ||
       overhead + size > MAX_PACKET_BYTES
     ) {
@@ -60,7 +68,7 @@ export function boundedPortions(
       });
       continue;
     }
-    if (group.length + contextFiles.length >= MAX_FILE_COUNT || bytes + size + 1 > MAX_PACKET_BYTES)
+    if (group.length + contextCount >= MAX_FILE_COUNT || bytes + size + 1 > MAX_PACKET_BYTES)
       flush();
     bytes += size + Number(group.length > 0);
     group.push(subject);

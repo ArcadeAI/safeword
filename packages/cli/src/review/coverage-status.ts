@@ -1,4 +1,5 @@
 import type { currentAttempts } from './coverage-attempt.js';
+import { committedAbsence } from './coverage-deleted-context.js';
 import {
   continuesDispatch,
   coverageDigest,
@@ -144,6 +145,11 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
   const uncovered = new Set(inventory.unsupported.map(item => item.path));
   const held = [];
   const missing = missingContextChecker(inventory.cwd);
+  const absences = new Map<string, boolean>();
+  function absenceRemains(file: string) {
+    if (!absences.has(file)) absences.set(file, committedAbsence(inventory.cwd, file));
+    return absences.get(file) === true;
+  }
   const continuity = new Map<string, boolean>();
   const comparable = (attempt: Attempts[number]['attempt']) => {
     if (attempt.binding === inventory.binding) return true;
@@ -163,6 +169,7 @@ export function coverageStatus(inventory: Inventory, attempts: Attempts, matches
       entry =>
         eligible(entry) &&
         comparable(entry.attempt) &&
+        Object.keys(entry.attempt.deletedContext ?? {}).every(file => absenceRemains(file)) &&
         [...contexts].every(file => entry.attempt.context.includes(file)) &&
         entry.attempt.subjects.some(item => item.identity === subject.identity),
     );
