@@ -394,12 +394,12 @@ export const CURSOR_HOOKS = {
     { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', matcher: 'Shell' },
   ],
   beforeShellExecution: [
-    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', failClosed: true },
     {
       command: 'bun ./.safeword/hooks/cursor/before-shell-execution.ts',
       failClosed: true,
       timeout: 12,
     },
+    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', failClosed: true },
   ],
   // Observational: triggers lint on edited files. Fail-open — a lint crash must
   // not block the edit.

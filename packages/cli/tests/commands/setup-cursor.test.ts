@@ -159,10 +159,20 @@ describe('Test Suite: Setup - Cursor IDE Support', () => {
       // The close edit runs acceptance too; preserve its forty-minute host budget.
       expect(hooksConfig.hooks.preToolUse[0].timeout).toBe(40 * 60);
       expect(hooksConfig.hooks.stop[0].loop_limit).toBe(1);
-      expect(hooksConfig.hooks.beforeShellExecution[0].command).toBe(
-        'bun ./.safeword/hooks/cursor/before-shell-execution.ts',
-      );
-      expect(hooksConfig.hooks.beforeShellExecution[0].timeout).toBe(12);
+      const progressCommand = 'bun ./.safeword/hooks/post-tool-coverage-progress.ts';
+      expect(hooksConfig.hooks.beforeShellExecution).toEqual([
+        {
+          command: 'bun ./.safeword/hooks/cursor/before-shell-execution.ts',
+          failClosed: true,
+          timeout: 12,
+        },
+        { command: progressCommand, failClosed: true },
+      ]);
+      expect(hooksConfig.hooks.afterShellExecution).toContainEqual({ command: progressCommand });
+      expect(hooksConfig.hooks.postToolUseFailure).toContainEqual({
+        command: progressCommand,
+        matcher: 'Shell',
+      });
       expect(hooksConfig.hooks.postToolUse[0].command).toBe(
         'bun ./.safeword/hooks/cursor/post-tool-quality.ts',
       );
@@ -243,6 +253,7 @@ describe('Test Suite: Setup - Cursor IDE Support', () => {
           failClosed: true,
           timeout: 12,
         },
+        { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', failClosed: true },
       ]);
     });
 
