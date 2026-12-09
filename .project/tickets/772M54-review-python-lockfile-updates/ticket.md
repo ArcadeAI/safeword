@@ -2,10 +2,11 @@
 id: 772M54
 slug: review-python-lockfile-updates
 type: task
-phase: intake
-status: in_progress
+phase: done
+status: done
+external_prs: [https://github.com/ArcadeAI/safeword/pull/9351]
 created: 2026-12-09T05:37:12.905Z
-last_modified: 2026-12-09T05:37:12.905Z
+last_modified: 2026-12-09T06:46:00.000Z
 ---
 
 # Keep large Python lockfile updates reviewable
@@ -24,7 +25,7 @@ last_modified: 2026-12-09T05:37:12.905Z
 
 - [x] A focused update to a nested tracked `uv.lock` over 256 KiB is prepared as one logical file whose patch shows the changed line and whose digests cover the full old and new file.
 - [x] M3's real 640,091-byte Harbor `uv.lock` update is reviewed and credited (345/345 files).
-- [ ] The change is verified on the revision that includes the latest parent (`c481aeea3`), with each lane's source named.
+- [x] The change is verified on the revision that includes the latest parent (`c481aeea3`, then its repair `2d172c6e1`), with each lane's source named.
 
 **Tests:**
 
@@ -46,3 +47,5 @@ Independent review 891f3803-7872-4a09-8fd6-f297348b8990 approved with two warnin
 - 2026-12-09T04:38Z RED then GREEN in d01e5052d: the nested `uv.lock` test failed at the 256 KiB limit, then 135/135 packet and job tests passed. Independent review 891f3803 approved; M3's real lockfile review 6439459c approved and M3 credited 345/345 files.
 - 2026-12-09T05:40Z Parent `c481aeea3` merged in as 84223669f. Local checks on that revision pass: 135/135 targeted tests, lint, typecheck, five generated surfaces, version and parity guards. The merged shipped runtime reviews a real 640 KB `uv.lock` update that the parent's runtime refuses (review 30faaea9).
 - 2026-12-09T06:05Z Blocked: the remote full suite fails on 84223669f with four Cursor hook-order tests that parent `c481aeea3` also fails on its own head. They are outside this ticket's diff and need a fix on the parent branch (PR #9125). Ticket stays in progress; details in verify.md.
+- 2026-12-09T06:44Z Unblocked: parent repaired the hook order in `2d172c6e1`, merged here as 79f2ea4f3. On that revision the remote full suite passes (12462 passed, 12 skipped, both Node versions; 602 acceptance scenarios), the four Cursor cases' files and the lockfile tests pass locally (155/155), and independent review 9337455f approved with no findings.
+- 2026-12-09T06:46:02.119Z Phase: intake → done
