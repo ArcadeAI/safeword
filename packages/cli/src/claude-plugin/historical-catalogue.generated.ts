@@ -24,7 +24,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.claude/skills/bdd/SPLITTING.md':
         'e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708',
       '.claude/skills/bdd/TDD.md':
-        '07b143b4e4618c09614558f797bdac772f78b20257a5a96f0244c0552939bbab',
+        'bd885f2fd470de5cc18f19c5481ef93df3816b49a4f3b1d20bee5b5612687ee7',
       '.claude/skills/bdd/VERIFY.md':
         '85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31',
       '.claude/skills/brainstorm/SKILL.md':
@@ -78,7 +78,7 @@ export const CLAUDE_HISTORICAL_CATALOGUE = {
       '.safeword/hooks/post-tool-bypass-warn.ts':
         '33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956',
       '.safeword/hooks/post-tool-coverage-progress.ts':
-        'd31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17',
+        '1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99',
       '.safeword/hooks/post-tool-dependency-readiness.ts':
         '6418539671ace93e5df04b4ee4d74b9f28b241ec81bbcf2588017702d3b092f6',
       '.safeword/hooks/post-tool-lint.ts':

@@ -155,11 +155,11 @@
     },
     {
       "path": "runtime/cli.js",
-      "sha256": "ba9bb13b33f2d44e38f92f641cf6b90ba4ad41d9931a509408a9f380c8330799"
+      "sha256": "38cbd842226ad3a58460b2c058afe1e6b2136dfa4a24a6bae07e0eb6f78ed049"
     },
     {
       "path": "runtime/dispatch.js",
-      "sha256": "b3c404ed6e80a6cb7827d650a96dc9457df68d0ea9df41b30282e7a2ec9751bc"
+      "sha256": "f78c7638a72227631fd0f16ea5b5cff7c2f8c0a315c5a04191275606f4753459"
     },
     {
       "path": "runtime/event-groups.json",
@@ -495,7 +495,7 @@
     },
     {
       "path": "runtime/hooks/post-tool-coverage-progress.ts",
-      "sha256": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17"
+      "sha256": "1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99"
     },
     {
       "path": "runtime/hooks/post-tool-dependency-readiness.ts",
@@ -693,7 +693,7 @@
     },
     {
       "path": "skills/bdd/TDD.md",
-      "sha256": "2fd4fb1642b41189c3c07bd94ca59d42fe5493bfd3d0c647f4f7fd5287930370"
+      "sha256": "f6e5282f97cdcde7859d222156e4ce26567510c0465705dbf9467457fcc164a1"
     },
     {
       "path": "skills/bdd/VERIFY.md",
@@ -1507,7 +1507,7 @@
     },
     {
       "path": "templates/hooks/post-tool-coverage-progress.ts",
-      "sha256": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17"
+      "sha256": "1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99"
     },
     {
       "path": "templates/hooks/post-tool-dependency-readiness.ts",
@@ -1735,7 +1735,7 @@
     },
     {
       "path": "templates/skills/bdd/TDD.md",
-      "sha256": "07b143b4e4618c09614558f797bdac772f78b20257a5a96f0244c0552939bbab"
+      "sha256": "bd885f2fd470de5cc18f19c5481ef93df3816b49a4f3b1d20bee5b5612687ee7"
     },
     {
       "path": "templates/skills/bdd/VERIFY.md",

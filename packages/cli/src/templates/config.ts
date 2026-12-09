@@ -389,7 +389,12 @@ export const CURSOR_HOOKS = {
   // Blocking commit gate (a REFACTOR commit may not touch test files). Cursor's
   // timeout is longer than the adapter's inner timeout, so Safeword can return a
   // clear denial message before Cursor falls back to opaque cancellation.
+  afterShellExecution: [{ command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts' }],
+  postToolUseFailure: [
+    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', matcher: 'Shell' },
+  ],
   beforeShellExecution: [
+    { command: 'bun ./.safeword/hooks/post-tool-coverage-progress.ts', failClosed: true },
     {
       command: 'bun ./.safeword/hooks/cursor/before-shell-execution.ts',
       failClosed: true,

@@ -26,7 +26,7 @@ The RED entry identifies the failing historical product. The GREEN entry identif
 
 - [x] RED 94f885cac
 - [x] GREEN 5e98dca61
-- [ ] REFACTOR
+- [x] REFACTOR skip: the reviewed interruption replay already isolates the process boundary. The Cursor fix changes visible behavior and requires its own regression tests.
 
 ## Rule: credit-complete-reviews.SWM1.R2 — Keep unresolved work visible on retry
 
@@ -72,7 +72,7 @@ Review `8c568e3f-afb6-4344-9206-05d6b2ca4359` requested changes. Historical run 
 
 - [x] RED 94f885cac
 - [x] GREEN b7cf24f8c
-- [ ] REFACTOR
+- [x] REFACTOR skip: the reviewed merge replay already isolates the comparison. Displaying the report before dispatch changes behavior and the shipped Cursor fixtures, so it belongs to the regression fix.
 
 ## Whole-ticket refactor
 

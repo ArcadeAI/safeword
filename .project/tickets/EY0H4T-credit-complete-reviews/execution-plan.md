@@ -20,6 +20,10 @@
 
 ### Tasks and tests
 
+For the buffered progress regression, use a fresh signed-in host and a counting transport. Compare emission of the complete user-visible path and reason with the time the reviewer receives the packet. Exercise interruption and an actual merge separately. With the Cursor hooks installed, the first continuation must display the report and hold dispatch. Only the matching native delivery event releases the same report. Check failed and missing delivery as well as success. For Codex and OpenCode, qualify the adapter's own display observation and verify missing presentation holds dispatch before claiming four-host release readiness.
+
+For quiet recovery, reopen the same uncertain review in three independent chats. Inspect the actual final replies and transport counts for prompts, manual recovery steps and new submissions. Check explicit retry separately with a counting transport, including concurrent clicks, a killed caller, and a late original verdict. Never exercise a paid replacement to qualify the flow.
+
 **Starting point.** Implementation Plan approved at 79ae13fbe, design approval not required. Manual dispatch, archive/member and lockfile handling, linked retries and aggregate admission exist. The M3 stamp used 29 approvals on its new base. None of that demonstrates reuse across a merge, automatic completion or a single authorized replacement. Keep these open until current proofs pass.
 
 1. **RED first — partial reuse after a real merge.** Extend `packages/cli/tests/fixtures/implementation-coverage.ts` and `packages/cli/tests/integration/implementation-coverage.test.ts` with a mixed approval for files 64 and 65 on a feature branch. Commit new starting contents for 65 on main, merge main while preserving 65’s final bytes, and run packaged status and the fresh stamp reader. Assert 64 retains its original review ID, only 65 is held, and its starting contents are named. Run the integration proof below before production edits. Today the changed base discards all credit. Use the installed executable-RED workflow for the matching scenario, retaining the assertion failure. An undefined step or a broken fixture is not evidence.
@@ -49,6 +53,10 @@ Add two controls to the integration proof above. In step 2, instrument the dispo
 
 ## Decision accounting
 
+- Verify a selected single paid replacement using an OS-owned challenge: unchanged. Both generated runtimes must contain the reviewed Swift source and invoke the system interpreter with the restricted environment and bounded wait. Verify that the coordinator receives the child result under the original job lock. A fake authenticator proves the coordinator rules only.
+
+**Separate native confirmation proof.** In a disposable macOS checkout using only the counting reviewer, a maintainer can select the uncertain original with `safeword review coverage retry --ticket <fixture-ticket> --original <fixture-original>` in a real local terminal. Observe the original ID and possible double charge in the OS dialog. Closing it must leave one original packet. A separate positive control requires the maintainer's genuine biometric input and may send at most one packet to the local counting reviewer. Repeat opening and the late original must preserve that bound. Record runtime version, dialog observation and before/after counts; never capture biometric data. A capability probe or a substituted authenticator cannot close the positive native control. Until a willing maintainer performs it against the local reviewer, record it as open. No production provider is involved.
+
 - How to credit multiple portions: unchanged.
 - What a reviewer receives for inputs with special representations: unchanged.
 - Archive reader dependency: unchanged.
@@ -58,6 +66,8 @@ Add two controls to the integration proof above. In step 2, instrument the dispo
 - Resume automatic dispatch from durable coordinator state: unchanged. Includes the scoped single-use offer and late-result reconciliation.
 - Publish the explanation before starting a repeat: unchanged.
 
+The documentation test must open the delivered TDD guide for each host, follow its link to the selected retry procedure, and run the packaged help for each public command. Assert progress-before-preview in the ordinary path and the duplicate-charge warning, macOS confirmation and waiting behavior in the selected path. Exercise the remaining documented commands and help for archive limits and drift. Removing a required phrase or breaking its guide link must fail the test.
+
 ## Proof specifications
 
 | Proof ID | Method | Scope | Boundary exercised | Qualifies as | Currency | Invocation |
@@ -65,6 +75,7 @@ Add two controls to the integration proof above. In step 2, instrument the dispo
 | coverage | command | integration | CLI dispatch, immutable jobs, writer and fresh-process verifier in a real Git checkout | real_boundary | current_required | {"type":"command","cwd":".","argv":["scripts/dev","bun","run","test","packages/cli/tests/integration/implementation-coverage.test.ts"]} |
 | scenarios | command | E2E | Ten accepted scenarios at the packaged command and gate | real_boundary | current_required | {"type":"command","cwd":".","argv":["scripts/dev","bun","x","cucumber-js","--config","packages/cli/tests/fixtures/coverage-cucumber.mjs","features/credit-complete-reviews.feature"]} |
 | host-display | command | E2E | Visible progress and explanation before submissions on the four native host surfaces | real_boundary | current_required | {"type":"command","cwd":".","argv":["scripts/dev","bun","packages/cli/scripts/qualify-coverage-hosts.ts"]} |
+| documentation-contract | command | integration | Shipped guide and command help exercised through the documentation cases in the coverage integration suite | real_boundary | current_required | {"type":"command","cwd":".","argv":["scripts/dev","bun","run","test","packages/cli/tests/integration/implementation-coverage.test.ts","-t","shipped guidance and CLI help"]} |
 
 ## Delivery checklist
 
@@ -80,6 +91,7 @@ Add two controls to the integration proof above. In step 2, instrument the dispo
 | monitoring | monitoring and failure signals | Return named outstanding subjects and dispositions | contributor | coverage | open | missing | | |
 | security-privacy | security and privacy | Reject untrusted bytes, wrong bindings and unsupported archive entries | contributor | coverage | open | missing | | |
 | rollout-rollback | rollout and rollback | Exercise mixed versions and recovery on a capable bundle | contributor | coverage | open | missing | | |
-| documentation | documentation | Exercise the documented preview, run and status with the packaged CLI | contributor | coverage | open | missing | | |
+| documentation | documentation | Exercise documented preview, run, status, ordinary finish and resume. Check four shipped guides and CLI help for merge explanations, outstanding files, archive limits, source and context drift, and the original single-ID path. Verify that only selecting retry exposes possible double charging, separate local macOS confirmation and waiting when unavailable. | contributor | documentation-contract | open | missing | | |
 | ownership-dependencies | ownership and human dependencies | Qualify visible progress and merge explanations in all four host sessions | contributor | host-display | open | missing | | |
+| native-confirmation | ownership and human dependencies | Observe the OS double-charge warning and give genuine biometric input against the local counting reviewer. | human | | pending_human | missing | | Requires a willing device owner on an enrolled macOS machine with the production provider disconnected. |
 | completion-evidence | completion evidence | Record receipts, exact coverage and named outstanding work across resume | contributor | coverage | open | missing | | |

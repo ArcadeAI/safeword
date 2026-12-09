@@ -3569,7 +3569,7 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
         ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
         ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
-        ".claude/skills/bdd/TDD.md": "07b143b4e4618c09614558f797bdac772f78b20257a5a96f0244c0552939bbab",
+        ".claude/skills/bdd/TDD.md": "bd885f2fd470de5cc18f19c5481ef93df3816b49a4f3b1d20bee5b5612687ee7",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
         ".claude/skills/cleanup-zombies/SKILL.md": "e0af9635774767cf36eb69726e11c642ec1dad42839c11407ea8ef60f89fc289",
@@ -3597,7 +3597,7 @@ var init_historical_catalogue_generated = __esm(() => {
       },
       hook_files: {
         ".safeword/hooks/post-tool-bypass-warn.ts": "33b1be799f57901e247c9b5478b56e42a727178ad99eebba09ce18a637f69956",
-        ".safeword/hooks/post-tool-coverage-progress.ts": "d31c61f976deb88fd8114b4aefc5a60e3b40ce41b6c132e0fc120155319e8e17",
+        ".safeword/hooks/post-tool-coverage-progress.ts": "1050410632fddeb3cb60c29a3a852765c09e76f920ed4b9c888a64e758b33e99",
         ".safeword/hooks/post-tool-dependency-readiness.ts": "6418539671ace93e5df04b4ee4d74b9f28b241ec81bbcf2588017702d3b092f6",
         ".safeword/hooks/post-tool-lint.ts": "a1779513108c3f0dc6296bb765752507c65f3ff9c29af35e1e28878ace079f06",
         ".safeword/hooks/post-tool-quality.ts": "f0fae8c4943880015ff7458a4197520cd9fa08c7569094c9688e42fb458ebf1a",
@@ -15262,7 +15262,12 @@ var init_config = __esm(() => {
         timeout: COMPLETION_HOOK_TIMEOUT_SECONDS
       }
     ],
+    afterShellExecution: [{ command: "bun ./.safeword/hooks/post-tool-coverage-progress.ts" }],
+    postToolUseFailure: [
+      { command: "bun ./.safeword/hooks/post-tool-coverage-progress.ts", matcher: "Shell" }
+    ],
     beforeShellExecution: [
+      { command: "bun ./.safeword/hooks/post-tool-coverage-progress.ts", failClosed: true },
       {
         command: "bun ./.safeword/hooks/cursor/before-shell-execution.ts",
         failClosed: true,
@@ -17061,6 +17066,8 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
           "hooks.sessionStart",
           "hooks.preToolUse",
           "hooks.beforeShellExecution",
+          "hooks.afterShellExecution",
+          "hooks.postToolUseFailure",
           "hooks.afterFileEdit",
           "hooks.postToolUse",
           "hooks.stop"
@@ -96494,8 +96501,10 @@ function startingContentsChanged(related, subject, comparable) {
   return related.some((entry) => eligible(entry) && comparable(entry.attempt) && entry.attempt.subjects.some((prior) => prior.path === subject.path && prior.lineage === subject.lineage && prior.identity !== subject.identity));
 }
 function holdDetail(cwd, related, unresolved, changed, missingContext) {
-  if (unresolved.length > 0)
-    return { reason: reasonForHold(cwd, unresolved, related.at(-1)) };
+  if (unresolved.length > 0) {
+    const waiting = unresolved.every((entry) => !entry.unreadable && !entry.findings && (entry.uncertain || entry.receipt?.status === "pending"));
+    return { reason: reasonForHold(cwd, unresolved, related.at(-1)), waiting };
+  }
   if (missingContext)
     return { missingContext, reason: `required context unavailable: ${missingContext}` };
   return {
@@ -96970,6 +96979,17 @@ function publishProgress(text) {
 function mustHold(invocation, status, previous, reportIdentity) {
   return status.identity === previous || invocation.offline || status.unsupported.length > 0 || Boolean(invocation.json && invocation.options.preview !== reportIdentity);
 }
+function progressReport(inventory, status) {
+  const waiting = status.unsupported.length === 0 && status.held.length > 0 && status.held.every((row) => row.waiting);
+  const report = [
+    `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
+    ...status.held.map((row) => `${row.path}: ${row.reason}`),
+    ...status.unsupported.map((row) => `${row.path}: ${row.reason}`),
+    ...waiting ? ["No action is needed from you. Safeword is waiting for the original review."] : []
+  ].join(`
+`);
+  return { waiting, report };
+}
 async function finishCoverage(invocation, ticket) {
   let previous;
   for (;; ) {
@@ -96977,22 +96997,39 @@ async function finishCoverage(invocation, ticket) {
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const report = [
-      `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
-      ...status.held.map((row) => `${row.path}: ${row.reason}`),
-      ...status.unsupported.map((row) => `${row.path}: ${row.reason}`)
-    ].join(`
-`);
+    const { waiting, report } = progressReport(inventory, status);
     const reportIdentity = coverageDigest(JSON.stringify([status.identity, report]));
     if (!invocation.json)
       publishProgress(`${report}
 `);
     if (status.status === "complete")
       return finishStamp(inventory, ticket, status, report);
+    if (waiting) {
+      const handoff = [
+        "**CONFIDENT** \u2014 Checked the saved review.",
+        `**Decided:** ${report}`,
+        "**Open:** none.",
+        "**Next:** Action: Wait. Object: The original reviewer\u2019s result."
+      ].join(`
+
+`);
+      return createResult({
+        state: "action_required",
+        data: { ...status, report, handoff },
+        findings: [{ code: "COVERAGE_WAITING", severity: "info", message: report }]
+      });
+    }
     const held = () => createResult({
       state: "action_required",
       data: { ...status, report, report_identity: reportIdentity },
-      findings: [{ code: "COVERAGE_OUTSTANDING", severity: "warning", message: report }]
+      findings: [
+        {
+          code: "COVERAGE_OUTSTANDING",
+          severity: "warning",
+          message: report,
+          detail: "Send the report above as an assistant message now, before the next tool call. Include the file names and reasons in that message."
+        }
+      ]
     });
     if (mustHold(invocation, status, previous, reportIdentity))
       return held();
