@@ -29,6 +29,16 @@ it('ships the waiting and bounded follow-up procedures on all four hosts', () =>
     );
     expect(guide).toContain('after merging main');
     for (const term of [
+      'start or resume',
+      'coverage finish --ticket',
+      'counts, filenames and reasons',
+      'starting contents',
+      'required interface',
+      '8 MiB',
+      '16 MiB',
+      '4096 members',
+      '256 KiB',
+      'A single review still uses its existing ID',
       'coverage preview',
       'coverage run',
       'coverage status',
@@ -47,6 +57,8 @@ it('publishes the bounded operations and options through packaged help', () => {
     const help = execFileSync('bun', [path.join(root, cli), 'review', 'coverage', '--help'], {
       encoding: 'utf8',
     });
+    expect(help).toContain('Finish or resume implementation review');
+    expect(help).toContain('preview, run and status');
     for (const option of ['--ticket', '--preview', '--portion', '--context', '--follow-up'])
       expect(help).toContain(option);
     expect(help).not.toContain('--original');

@@ -294,7 +294,7 @@ All scenarios green → before reconciling the plan, do one pass over the **whol
 
 Quiet implement mode means the RED/GREEN/REFACTOR reviews stayed internal. At implement exit, summarize scenarios completed, review/refactor work performed, `/quality-review` findings handled, test evidence, commits recorded, and any deferred risks.
 
-For a large implementation review, start or resume with `safeword review coverage finish --ticket <ticket> --json` in its checkout. Use the same command after merging main.
+For a large implementation review, start or resume with `safeword review coverage finish --ticket <ticket> --json` in its checkout. Use the same command after merging main. Keep approvals whose change and required context still match. Show which files need fresh review when their starting contents, final contents or required interface change, or the earlier context cannot be verified.
 
 1. **Waiting (`COVERAGE_WAITING`).** The status check succeeded and the original submission is still open. Finish this chat by copying the complete `data.handoff` into your final answer. It already contains the final Next line. The maintainer has no work to do.
 
@@ -306,7 +306,7 @@ A maintainer at a terminal can run `safeword review coverage finish --ticket <ti
 
 After a changes-requested result, correct the work and pass `--follow-up <rejected-review-id>` to **both** preview and run. Use the follow-up preview's identity and selectors. It includes the full original findings and sizes each portion before dispatch. Check `safeword review coverage status --ticket <ticket> --json` for the current contributing reviews and outstanding work. Once complete, pass `--coverage` in place of `--review-id <id>` to the implementation stamp writer. A single review still uses its existing ID.
 
-For gzip tar evidence, use a trusted Python 3.12 interpreter at patch 14 or newer on the command's PATH. Every supported file, directory record and archive summary must receive current coverage. Unsupported inputs stay named in preview and status.
+For gzip tar evidence, use a trusted Python 3.12 interpreter at patch 14 or newer on the command's PATH. Archives are limited to 8 MiB compressed, 16 MiB expanded and 4096 members. A regular member must contain UTF-8 text and fit within 256 KiB. Every supported file, directory record and archive summary must receive current coverage. Unsupported inputs stay named in preview and status.
 
 Then reconcile the plan.
 
