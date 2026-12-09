@@ -17,7 +17,7 @@ Verified revision: `79f2ea4f35e6dc514077e16c802cc737f024edb9` (this branch merge
 **Reconcile:** ✅ No pattern deviation — `uv.lock` reuses the existing `bun.lock` bounded format unchanged.
 **Experience:** ⏭️ N/A — not persona-facing (review packet plumbing)
 **Surface Evidence:** ✅ 1/1 affected surfaces have recorded proof — the shipped Claude plugin runtime (`plugin/runtime/cli.js`), see End-user run.
-**Evidence limits:** ⚠️ The full suite and the Gherkin lane were proven remotely, not locally (remote-preferred policy; the shared test lock was held by another checkout). Harbor pytest was not run; this change touches no Python. The local lint wrapper did not capture an exit code, so local lint rests on clean output plus the remote `lint` pass. The end-user run was made on 84223669f; the runtime's lockfile rule is unchanged since.
+**Evidence limits:** ⚠️ Local environment limitation: a local acceptance run at closure had 2 of 602 scenarios time out under heavy machine load; both pass when rerun alone and remotely (see Local acceptance timeouts at closure). The full suite and the Gherkin lane were proven remotely, not locally (remote-preferred policy; the shared test lock was held by another checkout). Harbor pytest was not run; this change touches no Python. The local lint wrapper did not capture an exit code, so local lint rests on clean output plus the remote `lint` pass. The end-user run was made on 84223669f; the runtime's lockfile rule is unchanged since.
 
 ## Evidence by source
 
@@ -29,10 +29,20 @@ Verified revision: `79f2ea4f35e6dc514077e16c802cc737f024edb9` (this branch merge
 | Cursor cases and lockfile tests | Local, `/tmp/m3-uv-int2-targeted.log`      | 79f2ea4f3        | 155/155 pass (4 files)                                   |
 | Generated surfaces and guards  | Local, `/tmp/m3-uv-int2-static.log`         | 79f2ea4f3        | 5 surfaces current; version, parity, plugin 2.0.1 pass   |
 | Lint and typecheck             | Local, `/tmp/m3-uv-int2-static.log`         | 79f2ea4f3        | No findings                                              |
+| Local acceptance at closure    | Closing gate, then rerun by name            | 0360d0dc5        | 600/602, 2 load timeouts; both pass alone                |
 | Independent code review        | Review 9337455f-24c0-472b-ab11-c5a7006a95a9 | 79f2ea4f3        | Approved, no findings (Codex, cross-agent)               |
 | New test fails on the old rule | Local, `/tmp/m3-uv-red.log`                 | before d01e5052d | Fails with `exceeds the 262144-byte limit: app/uv.lock`  |
 | Earlier independent review     | Review 891f3803-7872-4a09-8fd6-f297348b8990 | d01e5052d        | Approved with two out-of-scope warnings                  |
 | Real M3 lockfile               | Review 6439459c-8e7f-4bb7-8bff-b4985dbefde3 | d01e5052d        | Approved; M3 credited 345/345 files                      |
+
+## Local acceptance timeouts at closure
+
+2026-12-09T07:05Z, revision `0360d0dc5` (79f2ea4f3 plus this ticket's closing record): the closing gate's local acceptance run finished 600 of 602 scenarios. Two scenarios in `packages/cli/features/feature-files-as-source.feature` hit the 5000 ms step timeout on `check --offline`:
+
+- "Check reads feature tags before markdown scenario titles"
+- "Check reports invalid feature syntax without parser stack"
+
+The machine's load average was about 30 during that 18-minute run, with other checkouts running tests. Rerun by name on the same revision at 07:07Z, both pass (2 scenarios, 105 steps, 4.0 s; `/tmp/m3-uv-final-bdd-rerun.log`). Both also pass remotely at 79f2ea4f3. This change does not touch `check` or these features. Classified as a local load timeout, not a product failure; the remote acceptance lane is the proof of record.
 
 ## Earlier failed attempt
 
