@@ -222,7 +222,7 @@ describe('an owner-approved garden split', () => {
     const original = seed('incomplete');
     const result = await split();
     expect(result.exitCode).toBe(1);
-    expect(result.stdout).toMatch(/milestone|Product Bet|Product Plan/i);
+    expect(JSON.parse(result.stdout).errors[0].message).toMatch(/parent Product Plan/i);
     for (const [file, content] of Object.entries(original)) expect(read(file)).toBe(content);
     expect(readdirSync(path.join(cwd, '.project/tickets'))).toEqual(['EVAL42-garden-service']);
   });
@@ -239,8 +239,13 @@ describe('an owner-approved garden split', () => {
       const ids = parseTicketMetadata(read(`${parent}/ticket.md`)).metadata.children;
       expect(ids).toHaveLength(2);
       if (!Array.isArray(ids)) throw new Error('Missing child IDs');
+      expect(JSON.parse(result.stdout)).toMatchObject({ data: { children: ids } });
       const duplicate = await split();
       expect(duplicate.exitCode).toBe(0);
+      expect(JSON.parse(duplicate.stdout)).toMatchObject({
+        data: { children: ids },
+        findings: [{ code: 'SPLIT_ALREADY_APPLIED' }],
+      });
       expect(parseTicketMetadata(read(`${parent}/ticket.md`)).metadata.children).toEqual(ids);
       expect(readdirSync(path.join(cwd, '.project/tickets'))).toHaveLength(3);
       expect(
