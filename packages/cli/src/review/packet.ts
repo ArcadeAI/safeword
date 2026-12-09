@@ -1030,7 +1030,8 @@ function capturePolicy(
       'REVIEW_TARGET_TOO_LARGE',
     );
   }
-  const eligible = kind === 'quality-review' && nodePath.basename(file.relative) === 'bun.lock';
+  const name = nodePath.basename(file.relative);
+  const eligible = kind === 'quality-review' && (name === 'bun.lock' || name === 'uv.lock');
   if (!eligible || generatedTargets(root, [file]).has(file.relative)) return 'deferred';
   if (file.size > MAX_LOCKFILE_SOURCE_BYTES) {
     throw new ReviewPacketError(
