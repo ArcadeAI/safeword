@@ -153,6 +153,7 @@ describe('CLI command catalog', () => {
       'ticket resume',
       'ticket list',
       'ticket new',
+      'ticket split',
       'ticket reconcile-parent',
       'ticket approve-plan',
       'ticket record-review-disposition',

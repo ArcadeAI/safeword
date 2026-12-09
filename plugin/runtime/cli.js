@@ -95133,6 +95133,624 @@ var init_lint_gherkin = __esm(() => {
   };
 });
 
+// src/ticket-split/files.ts
+import { createHash as createHash53, randomUUID as randomUUID21 } from "crypto";
+import {
+  chmodSync as chmodSync6,
+  existsSync as existsSync79,
+  linkSync as linkSync4,
+  lstatSync as lstatSync32,
+  mkdirSync as mkdirSync33,
+  readFileSync as readFileSync109,
+  renameSync as renameSync20,
+  rmdirSync as rmdirSync8,
+  rmSync as rmSync24,
+  unlinkSync as unlinkSync10,
+  writeFileSync as writeFileSync43
+} from "fs";
+import path17 from "path";
+function safePath2(root, relative) {
+  if (!relative || path17.isAbsolute(relative) || relative.split(/[\\/]/u).some((p) => !p || p === ".." || p === "."))
+    throw new Error(`Expected a project-relative path: ${relative}`);
+  let current = root;
+  const parts = path17.normalize(relative).split(path17.sep);
+  for (const part of parts) {
+    current = path17.join(current, part);
+    if (lstatSync32(current, { throwIfNoEntry: false })?.isSymbolicLink())
+      throw new Error(`Cannot split through a symbolic link: ${current}`);
+  }
+  return current;
+}
+function publish(file, value, fresh, scratch = path17.dirname(file), mode) {
+  mkdirSync33(path17.dirname(file), { recursive: true });
+  const temporary = path17.join(scratch, `${randomUUID21()}.tmp`);
+  try {
+    writeFileSync43(temporary, value, {
+      flag: "wx",
+      mode: mode ?? lstatSync32(file, { throwIfNoEntry: false })?.mode ?? 420
+    });
+    if (mode !== undefined)
+      chmodSync6(temporary, mode & 511);
+    if (fresh)
+      linkSync4(temporary, file);
+    else
+      renameSync20(temporary, file);
+  } finally {
+    rmSync24(temporary, { force: true });
+  }
+}
+function capturedFile(change, scratch) {
+  return path17.join(scratch, createHash53("sha256").update(change.file).digest("hex"));
+}
+function recoverCapture(root, change, scratch) {
+  const captured = capturedFile(change, scratch);
+  if (!existsSync79(captured))
+    return;
+  const file = safePath2(root, change.file);
+  try {
+    linkSync4(captured, file);
+  } catch (error) {
+    if (error.code !== "EEXIST")
+      throw error;
+    const saved = contents(captured);
+    if (saved !== change.before && saved !== change.after && contents(file) !== saved)
+      throw new SplitConflict(`Two edits at ${change.file}. Preserve the additional version at ${captured} before retrying.`);
+  }
+  unlinkSync10(captured);
+}
+function update(root, change, scratch, reverse = false) {
+  const file = safePath2(root, change.file);
+  const [expected, desired] = reverse ? [change.after, change.before] : [change.before, change.after];
+  const current = contents(file);
+  if (current === desired)
+    return;
+  if (current !== expected)
+    throw new Error(`Concurrent edit at ${change.file}. Save your edit elsewhere and restore the file to its original state before retrying the same plan.`);
+  if (expected === null) {
+    if (desired !== null)
+      publish(file, desired, true, scratch, change.mode);
+    return;
+  }
+  const captured = capturedFile(change, scratch);
+  renameSync20(file, captured);
+  if (contents(captured) !== expected) {
+    recoverCapture(root, change, scratch);
+    throw new SplitConflict(`Another writer changed ${change.file} during the split.`);
+  }
+  if (desired !== null)
+    publish(file, desired, true, scratch, lstatSync32(captured).mode);
+  unlinkSync10(captured);
+}
+function removeEmpty(directory) {
+  try {
+    rmdirSync8(directory);
+  } catch (error) {
+    if (!["ENOTEMPTY", "ENOENT", "EEXIST"].includes(error.code ?? ""))
+      throw error;
+  }
+}
+var SplitConflict, contents = (file) => existsSync79(file) ? readFileSync109(file, "utf8") : null;
+var init_files6 = __esm(() => {
+  SplitConflict = class SplitConflict extends Error {
+  };
+});
+
+// src/ticket-split/rules.ts
+function planIdentifier(value) {
+  return typeof value === "string" && /^[\w.-]+$/u.test(value);
+}
+function parseSplitPlan(value) {
+  if (!Array.isArray(value) || value.length < 2)
+    throw new Error("Assign the approved rules to at least two child tickets.");
+  const children = value.map((item) => {
+    if (typeof item !== "object" || item === null)
+      throw new Error("Expected a child ticket definition.");
+    const { slug, parentJob, milestone, rules } = item;
+    if (typeof slug !== "string" || normalizeSlug(slug) !== slug || !planIdentifier(parentJob) || !planIdentifier(milestone) || !Array.isArray(rules) || rules.length === 0 || !rules.every((id) => typeof id === "string" && id.startsWith(`${parentJob}.`) && /^R\d+$/u.test(id.slice(parentJob.length + 1))))
+      throw new Error("Each child needs a unique kebab-case slug, approved parentJob, milestone, and its numbered rule IDs.");
+    return { slug, parentJob, milestone, rules };
+  });
+  if (new Set(children.map((c) => c.slug)).size !== children.length)
+    throw new Error("Duplicate child slug.");
+  return children;
+}
+function sectionEnd2(lines, skipped, i) {
+  const depth = (lines[i] ?? "").indexOf(" ");
+  let end = i + 1;
+  while (end < lines.length) {
+    const nextDepth = /^(#{1,6})\s/u.exec(lines[end] ?? "")?.[1]?.length;
+    if (skipped[end] === false && nextDepth !== undefined && nextDepth <= depth)
+      break;
+    end++;
+  }
+  return end;
+}
+function headingBlocks(content, heading) {
+  const lines = content.split(`
+`);
+  const skipped = computeSkipMask(lines);
+  const found = new Map;
+  for (const [i, line] of lines.entries()) {
+    if (skipped[i] === true)
+      continue;
+    const match = heading.exec(line);
+    if (!match?.[1])
+      continue;
+    if (found.has(match[1]))
+      throw new Error(`Ambiguous heading for ${match[1]}`);
+    const end = sectionEnd2(lines, skipped, i);
+    found.set(match[1], lines.slice(i, end).join(`
+`).trimEnd());
+  }
+  return found;
+}
+function validateAssignments(children, blocks, specRules, ledgerRules) {
+  const assigned = children.flatMap((c) => c.rules);
+  if (new Set(assigned).size !== assigned.length || assigned.length !== blocks.size || assigned.some((id) => !blocks.has(id)))
+    throw new Error("Assign every saved Gherkin Rule exactly once.");
+  for (const sections of [specRules, ledgerRules]) {
+    if (sections.size !== assigned.length || assigned.some((id) => !sections.has(id)))
+      throw new Error("The approved feature, spec and test ledger must name the same rules.");
+  }
+}
+function ruleReferenceLines(rule) {
+  const references = [rule.location.line, ...rule.tags.map((t) => t.location.line)];
+  for (const { scenario } of rule.children) {
+    if (!scenario)
+      continue;
+    references.push(...scenario.tags.map((t) => t.location.line));
+    for (const examples of scenario.examples)
+      references.push(...examples.tags.map((t) => t.location.line));
+  }
+  return references;
+}
+function bindFeature(source, childId, replace) {
+  const ast = parseFeature(source).feature;
+  if (!ast)
+    throw new Error("Missing child feature.");
+  const references = ast.tags.map((t) => t.location.line);
+  for (const { rule } of ast.children) {
+    if (!rule)
+      continue;
+    references.push(...ruleReferenceLines(rule));
+  }
+  const lines = source.split(`
+`);
+  const referencedLines = new Set(references);
+  for (const line of referencedLines) {
+    const previous = lines[line - 1] ?? "";
+    lines[line - 1] = replace(previous).replaceAll(/@spec:[\w.-]+/gu, () => `@spec:${childId}`);
+  }
+  return lines.join(`
+`);
+}
+function approvedRules(feature, ledger, spec, children) {
+  const ast = parseFeature(feature).feature;
+  if (!ast || ast.children.some((child) => child.scenario))
+    throw new Error("Assign every scenario to a numbered Gherkin Rule before splitting.");
+  const lines = feature.split(`
+`);
+  const rules = ast.children.flatMap((child) => child.rule ? [child.rule] : []);
+  const start = (rule) => Math.min(rule.location.line, ...rule.tags.map((t) => t.location.line)) - 1;
+  const first = rules[0];
+  if (!first)
+    throw new Error("No approved Gherkin Rules found.");
+  const header = lines.slice(0, start(first));
+  const blocks = new Map(rules.map((rule, i) => {
+    const next = rules[i + 1];
+    return [
+      rule.name.split(/\s/u, 1)[0],
+      lines.slice(start(rule), next ? start(next) : lines.length).join(`
+`).trimEnd()
+    ];
+  }));
+  if (blocks.size !== rules.length)
+    throw new Error("Duplicate Gherkin Rule identifier.");
+  const specRules = headingBlocks(spec, /^####\s+([\w.-]+\.R\d+)(?:\s|$)/u);
+  const ledgerRules = headingBlocks(ledger, /^## Rule:\s+([\w.-]+\.R\d+)(?:\s|$)/u);
+  validateAssignments(children, blocks, specRules, ledgerRules);
+  const surfaces = headingBlocks(spec, /^## (Surfaces)\s*$/u).get("Surfaces") ?? "";
+  return (child, id, file) => {
+    const lineage = new Map(child.rules.map((rule, index) => [rule, `${child.parentJob}.${id}.R${index + 1}`]));
+    const replace = (text) => text.replaceAll(/[\w.-]+/gu, (token) => lineage.get(token) ?? token);
+    const collect = (sections) => child.rules.map((rule) => sections.get(rule)).join(`
+
+`);
+    const rekey = (text) => {
+      const rows = text.split(`
+`);
+      const skip = computeSkipMask(rows);
+      return rows.map((row, i) => skip[i] === false && /^(?:## Rule:|#### )/u.test(row) ? replace(row) : row).join(`
+`);
+    };
+    const featureHeader = [...header];
+    const featureLine = header[ast.location.line - 1] ?? "";
+    featureHeader[ast.location.line - 1] = `${featureLine.slice(0, featureLine.indexOf(":") + 1)} ${child.slug}`;
+    const gherkin = bindFeature(`${featureHeader.join(`
+`).trimEnd()}
+
+${collect(blocks)}
+`, id, replace);
+    const definitions = `# Test Definitions: ${child.slug}
+
+Feature source: \`${file}\`
+
+${rekey(collect(ledgerRules))}
+`;
+    const scenarios = parseFeatureScenarios(gherkin);
+    const titles = scenarios.map((s) => s.title);
+    const ruleTitles = (entries) => entries.map((s) => JSON.stringify([s.rule.split(/\s/u, 1)[0], s.title])).toSorted((a, b) => a.localeCompare(b));
+    if (titles.length === 0 || JSON.stringify(ruleTitles(scenarios)) !== JSON.stringify(ruleTitles(parseScenarios(definitions))))
+      throw new Error(`Scenario titles must match their test ledger under each Rule in ${child.slug}`);
+    return { gherkin, definitions, titles, rules: rekey(collect(specRules)), surfaces, replace };
+  };
+}
+var init_rules = __esm(() => {
+  init_gherkin_feature();
+  init_markdown_sections();
+  init_slug();
+  init_test_skeleton();
+});
+
+// src/ticket-split/prepare.ts
+import { existsSync as existsSync80, mkdtempSync as mkdtempSync12, readFileSync as readFileSync110, rmSync as rmSync25, statSync as statSync19 } from "fs";
+import { tmpdir as tmpdir10 } from "os";
+import path18 from "path";
+function render(metadata, body) {
+  return `---
+${$stringify(metadata)}---
+${body}`;
+}
+function reviewChildren(cwd, split) {
+  for (const child of split.children) {
+    const context = [
+      `${child.folder}/spec.md`,
+      `${child.folder}/ticket.md`,
+      `${split.parent}/spec.md`,
+      `${child.folder}/dimensions.md`,
+      ...knowledge.map((key) => path18.relative(cwd, resolveConfiguredPath2(cwd, key)))
+    ].filter((file) => existsSync80(safePath2(cwd, file)));
+    prepareReviewPacket(cwd, "scenario-gate", [child.feature], context).cleanup();
+  }
+}
+function stageConfig(cwd, stage, parent, read, readOptional) {
+  const configFile = ".safeword/config.json";
+  const configText = readOptional(configFile);
+  const config = JSON.parse(configText ?? "{}");
+  const paths = { ...config.paths, projectRoot: path18.dirname(path18.dirname(parent)) };
+  for (const key of knowledge) {
+    const file = path18.relative(cwd, resolveConfiguredPath2(cwd, key));
+    paths[key] = file;
+    publish(safePath2(stage, file), read(file), false);
+  }
+  const lane = resolveConfiguredLaneDirectory(cwd, "features");
+  if (lane)
+    paths.features = path18.relative(cwd, lane);
+  publish(safePath2(stage, configFile), JSON.stringify({ ...config, paths }), true);
+}
+function parentFeature(cwd, parent) {
+  const sourcePath = findFeatureSourcePath(cwd, path18.basename(parent));
+  if (!sourcePath || collectExecutableFeatureFiles(cwd, path18.basename(sourcePath)).length !== 1)
+    throw new Error("Expected one saved feature source for the parent.");
+  return path18.relative(cwd, sourcePath);
+}
+function prepareSplit(cwd, parent, request, children) {
+  const stage = mkdtempSync12(path18.join(tmpdir10(), "safeword-split-"));
+  try {
+    const inputs = {};
+    const read = (file) => {
+      const content = readFileSync110(safePath2(cwd, file), "utf8");
+      inputs[file] = content;
+      return content;
+    };
+    const readOptional = (file) => {
+      const value = contents(safePath2(cwd, file));
+      inputs[file] = value;
+      return value;
+    };
+    const ticketFile = `${parent}/ticket.md`;
+    const ticketBytes = read(ticketFile);
+    const ticket = parseTicketMetadata(ticketBytes);
+    const id = ticket.metadata.id;
+    if (typeof id !== "string" || ticket.metadata.type !== "feature" || ticket.metadata.phase !== "define-behavior" || ticket.metadata.parent)
+      throw new Error("Start with a standalone feature in Define Behavior.");
+    const spec = read(`${parent}/spec.md`);
+    const source = parentFeature(cwd, parent);
+    const ledgerFile = `${parent}/test-definitions.md`;
+    const dimensionsFile = `${parent}/dimensions.md`;
+    const dimensions = readOptional(dimensionsFile);
+    const featureBytes = read(source);
+    const ledgerBytes = read(ledgerFile);
+    const contentFor = approvedRules(featureBytes, ledgerBytes, spec, children);
+    stageConfig(cwd, stage, parent, read, readOptional);
+    publish(safePath2(stage, `${parent}/spec.md`), spec, true);
+    const epic = { ...ticket.metadata };
+    delete epic.phase;
+    delete epic.phase_anchors;
+    const parentText = (ids) => render({
+      ...epic,
+      type: "epic",
+      product_plan_contract: "v1",
+      children: ids,
+      split_request: request
+    }, `${ticket.body}
+- Owner approved splitting this feature into ${children.map((c) => c.slug).join(", ")}.
+`);
+    publish(safePath2(stage, ticketFile), parentText([]), true);
+    const split = { request, parent, source, inputs, children: [], changes: [] };
+    for (const child of children) {
+      if (collectExecutableFeatureFiles(cwd, `${child.slug}.feature`).length > 0)
+        throw new Error(`Feature slug already in use: ${child.slug}`);
+      const contract = resolveParentContract(stage, id, child.parentJob, child.milestone);
+      const result = createTicket(stage, cryptoIdMinter(), {
+        ...child,
+        type: "feature",
+        parent: id,
+        title: child.slug,
+        goal: child.slug
+      });
+      if (resolveTicketDirectory(cwd, result.id))
+        throw new Error("Child ID already in use. Retry the split.");
+      const folder = path18.relative(stage, result.folderPath);
+      const feature = path18.join(path18.dirname(source), `${child.slug}.feature`);
+      const authored = contentFor(child, result.id, feature);
+      const document2 = parseTicketMetadata(readFileSync110(result.ticketPath, "utf8"));
+      const fields = {
+        ...document2.metadata,
+        phase: "scenario-gate",
+        phase_anchors: [{ "scenario-gate": feature }],
+        scope: child.rules.map((rule) => authored.replace(rule)),
+        out_of_scope: ticket.metadata.out_of_scope,
+        done_when: [`All ${authored.titles.length} approved scenarios in ${feature} pass.`],
+        parent_contract_digest: contract.digest
+      };
+      const template = readFileSync110(path18.join(result.folderPath, "spec.md"), "utf8");
+      const specBody = `${template.slice(0, template.indexOf("## Contribution"))}## Contribution
+
+${child.slug}
+
+## Rules
+
+${authored.rules}
+
+${authored.surfaces}
+`;
+      const outputs = {
+        [`${folder}/ticket.md`]: render(fields, document2.body),
+        [`${folder}/spec.md`]: specBody,
+        [`${folder}/test-definitions.md`]: authored.definitions,
+        [feature]: authored.gherkin
+      };
+      if (dimensions !== null)
+        outputs[`${folder}/dimensions.md`] = authored.replace(dimensions);
+      for (const [file, value] of Object.entries(outputs)) {
+        publish(safePath2(stage, file), value, false);
+        split.changes.push({ file, before: null, after: value });
+      }
+      split.children.push({ folder, feature, id: result.id, slug: child.slug });
+    }
+    const promoted = parentText(split.children.map((c) => c.id));
+    publish(safePath2(stage, ticketFile), promoted, false);
+    reviewChildren(stage, split);
+    const mode = (file) => statSync19(safePath2(cwd, file)).mode & 511;
+    split.changes.push({
+      file: `${parent}/test-definitions-before-split.md`,
+      before: null,
+      after: ledgerBytes,
+      mode: mode(ledgerFile)
+    }, { file: source, before: featureBytes, after: null, mode: mode(source) }, { file: ledgerFile, before: ledgerBytes, after: null, mode: mode(ledgerFile) }, { file: ticketFile, before: ticketBytes, after: promoted, mode: mode(ticketFile) });
+    return split;
+  } finally {
+    rmSync25(stage, { recursive: true, force: true });
+  }
+}
+var knowledge;
+var init_prepare = __esm(() => {
+  init_dist();
+  init_packet();
+  init_configured_paths();
+  init_feature_source();
+  init_id_minter();
+  init_product_plan_contract();
+  init_ticket_metadata();
+  init_ticket_writer();
+  init_files6();
+  init_rules();
+  knowledge = ["principles", "personas", "surfaces"];
+});
+
+// src/commands/ticket-split.ts
+import { createHash as createHash54 } from "crypto";
+import { existsSync as existsSync81, mkdirSync as mkdirSync34, readFileSync as readFileSync111, realpathSync as realpathSync27, rmSync as rmSync26, unlinkSync as unlinkSync11 } from "fs";
+import path19 from "path";
+function childTargets(parent, source, child, slug) {
+  if (!/^[\dA-HJKMNP-TV-Z]{6}$/u.test(child.id) || child.slug !== slug || child.folder !== path19.join(path19.dirname(parent), `${child.id}-${child.slug}`) || child.feature !== path19.join(path19.dirname(source), `${child.slug}.feature`))
+    throw new Error("Unexpected child identity in pending split.");
+  return [
+    child.feature,
+    ...["ticket.md", "spec.md", "test-definitions.md", "dimensions.md"].map((name) => `${child.folder}/${name}`)
+  ];
+}
+function validateReceipt(cwd, split, { parent, plan, request, slug }) {
+  const source = safePath2(cwd, split.source);
+  const inLane = collectExecutableFeatureDirectories(cwd).some((dir) => {
+    const relative = path19.relative(dir, source);
+    return relative !== ".." && !relative.startsWith(`..${path19.sep}`) && !path19.isAbsolute(relative);
+  });
+  if (!inLane || path19.basename(source) !== `${slug}.feature` || split.request !== request || split.parent !== parent || split.children.length !== plan.length)
+    throw new Error("Pending split does not match the approved request or feature lane.");
+  const allowed = new Set([
+    split.source,
+    `${parent}/ticket.md`,
+    `${parent}/test-definitions.md`,
+    `${parent}/test-definitions-before-split.md`,
+    ...split.children.flatMap((child, i) => childTargets(parent, split.source, child, plan[i]?.slug))
+  ]);
+  for (const change of split.changes) {
+    if (!allowed.delete(change.file))
+      throw new Error("Unexpected write in pending split.");
+  }
+}
+function parentIdentity(cwd, parent, pending, id) {
+  const ticketFile = `${parent}/ticket.md`;
+  const original = pending?.inputs[ticketFile] ?? readFileSync111(safePath2(cwd, ticketFile), "utf8");
+  const { metadata } = parseTicketMetadata(original);
+  if (metadata.id !== id)
+    throw new Error("Ticket folder and ID disagree.");
+  return metadata;
+}
+function execute(cwd, id, plan, journal) {
+  const request = createHash54("sha256").update(JSON.stringify([id, plan])).digest("hex");
+  const directory = resolveTicketDirectory(cwd, id);
+  if (!directory)
+    throw new Error(`Unknown parent ticket ${id}`);
+  const parent = path19.relative(cwd, directory);
+  const journalText = contents(journal);
+  const pending = journalText === null ? undefined : JSON.parse(journalText);
+  const metadata = parentIdentity(cwd, parent, pending, id);
+  if (!pending && metadata.type === "epic" && metadata.split_request === request) {
+    return createResult({
+      state: "healthy",
+      findings: [
+        {
+          code: "SPLIT_ALREADY_APPLIED",
+          message: `The approved split was already applied to ${id}.`,
+          severity: "info"
+        }
+      ],
+      data: { command: "ticket split", children: metadata.children }
+    });
+  }
+  const split = pending ?? prepareSplit(cwd, parent, request, plan);
+  validateReceipt(cwd, split, {
+    parent,
+    plan,
+    request,
+    slug: typeof metadata.slug === "string" ? metadata.slug : path19.basename(directory).slice(id.length + 1)
+  });
+  if (!pending) {
+    checkInputs(cwd, split, "before");
+    publish(journal, JSON.stringify(split), true);
+  }
+  return applySplit(cwd, split, journal, Boolean(pending));
+}
+function checkInputs(cwd, split, state) {
+  const changing = new Set(split.changes.map((c) => c.file));
+  for (const [file, value] of Object.entries(split.inputs)) {
+    if (!changing.has(file) && contents(safePath2(cwd, file)) !== value)
+      throw new Error(`Split input changed: ${file}`);
+  }
+  for (const c of split.changes) {
+    const current = contents(safePath2(cwd, c.file));
+    const matchesOriginal = state !== "after" && current === c.before;
+    const matchesResult = state !== "before" && current === c.after;
+    if (!matchesOriginal && !matchesResult)
+      throw new Error(`Split would replace another edit at ${c.file}`);
+  }
+}
+function effectKind(change) {
+  if (change.after === null)
+    return "delete";
+  return change.before === null ? "create" : "update";
+}
+function restoreSplit(cwd, split, scratch) {
+  const conflicts = [];
+  for (const change of split.changes.toReversed()) {
+    try {
+      recoverCapture(cwd, change, scratch);
+      update(cwd, change, scratch, true);
+    } catch (error) {
+      conflicts.push(error instanceof Error ? error.message : String(error));
+    }
+  }
+  for (const child of split.children)
+    removeEmpty(safePath2(cwd, child.folder));
+  if (conflicts.length > 0)
+    throw new SplitConflict(`Split recovery is pending. ${conflicts.join(" ")}`);
+}
+function applySplit(cwd, split, journal, resuming) {
+  const scratch = safePath2(cwd, `${path19.relative(cwd, journal)}.work`);
+  const discardJournal = () => {
+    rmSync26(scratch, { recursive: true });
+    unlinkSync11(journal);
+  };
+  mkdirSync34(scratch, { recursive: true });
+  try {
+    if (resuming) {
+      for (const change of split.changes)
+        recoverCapture(cwd, change, scratch);
+      checkInputs(cwd, split, "resume");
+    }
+    for (const change of split.changes)
+      update(cwd, change, scratch);
+    checkInputs(cwd, split, "after");
+    reviewChildren(cwd, split);
+  } catch (error) {
+    restoreSplit(cwd, split, scratch);
+    discardJournal();
+    throw error;
+  }
+  discardJournal();
+  return createResult({
+    state: "changed",
+    findings: split.children.map((child) => ({
+      code: "SPLIT_CHILD_READY",
+      severity: "info",
+      message: `${child.id} (${child.slug}) is ready for scenario review.`
+    })),
+    data: { command: "ticket split", children: split.children.map((c) => c.id) },
+    effects: {
+      files: split.changes.map((c) => ({
+        kind: effectKind(c),
+        target: c.file
+      }))
+    }
+  });
+}
+function splitTicketResult(root, id, file) {
+  let journal;
+  try {
+    if (!/^[\w.-]+$/u.test(id) || id === "." || id === "..")
+      throw new Error("Invalid ticket ID.");
+    const cwd = realpathSync27(root);
+    if (readTicketBridgeConfig(cwd).provider !== "none")
+      throw new Error("This split requires local ticket identities; the configured tracker needs its own split workflow.");
+    const planBytes = readFileSync111(path19.resolve(cwd, file), "utf8");
+    const plan = parseSplitPlan(JSON.parse(planBytes));
+    const relative = path19.relative(cwd, path19.join(resolveNamespaceRoot2(cwd), "tmp", "ticket-splits"));
+    const state = safePath2(cwd, relative);
+    mkdirSync34(state, { recursive: true, mode: 448 });
+    journal = safePath2(cwd, path19.join(relative, `${id}.json`));
+    const receipt = journal;
+    return withFileLock(safePath2(cwd, path19.join(relative, "write.lock")), () => execute(cwd, id, plan, receipt));
+  } catch (error) {
+    const pending = journal !== undefined && existsSync81(journal);
+    return createResult({
+      state: "failed",
+      changed: pending,
+      errors: [
+        {
+          code: "TICKET_SPLIT_FAILED",
+          message: error instanceof Error ? error.message : String(error),
+          retryable: pending && !(error instanceof SplitConflict)
+        }
+      ]
+    });
+  }
+}
+var init_ticket_split = __esm(() => {
+  init_result();
+  init_job();
+  init_files6();
+  init_prepare();
+  init_rules();
+  init_config2();
+  init_configured_paths();
+  init_feature_source();
+  init_product_plan_contract();
+  init_ticket_metadata();
+});
+
 // templates/hooks/lib/ledger-git.ts
 import { execFileSync as execFileSync11 } from "child_process";
 function git7(cwd, args, input) {
@@ -95510,7 +96128,7 @@ var init_engine = __esm(() => {
 
 // src/commands/boundary.ts
 import { execFileSync as execFileSync12 } from "child_process";
-import { appendFileSync as appendFileSync8, existsSync as existsSync80, mkdirSync as mkdirSync33 } from "fs";
+import { appendFileSync as appendFileSync8, existsSync as existsSync83, mkdirSync as mkdirSync35 } from "fs";
 import nodePath159 from "path";
 import process24 from "process";
 function tryGit(cwd, args) {
@@ -95593,7 +96211,7 @@ function collectChanges(cwd, range, at, ticketsDirectories, configuredFeatures) 
     const folder = nodePath159.join(cwd, change.anchorScope.ticketPath);
     const staged = change.artifacts.find((a) => a.artifact === "ticket.md")?.proposed;
     change.ticketCurrent = staged ?? readFileSafe(nodePath159.join(folder, "ticket.md"));
-    change.hasLedger = change.artifacts.some((a) => a.artifact === "test-definitions.md" && a.proposed !== undefined) || existsSync80(nodePath159.join(folder, "test-definitions.md"));
+    change.hasLedger = change.artifacts.some((a) => a.artifact === "test-definitions.md" && a.proposed !== undefined) || existsSync83(nodePath159.join(folder, "test-definitions.md"));
     if (at === "push" && change.artifacts.some((a) => a.artifact === "ticket.md")) {
       const path = `${change.anchorScope.ticketPath}/ticket.md`;
       change.legalitySteps = legalityStepsFor(cwd, path, range.priorRef);
@@ -95612,7 +96230,7 @@ function legalityStepsFor(cwd, path, priorReference) {
 }
 function appendAudit(cwd, entry) {
   const auditPath = nodePath159.join(cwd, AUDIT_RELATIVE_PATH);
-  mkdirSync33(nodePath159.dirname(auditPath), { recursive: true });
+  mkdirSync35(nodePath159.dirname(auditPath), { recursive: true });
   appendFileSync8(auditPath, `${JSON.stringify(entry)}
 `);
 }
@@ -95656,7 +96274,7 @@ function boundary(options) {
   try {
     const at = options.at === "push" ? "push" : "commit";
     const cwd = process24.cwd();
-    if (existsSync80(nodePath159.join(cwd, ".safeword"))) {
+    if (existsSync83(nodePath159.join(cwd, ".safeword"))) {
       reconcileBoundary(cwd, at);
     }
   } catch (error) {
@@ -95675,16 +96293,16 @@ var init_boundary = __esm(() => {
 });
 
 // templates/hooks/lib/scenario-handoff.ts
-import { existsSync as existsSync81 } from "fs";
-import path17 from "path";
+import { existsSync as existsSync84 } from "fs";
+import path20 from "path";
 function statusReviewId(segment) {
   const words = commandWords(segment);
-  const executable = path17.basename(words[0] ?? "");
+  const executable = path20.basename(words[0] ?? "");
   if (!["safeword", "bun", "bunx", "node", "run-review.ts", "review"].includes(executable))
     return;
   const index = words.indexOf("status");
   const previous = words[index - 1] ?? "";
-  if (previous !== "review" && path17.basename(previous) !== "run-review.ts")
+  if (previous !== "review" && path20.basename(previous) !== "run-review.ts")
     return;
   const id = words[index + 1];
   return id && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/u.test(id) ? id : undefined;
@@ -95715,7 +96333,7 @@ function scenarioAction(cwd, event) {
         return "stop";
       break;
     case "UserPromptSubmit":
-      if (typeof event.prompt === "string" && (approvalReply.test(event.prompt) || existsSync81(path17.join(cwd, ".safeword/state/scenario-handoff"))))
+      if (typeof event.prompt === "string" && (approvalReply.test(event.prompt) || existsSync84(path20.join(cwd, ".safeword/state/scenario-handoff"))))
         return "reply";
       break;
   }
@@ -95730,11 +96348,11 @@ var init_scenario_handoff = __esm(() => {
 });
 
 // src/review/scenario-handoff.ts
-import { createHash as createHash53 } from "crypto";
-import { existsSync as existsSync82, mkdirSync as mkdirSync34, readFileSync as readFileSync109, realpathSync as realpathSync27, statSync as statSync19 } from "fs";
-import path18 from "path";
+import { createHash as createHash55 } from "crypto";
+import { existsSync as existsSync85, mkdirSync as mkdirSync36, readFileSync as readFileSync112, realpathSync as realpathSync28, statSync as statSync20 } from "fs";
+import path21 from "path";
 function readOptional(file) {
-  return existsSync82(file) ? readFileSync109(file, "utf8") : undefined;
+  return existsSync85(file) ? readFileSync112(file, "utf8") : undefined;
 }
 function activeTicket(cwd, identity) {
   const bound = readSessionActiveTicket(cwd, identity);
@@ -95778,12 +96396,12 @@ function stamped(cwd, record, stamp, targets, author) {
   ];
   if (provenance.includes(false))
     return false;
-  return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path18.resolve(cwd, p) === path18.resolve(cwd, target)));
+  return Array.isArray(data.review_targets) && targets.every((target) => data.review_targets.some((p) => path21.resolve(cwd, p) === path21.resolve(cwd, target)));
 }
 function scenarioStamps(cwd, folder) {
-  const config = readOptional(path18.join(cwd, ".safeword/config.json"));
+  const config = readOptional(path21.join(cwd, ".safeword/config.json"));
   const generalRequired = reviewGateAppliesToPhase(config, "define-behavior");
-  const stampFile = path18.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
+  const stampFile = path21.join(resolveNamespaceRoot(cwd), "skill-invocations.log");
   const stamps = parseReviewStamps(readOptional(stampFile) ?? "");
   const latest = (phase) => stamps.findLast((s) => s.scope === `${folder}:phase@${phase}`);
   const specialistStamp = latest("scenario-gate");
@@ -95791,10 +96409,10 @@ function scenarioStamps(cwd, folder) {
   return { generalRequired, specialistStamp, generalStamp };
 }
 function reviewEvidence(cwd, ticket) {
-  const dir = path18.dirname(ticket);
-  const folder = path18.basename(dir);
-  const ledger = path18.join(dir, "test-definitions.md");
-  const metadata = parseTicketMetadata(readFileSync109(path18.join(cwd, ticket), "utf8")).metadata;
+  const dir = path21.dirname(ticket);
+  const folder = path21.basename(dir);
+  const ledger = path21.join(dir, "test-definitions.md");
+  const metadata = parseTicketMetadata(readFileSync112(path21.join(cwd, ticket), "utf8")).metadata;
   const feature = metadata.phase_anchors !== undefined || collectExecutableFeatureFiles(cwd, featureSourceFileName(cwd, folder)).length > 0 ? scenarioSource(cwd, metadata, dir) : ledger;
   const sources = [...new Set([feature, ledger])];
   const history = scenarioReviews(cwd, sources);
@@ -95815,16 +96433,16 @@ function reviewEvidence(cwd, ticket) {
 }
 function reviewedFiles(cwd, ticket, jobs) {
   const files = {};
-  const canonicalRoot = realpathSync27.native(cwd);
-  const canonicalTicket = realpathSync27.native(path18.resolve(cwd, ticket));
+  const canonicalRoot = realpathSync28.native(cwd);
+  const canonicalTicket = realpathSync28.native(path21.resolve(cwd, ticket));
   for (const job of jobs) {
     const dependencies = job.review_identity?.dependencies.map((source) => source.path) ?? [];
     const inputs = [...job.targets, ...job.context ?? [], ...dependencies];
-    if (inputs.every((name) => realpathSync27.native(path18.resolve(cwd, name)) !== canonicalTicket))
+    if (inputs.every((name) => realpathSync28.native(path21.resolve(cwd, name)) !== canonicalTicket))
       throw new Error("The review packet does not identify the active ticket.");
     for (const name of inputs) {
-      const absolute = realpathSync27.native(path18.resolve(cwd, name));
-      files[path18.relative(canonicalRoot, absolute)] = hash(readFileSync109(absolute));
+      const absolute = realpathSync28.native(path21.resolve(cwd, name));
+      files[path21.relative(canonicalRoot, absolute)] = hash(readFileSync112(absolute));
     }
   }
   return files;
@@ -95861,13 +96479,13 @@ function currentRevision(cwd, ticket, author, proof) {
   return { source: feature, ids: jobs.map((job) => job.id), evidence: proof.evidence, files };
 }
 function matches(cwd, ticket, saved, evidence) {
-  return saved.revision.evidence === evidence && Object.entries(saved.revision.files).every(([name, digest]) => hash(readFileSync109(path18.join(cwd, name))) === (name === ticket ? saved.logged : digest));
+  return saved.revision.evidence === evidence && Object.entries(saved.revision.files).every(([name, digest]) => hash(readFileSync112(path21.join(cwd, name))) === (name === ticket ? saved.logged : digest));
 }
 function recordAcceptance(handoff, pending) {
   const { cwd, ticket, decisionPath, author } = handoff;
   const { revision } = pending;
-  const file = path18.join(cwd, ticket);
-  const original = readFileSync109(file, "utf8");
+  const file = path21.join(cwd, ticket);
+  const original = readFileSync112(file, "utf8");
   if (hash(original) !== revision.files[ticket])
     return { status: "unbound" };
   const [specialist, general] = revision.ids;
@@ -95881,7 +96499,7 @@ function recordAcceptance(handoff, pending) {
   };
   save(cwd, decisionPath, intent);
   writeDurableFile(file, updated, {
-    mode: statSync19(file).mode & 511,
+    mode: statSync20(file).mode & 511,
     beforeRename: () => {
       const current = currentRevision(cwd, ticket, author, reviewEvidence(cwd, ticket));
       if (JSON.stringify(current) !== JSON.stringify(revision))
@@ -95972,14 +96590,14 @@ function acceptedScenarioDecision(cwd, target) {
   if (!target)
     return false;
   try {
-    const root = realpathSync27.native(cwd);
-    const ticket = path18.relative(root, realpathSync27.native(path18.resolve(root, target)));
+    const root = realpathSync28.native(cwd);
+    const ticket = path21.relative(root, realpathSync28.native(path21.resolve(root, target)));
     const namespace = resolveNamespaceRoot(root);
-    const canonicalTickets = realpathSync27.native(path18.join(namespace, "tickets"));
-    const ticketsRoot = path18.relative(root, canonicalTickets);
-    if (path18.basename(ticket) !== "ticket.md" || path18.dirname(path18.dirname(ticket)) !== ticketsRoot)
+    const canonicalTickets = realpathSync28.native(path21.join(namespace, "tickets"));
+    const ticketsRoot = path21.relative(root, canonicalTickets);
+    if (path21.basename(ticket) !== "ticket.md" || path21.dirname(path21.dirname(ticket)) !== ticketsRoot)
       return false;
-    const file = path18.join(root, ".safeword/state/scenario-handoff", hash(ticket), "decision.json");
+    const file = path21.join(root, ".safeword/state/scenario-handoff", hash(ticket), "decision.json");
     const decision = load(root, file, ticket);
     if (!decision?.logged || !["recording", "accepted"].includes(decision.stage))
       return false;
@@ -96047,26 +96665,26 @@ function scenarioHandoff(cwd, identity, action, text = "") {
     const ticket = activeTicket(cwd, identity);
     if (ticket?.status !== "in_progress" || ticket.phase !== "scenario-gate" || !ticket.folder)
       return fallback;
-    const target = path18.relative(cwd, path18.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
-    const dir = path18.join(cwd, ".safeword/state/scenario-handoff", hash(target));
-    if (!isReviewCheck(action) && !existsSync82(dir))
+    const target = path21.relative(cwd, path21.join(resolveNamespaceRoot(cwd), "tickets", ticket.folder, "ticket.md"));
+    const dir = path21.join(cwd, ".safeword/state/scenario-handoff", hash(target));
+    if (!isReviewCheck(action) && !existsSync85(dir))
       return fallback;
-    mkdirSync34(dir, { recursive: true });
+    mkdirSync36(dir, { recursive: true });
     const owner = JSON.stringify([identity.runtime, identity.sessionKey]);
     const handoff = {
       cwd,
       ticket: target,
       author: identity.runtime,
       owner,
-      pendingPath: path18.join(dir, `${hash(owner)}.json`),
-      decisionPath: path18.join(dir, "decision.json")
+      pendingPath: path21.join(dir, `${hash(owner)}.json`),
+      decisionPath: path21.join(dir, "decision.json")
     };
-    return withFileLock(path18.join(dir, "handoff.lock"), () => transition(handoff, action, text));
+    return withFileLock(path21.join(dir, "handoff.lock"), () => transition(handoff, action, text));
   } catch {
     return fallback;
   }
 }
-var hash = (bytes) => createHash53("sha256").update(bytes).digest("hex");
+var hash = (bytes) => createHash55("sha256").update(bytes).digest("hex");
 var init_scenario_handoff2 = __esm(() => {
   init_active_ticket();
   init_namespace_root();
@@ -96083,10 +96701,10 @@ var init_scenario_handoff2 = __esm(() => {
 
 // src/go-lint/config.ts
 import { spawnSync as spawnSync27 } from "child_process";
-import { randomUUID as randomUUID21 } from "crypto";
-import { closeSync as closeSync17, existsSync as existsSync83, openSync as openSync17, readFileSync as readFileSync110, unlinkSync as unlinkSync10, writeFileSync as writeFileSync43 } from "fs";
+import { randomUUID as randomUUID22 } from "crypto";
+import { closeSync as closeSync17, existsSync as existsSync86, openSync as openSync17, readFileSync as readFileSync113, unlinkSync as unlinkSync12, writeFileSync as writeFileSync44 } from "fs";
 import { homedir as homedir8 } from "os";
-import path19 from "path";
+import path22 from "path";
 function record4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -96102,21 +96720,21 @@ function section2(value, name) {
   return existing;
 }
 function lookupDirectory(directory) {
-  return ORDERED_CONFIG_FILES.map((name) => path19.join(directory, name)).find(existsSync83);
+  return ORDERED_CONFIG_FILES.map((name) => path22.join(directory, name)).find(existsSync86);
 }
 function selectedConfig(file, root, originalCwd) {
-  const managed = path19.join(root, GO_LINT_MANAGED_CONFIG_PATH);
-  if (existsSync83(managed))
+  const managed = path22.join(root, GO_LINT_MANAGED_CONFIG_PATH);
+  if (existsSync86(managed))
     return managed;
   const workingDirectoryConfig = lookupDirectory(originalCwd);
   if (workingDirectoryConfig)
     return workingDirectoryConfig;
-  let directory = path19.dirname(file);
+  let directory = path22.dirname(file);
   for (;; ) {
     const config = lookupDirectory(directory);
     if (config)
       return config;
-    const parent = path19.dirname(directory);
+    const parent = path22.dirname(directory);
     if (parent === directory)
       break;
     directory = parent;
@@ -96171,9 +96789,9 @@ function parseYamlConfig(text) {
   return document2.toJS({ maxAliasCount: 100 });
 }
 function parseConfig2(file) {
-  const text = readFileSync110(file, "utf8");
+  const text = readFileSync113(file, "utf8");
   let parsed;
-  switch (path19.extname(file)) {
+  switch (path22.extname(file)) {
     case ".json": {
       parsed = JSON.parse(text);
       break;
@@ -96205,7 +96823,7 @@ function originalBase(config, source, cwd) {
   const mode = section2(config, "run")["relative-path-mode"] ?? "cfg";
   switch (mode) {
     case "cfg": {
-      return path19.dirname(source);
+      return path22.dirname(source);
     }
     case "wd": {
       return cwd;
@@ -96218,7 +96836,7 @@ function originalBase(config, source, cwd) {
       if (manifest === "/dev/null" || manifest.toUpperCase() === "NUL") {
         throw new Error("Cannot preserve gomod lint paths: the original working directory has no Go module");
       }
-      return path19.dirname(manifest);
+      return path22.dirname(manifest);
     }
     default: {
       throw new Error("Unsupported Go lint relative-path-mode; expected cfg, wd, gomod or gitroot");
@@ -96274,8 +96892,8 @@ function normalizeReports(config, absolute) {
   return report;
 }
 function normalizeLocations(config, source, base, cwd, configPathSupported) {
-  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path19.dirname(source)) : text).replaceAll("${base-path}", () => base);
-  const absolute = (text) => path19.resolve(cwd, replace(text));
+  const replace = (text) => (configPathSupported ? text.replaceAll("${config-path}", () => path22.dirname(source)) : text).replaceAll("${base-path}", () => base);
+  const absolute = (text) => path22.resolve(cwd, replace(text));
   const linters = config.linters;
   if (record4(linters) && record4(linters.settings)) {
     const settings = linters.settings;
@@ -96291,14 +96909,14 @@ function writeTemporary(file, content) {
     const descriptor = openSync17(file, "wx", 384);
     owned = true;
     try {
-      writeFileSync43(descriptor, content);
+      writeFileSync44(descriptor, content);
     } finally {
       closeSync17(descriptor);
     }
   } catch (error) {
     if (owned) {
       try {
-        unlinkSync10(file);
+        unlinkSync12(file);
       } catch (cleanupError) {
         throw new AggregateError([error, cleanupError], "Go lint temporary config creation and cleanup failed", { cause: cleanupError });
       }
@@ -96311,14 +96929,14 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
   if (!source)
     return {
       args: ["--no-config"],
-      base: path19.dirname(file),
+      base: path22.dirname(file),
       cleanup: () => {}
     };
   const config = parseConfig2(source);
-  const base = path19.resolve(cwd, originalBase(config, source, cwd));
+  const base = path22.resolve(cwd, originalBase(config, source, cwd));
   const textReport = normalizeLocations(config, source, base, cwd, configPathSupported);
   section2(config, "run")["relative-path-mode"] = "cfg";
-  const temporary = path19.join(base, `.safeword-go-lint-${randomUUID21()}.json`);
+  const temporary = path22.join(base, `.safeword-go-lint-${randomUUID22()}.json`);
   writeTemporary(temporary, JSON.stringify(config));
   let removed = false;
   return {
@@ -96331,7 +96949,7 @@ function prepareGoLintConfig(file, root, cwd, configPathSupported = true) {
       if (removed) {
         return;
       }
-      unlinkSync10(temporary);
+      unlinkSync12(temporary);
       removed = true;
     }
   };
@@ -96343,7 +96961,7 @@ var init_config5 = __esm(() => {
   init_files();
   init_project_detector();
   CONFIG_EXTENSIONS = [".json", ".toml", ".yaml", ".yml"];
-  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path19.extname(a)) - CONFIG_EXTENSIONS.indexOf(path19.extname(b)));
+  ORDERED_CONFIG_FILES = GOLANGCI_CONFIG_FILES.toSorted((a, b) => CONFIG_EXTENSIONS.indexOf(path22.extname(a)) - CONFIG_EXTENSIONS.indexOf(path22.extname(b)));
 });
 
 // src/go-lint/process.ts
@@ -96405,11 +97023,11 @@ var init_process = __esm(() => {
 
 // src/commands/go-lint.ts
 import { spawnSync as spawnSync28 } from "child_process";
-import { realpathSync as realpathSync28, writeFileSync as writeFileSync44 } from "fs";
-import path20 from "path";
+import { realpathSync as realpathSync29, writeFileSync as writeFileSync45 } from "fs";
+import path23 from "path";
 function within(file, root) {
-  const relative = path20.relative(root, file);
-  return relative !== ".." && !relative.startsWith(`..${path20.sep}`) && !path20.isAbsolute(relative);
+  const relative = path23.relative(root, file);
+  return relative !== ".." && !relative.startsWith(`..${path23.sep}`) && !path23.isAbsolute(relative);
 }
 function supportsConfigPathInterpolation(cwd) {
   const version = spawnSync28("golangci-lint", ["version", "--short"], {
@@ -96427,12 +97045,12 @@ function context(options) {
   if (!options.file || !options.projectRoot || !options.originalCwd) {
     throw new Error("Go lint helper requires --file, --project-root and --original-cwd; update Safeword if hooks and runtime differ");
   }
-  const root = realpathSync28(options.projectRoot);
-  const file = realpathSync28(options.file);
+  const root = realpathSync29(options.projectRoot);
+  const file = realpathSync29(options.file);
   if (!within(file, root)) {
     throw new Error(`Edited file ${file} resolves outside the Safeword project root ${root}; Go lint and formatting were skipped.`);
   }
-  return { root, file, cwd: path20.dirname(file), originalCwd: realpathSync28(options.originalCwd) };
+  return { root, file, cwd: path23.dirname(file), originalCwd: realpathSync29(options.originalCwd) };
 }
 function configWarnings(config, root) {
   if (!config.source) {
@@ -96440,7 +97058,7 @@ function configWarnings(config, root) {
       "Go Safeword config is missing \u2014 linting with golangci-lint defaults, not Safeword rules. Run `safeword install` to install it."
     ];
   }
-  if (!within(config.source, path20.join(root, ".safeword"))) {
+  if (!within(config.source, path23.join(root, ".safeword"))) {
     return [
       `Go Safeword config is missing \u2014 linting with customer config ${config.source}. Run \`safeword install\` to layer Safeword rules.`
     ];
@@ -96463,7 +97081,7 @@ function saveTextReport(config, output, warnings) {
   if (!config.textReport)
     return;
   try {
-    writeFileSync44(config.textReport, `${output}
+    writeFileSync45(config.textReport, `${output}
 `);
   } catch (error) {
     warnings.push(`Go lint report could not be written: ${String(error)}`);
@@ -96524,16 +97142,16 @@ var init_go_lint = __esm(() => {
 import { spawnSync as spawnSync29 } from "child_process";
 import {
   cpSync as cpSync5,
-  existsSync as existsSync84,
-  mkdirSync as mkdirSync35,
-  mkdtempSync as mkdtempSync12,
+  existsSync as existsSync87,
+  mkdirSync as mkdirSync37,
+  mkdtempSync as mkdtempSync13,
   readdirSync as readdirSync39,
-  readFileSync as readFileSync111,
-  renameSync as renameSync20,
-  rmSync as rmSync24,
-  writeFileSync as writeFileSync45
+  readFileSync as readFileSync114,
+  renameSync as renameSync21,
+  rmSync as rmSync27,
+  writeFileSync as writeFileSync46
 } from "fs";
-import { tmpdir as tmpdir10 } from "os";
+import { tmpdir as tmpdir11 } from "os";
 import nodePath160 from "path";
 import process25 from "process";
 async function readStdin() {
@@ -96659,8 +97277,8 @@ function writeCodexIdentityCache(input) {
     return;
   try {
     const cachePath = nodePath160.join(resolveNamespaceRoot2(input.projectDirectory), input.cacheFile);
-    mkdirSync35(nodePath160.dirname(cachePath), { recursive: true });
-    writeFileSync45(cachePath, JSON.stringify({ id: sessionId, skillName, recordedAt: new Date().toISOString() }), "utf8");
+    mkdirSync37(nodePath160.dirname(cachePath), { recursive: true });
+    writeFileSync46(cachePath, JSON.stringify({ id: sessionId, skillName, recordedAt: new Date().toISOString() }), "utf8");
   } catch {}
 }
 function rememberCodexRunIdentity(input) {
@@ -96731,7 +97349,7 @@ function packagedSafewordHandbookPath() {
 }
 function usablePackagedHandbookPath() {
   const instructionsPath = findPackagedTemplate("SAFEWORD.md");
-  if (!instructionsPath || !readFileSync111(instructionsPath, "utf8").trim())
+  if (!instructionsPath || !readFileSync114(instructionsPath, "utf8").trim())
     return;
   return instructionsPath;
 }
@@ -96750,7 +97368,7 @@ function readPackagedSafewordInstructions() {
 `);
 }
 function findPackagedTemplate(relativePath) {
-  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync84(candidate));
+  return TEMPLATE_DIRECTORIES.map((directory) => nodePath160.join(directory, relativePath)).find((candidate) => existsSync87(candidate));
 }
 function resolvePackagedHook(relativePath) {
   return findPackagedTemplate(nodePath160.join("hooks", relativePath));
@@ -96803,16 +97421,16 @@ function runPackagedHook(relativePath, rawInput, projectDirectory) {
   let temporaryHookDirectory;
   try {
     if (relativePath === "session-codex-start.ts") {
-      temporaryHookDirectory = mkdtempSync12(nodePath160.join(tmpdir10(), "safeword-codex-hook-"));
+      temporaryHookDirectory = mkdtempSync13(nodePath160.join(tmpdir11(), "safeword-codex-hook-"));
       cpSync5(nodePath160.dirname(hookPath), temporaryHookDirectory, { recursive: true });
-      writeFileSync45(nodePath160.join(temporaryHookDirectory, "lib", "owned-paths.ts"), generateOwnedPathsModule(SAFEWORD_SCHEMA, packagedNamespaceRootLabel(projectDirectory)), "utf8");
+      writeFileSync46(nodePath160.join(temporaryHookDirectory, "lib", "owned-paths.ts"), generateOwnedPathsModule(SAFEWORD_SCHEMA, packagedNamespaceRootLabel(projectDirectory)), "utf8");
       executableHookPath = nodePath160.join(temporaryHookDirectory, nodePath160.basename(hookPath));
     }
     const packagedContextPath = relativePath === "session-codex-start.ts" ? packagedSafewordHandbookPath() : "";
     return runHookFile(executableHookPath, rawInput, projectDirectory, packagedContextPath);
   } finally {
     if (temporaryHookDirectory)
-      rmSync24(temporaryHookDirectory, { recursive: true, force: true });
+      rmSync27(temporaryHookDirectory, { recursive: true, force: true });
   }
 }
 function embeddedOpenCodePreToolHooks() {
@@ -96832,13 +97450,13 @@ function snapshotEmbeddedOpenCodePreToolHook(relativePath) {
   const embedded = embeddedOpenCodePreToolHooks();
   if (!embedded)
     return;
-  const directory = mkdtempSync12(nodePath160.join(tmpdir10(), `safeword-opencode-hook-snapshot-${process25.pid}-`));
+  const directory = mkdtempSync13(nodePath160.join(tmpdir11(), `safeword-opencode-hook-snapshot-${process25.pid}-`));
   const hooksDirectory = nodePath160.join(directory, "hooks");
   const codexDirectory = nodePath160.join(hooksDirectory, "codex");
-  mkdirSync35(codexDirectory, { recursive: true });
-  writeFileSync45(nodePath160.join(hooksDirectory, "pre-tool-quality.ts"), embedded.preTool, "utf8");
+  mkdirSync37(codexDirectory, { recursive: true });
+  writeFileSync46(nodePath160.join(hooksDirectory, "pre-tool-quality.ts"), embedded.preTool, "utf8");
   const hookPath = nodePath160.join(codexDirectory, "pre-tool-quality.ts");
-  writeFileSync45(hookPath, embedded.codexPreTool, "utf8");
+  writeFileSync46(hookPath, embedded.codexPreTool, "utf8");
   return { directory, hookPath };
 }
 function requiredSourceRewrite(source, expected, replacement, path) {
@@ -96874,11 +97492,11 @@ function rewriteSnapshotImportsForNode(directory, root = directory) {
     if (!entry.isFile() || !entry.name.endsWith(".ts"))
       continue;
     const relativePath = nodePath160.relative(root, path);
-    const source = readFileSync111(path, "utf8");
+    const source = readFileSync114(path, "utf8");
     const importRewritten = source.replaceAll(/(from\s+['"]|import\s*\(\s*['"])(\.{1,2}\/[^'"]+)\.js(['"])/gu, "$1$2.ts$3");
     const rewritten = rewriteOpenCodeHookRuntime(relativePath, source, importRewritten, path);
     if (rewritten !== source)
-      writeFileSync45(path, rewritten, "utf8");
+      writeFileSync46(path, rewritten, "utf8");
   }
 }
 function snapshotPackagedHook(relativePath) {
@@ -96888,7 +97506,7 @@ function snapshotPackagedHook(relativePath) {
       error: new Error(`Safeword packaged hook is missing: ${relativePath}`)
     };
   }
-  const directory = mkdtempSync12(nodePath160.join(tmpdir10(), `safeword-codex-hook-snapshot-${process25.pid}-`));
+  const directory = mkdtempSync13(nodePath160.join(tmpdir11(), `safeword-codex-hook-snapshot-${process25.pid}-`));
   const stagingHooksDirectory = nodePath160.join(directory, "hooks-copying");
   const snapshotHooksDirectory = nodePath160.join(directory, "hooks");
   try {
@@ -96896,9 +97514,9 @@ function snapshotPackagedHook(relativePath) {
     if (process25.env.SAFEWORD_AGENT_RUNTIME === "opencode") {
       rewriteSnapshotImportsForNode(stagingHooksDirectory);
     }
-    renameSync20(stagingHooksDirectory, snapshotHooksDirectory);
+    renameSync21(stagingHooksDirectory, snapshotHooksDirectory);
     const hookPath = nodePath160.join(snapshotHooksDirectory, relativePath);
-    return existsSync84(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
+    return existsSync87(hookPath) ? { directory, hookPath } : { directory, error: new Error(`Safeword packaged hook is missing: ${relativePath}`) };
   } catch (error) {
     return {
       directory,
@@ -96944,7 +97562,7 @@ function emitPackagedPreToolResult(result) {
 }
 function readProjectTextFile(projectDirectory, relativePath) {
   const filePath = nodePath160.join(projectDirectory, relativePath);
-  return existsSync84(filePath) ? readFileSync111(filePath, "utf8") : undefined;
+  return existsSync87(filePath) ? readFileSync114(filePath, "utf8") : undefined;
 }
 function emitAdditionalContext(output) {
   process25.stdout.write(`${JSON.stringify(output)}
@@ -96992,10 +97610,10 @@ function maybeDenyTestDefinitionsWrite(projectDirectory, targetPath) {
   if (!ticketFolder)
     return false;
   const ticketDirectory = nodePath160.join(resolveNamespaceRoot2(projectDirectory), "tickets", ticketFolder);
-  if (existsSync84(nodePath160.join(ticketDirectory, "test-definitions.md")))
+  if (existsSync87(nodePath160.join(ticketDirectory, "test-definitions.md")))
     return false;
   const ticketPath = nodePath160.join(ticketDirectory, "ticket.md");
-  const ticketContent = existsSync84(ticketPath) ? readFileSync111(ticketPath, "utf8") : "";
+  const ticketContent = existsSync87(ticketPath) ? readFileSync114(ticketPath, "utf8") : "";
   const missing = missingIntakeFields(ticketContent);
   if (missing.length === 0)
     return false;
@@ -97031,7 +97649,7 @@ async function runPreToolUse(projectDirectory) {
   const rawInput = await readStdin();
   const qualityResult = snapshot.hookPath ? runHookFile(snapshot.hookPath, rawInput, projectDirectory) : { error: snapshot.error, stderr: "", stdout: "" };
   if (snapshot.directory)
-    rmSync24(snapshot.directory, { recursive: true, force: true });
+    rmSync27(snapshot.directory, { recursive: true, force: true });
   runEnrolledPreToolUse(rawInput, projectDirectory, qualityResult);
 }
 async function runSessionStart(projectDirectory) {
@@ -99354,7 +99972,7 @@ init_agent_selection();
 
 // src/cli-protocol/public-handlers.ts
 init_agent_selection();
-import { existsSync as existsSync79 } from "fs";
+import { existsSync as existsSync82 } from "fs";
 import nodePath157 from "path";
 
 // src/cli-protocol/architecture-handlers.ts
@@ -101770,13 +102388,13 @@ async function uninstallHandler(invocation) {
 }
 async function syncConfigHandler(invocation) {
   const safewordDirectory = nodePath157.join(invocation.cwd, ".safeword");
-  if (!existsSync79(safewordDirectory))
+  if (!existsSync82(safewordDirectory))
     return notConfigured("project sync-config");
   await Promise.resolve().then(() => init_sync_config());
   const architecture = buildArchitecture(invocation.cwd);
   const before = inspectConfig(invocation.cwd, architecture);
-  const mainConfigExists = existsSync79(nodePath157.join(invocation.cwd, ".dependency-cruiser.cjs"));
-  const generatedConfigExists = existsSync79(nodePath157.join(invocation.cwd, ".safeword/depcruise-config.cjs"));
+  const mainConfigExists = existsSync82(nodePath157.join(invocation.cwd, ".dependency-cruiser.cjs"));
+  const generatedConfigExists = existsSync82(nodePath157.join(invocation.cwd, ".safeword/depcruise-config.cjs"));
   if (invocation.options.check === true) {
     return configCheckResult(completeConfigInspection(before, mainConfigExists));
   }
@@ -102075,6 +102693,10 @@ var HANDLERS = {
   "ticket pause": (invocation) => ticketSessionHandler("pause", invocation),
   "ticket resume": (invocation) => ticketSessionHandler("resume", invocation),
   "ticket new": ticketNewHandler,
+  "ticket split": async (invocation) => {
+    await Promise.resolve().then(() => init_ticket_split());
+    return splitTicketResult(invocation.cwd, String(invocation.operands[0]), String(invocation.operands[1]));
+  },
   "ticket reconcile-parent": ticketReconcileParentHandler,
   "ticket approve-plan": ticketApprovePlanHandler,
   "ticket record-review-disposition": recordReviewDispositionHandler,
@@ -102531,6 +103153,9 @@ var CANONICAL_COMMANDS = [
         SAFEWORD_TICKET_ID_OVERRIDE: "N80D28"
       }
     }
+  }),
+  command2("ticket split", "Apply an approved feature split and verify each child can enter review", "mutate", {
+    syntax: "split <ticketId> <planFile>"
   }),
   command2("ticket reconcile-parent", "Record the current parent Product Plan contract", "mutate", {
     syntax: "reconcile-parent <ticketId>",
