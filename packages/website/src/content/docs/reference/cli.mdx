@@ -91,6 +91,7 @@ canonical commands below.
 | `ticket resume`                         | mutate      | Resume feature work in one conversation                                                                                                          |
 | `ticket list`                           | observe     | List project tickets                                                                                                                             |
 | `ticket new`                            | mutate      | Create a project ticket                                                                                                                          |
+| `ticket split`                          | mutate      | Apply an approved feature split and verify each child can enter review                                                                           |
 | `ticket reconcile-parent`               | mutate      | Record the current parent Product Plan contract                                                                                                  |
 | `ticket approve-plan`                   | mutate      | Record human authority for the current reviewed Implementation Plan                                                                              |
 | `ticket record-review-disposition`      | mutate      | Decline one optional reviewed suggestion                                                                                                         |
@@ -313,6 +314,7 @@ safeword ticket list
 safeword ticket new <slug> [--type patch|task|feature|epic] [--title <title>]
   [--goal <goal>] [--why <why>] [--parent <epicId>] [--milestone <id>]
   [--parent-job <id>] [--issue <key>]
+safeword ticket split <ticket-id> <plan-file>
 
 safeword review run <kind> <targets...> [--context <paths...>]
 
@@ -322,6 +324,14 @@ safeword retro reconcile
 safeword retro-relay-retry [request-id]
 safeword retro-relay-discard <request-id> [--confirm]
 ```
+
+`ticket split` applies an owner-approved split to a local feature ticket in
+Define Behavior. The JSON plan lists at least two children. Each entry contains
+a `slug`, `parentJob`, `milestone`, and a `rules` array. Assign each approved
+rule exactly once and use the job and milestone from the parent Product Plan.
+The command checks each child's review packet before promoting the parent to
+an epic. After an interruption, rerun the command with the original plan file.
+A different allocation cannot resume a split that is already in progress.
 
 `project pr-ready` checks the selected worktree's completed ticket and exact-HEAD
 readiness receipt, confirms that the open PR has that head, and promotes the
