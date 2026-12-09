@@ -63431,7 +63431,8 @@ function capturePolicy(root, kind, file, allowGenerated) {
   if (!allowGenerated) {
     throw new ReviewPacketError(`Review target exceeds the ${MAX_FILE_BYTES}-byte limit: ${file.relative}`, "REVIEW_TARGET_TOO_LARGE");
   }
-  const eligible = kind === "quality-review" && nodePath64.basename(file.relative) === "bun.lock";
+  const name = nodePath64.basename(file.relative);
+  const eligible = kind === "quality-review" && (name === "bun.lock" || name === "uv.lock");
   if (!eligible || generatedTargets(root, [file]).has(file.relative))
     return "deferred";
   if (file.size > MAX_LOCKFILE_SOURCE_BYTES) {
