@@ -68,7 +68,7 @@ All 18 tagged Cucumber cases passed (942 steps). The six ineligible-portion exam
 
 The focused recovery and hook suites passed all 11 tests. All five generated surfaces verified, including the regenerated Cursor lifecycle fixtures. The released Safeword 2.0.1 single-review command received the complete current inventory of 64 paths. It returned `REVIEW_PACKET_TOO_LARGE` at the 1,048,576-byte limit before issuing any review ID. The previous 63-file stamp covers the previous revision. It cannot establish current implementation exit.
 
-### Disposition of the eight open historical proofs
+### Disposition of the eight historical proof gaps
 
 The first published bounded CLI at d6f7422b8 already passed these eight examples. The preceding three candidate commits, 09ae99759, 31bd16f6e and 66a8e34a5, contain the same packaged CLI bytes. A failure while creating the starting state earns no credit for a later action. The table describes what the available evidence establishes for each example.
 
@@ -77,13 +77,13 @@ The first published bounded CLI at d6f7422b8 already passed these eight examples
 | Last approval completes 65 files | Stale | The old public route obtained real 64+1 approvals. Both the old and current gates held those ordinary IDs. Current success requires coordinator-registered portions. The old trial has no passing matched current control. |
 | Overlap leaves file 65 open | Missing | The early bounded package already passed. The old 64+1 trial used disjoint sets and cannot prove the effect of two overlapping approvals. No matched older failing exit identifying the wrong outstanding file was observed. |
 | Ineligible portion holds exit | Stale | The old failure occurred during follow-up setup. All six dispositions passed on three subsequent pre-fix candidates. A failing setup or a different rejection bug supplies no historical failure at exit. |
-| Oversized submission leaves all 65 outstanding | Missing | The public command rejected all 65 on both old and current packages, issued zero packets and held exit. This is existing size-limit regression coverage. |
+| Oversized submission leaves all 65 outstanding | Existing regression, no historical failure observed | The public command rejected all 65 on both old and current packages, issued zero packets and held exit. This is existing size-limit regression coverage. |
 | Resume an unchanged completed review | Missing | The old package could not complete the aggregate exit required before resume. The first bounded package already reused the approvals. |
 | Resume after editing file 65 | Missing | The old package could not establish the required previously completed aggregate. The bounded package already held only the edited portion. |
 | Resume after adding file 66 | Missing | The same starting aggregate was unavailable on the old package. The bounded package already reported the new file and retained prior coverage. |
 | Retry with a fresh approval for file 65 | Missing | This begins with separate approvals, so an old ordinary review can establish some of the setup. The 64+1 trial did not contain both stale and fresh file-65 approvals. There is no matched old failure and current pass at retry exit. |
 
-Keep all eight open under the current proof policy. Oversize is directly demonstrated as an existing regression. The three completed-aggregate resume examples have no admissible earlier starting state in the tested packages. Counting these four as regression-only would require an explicit owner disposition and a supported gate path. The other four still lack a qualifying comparison. An owner could also choose regression-only treatment for them, but the existing records cannot prove the behavior always worked. Neither a green current test nor an owner disposition creates an executable RED receipt.
+Alex accepted the oversized submission as existing regression evidence. Seven other historical cases remain open: five missing and two stale. The owner disposition does not create a historical RED receipt. The earlier evidence and its limits remain recorded above.
 
 ### Follow-up qualifications
 
@@ -93,7 +93,7 @@ In fresh merge sessions, Codex displayed the file and reason 3.13 seconds before
 
 The full CLI suite at c481aeea3 exposed an install contract: the existing Cursor shell gate must remain first among Safeword's managed shell hooks. The repair preserves that order and checks both progress notifications on fresh setup and the custom-hook order on upgrade. The first fresh Cursor CLI attempt with the restored order failed to resolve api2.cursor.sh before any host event or reviewer packet.
 
-After connectivity returned, a fresh Cursor session loaded both managed before-shell hooks in the restored order. The client displayed file 65 and the merge reason 6.52 seconds before the one new reviewer packet. It finished 65/65. All four previously failing installation checks passed on the isolated ordering commit 2d172c6e1. The repaired OpenCode interruption trial displayed the report 5.29 seconds before its only new packet. These trials demonstrate successful display ordering. A four-host release claim still requires a missing-display control for the supported Codex and OpenCode workflows.
+After connectivity returned, a fresh Cursor session loaded both managed before-shell hooks in the restored order. The client displayed file 65 and the merge reason 6.52 seconds before the one new reviewer packet. It finished 65/65. All four previously failing installation checks passed on the isolated ordering commit 2d172c6e1. The repaired OpenCode interruption trial displayed the report 5.29 seconds before its only new packet. These trials demonstrate successful display ordering. In the subsequent missing-display diagnostic, both Codex and OpenCode allowed the continuation. The diagnostic sent zero packets. The positive trials establish the observed ordering in those sessions only. The retained Cursor ordering regression passed after the scope reduction.
 
 ### Historical controls for the retired retry
 
