@@ -123,7 +123,15 @@ function holdDetail(
   changed: boolean,
   missingContext: string | undefined,
 ) {
-  if (unresolved.length > 0) return { reason: reasonForHold(cwd, unresolved, related.at(-1)) };
+  if (unresolved.length > 0) {
+    const waiting = unresolved.every(
+      entry =>
+        !entry.unreadable &&
+        !entry.findings &&
+        (entry.uncertain || entry.receipt?.status === 'pending'),
+    );
+    return { reason: reasonForHold(cwd, unresolved, related.at(-1)), waiting };
+  }
   if (missingContext)
     return { missingContext, reason: `required context unavailable: ${missingContext}` };
   return {

@@ -144,6 +144,22 @@ function mustHold(
   );
 }
 
+function progressReport(inventory: Inventory, status: Status) {
+  const waiting =
+    status.unsupported.length === 0 &&
+    status.held.length > 0 &&
+    status.held.every(row => row.waiting);
+  const report = [
+    `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
+    ...status.held.map(row => `${row.path}: ${row.reason}`),
+    ...status.unsupported.map(row => `${row.path}: ${row.reason}`),
+    ...(waiting
+      ? ['No action is needed from you. Safeword is waiting for the original review.']
+      : []),
+  ].join('\n');
+  return { waiting, report };
+}
+
 export async function finishCoverage(invocation: CommandInvocation, ticket: string) {
   let previous: string | undefined;
   for (;;) {
@@ -151,19 +167,36 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
     const attempts = currentAttempts(current.cwd, current.owner);
     const inventory = includeWithdrawnSubjects(current, attempts, []);
     const status = coverageStatus(inventory, attempts, currentSubjectMatcher(inventory));
-    const report = [
-      `${inventory.files.length - status.uncovered.length} files approved, ${status.uncovered.length} outstanding`,
-      ...status.held.map(row => `${row.path}: ${row.reason}`),
-      ...status.unsupported.map(row => `${row.path}: ${row.reason}`),
-    ].join('\n');
+    const { waiting, report } = progressReport(inventory, status);
     const reportIdentity = coverageDigest(JSON.stringify([status.identity, report]));
     if (!invocation.json) publishProgress(`${report}\n`);
     if (status.status === 'complete') return finishStamp(inventory, ticket, status, report);
+    if (waiting) {
+      const handoff = [
+        '**CONFIDENT** — Checked the saved review.',
+        `**Decided:** ${report}`,
+        '**Open:** none.',
+        '**Next:** Action: Wait. Object: The original reviewer’s result.',
+      ].join('\n\n');
+      return createResult({
+        state: 'action_required',
+        data: { ...status, report, handoff },
+        findings: [{ code: 'COVERAGE_WAITING', severity: 'info', message: report }],
+      });
+    }
     const held = () =>
       createResult({
         state: 'action_required',
         data: { ...status, report, report_identity: reportIdentity },
-        findings: [{ code: 'COVERAGE_OUTSTANDING', severity: 'warning', message: report }],
+        findings: [
+          {
+            code: 'COVERAGE_OUTSTANDING',
+            severity: 'warning',
+            message: report,
+            detail:
+              'Send the report above as an assistant message now, before the next tool call. Include the file names and reasons in that message.',
+          },
+        ],
       });
     if (mustHold(invocation, status, previous, reportIdentity)) return held();
     const choice = nextPortion(inventory, attempts, status);

@@ -294,7 +294,13 @@ All scenarios green → before reconciling the plan, do one pass over the **whol
 
 Quiet implement mode means the RED/GREEN/REFACTOR reviews stayed internal. At implement exit, summarize scenarios completed, review/refactor work performed, `$safeword:quality-review` findings handled, test evidence, commits recorded, and any deferred risks.
 
-When the implementation exceeds one independent review packet, start or resume with `safeword review coverage finish --ticket <ticket> --json` from its checkout. Use the same command after merging main. Present the returned `data.report` in chat, including the approved and outstanding counts and each affected file's reason. After that message is visible, continue with `--preview <data.report_identity>` on the same command. Present each changed report before continuing. Stop on completion, a blocker, a repeated report with no progress, or a report you cannot display. When delivery is uncertain, the maintainer sees the current counts, the affected file, its original review ID and that Safeword is waiting for the result. End the ordinary finish or resume message there.
+For a large implementation review, start or resume with `safeword review coverage finish --ticket <ticket> --json` in its checkout. Use the same command after merging main.
+
+1. **Waiting (`COVERAGE_WAITING`).** The status check succeeded and the original submission is still open. Finish this chat by copying the complete `data.handoff` into your final answer. It already contains the final Next line. The maintainer has no work to do.
+
+2. **Work to submit.** Your next **chat message** is the actual multiline text of `data.report`. Copy it into a standalone progress message, including the counts, filenames and reasons. A promise to show progress or text inside a shell call leaves this step unfinished. Send the message first. In the following tool call, continue the same command with `--preview <data.report_identity>`.
+   Cursor may display the report in a native hook message before it runs the continuation. When that message says progress was displayed, continue automatically with the same command.
+3. Apply the same steps to each changed report. Stop on completion, a blocker, a repeated report without progress, or a report you cannot display.
 
 A maintainer at a terminal can run `safeword review coverage finish --ticket <ticket>` to see progress directly. For explicit selection or additional supporting files, use `safeword review coverage preview --ticket <ticket> --json`, then `safeword review coverage run --ticket <ticket> --preview <identity> --portion <selector> --json`. Use the same supporting files with `--context` on preview and run.
 

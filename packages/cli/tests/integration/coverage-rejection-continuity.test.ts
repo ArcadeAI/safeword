@@ -243,6 +243,11 @@ fi`,
         ]);
         const data = JSON.parse(report.stdout).data;
         expect(data.report).toContain(first.review_id);
+        expect(JSON.parse(report.stdout).findings[0].code).toBe('COVERAGE_WAITING');
+        expect(data.report).toContain('No action is needed from you');
+        expect(data.handoff).toContain(data.report);
+        expect(data.report_identity).toBeUndefined();
+        expect(report.status).toBe(2);
         expect(report.stdout).not.toMatch(/retryable_reviews|double charge/iu);
         expect(data.report).not.toMatch(/confirm|double charge/iu);
       }

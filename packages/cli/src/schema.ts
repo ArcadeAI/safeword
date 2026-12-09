@@ -1502,6 +1502,8 @@ export const SAFEWORD_SCHEMA: SafewordSchema = {
         'hooks.sessionStart',
         'hooks.preToolUse',
         'hooks.beforeShellExecution',
+        'hooks.afterShellExecution',
+        'hooks.postToolUseFailure',
         'hooks.afterFileEdit',
         'hooks.postToolUse',
         'hooks.stop',
