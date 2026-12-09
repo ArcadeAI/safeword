@@ -53,3 +53,21 @@ This establishes the failure for a direct “yes”. Candidate qualification sti
 the other reply wordings, the behavior and limits shown to the user, the confirmation and its
 binding to the reviewed version, and the number and ordering of questions in the native
 transcript. It must also verify the earlier rejected draft and the corrected review clearance.
+
+## Installation visibility on December 8
+
+On Linux, two real Claude Code 2.1.337 profiles listed an enabled Safeword 2.0.1
+for the same disposable checkout. One profile installed the plugin at user scope.
+The other installed it at project scope. Running `claude plugin list --json`
+from the same directory, changing only `CLAUDE_CONFIG_DIR`, returned just the
+installation belonging to the selected profile each time. The SHA-256 digests
+of their installed `runtime/cli.js` files were different:
+
+- User installation: `53753ca37652e5c577e5ed412e375e079d110a32b9832e69664b9d9ac5c2b52a`
+- Project installation: `0aa2ad7d7e38e0dce43ab9884525d6c5eb91d50af2cf66d5eb2aab652e5165f0`
+
+This trial exercised plugin discovery only. An empty process list and startup
+evidence from the selected profile cannot establish that every profile able to
+open this checkout uses the selected runtime. The installer must keep the
+original protocol when the deployment cannot establish that boundary. No
+activation or scenario acceptance was claimed by this trial.
