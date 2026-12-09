@@ -8,10 +8,6 @@ import { approvedRules } from '../../src/ticket-split/rules.js';
 import { parseTicketMetadata } from '../../src/utils/ticket-metadata.js';
 import { createTemporaryDirectory, removeTemporaryDirectory, runCli } from '../helpers.js';
 
-const evidence = new URL(
-  '../../../../.project/tickets/W0AFZM-useful-feature-splits/owner-replies/',
-  import.meta.url,
-);
 const parent = '.project/tickets/EVAL42-garden-service';
 const children = ['plot-waitlist', 'frost-alerts'].map((slug, i) => ({
   slug,
@@ -27,11 +23,9 @@ describe('an owner-approved garden split', () => {
   afterEach(() => {
     removeTemporaryDirectory(cwd);
   });
-  function seed(prefix: string) {
-    const receipt = JSON.parse(
-      readFileSync(new URL(`${prefix}claude-split.json`, evidence), 'utf8'),
-    );
-    const documents: Record<string, string> = receipt.turns.ask.documents;
+  function seed(kind: 'complete' | 'incomplete') {
+    const fixture = new URL(`../fixtures/ticket-split/${kind}.json`, import.meta.url);
+    const documents: Record<string, string> = JSON.parse(readFileSync(fixture, 'utf8'));
     for (const [file, content] of Object.entries(documents)) {
       mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
       writeFileSync(path.join(cwd, file), content);
@@ -69,7 +63,7 @@ describe('an owner-approved garden split', () => {
       .filter(line => line.startsWith(label))
       .map(line => line.slice(label.length));
   it('rolls back an ordinary write failure and can retry', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     const failed = await interrupt('error');
     expect(failed.stdout).toContain('simulated write failure');
     for (const [file, content] of Object.entries(original)) expect(read(file)).toBe(content);
@@ -79,7 +73,7 @@ describe('an owner-approved garden split', () => {
     expect(retried.exitCode, retried.stdout).toBe(0);
   });
   it('preserves a concurrent child edit on recovery', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     const partial = await interrupt('exit');
     expect(partial.exitCode).toBe(73);
     writeFileSync(path.join(cwd, 'features/plot-waitlist.feature'), 'another session');
@@ -95,7 +89,7 @@ describe('an owner-approved garden split', () => {
     expect(read('saved-edit.txt')).toBe('another session');
   });
   it('preserves an editor save between checking and removing the original feature', async () => {
-    seed('v1-');
+    seed('complete');
     const preload = path.join(cwd, 'save-feature.cjs');
     writeFileSync(
       preload,
@@ -116,7 +110,7 @@ describe('an owner-approved garden split', () => {
     expect(readdirSync(path.join(cwd, '.project/tickets'))).toEqual(['EVAL42-garden-service']);
   });
   it('resumes if interrupted while promoting the parent ticket', async () => {
-    seed('v1-');
+    seed('complete');
     const preload = path.join(cwd, 'exit-after-move.cjs');
     writeFileSync(
       preload,
@@ -138,7 +132,7 @@ describe('an owner-approved garden split', () => {
   });
 
   it('rejects a ledger that swaps two scenarios within a single child', () => {
-    seed('v1-');
+    seed('complete');
     const ledger = read(`${parent}/test-definitions.md`);
     const shift = new Map([
       [
@@ -168,7 +162,7 @@ describe('an owner-approved garden split', () => {
     expect(() => emit(child, 'ABC123', 'garden.feature')).toThrow('under each Rule');
   });
   it('rejects an unassigned workflow before publishing either child', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     writeFileSync(
       path.join(cwd, 'split.json'),
       JSON.stringify(children.map(c => ({ ...c, rules: ['garden-service.USR1.R1'] }))),
@@ -178,7 +172,7 @@ describe('an owner-approved garden split', () => {
     expect(read(`${parent}/ticket.md`)).toBe(original[`${parent}/ticket.md`]);
   });
   it('requires an approved milestone before splitting a complete plan', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     writeFileSync(
       path.join(cwd, 'split.json'),
       JSON.stringify(children.map(child => ({ ...child, milestone: 'M9' }))),
@@ -189,7 +183,7 @@ describe('an owner-approved garden split', () => {
     expect(readdirSync(path.join(cwd, 'features'))).toEqual(['garden-service.feature']);
   });
   it('leaves tracker identities to the configured provider', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     mkdirSync(path.join(cwd, '.safeword'), { recursive: true });
     writeFileSync(
       path.join(cwd, '.safeword/config.json'),
@@ -201,7 +195,7 @@ describe('an owner-approved garden split', () => {
     expect(read(`${parent}/ticket.md`)).toBe(original[`${parent}/ticket.md`]);
   });
   it('catches a missing child ledger before reporting readiness', async () => {
-    const original = seed('v1-');
+    const original = seed('complete');
     const preload = path.join(cwd, 'remove-ledger.cjs');
     writeFileSync(
       preload,
@@ -225,7 +219,7 @@ describe('an owner-approved garden split', () => {
     for (const [file, content] of Object.entries(original)) expect(read(file)).toBe(content);
   });
   it('asks for missing plan information before changing the compact ticket', async () => {
-    const original = seed('');
+    const original = seed('incomplete');
     const result = await split();
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toMatch(/milestone|Product Bet|Product Plan/i);
@@ -235,7 +229,7 @@ describe('an owner-approved garden split', () => {
   it.each([false, true])(
     'delivers each approved outcome exactly once, including on retry (interrupted=%s)',
     async interrupted => {
-      seed('v1-');
+      seed('complete');
       if (interrupted) {
         const partial = await interrupt('exit');
         expect(partial.exitCode).toBe(73);
