@@ -2,10 +2,11 @@
 id: TF7NF5
 slug: deliver-approved-ticket-splits
 type: task
-phase: intake
-status: in_progress
+phase: done
+status: done
+external_prs: [https://github.com/ArcadeAI/safeword/pull/9358]
 created: 2026-12-09T06:45:22.243Z
-last_modified: 2026-12-09T06:45:22.243Z
+last_modified: 2026-12-09T07:22:43Z
 ---
 
 # Deliver approved ticket splits independently of scenario guidance
@@ -31,3 +32,4 @@ The command implementation matches M3 revision `7e5fa6bed`. Its tests use the ei
 <!-- Progress history, not part of the accepted contract: record scope and decisions above. -->
 
 - 2026-12-09T06:45:22.243Z Started: Created ticket TF7NF5
+- 2026-12-09 The packaged CLI rejected the incomplete plan, created two children for the complete plan and returned the same IDs on retry. All 12 split integration tests passed on both Node versions. Independent review approved the revised tests and documentation. [Verification](./verify.md)
