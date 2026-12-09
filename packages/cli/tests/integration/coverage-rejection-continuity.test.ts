@@ -8,6 +8,25 @@ import { expect, it, vi } from 'vitest';
 import { CoverageCheckout } from '../fixtures/implementation-coverage.js';
 import * as reviewerFixture from '../review-fixtures.js';
 
+it('lists the buffered continuation only after computing a dispatchable portion', () => {
+  const change = new CoverageCheckout(1);
+  try {
+    const args = ['review', 'coverage', 'finish', '--ticket', 'ABC123', '--json'];
+    const preview = JSON.parse(change.invoke(args).stdout);
+    expect(preview.next_actions).toEqual([
+      {
+        command: expect.stringContaining(`--preview ${preview.data.report_identity}`),
+        mutates: true,
+        requires_human: false,
+      },
+    ]);
+    expect(JSON.parse(change.invoke([...args, '--offline']).stdout).next_actions).toEqual([]);
+    expect(change.receivedPackets()).toHaveLength(0);
+  } finally {
+    change.close();
+  }
+});
+
 it('holds a rejected path only while in scope and reattaches its finding when it returns', () => {
   const change = new CoverageCheckout(2);
   const file = (index: number) => path.join(change.root, `source-0${index}.txt`);
@@ -247,6 +266,7 @@ fi`,
         expect(data.report).toContain('No action is needed from you');
         expect(data.handoff).toContain(data.report);
         expect(data.report_identity).toBeUndefined();
+        expect(JSON.parse(report.stdout).next_actions).toEqual([]);
         expect(report.status).toBe(2);
         expect(report.stdout).not.toMatch(/retryable_reviews|double charge/iu);
         expect(data.report).not.toMatch(/confirm|double charge/iu);

@@ -96975,9 +96975,6 @@ function publishProgress(text) {
     offset += written;
   }
 }
-function mustHold(invocation, status, previous, reportIdentity) {
-  return status.identity === previous || invocation.offline || status.unsupported.length > 0 || Boolean(invocation.json && invocation.options.preview !== reportIdentity);
-}
 function progressReport(inventory, status) {
   const waiting = status.unsupported.length === 0 && status.held.length > 0 && status.held.every((row) => row.waiting);
   const report = [
@@ -96988,6 +96985,37 @@ function progressReport(inventory, status) {
   ].join(`
 `);
   return { waiting, report };
+}
+function outstandingReport(status, report, reportIdentity, ticket, continueAfterDisplay = false) {
+  return createResult({
+    state: "action_required",
+    data: { ...status, report, report_identity: reportIdentity },
+    nextActions: continueAfterDisplay ? [
+      {
+        command: `safeword review coverage finish --ticket ${shellQuote(ticket)} --json --preview ${reportIdentity}`,
+        mutates: true,
+        requiresHuman: false
+      }
+    ] : [],
+    findings: [
+      {
+        code: "COVERAGE_OUTSTANDING",
+        severity: "warning",
+        message: report,
+        detail: continueAfterDisplay ? "Show the full report in an intermediate message now. Then run the listed finish action in this turn using the same executable. The report is progress, and the action needs no user reply." : "Show the full report, including the outstanding files and their reasons."
+      }
+    ]
+  });
+}
+function nextFinishStep(invocation, inventory, attempts, status, progress) {
+  if (status.identity === progress.previous || invocation.offline || status.unsupported.length > 0)
+    return { kind: "hold" };
+  const { portion, context } = nextPortion(inventory, attempts, status);
+  if (!portion)
+    return { kind: "hold" };
+  if (invocation.json && invocation.options.preview !== progress.reportIdentity)
+    return { kind: "display" };
+  return { kind: "submit", portion, context };
 }
 async function finishCoverage(invocation, ticket) {
   let previous;
@@ -97018,24 +97046,13 @@ async function finishCoverage(invocation, ticket) {
         findings: [{ code: "COVERAGE_WAITING", severity: "info", message: report }]
       });
     }
-    const held = () => createResult({
-      state: "action_required",
-      data: { ...status, report, report_identity: reportIdentity },
-      findings: [
-        {
-          code: "COVERAGE_OUTSTANDING",
-          severity: "warning",
-          message: report,
-          detail: "Send the report above as an assistant message now, before the next tool call. Include the file names and reasons in that message."
-        }
-      ]
+    const step = nextFinishStep(invocation, inventory, attempts, status, {
+      previous,
+      reportIdentity
     });
-    if (mustHold(invocation, status, previous, reportIdentity))
-      return held();
-    const choice = nextPortion(inventory, attempts, status);
-    if (!choice.portion)
-      return held();
-    const { portion, context } = choice;
+    if (step.kind !== "submit")
+      return outstandingReport(status, report, reportIdentity, ticket, step.kind === "display");
+    const { portion, context } = step;
     if (coverageInventory(inventory.cwd, ticket).identity !== current.identity)
       continue;
     previous = status.identity;

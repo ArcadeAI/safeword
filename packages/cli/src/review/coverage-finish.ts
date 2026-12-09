@@ -6,6 +6,7 @@ import { resolveNamespaceRoot } from '../../templates/hooks/lib/namespace-root.j
 import { parseReviewStamps } from '../../templates/hooks/lib/review-ledger.js';
 import { verifiedStamps } from '../../templates/hooks/lib/verify-stamp-claims.js';
 import type { CommandInvocation } from '../cli-protocol/handler.js';
+import { shellQuote } from '../cli-protocol/replay-command.js';
 import { createResult } from '../cli-protocol/result.js';
 import {
   packagedCliPath,
@@ -130,20 +131,6 @@ function publishProgress(text: string) {
   }
 }
 
-function mustHold(
-  invocation: CommandInvocation,
-  status: Status,
-  previous: string | undefined,
-  reportIdentity: string,
-) {
-  return (
-    status.identity === previous ||
-    invocation.offline ||
-    status.unsupported.length > 0 ||
-    Boolean(invocation.json && invocation.options.preview !== reportIdentity)
-  );
-}
-
 function progressReport(inventory: Inventory, status: Status) {
   const waiting =
     status.unsupported.length === 0 &&
@@ -158,6 +145,54 @@ function progressReport(inventory: Inventory, status: Status) {
       : []),
   ].join('\n');
   return { waiting, report };
+}
+
+function outstandingReport(
+  status: Status,
+  report: string,
+  reportIdentity: string,
+  ticket: string,
+  continueAfterDisplay = false,
+) {
+  return createResult({
+    state: 'action_required',
+    data: { ...status, report, report_identity: reportIdentity },
+    nextActions: continueAfterDisplay
+      ? [
+          {
+            command: `safeword review coverage finish --ticket ${shellQuote(ticket)} --json --preview ${reportIdentity}`,
+            mutates: true,
+            requiresHuman: false,
+          },
+        ]
+      : [],
+    findings: [
+      {
+        code: 'COVERAGE_OUTSTANDING',
+        severity: 'warning',
+        message: report,
+        detail: continueAfterDisplay
+          ? 'Show the full report in an intermediate message now. Then run the listed finish action in this turn using the same executable. The report is progress, and the action needs no user reply.'
+          : 'Show the full report, including the outstanding files and their reasons.',
+      },
+    ],
+  });
+}
+
+function nextFinishStep(
+  invocation: CommandInvocation,
+  inventory: Inventory,
+  attempts: Attempts,
+  status: Status,
+  progress: { previous: string | undefined; reportIdentity: string },
+) {
+  if (status.identity === progress.previous || invocation.offline || status.unsupported.length > 0)
+    return { kind: 'hold' } as const;
+  const { portion, context } = nextPortion(inventory, attempts, status);
+  if (!portion) return { kind: 'hold' } as const;
+  if (invocation.json && invocation.options.preview !== progress.reportIdentity)
+    return { kind: 'display' } as const;
+  return { kind: 'submit', portion, context } as const;
 }
 
 export async function finishCoverage(invocation: CommandInvocation, ticket: string) {
@@ -184,24 +219,13 @@ export async function finishCoverage(invocation: CommandInvocation, ticket: stri
         findings: [{ code: 'COVERAGE_WAITING', severity: 'info', message: report }],
       });
     }
-    const held = () =>
-      createResult({
-        state: 'action_required',
-        data: { ...status, report, report_identity: reportIdentity },
-        findings: [
-          {
-            code: 'COVERAGE_OUTSTANDING',
-            severity: 'warning',
-            message: report,
-            detail:
-              'Send the report above as an assistant message now, before the next tool call. Include the file names and reasons in that message.',
-          },
-        ],
-      });
-    if (mustHold(invocation, status, previous, reportIdentity)) return held();
-    const choice = nextPortion(inventory, attempts, status);
-    if (!choice.portion) return held();
-    const { portion, context } = choice;
+    const step = nextFinishStep(invocation, inventory, attempts, status, {
+      previous,
+      reportIdentity,
+    });
+    if (step.kind !== 'submit')
+      return outstandingReport(status, report, reportIdentity, ticket, step.kind === 'display');
+    const { portion, context } = step;
     if (coverageInventory(inventory.cwd, ticket).identity !== current.identity) continue;
     previous = status.identity;
     const result = await submitCoverage(inventory, portion, context);

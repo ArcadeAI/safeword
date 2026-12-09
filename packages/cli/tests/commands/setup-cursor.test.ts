@@ -15,6 +15,7 @@ import {
   removeTemporaryDirectory,
   runCliWithoutInstall as runCliWithoutInstallBase,
   runConfirmedRemoval,
+  spawnHookScript,
   writeTestFile,
 } from '../helpers';
 
@@ -115,6 +116,16 @@ describe('Test Suite: Setup - Cursor IDE Support', () => {
       );
       expect(fileExists(temporaryDirectory, '.safeword/hooks/cursor/stop.ts')).toBe(true);
       expect(fileExists(temporaryDirectory, '.safeword/hooks/cursor/gate-adapter.ts')).toBe(true);
+      const progressHook = '.safeword/hooks/post-tool-coverage-progress.ts';
+      expect(fileExists(temporaryDirectory, progressHook)).toBe(true);
+      const allowed = spawnHookScript(progressHook, temporaryDirectory, {
+        hook_event_name: 'beforeShellExecution',
+        command: 'pwd',
+        conversation_id: 'installed-progress',
+        workspace_roots: [temporaryDirectory],
+      });
+      expect(allowed.status, allowed.stderr).toBe(0);
+      expect(JSON.parse(allowed.stdout)).toEqual({ permission: 'allow' });
       expect(fileExists(temporaryDirectory, '.safeword/hooks/session-cursor-auto-upgrade.ts')).toBe(
         true,
       );
