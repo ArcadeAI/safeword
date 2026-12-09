@@ -329,7 +329,8 @@ Define Behavior. The JSON plan lists at least two children. Each entry contains
 a `slug`, `parentJob`, `milestone`, and a `rules` array. Assign each approved
 rule exactly once and use the job and milestone from the parent Product Plan.
 The command checks each child's review packet before promoting the parent to
-an epic. After an interruption, rerun the command with the same plan. If a split is interrupted, rerun it with the original plan file.
+an epic. After an interruption, rerun the command with the original plan file.
+A different allocation cannot resume a split that is already in progress.
 
 `project pr-ready` checks the selected worktree's completed ticket and exact-HEAD
 readiness receipt, confirms that the open PR has that head, and promotes the
