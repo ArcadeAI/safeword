@@ -34,7 +34,7 @@ The Safeword Maintainer sees which file or archive member needs attention, the r
 
 ### Current and target truth
 
-The branch already has bounded manual dispatch, partial retries, archive handling and a verifier that re-reads the coordinator. M3 demonstrated a real stamp and fresh gate with 29 approvals after obtaining new reviews on its new base. That build required an exact merge-base binding. The current branch implements automatic finish and per-subject comparison across a merge. That M3 stamp does not prove either change.
+Manual and automatic bounded dispatch, subject comparison across merges and fresh aggregate verification are implemented. Current qualification and outstanding defects are recorded in [verify.md](verify.md).
 
 ## Decisions
 
@@ -96,9 +96,9 @@ The branch already has bounded manual dispatch, partial retries, archive handlin
 
 ### Qualification of the recorded decisions
 
-The bounded archive reader and member dispatch are already implemented. The archive decision above records their original design. The 18 successful archives establish ordinary decoding. Malformed raw headers, padding, trailing data and concatenated streams require separate negative tests. Their current live evidence is the 18-archive M3 delivery in the [dispatch handoff](dispatch-handoff.md).
+Archive decoding and member dispatch are implemented. Successful decoding alone cannot demonstrate rejection of malformed headers, padding, trailing data or concatenated streams. See the [operator handoff](dispatch-handoff.md).
 
-For buffered Cursor sessions, the shell hook holds the preview command and publishes the file and reason using Cursor's user-facing hook message. The matching native permission-denied event must echo that message before the same chat can continue with that report identity. Claude uses its synchronous failed-shell message. For Claude, reuse the three existing native interrupted-run traces in [the verification record](verify.md) that pair the host message showing file 65 and its reason with the later receipt of the only packet. The packaged failed-Bash hook regression checks that the complete matching report produces the synchronous host message and that malformed reports do not. The merge run that exhausted its author budget only proves display. Preserve that incomplete result as such. A report digest alone proves identical report contents. Actor-facing evidence compares a real host display event with receipt of the review packet. The OpenCode 1.19.3 observation and the CI pin of 1.18.23 are distinct qualifications. Record the exact host version for each result.
+Cursor holds dispatch until the native delivery event echoes the report in the same chat. Claude uses a synchronous failed-shell message. Keep the packaged hook regression and the existing native traces pairing Claude’s visible report with subsequent packet arrival. These establish ordering only for the observed sessions. See [the verification record](verify.md) for the results and limits.
 
 On buffered Codex and OpenCode paths, the guide requires an ordinary progress message before continuation. The recorded diagnostic allowed a continuation with no observed display on both adapters. This is a known implementation defect against the proposed ordering contract. The design retains the pre-shell hold for a matching visible report using the Codex conversation transcript or an OpenCode assistant-message event. A missing observation keeps the continuation held. Preserve the observed positives and the failed missing-display check. No additional live timing trial is a delivery requirement.
 
@@ -181,7 +181,7 @@ Use the locally verified Python 3.12 standard library in isolated mode as an opt
 
 ### Change scope
 
-The Product Plan's 255 tracked files were the earlier M3 measurement. The completed M3 inventory was 266 tracked paths plus the fence. After the delivery recorder finished, the stable fence passed its own review and a fresh gate accepted 29 contributing approvals at 7046e015b. The existing gate additionally includes its transient fence. Apply the same required-path rule on M3. A changing or ineligible private fence remains open with its reason. No exclusion is added. The owner explicitly requested a bounded route for the 18 archives and native bun.lock handling in the later M3 inventory. Unresolved findings apply to the same changed path until a linked review addresses them, even when the bytes change.
+Apply the same required-path rule to M3, including its transient fence, bounded archives and native lockfile representation. A changing or ineligible fence remains open with its reason. Preserve outstanding findings across edits until a linked review addresses them. The [verification record](verify.md) contains the measured M3 inventories.
 
 Schema and relationships: one ticket/change has many attempts and each attempt covers specific subjects and context. Identity and integrity: job records and membership are authenticated by the coordinator. Compliance and access: the existing local reviewer route and credential filtering apply to deleted and archived bytes before dispatch. Keep content out of preview reports and public history; only jobs outside every pinned ticket index follow ordinary retention. No separate telemetry, cloud store or new access grant.
 
