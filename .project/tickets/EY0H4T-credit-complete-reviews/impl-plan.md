@@ -22,6 +22,8 @@ The riskiest assumption is that a receipt can still prove one subject after a re
 | Resume expanded | Add file 66 after stamping. Check that exit is held and the original approvals remain useful. |
 | Retry revised content | Approve revised file 65, retain the stale attempt in history and check the two current IDs at exit. |
 
+For uncertain delivery, exercise the actual coordinator and worker with a counting transport. Interrupt after send, lose the response, race finish with resume, and reopen three times. The transport must record one original call, the report must retain the original ID and existing approvals, and every reopen must wait without another submission. A crash between persisting the send marker and invoking transport can mean zero calls. These checks establish local duplicate-send protection. They cannot establish remote exactly-once execution.
+
 Keep the existing one-file writer/reader path as a compatibility regression outside the ten scenarios. Exercise the packaged CLI and native writer for the maintainer's entry point. Exercise Claude Code, Codex, Cursor and OpenCode through their generated shared gate wiring and existing host conformance checks. Those checks qualify shared routing only. Retain the observed host transcripts and the Cursor ordering regression. No additional live cross-host timing trials are in scope. Only a real host run establishes provider availability. The M3 maintainer owns the separate live run.
 
 ### Persona consequences
@@ -96,7 +98,7 @@ The bounded archive reader and member dispatch are already implemented. The arch
 
 For buffered Cursor sessions, the shell hook holds the preview command and publishes the file and reason using Cursor's user-facing hook message. The matching native permission-denied event must echo that message before the same chat can continue with that report identity. Claude uses its synchronous failed-shell message. A report digest alone proves identical report contents. Actor-facing evidence compares a real host display event with receipt of the review packet. The OpenCode 1.19.3 observation and the CI pin of 1.18.23 are distinct qualifications. Record the exact host version for each result.
 
-On buffered Codex and OpenCode paths, the guide requires an ordinary progress message before continuation. The recorded diagnostic allowed a continuation with no observed display on both adapters. The saved positive observations and that limitation remain in the evidence. No additional live timing trial is a delivery requirement.
+On buffered Codex and OpenCode paths, the guide requires an ordinary progress message before continuation. The recorded diagnostic allowed a continuation with no observed display on both adapters. This is a known implementation defect against the proposed ordering contract. The design retains the pre-shell hold for a matching visible report using the Codex conversation transcript or an OpenCode assistant-message event. A missing observation keeps the continuation held. Preserve the observed positives and the failed missing-display check. No additional live timing trial is a delivery requirement.
 
 ### Implementation Inspiration
 
@@ -202,6 +204,8 @@ The [resume decision](../../architecture/20261206-resume-independent-review.md) 
 The proposed aggregate contract is recorded in the [host-owned cross-agent adversarial review coordinator decision](../../architecture/host-owned-cross-agent-adversarial-review-coordinator.md). The same record owns the bounded lockfile representation and job fingerprint.
 
 ## Known deviations
+
+The Codex and OpenCode buffered adapters currently allow a continuation without observed display. Explanation before dispatch on those paths remains proposed and unproven. The Cursor regression and recorded host observations are the retained evidence.
 
 Use a trusted host Python resolved outside the repository, with an absolute executable path, isolated mode and fixed argv. Python 3.12 is the first proved version. Add newer minors only after their archive conformance checks pass. The native library owns tar and PAX decoding; bounded raw validation only covers structural conditions the high-level reader permits. If the transient fence keeps changing, the M3 gate can stay open even after all tracked paths pass.
 
