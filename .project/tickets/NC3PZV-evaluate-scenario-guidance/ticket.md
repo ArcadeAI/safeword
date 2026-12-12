@@ -10,6 +10,7 @@ phase_anchors:
   - plan-execution: .project/tickets/NC3PZV-evaluate-scenario-guidance/impl-plan.md
   - implement: .project/tickets/NC3PZV-evaluate-scenario-guidance/execution-plan.md
   - verify: .project/tickets/NC3PZV-evaluate-scenario-guidance/test-definitions.md
+  - done: .project/tickets/NC3PZV-evaluate-scenario-guidance/verify.md
 status: done
 scope:
   - Map author, reviewer, user and evaluator instructions from the approved intake handoff through scenario acceptance on Claude Code and Codex.
