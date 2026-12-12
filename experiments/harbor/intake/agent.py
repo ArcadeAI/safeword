@@ -2,9 +2,14 @@ import json
 import os
 import shlex
 from pathlib import Path
+from typing import Any
 
 from harbor.agents.base import BaseAgent
+from harbor.environments.base import BaseEnvironment
+from harbor.models.agent.context import AgentContext
 from human_relay import CONTINUE_PROMPT, final_result, request_action, trace_events
+
+from .run import ComparisonSnapshot
 
 Q = shlex.quote
 ROOT = Path(__file__).resolve().parent
@@ -19,14 +24,16 @@ LOG = "/logs/agent"
 
 class IntakeAgent(BaseAgent):
     @staticmethod
-    def name():
+    def name() -> str:
         return "intake-assessment"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.host = os.environ["ASSESS_HOST"]
         self.bundle = Path(os.environ["INTAKE_RUN"])
-        self.snapshot = json.loads((self.bundle / "comparison.json").read_text())
+        self.snapshot: ComparisonSnapshot = json.loads(
+            (self.bundle / "comparison.json").read_text()
+        )
         self.expected = self.snapshot["models"][self.host]
         self.relay = Path(os.environ["ASSESS_RELAY"])
         self.budget = float(os.environ.get("ASSESS_BUDGET", "3"))
@@ -49,27 +56,32 @@ class IntakeAgent(BaseAgent):
             "SAFEWORD_REVIEW_ALTERNATE_MODEL_CLAUDE": self.snapshot["models"]["claude"],
         }
 
-    def version(self):
+    def version(self) -> str:
         return self.snapshot["versions"][self.host]
 
-    async def checked(self, env, command, cwd="/app"):
+    async def checked(
+        self, env: BaseEnvironment, command: str, cwd: str = "/app"
+    ) -> str:
         result = await env.exec(command=command, cwd=cwd, env=self.env)
         if result.return_code:
             raise RuntimeError((result.stderr or result.stdout or command).strip())
         return (result.stdout or "").strip()
 
-    async def record(self, env, file, content):
+    async def record(self, env: BaseEnvironment, file: str, content: object) -> None:
         await self.checked(
             env, f"printf '%s\\n' {Q(json.dumps(content))} > {LOG}/{file}"
         )
 
-    async def setup(self, environment):
+    async def setup(self, environment: BaseEnvironment) -> None:
         env = environment
         await self.checked(
             env,
             f"mkdir -p {LOG} {BASE}/bundle {CODEX_HOME} {CLAUDE_HOME} && install -d -m 755 {BASE} {BASE}/meter",
         )
-        details = {"host": self.host, "expected_model": self.expected}
+        details: dict[str, object] = {
+            "host": self.host,
+            "expected_model": self.expected,
+        }
         try:
             root = await self.checked(env, "git rev-parse --show-toplevel")
             details["workspace"] = root
@@ -108,12 +120,13 @@ class IntakeAgent(BaseAgent):
             details["safeword_version"] = await self.checked(
                 env, f"bun {runtime} --version"
             )
-            details["cli_versions"] = {}
+            cli_versions: dict[str, str] = {}
+            details["cli_versions"] = cli_versions
             for provider, version in self.snapshot["versions"].items():
                 actual = await self.checked(env, f"{provider} --version")
                 if version not in actual.split():
                     raise ValueError(f"agent_version_mismatch: {provider} {actual}")
-                details["cli_versions"][provider] = actual
+                cli_versions[provider] = actual
             await env.upload_file(
                 Path(os.environ["SAFEWORD_EVAL_CODEX_REVIEW_AUTH"]).expanduser(),
                 f"{CODEX_HOME}/auth.json",
@@ -168,7 +181,9 @@ class IntakeAgent(BaseAgent):
                     "provider": tool,
                     "defaultModel": self.snapshot["models"][tool],
                     # Older frozen handoffs predate the separately priced retro worker.
-                    "retroRate": json.loads((HARBOR / "provider-rates.json").read_text())["models"]["gpt-6-luna"],
+                    "retroRate": json.loads(
+                        (HARBOR / "provider-rates.json").read_text()
+                    )["models"]["gpt-6-luna"],
                     "comparisonFile": f"{LOG}/comparison.json",
                     "usageFile": f"{LOG}/review-usage.jsonl",
                     "spendModule": f"{LOG}/trial-spend.cjs",
@@ -196,11 +211,11 @@ class IntakeAgent(BaseAgent):
             ):
                 try:
                     await operation()
-                except Exception as secondary:
+                except Exception as secondary:  # noqa: BLE001 — preserve the original setup failure
                     error.add_note(f"Setup failure handling: {secondary}")
             raise
 
-    def author_command(self, instruction, output, step):
+    def author_command(self, instruction: str, output: str, step: int) -> str:
         prefix = f'env PATH="{BASE}/meter:/app/node_modules/.bin:$PATH" '
         if self.host == "claude":
             tools = f"Read(/{CLAUDE}/**),Skill(safeword:*),Bash"
@@ -234,7 +249,9 @@ class IntakeAgent(BaseAgent):
 
     route = staticmethod(request_action)
 
-    async def run(self, instruction, environment, context):
+    async def run(
+        self, instruction: str, environment: BaseEnvironment, context: AgentContext
+    ) -> None:
         env = environment
         self.relay.mkdir(parents=True, exist_ok=True)
         await self.checked(
@@ -295,7 +312,7 @@ class IntakeAgent(BaseAgent):
                         env,
                         f"git status --porcelain --untracked-files=all > {LOG}/worktree-status.txt && git diff HEAD > {LOG}/workspace.diff",
                     )
-                except Exception as error:
+                except Exception as error:  # noqa: BLE001 — optional diagnostics cannot hide the trial result
                     self.logger.warning(
                         "Could not capture the optional worktree diff: %s", error
                     )

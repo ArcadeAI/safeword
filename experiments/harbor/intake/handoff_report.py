@@ -2,8 +2,10 @@
 
 import argparse
 from collections import defaultdict
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from .handoff import (
     CASES,
@@ -19,17 +21,18 @@ from .run import document
 
 @dataclass
 class Attempt:
-    row: dict
+    row: dict[str, Any]
     status: str
     cost: float = 0
     priced: bool = False
 
     @property
-    def product(self):
-        return self.row.get("product", {})
+    def product(self) -> dict[str, Any]:
+        product: dict[str, Any] = self.row.get("product", {})
+        return product
 
 
-def read_attempt(folder, lane):
+def read_attempt(folder: Path, lane: str) -> Attempt | None:
     results = folder / "intake-results.json"
     row = document(results).get(lane, {}) if results.is_file() else {}
     path = folder / lane
@@ -84,7 +87,7 @@ def read_attempt(folder, lane):
     )
 
 
-def same_inputs(original, retry):
+def same_inputs(original: Path, retry: Path) -> bool:
     for name in ("comparison.json", "build.json", "bundle.tar"):
         left, right = original / name, retry / name
         if not left.is_file() or not right.is_file() or sha(left) != sha(right):
@@ -92,21 +95,26 @@ def same_inputs(original, retry):
     return fixture_hashes(original / "fixture") == fixture_hashes(retry / "fixture")
 
 
-def money(attempts, divisor=1):
+def money(attempts: Sequence[Attempt], divisor: int = 1) -> str:
     if not attempts or not divisor:
         return "—"
     prefix = "" if all(a.priced for a in attempts) else "≥"
     return f"{prefix}${sum(a.cost for a in attempts) / divisor:.2f}"
 
 
-def tally(attempts, key):
-    known = [a.product.get(key) for a in attempts]
-    return (
-        "?" if any(not isinstance(value, int) for value in known) else str(sum(known))
-    )
+def tally(attempts: Sequence[Attempt], key: str) -> str:
+    total = 0
+    for attempt in attempts:
+        value = attempt.product.get(key)
+        if not isinstance(value, int):
+            return "?"
+        total += value
+    return str(total)
 
 
-def decision(groups, complete):
+def decision(
+    groups: Mapping[tuple[str, str, str], Sequence[Attempt]], complete: bool
+) -> tuple[bool, str]:
     if not complete or any(
         not groups.get((arm, case, host))
         for arm in ("baseline", "candidate")
@@ -178,18 +186,18 @@ def decision(groups, complete):
     return True, "Keep baseline. Supplied-case primary successes tied."
 
 
-def report(root):
+def report(root: Path) -> tuple[str, bool]:
     """Return Markdown and whether there is enough evidence for a decision."""
     lock = root / "protocol.json"
     if lock.is_file():
         manifest = document(lock)
         verify_protocol_inputs(root, manifest)
-        groups = {f"{arm}-{case}-{rep}" for arm, case, rep, _ in cells()}
-        if set(manifest["groups"]) != groups:
+        expected_groups = {f"{arm}-{case}-{rep}" for arm, case, rep, _ in cells()}
+        if set(manifest["groups"]) != expected_groups:
             raise ValueError(
                 "Frozen comparison groups differ from the handoff protocol"
             )
-        for name in groups:
+        for name in expected_groups:
             verify_group(root, manifest, name)
     lines = [
         "# Intake handoff comparison",
@@ -197,7 +205,8 @@ def report(root):
         "| Template | Case | Author | Correct and approved / planned | Incomplete | Useful asks | Repeat asks |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: |",
     ]
-    groups, by_arm = defaultdict(list), defaultdict(list)
+    groups: defaultdict[tuple[str, str, str], list[Attempt | None]] = defaultdict(list)
+    by_arm: defaultdict[str, list[Attempt]] = defaultdict(list)
     detail, complete = [], True
     for arm, fixture, repetition, host in cells():
         name = f"{arm}-{fixture}-{repetition}"
@@ -231,7 +240,13 @@ def report(root):
         groups[arm, fixture, host].append(selected)
 
     if lock.is_file():
-        complete, verdict = decision(groups, complete)
+        complete, verdict = decision(
+            {
+                key: [item for item in group if item is not None]
+                for key, group in groups.items()
+            },
+            complete,
+        )
     else:
         complete, verdict = (
             False,

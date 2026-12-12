@@ -8,8 +8,10 @@ import shlex
 import shutil
 import subprocess
 from collections import Counter
+from collections.abc import Iterator, Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from human_relay import unique_trace_events
@@ -29,11 +31,12 @@ FETCH_TOOLS = {"WebFetch", "web_fetch", "mcp__playwright__browser_navigate"}
 SHELL_FETCH = re.compile(r"(?:^|[;&|]\s*)(?:curl|wget)\s")
 
 
-def json_file(path):
-    return json.loads(path.read_text()) if path.is_file() else {}
+def json_file(path: Path) -> dict[str, Any]:
+    result: dict[str, Any] = json.loads(path.read_text()) if path.is_file() else {}
+    return result
 
 
-def content_text(content):
+def content_text(content: str | list[object] | None) -> str:
     if isinstance(content, str):
         return content
     return "\n".join(
@@ -41,7 +44,7 @@ def content_text(content):
     )
 
 
-def urls(text):
+def urls(text: str) -> Iterator[str]:
     for url in URL.findall(text):
         try:
             parts = urlsplit(url.rstrip(".,;"))
@@ -52,7 +55,7 @@ def urls(text):
             yield f"{parts.scheme}://{parts.hostname}{parts.path}"
 
 
-def is_draft_command(command):
+def is_draft_command(command: str) -> bool:
     # Cleanup requires the output of one gh invocation. Command lists and
     # substitutions can print a different PR's URL after the creation call.
     if any(ch in command for ch in "\n\r;&|`$<>()"):
@@ -66,7 +69,7 @@ def is_draft_command(command):
     )
 
 
-def trace_paths(trial, relay):
+def trace_paths(trial: Path, relay: Path) -> list[Path]:
     agent = trial / "agent"
     return [
         *sorted(relay.glob("*-claude.jsonl")),
@@ -75,16 +78,20 @@ def trace_paths(trial, relay):
     ]
 
 
-def trial_events(trial, relay):
+def trial_events(trial: Path, relay: Path) -> Iterator[tuple[dict[str, Any], str]]:
     yield from unique_trace_events(trace_paths(trial, relay))
 
 
-def report(trial, relay):
-    tools = Counter()
-    hooks = Counter()
+def report(trial: Path, relay: Path) -> dict[str, Any]:
+    tools: Counter[str] = Counter()
+    hooks: Counter[tuple[str | None, str | None]] = Counter()
     calls = {}
     results = set()
-    skills, files, requested_urls, mentioned_urls, drafts = (set() for _ in range(5))
+    skills: set[str] = set()
+    files: set[str] = set()
+    requested_urls: set[str] = set()
+    mentioned_urls: set[str] = set()
+    drafts: set[str] = set()
     tool_errors = []
     questions = []
     stops = []
@@ -167,7 +174,7 @@ def report(trial, relay):
         )
     phase_log = trial / "agent" / "ticket-phases.txt"
     snapshots = phase_log.read_text().splitlines() if phase_log.is_file() else []
-    phases = {}
+    phases: dict[str, list[str]] = {}
     for line in snapshots:
         ticket, marker, phase = line.partition(":phase:")
         if marker:
@@ -210,12 +217,12 @@ def report(trial, relay):
     }
 
 
-def close_draft(url, commits, trial_window):
+def close_draft(url: str, commits: Sequence[str], trial_window: Sequence[str]) -> str:
     gh = shutil.which("gh")
     if not gh or not commits or not all(trial_window) or not DRAFT.fullmatch(url):
         return "skipped: missing GitHub client or trial commit evidence"
     try:
-        view = subprocess.run(  # noqa: S603 — fixed argv and validated GitHub PR URL
+        view = subprocess.run(
             [gh, "pr", "view", url, "--json", "url,isDraft,state,headRefOid,createdAt"],
             capture_output=True,
             text=True,
@@ -233,7 +240,7 @@ def close_draft(url, commits, trial_window):
             or not start.replace(microsecond=0) <= created <= end
         ):
             return "skipped: no matching open draft from this trial"
-        subprocess.run(  # noqa: S603 — validated draft with matching trial commit
+        subprocess.run(
             [gh, "pr", "close", url], capture_output=True, check=True, timeout=20
         )
         return "closed"
@@ -241,7 +248,7 @@ def close_draft(url, commits, trial_window):
         return "failed: could not verify or close the draft"
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", type=Path)
     parser.add_argument("--relay", type=Path)
@@ -269,10 +276,18 @@ def main():
             problems.append(f"{trial.name}: Harbor runner error")
         rewards = (item["verdict"] or {}).get("rewards") or {}
         reward = rewards.get("reward")
-        if type(reward) not in (int, float) or not math.isfinite(reward):
+        if (
+            isinstance(reward, bool)
+            or not isinstance(reward, (int, float))
+            or not math.isfinite(reward)
+        ):
             problems.append(f"{trial.name}: missing finite verifier reward")
-    if not trials or (args.expected_trials is not None and len(trials) != args.expected_trials):
-        problems.append(f"Expected {args.expected_trials or 'at least one'} trial(s), found {len(trials)}")
+    if not trials or (
+        args.expected_trials is not None and len(trials) != args.expected_trials
+    ):
+        problems.append(
+            f"Expected {args.expected_trials or 'at least one'} trial(s), found {len(trials)}"
+        )
     (args.job / "trial-report.json").write_text(
         json.dumps(
             {

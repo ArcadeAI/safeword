@@ -4,9 +4,12 @@ import asyncio
 import shlex
 import tarfile
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from harbor.environments.base import BaseEnvironment
+from harbor.models.agent.context import AgentContext
 from intake.agent import BASE, CODEX_HOME, HARBOR, LOG, IntakeAgent
 from intake.run import document, write_json
 
@@ -23,7 +26,7 @@ from .relay import route
 from .review_policy import ORDERS, gates, routing_instruction
 
 
-def workspace_seed_files(seed):
+def workspace_seed_files(seed: Path) -> Iterator[Path]:
     # The frozen intake receipt stays available to the host-side verifier. Its
     # signing key and workspace identity belong to the original intake lane.
     reviews = Path(".safeword/state/reviews")
@@ -34,7 +37,9 @@ def workspace_seed_files(seed):
 
 
 class ScenarioAgent(IntakeAgent):
-    async def route(self, directory, step, message):
+    async def route(
+        self, directory: Path, step: int, message: str
+    ) -> tuple[str, str | None]:
         if not (self.bundle / "human-approval").exists():
             return await route(directory, step, message)
         # A lost acknowledgment may leave a host receipt before the workspace
@@ -121,7 +126,14 @@ class ScenarioAgent(IntakeAgent):
         await self.environment.upload_file(stop, f"{LOG}/intake-stop.json")
         return "finish", None
 
-    async def prepare_amendment(self, directory, step, ticket, plan, choice):
+    async def prepare_amendment(
+        self,
+        directory: Path,
+        step: int,
+        ticket: str,
+        plan: bytes,
+        choice: tuple[str, str],
+    ) -> None:
         question, text = choice
         path = directory / f"{step:02d}-amendment.json"
         spec = str(Path(ticket).with_name("spec.md"))
@@ -157,7 +169,9 @@ class ScenarioAgent(IntakeAgent):
             f"mv {shlex.quote(staged)} {shlex.quote(LOG + '/scenario-amendment.json')}",
         )
 
-    async def run(self, instruction, environment, context):
+    async def run(
+        self, instruction: str, environment: BaseEnvironment, context: AgentContext
+    ) -> None:
         await super().run(instruction, environment, context)
         if not (self.bundle / "human-approval").exists():
             return
@@ -220,10 +234,10 @@ class ScenarioAgent(IntakeAgent):
             await environment.upload_file(path, f"{LOG}/approval-verdict.json")
 
     @staticmethod
-    def name():
+    def name() -> str:
         return "scenario-assessment"
 
-    async def setup(self, environment):
+    async def setup(self, environment: BaseEnvironment) -> None:
         await super().setup(environment)
         self.environment = environment
         if (self.bundle / "human-approval").exists():

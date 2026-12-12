@@ -5,6 +5,7 @@ import asyncio
 import os
 import shutil
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from intake.run import document, write_json
@@ -21,7 +22,7 @@ CASES = [
 ]
 
 
-async def replay(root, output):
+async def replay(root: Path, output: Path) -> bool:
     inputs = root / "shift-final"
     case = document(inputs / "manifest.json")["case"]
     env = {
@@ -30,7 +31,9 @@ async def replay(root, output):
         "INTAKE_RUN": str(inputs),
     }
 
-    async def one(arm, host, step, signoff, source):
+    async def one(
+        arm: str, host: str, step: int, signoff: bool, source: str
+    ) -> dict[str, Any]:
         original = root / arm / "trials" / case / host / "relay"
         dest = output / f"{arm}-{host}-{step}"
         dest.mkdir(parents=True)

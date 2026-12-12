@@ -1,14 +1,18 @@
 """Exercise the experimental two-role signoff path with a fake native status service."""
 
-import json
 import hashlib
+import json
 import os
 import tempfile
 import unittest
+from collections.abc import Iterator
 from contextlib import chdir
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from typing import Any
+from unittest.mock import Mock, patch
+
+from harbor.environments.base import BaseEnvironment
 
 from scenario.approval_order import audit_order
 from scenario.cutoff import ordered_approval
@@ -16,7 +20,7 @@ from scenario.review_policy import ORDERS, routing_instruction
 
 
 class ReviewOrderSwapTest(unittest.TestCase):
-    def test_gate_and_scored_request_in_each_order(self):
+    def test_gate_and_scored_request_in_each_order(self) -> None:
         cases = (
             ("current", True),
             ("first-only", False),
@@ -38,7 +42,7 @@ class ReviewOrderSwapTest(unittest.TestCase):
                     root = Path(tmp)
                     reviews = root / ".safeword/state/reviews"
                     reviews.mkdir(parents=True)
-                    records = {}
+                    records: dict[str, dict[str, Any]] = {}
                     Path("f.feature").write_text("reviewed scenarios")
                     feature_digest = hashlib.sha256(
                         Path("f.feature").read_bytes()
@@ -89,7 +93,12 @@ class ReviewOrderSwapTest(unittest.TestCase):
                         + " review",
                     }
 
-                    def status_check(args, case=case, order=order, **kwargs):
+                    def status_check(
+                        args: list[str],
+                        case: str = case,
+                        order: tuple[str, str] = order,
+                        **kwargs: object,
+                    ) -> SimpleNamespace:
                         rid = args[-1]
                         stale = case == "stale-after-edit" and rid == order[0]
                         return SimpleNamespace(
@@ -134,6 +143,8 @@ class ReviewOrderSwapTest(unittest.TestCase):
                             current = ordered_approval(
                                 receipt, policy, "T01/ticket.md", "runtime", "codex"
                             )
+                            if current is None:
+                                self.fail("Expected a current ordered approval")
                             self.assertEqual(
                                 current["general_stamp"], log.read_text().strip()
                             )
@@ -170,7 +181,7 @@ class ReviewOrderSwapTest(unittest.TestCase):
                         for i, text in enumerate(texts, 1)
                         if text == prompt
                     ]
-                    stop = {
+                    stop: dict[str, Any] = {
                         "ticket": "T01/ticket.md",
                         "phase": "scenario-gate",
                         "changed": [],
@@ -194,7 +205,7 @@ class ReviewOrderSwapTest(unittest.TestCase):
 
 
 class ReviewOrderConsentTest(unittest.IsolatedAsyncioTestCase):
-    async def test_relay_requires_ordered_pair_even_on_original_plan(self):
+    async def test_relay_requires_ordered_pair_even_on_original_plan(self) -> None:
         from scenario.agent import ScenarioAgent
         from scenario.test_verifier import LocalEnvironment
 
@@ -214,7 +225,7 @@ class ReviewOrderConsentTest(unittest.IsolatedAsyncioTestCase):
                 agent.bundle = root
                 agent.host = "claude"
                 agent.env = {"SCENARIO_REVIEW_ORDER": policy}
-                agent.environment = LocalEnvironment()
+                agent.environment = Mock(spec=BaseEnvironment, wraps=LocalEnvironment())
                 env = {
                     "INTAKE_RUN": tmp,
                     "SAFEWORD_EVAL_TASK": "case",
@@ -258,7 +269,7 @@ class ReviewOrderConsentTest(unittest.IsolatedAsyncioTestCase):
 
 
 class ReviewRevisionBindingTest(unittest.TestCase):
-    def test_ordered_reviews_must_cover_the_same_saved_feature(self):
+    def test_ordered_reviews_must_cover_the_same_saved_feature(self) -> None:
         from scenario.review_policy import ordered_pair
 
         receipt = {
@@ -268,7 +279,9 @@ class ReviewRevisionBindingTest(unittest.TestCase):
             "model": "m",
         }
 
-        def record(rid, kind, start, end, digest):
+        def record(
+            rid: str, kind: str, start: str, end: str, digest: str
+        ) -> dict[str, Any]:
             return {
                 "id": rid,
                 "kind": kind,
@@ -320,7 +333,7 @@ class ReviewRevisionBindingTest(unittest.TestCase):
             ["general", "specialist"],
         )
 
-    def test_native_status_witness_is_bound_to_unchanged_bytes(self):
+    def test_native_status_witness_is_bound_to_unchanged_bytes(self) -> None:
         from scenario.cutoff import ordered_approval
 
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
@@ -360,7 +373,7 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                 "model": "m",
             }
 
-            def status(args, **kwargs):
+            def status(args: list[str], **kwargs: object) -> SimpleNamespace:
                 return SimpleNamespace(
                     returncode=0,
                     stdout=json.dumps(
@@ -371,7 +384,7 @@ class ReviewRevisionBindingTest(unittest.TestCase):
             review_files = sorted(directory.glob("*.json"))
             original_glob = Path.glob
 
-            def ordered_review_glob(path, pattern):
+            def ordered_review_glob(path: Path, pattern: str) -> Iterator[Path]:
                 if path == directory and pattern == "*.json":
                     return iter(review_files)
                 return original_glob(path, pattern)
@@ -386,12 +399,16 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                 witness = ordered_approval(
                     receipt, "general-first", "ticket", "runtime", "codex"
                 )
+            if witness is None:
+                self.fail("Expected the current feature witness")
             self.assertEqual(
                 witness["verified_review_features"]["quality-review"],
                 receipt["features"],
             )
 
-            def edit_during_status(args, **kwargs):
+            def edit_during_status(
+                args: list[str], **kwargs: object
+            ) -> SimpleNamespace:
                 Path("f.feature").write_text("changed")
                 return status(args, **kwargs)
 
@@ -404,9 +421,9 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                     )
                 )
 
-    def test_legacy_general_review_needs_current_native_status_witness(self):
-        from scenario.cutoff import capture_general_witness
+    def test_legacy_general_review_needs_current_native_status_witness(self) -> None:
         from scenario.approval_order import prior_general_reviews
+        from scenario.cutoff import capture_general_witness
 
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
             Path("f.feature").write_text("current")
@@ -444,7 +461,7 @@ class ReviewRevisionBindingTest(unittest.TestCase):
                 "model": "m",
             }
 
-            def status(args, **kwargs):
+            def status(args: list[str], **kwargs: object) -> SimpleNamespace:
                 return SimpleNamespace(
                     returncode=0,
                     stdout=json.dumps(

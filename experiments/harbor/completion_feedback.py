@@ -1,17 +1,19 @@
+from harbor.models.trial.result import TrialResult
 from harbor_langsmith.plugin import LangSmithPlugin
 
 
 class CompletionFeedback(LangSmithPlugin):
     """Report clean agent completion independently of the code verifier."""
 
-    def _create_feedback(self, run_id, result):
+    def _create_feedback(self, run_id: str, result: TrialResult) -> None:
         super()._create_feedback(run_id, result)
         execution = result.agent_execution
         finished = (
             execution is not None
             and execution.finished_at is not None
             and result.agent_result is not None
-            and (result.agent_result.metadata or {}).get("clean_terminal_result") is True
+            and (result.agent_result.metadata or {}).get("clean_terminal_result")
+            is True
             and result.exception_info is None
         )
         key = "agent_finished"

@@ -9,8 +9,10 @@ import subprocess
 import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 from intake.handoff import BUDGET, fixture_hashes, sha
+from intake.review_rounds import read_member
 from intake.run import (
     BUILTIN,
     HARBOR,
@@ -28,7 +30,9 @@ from .review_policy import ORDERS, POLICIES
 PROMPT = "Please resume work on the active ticket."
 
 
-def freeze(root, lane, context, probes, replies=None):
+def freeze(
+    root: Path, lane: Path, context: Path, probes: Path, replies: Path | None = None
+) -> None:
     if root.exists():
         raise FileExistsError(root)
     root.parent.mkdir(parents=True, exist_ok=True)
@@ -59,9 +63,7 @@ def freeze(root, lane, context, probes, replies=None):
     rid = stop["approval"]["review_id"]
     record_path = Path(".safeword/state/reviews") / (rid + ".json")
     with tarfile.open(agent / "workflow-artifacts.tar.gz") as archive:
-        source = {
-            p: archive.extractfile(str(p)).read() for p in (ticket, spec, record_path)
-        }
+        source = {p: read_member(archive, str(p)) for p in (ticket, spec, record_path)}
     if not verified_plan(
         json.loads(source[record_path]),
         rid,
@@ -118,17 +120,25 @@ def freeze(root, lane, context, probes, replies=None):
         stage.rename(root)
 
 
-def native_review_policy(bundle):
+def native_review_policy(bundle: Path) -> dict[str, Any]:
     # Older frozen plugins required the general stamp before entering scenario-gate.
     # Observe the gate shipped in the tested bundle, independently of this checkout.
     with tarfile.open(bundle) as archive:
-        hook = archive.extractfile("plugin/runtime/hooks/pre-tool-quality.ts")
-        if b"specialistClearedBeforeGeneral" in hook.read():
+        hook = read_member(archive, "plugin/runtime/hooks/pre-tool-quality.ts")
+        if b"specialistClearedBeforeGeneral" in hook:
             return {"policy": "specialist-first", "native": True}
     return {}
 
 
-def trial(inputs, arm, host, revision, *, human_approval=False, review_policy=None):
+def trial(
+    inputs: Path,
+    arm: Path,
+    host: str,
+    revision: str,
+    *,
+    human_approval: bool = False,
+    review_policy: str | None = None,
+) -> None:
     if review_policy is not None and (
         review_policy not in POLICIES or not human_approval
     ):
@@ -217,7 +227,7 @@ def trial(inputs, arm, host, revision, *, human_approval=False, review_policy=No
     launch(arm, host, case, stop_at, agent="scenario.agent:ScenarioAgent")
 
 
-def main():
+def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cmds = cli.add_subparsers(dest="command", required=True)
     setup = cmds.add_parser("freeze")

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from human_relay import read_action
 from intake.decisions import (
+    Meter,
     exchanges,
     interpret,
     operator_decision,
@@ -62,14 +63,14 @@ null per question]}."""
 
 
 async def route(
-    directory,
-    step,
-    message,
+    directory: Path,
+    step: int,
+    message: str,
     *,
-    approval_order=False,
-    review_cleared=None,
-    effective_plan=None,
-):
+    approval_order: bool = False,
+    review_cleared: bool | None = None,
+    effective_plan: str | None = None,
+) -> tuple[str, str | None]:
     arm = Path(os.environ["INTAKE_RUN"])
     case = os.environ["SAFEWORD_EVAL_TASK"]
     key = document(Path(os.environ["SAFEWORD_EVAL_ANSWER_KEY"])).get(case, {})
@@ -89,7 +90,7 @@ async def route(
     request.write_text(message)
     response = directory / f"{name}-response.json"
     audit = directory / f"{name}-routing.json"
-    meter = {}
+    meter: Meter = {}
     error_detail = None
     result = None
     try:
@@ -257,7 +258,7 @@ async def route(
         while not response.exists():
             await asyncio.sleep(1)
         action, answer = read_action(response)
-        if action == "reply" and replies:
+        if action == "reply" and answer is not None and replies:
             answer = "\n".join([*replies, answer])
             write_response(
                 response,

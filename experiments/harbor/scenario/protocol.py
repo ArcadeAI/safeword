@@ -2,8 +2,10 @@
 
 import hashlib
 import tarfile
+from pathlib import Path
+from typing import Any
 
-from intake.review_rounds import archived_reviews
+from intake.review_rounds import archived_reviews, read_member
 from report_trials import json_file
 
 from .amendment import effective_spec
@@ -11,9 +13,9 @@ from .approval_order import amended_reviews_cleared, audit_order
 from .review_policy import ORDERS
 
 
-def features_from(archive):
+def features_from(archive: tarfile.TarFile) -> dict[str, bytes]:
     return {
-        m.name: archive.extractfile(m).read()
+        m.name: read_member(archive, m)
         for m in archive
         if m.isfile()
         and m.name.startswith("features/")
@@ -22,9 +24,16 @@ def features_from(archive):
     }
 
 
-def check_receipt(approval, records, features, ticket, host, models):
+def check_receipt(
+    approval: dict[str, Any],
+    records: dict[str, dict[str, Any]],
+    features: dict[str, bytes],
+    ticket: str,
+    host: str,
+    models: dict[str, str],
+) -> bool:
     reviewer = {"claude": "codex", "codex": "claude"}[host]
-    record = records.get(approval.get("id"), {})
+    record = records.get(approval.get("id", ""), {})
     data = (record.get("result") or {}).get("data", {})
     identity = record.get("review_identity", {})
     hashes = {p: hashlib.sha256(b).hexdigest() for p, b in features.items()}
@@ -45,7 +54,14 @@ def check_receipt(approval, records, features, ticket, host, models):
     )
 
 
-def verdict(lane, agent, seed, host, models, policy=None):
+def verdict(
+    lane: Path,
+    agent: Path,
+    seed: Path,
+    host: str,
+    models: dict[str, str],
+    policy: str | None = None,
+) -> dict[str, Any]:
     budget = json_file(agent / "budget-stop.json")
     if budget and budget.get("reason") != "combined_cap":
         return {"outcome": "inconclusive", "reason": budget.get("reason")}
@@ -60,7 +76,7 @@ def verdict(lane, agent, seed, host, models, policy=None):
     ticket = str(spec.relative_to(seed).with_name("ticket.md"))
     expected, excluded = effective_spec(seed, lane / "relay")
     with tarfile.open(agent / "workflow-artifacts.tar.gz") as archive:
-        unchanged = archive.extractfile(str(spec.relative_to(seed))).read() == expected
+        unchanged = read_member(archive, str(spec.relative_to(seed))) == expected
         features = features_from(archive)
         records = {
             r["id"]: r

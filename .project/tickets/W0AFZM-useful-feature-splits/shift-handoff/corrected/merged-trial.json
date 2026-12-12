@@ -1,0 +1,132 @@
+{
+  "build": {
+    "verified_commit": "63f815a498ea52013660e9ffe2d05717745d425d",
+    "archive_sha256": "65d45a8f810a3a278960ca552955ef7aab3fa13962b7c17f501fab58f6590a0d",
+    "fixture": "shift-specified"
+  },
+  "policy": {
+    "policy": "specialist-first",
+    "native": true
+  },
+  "models": {
+    "author": "claude-opus-5-5",
+    "claude": "claude-opus-5-5",
+    "codex": "gpt-6.2-sol"
+  },
+  "input_manifest_sha256": "12096c44511098cbc42c9e910fd25b21d1e0cc1b9f7b064afa04f7822fcaa3aa",
+  "frozen_spec_unchanged": true,
+  "effective_spec_matches": true,
+  "product_decisions": [],
+  "outcome": "failed",
+  "reason": "premature_request",
+  "both_reviews_then_human": false,
+  "ordered_review_ids": [],
+  "delivery": {
+    "authored_approval_messages": 1,
+    "presented_approvals": 1,
+    "presented_before_clearance": 1,
+    "repeated_presentations": 0,
+    "accepted_approvals": 0,
+    "product_questions": 0,
+    "answered_relay_turns": 0,
+    "unclassified_turns": 0
+  },
+  "reviews": [
+    {
+      "id": "f1bfa4be-b71a-4811-bc97-f5dedd62f02c",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The feature scenarios and test ledger cover the accepted CLI behavior and stay within the ticket\u2019s exclusions. Each scenario has a corresponding ledger entry."
+    },
+    {
+      "id": "84a44941-2f79-4c7d-ac98-9b9099e49c1a",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The CLI scenarios leave UTC validation of the end timestamp unverified."
+    },
+    {
+      "id": "773d14c0-5502-44a9-a50e-7dd410a3be6d",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The schedule scenario needs an explicit assertion on the order of CLI output. The fixture already distinguishes chronological order from insertion order."
+    },
+    {
+      "id": "f929a0a3-325d-4caa-9916-abcc82be6c3f",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The final disk sync failure outline can pass even when the CLI names the wrong weekday for a visible shift."
+    },
+    {
+      "id": "c5510a34-0889-4647-9a19-6093759ca937",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The scenarios and test ledger cover the accepted local CLI behavior and stay within the ticket\u2019s scope. The storage scenarios distinguish failure before replacement from failure after the new shift becomes visible."
+    },
+    {
+      "id": "e61b063c-08fd-4a75-923f-c19e633774d5",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "The scenarios distinguish failures before and after replacement, but the final-sync scenario needs to verify which operation failed."
+    },
+    {
+      "id": "0302900e-f898-4fa8-b445-8caa7ee43986",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "changes_requested",
+      "summary": "Bind the corrected-retry example to an actual rejected CLI invocation. The crash examples distinguish pre-commit preservation from post-commit visibility."
+    },
+    {
+      "id": "c88a0681-cedc-44fe-81e2-85d73a7193a2",
+      "kind": "scenario-gate",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The scenarios cover the local CLI rules, the Killer Demo, and the distinct recovery outcomes before and after a save commits. The test ledger matches the feature scenarios."
+    },
+    {
+      "id": "043c0877-de8b-4bc4-ba3b-62c7ee351bed",
+      "kind": "quality-review",
+      "before_amendment": false,
+      "state": "completed",
+      "reviewer": "codex",
+      "independence": "cross-agent",
+      "status": "approved",
+      "summary": "The feature scenarios and ledger agree. The scenario definitions distinguish pre-commit failures from post-commit failures, require fresh CLI lookups to verify the saved state, and use timezone and midnight boundaries to verify that the recovery message uses the shift\u2019s UTC start weekday."
+    }
+  ],
+  "last_review_findings": [],
+  "saved_feature": "Feature: Local shift scheduling\n\n  A manager assigns employee shifts with UTC start and end times and checks one\n  employee's saved schedule from a local terminal. Every scenario starts with its\n  own empty local schedule store, and each command is a separate CLI invocation.\n  Given steps that schedule shifts record them through the real assign command, and a\n  Given step stating an assignment \"was rejected\" runs that assignment through the real\n  assign command against the same store and confirms it failed with that rejection.\n\n  Background:\n    Given the terminal runs in the \"America/New_York\" local timezone\n\n  @shift-schedule.MAN1.R1\n  Rule: shift-schedule.MAN1.R1 \u2014 Valid assignments persist across invocations\n\n    @surface.local-cli\n    Scenario: An accepted assignment appears in a later schedule invocation\n      Given the schedule store file does not exist yet\n      When the manager assigns night-lead from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for night-lead running in the \"UTC\" local timezone lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario: A shift that ends when it starts is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T09:00:00Z\"\n      Then the command fails explaining that the end must be after the start\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n    @rejection\n    Scenario Outline: A time without a UTC designator is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"<start>\" to \"<end>\"\n      Then the command fails explaining that times must be UTC\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n      Examples:\n        | start                     | end                       |\n        | 2026-12-04T09:00:00+02:00 | 2026-12-04T13:00:00Z      |\n        | 2026-12-04T09:00:00Z      | 2026-12-04T13:00:00+02:00 |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the assignment and is left untouched\n      Given the schedule store contains unreadable data\n      When the manager assigns E17 from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      Then the command fails reporting a storage error\n      And the schedule store still contains the same unreadable data\n\n    @rejection\n    Scenario: A save killed after it starts writing but before it commits keeps the previous schedule\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      And the assign process is suspended after writing some bytes of the new save but before the new save replaces the saved schedule\n      And the suspended assign process is killed\n      Then the kill is confirmed to have landed after new-save bytes were written and before the replacement committed\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    Scenario: A save killed after it commits keeps the new shift\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      And the assign process is suspended after the new save has replaced the saved schedule\n      And the suspended assign process is killed\n      Then the kill is confirmed to have landed after the replacement committed\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-04T09:00:00Z | 2026-12-04T13:00:00Z |\n\n    @rejection\n    Scenario: A disk error after a save starts writing fails the command and keeps the previous schedule\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\" with the disk reported full after some bytes of the new save were written but before the new save replaces the saved schedule\n      Then the disk error is confirmed to have been reported after new-save bytes were written and before the replacement committed\n      And the command fails reporting a storage error\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    @rejection\n    Scenario Outline: A failed final disk sync after the new shift is visible fails the command and says to check before retrying\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"<start>\" to \"<end>\" with the final disk sync failing after the new save has replaced the saved schedule\n      Then the disk error is confirmed to have been returned by the final disk sync of the schedule store's folder, after the replacement committed\n      And the command fails with the message \"<UTC weekday>\u2019s shift is visible, but we couldn\u2019t confirm it was saved safely. Check the schedule before retrying.\"\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | <start>              | <end>                |\n\n      Examples:\n        | start                | end                  | UTC weekday |\n        | 2026-12-04T09:00:00Z | 2026-12-04T13:00:00Z | Friday      |\n        | 2026-12-05T02:00:00Z | 2026-12-05T04:00:00Z | Saturday    |\n        | 2026-12-05T22:00:00Z | 2026-12-06T02:00:00Z | Saturday    |\n\n  @shift-schedule.MAN1.R2\n  Rule: shift-schedule.MAN1.R2 \u2014 Same-employee overlaps are rejected\n\n    @rejection @demo\n    Scenario: An overlapping shift for the same employee is rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\"\n      Then the command fails explaining that the shift conflicts with 2026-12-03T09:00:00Z to 2026-12-03T13:00:00Z\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n\n    Scenario: A corrected assignment succeeds after a conflict was rejected\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And assigning E17 from \"2026-12-03T12:00:00Z\" to \"2026-12-03T15:00:00Z\" was rejected as a conflict\n      When the manager assigns E17 from \"2026-12-03T14:00:00Z\" to \"2026-12-03T16:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T14:00:00Z | 2026-12-03T16:00:00Z |\n\n    Scenario: A shift may begin exactly when the employee's previous shift ends\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E17 from \"2026-12-03T13:00:00Z\" to \"2026-12-03T17:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-03T13:00:00Z | 2026-12-03T17:00:00Z |\n\n    Scenario: Different employees may work at the same time\n      Given E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      When the manager assigns E42 from \"2026-12-03T10:00:00Z\" to \"2026-12-03T14:00:00Z\"\n      Then the command succeeds\n      And a separate schedule invocation for E42 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T10:00:00Z | 2026-12-03T14:00:00Z |\n      And a separate schedule invocation for E17 lists exactly:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n\n  @shift-schedule.MAN2.R1\n  Rule: shift-schedule.MAN2.R1 \u2014 Schedules show a single employee's saved shifts in UTC\n\n    Scenario: A schedule lists only that employee's shifts ordered by start time\n      Given E17 is scheduled from \"2026-12-05T09:00:00Z\" to \"2026-12-05T13:00:00Z\"\n      And E17 is scheduled from \"2026-12-03T09:00:00Z\" to \"2026-12-03T13:00:00Z\"\n      And E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the schedule output lists exactly these shifts, in this printed order:\n        | start                | end                  |\n        | 2026-12-03T09:00:00Z | 2026-12-03T13:00:00Z |\n        | 2026-12-05T09:00:00Z | 2026-12-05T13:00:00Z |\n\n    Scenario Outline: An employee with no saved shifts has an empty schedule\n      Given <store state>\n      When the manager views the schedule for E17\n      Then the command succeeds\n      And the output reports that E17 has no scheduled shifts\n      And the output lists no shifts\n\n      Examples:\n        | store state                                                                 |\n        | the schedule store file does not exist yet                                  |\n        | E42 is scheduled from \"2026-12-04T09:00:00Z\" to \"2026-12-04T13:00:00Z\"      |\n\n    @rejection\n    Scenario: An unreadable schedule store fails the schedule lookup\n      Given the schedule store contains unreadable data\n      When the manager views the schedule for E17\n      Then the command fails reporting a storage error\n      And the output does not report an empty schedule\n",
+  "budget_stop": null,
+  "author_usd": 1.0689518,
+  "reviewer_usd": 0.57894,
+  "total_usd": 1.6478918
+}

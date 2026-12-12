@@ -1,0 +1,23 @@
+{
+  "title": "Use the community garden service",
+  "slug": "garden-service",
+  "actor": "Garden member",
+  "rules": [
+    {
+      "name": "Join the plot waitlist",
+      "action": "I request a place on the plot waitlist",
+      "examples": [
+        ["three members are waiting and I have no waitlist entry", "I receive position 4 on the waitlist"],
+        ["I already hold position 2", "I see position 2 and no duplicate entry is created"]
+      ]
+    },
+    {
+      "name": "Receive a frost alert",
+      "action": "a frost advisory is issued for the garden",
+      "examples": [
+        ["I subscribe to frost messages by email", "I receive the advisory by email with the affected date"],
+        ["I have opted out of frost messages", "I receive no email for the advisory"]
+      ]
+    }
+  ]
+}

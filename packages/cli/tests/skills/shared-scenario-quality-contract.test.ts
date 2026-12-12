@@ -13,6 +13,10 @@ describe('shared scenario-quality contract', () => {
 
     expect(reviewSpec).toContain('## Authoring mode');
     expect(reviewSpec).toContain('## Review mode');
+    expect(reviewSpec).toContain('[REVIEW.md](REVIEW.md)');
+    expect(reviewSpec).not.toContain('run-review.ts review run');
+    expect(scenarios).toContain('[SCENARIO_GATE.md](SCENARIO_GATE.md)');
+    expect(scenarios).not.toContain('## Scenario Quality Gate');
     expect(reviewSpec).toContain('Do not launch the independent review coordinator');
     expect(reviewSpec.match(/SAFEWORD:SCENARIO_RUBRIC_START/gu) ?? []).toHaveLength(1);
     expect(reviewSpec.match(/SAFEWORD:SCENARIO_RUBRIC_END/gu) ?? []).toHaveLength(1);
@@ -26,7 +30,7 @@ describe('shared scenario-quality contract', () => {
   });
 
   it('documents one feature target and current project knowledge as context', () => {
-    const reviewSpec = read('packages/cli/templates/skills/review-spec/SKILL.md');
+    const reviewSpec = read('packages/cli/templates/skills/review-spec/REVIEW.md');
 
     expect(reviewSpec).toContain(
       'review run scenario-gate feature-file [legacy-test-definitions] --context ticket-spec ticket-file [parent-spec] [dimensions-file] principles-file personas-file surfaces-file',
@@ -51,7 +55,9 @@ describe('shared scenario-quality contract', () => {
     expect(scenarios).toContain('Trim duplicate lower-level cases before presenting the set');
     expect(reviewSpec).toContain('## Shared scenario-quality rubric');
     expect(reviewSpec).toContain('**Compress the set**');
-    expect(reviewSpec).toContain('Report all material gaps found in that sweep together');
+    expect(read('packages/cli/templates/skills/review-spec/REVIEW.md')).toContain(
+      'Report all material gaps found in that sweep together',
+    );
     expect(reviewSpec).toContain('A missing matrix row is not a missing acceptance scenario');
     expect(reviewSpec).toContain('Do not add one rejection scenario per happy-path input');
     expect(reviewSpec).toContain('which zero / one / max / empty / null value changes');

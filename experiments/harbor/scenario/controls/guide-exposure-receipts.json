@@ -1,0 +1,424 @@
+{
+  "guides": [
+    "architecture-guide.md",
+    "cold-start-check.md",
+    "context-files-guide.md",
+    "data-architecture-guide.md",
+    "design-doc-guide.md",
+    "interface-contract-guide.md",
+    "learning-extraction.md",
+    "llm-evals-guide.md",
+    "llm-writing-guide.md",
+    "measurement-design-guide.md",
+    "planning-guide.md",
+    "release-recovery-guide.md",
+    "retro.md",
+    "self-report-filing.md",
+    "skill-eval-optimization-guide.md",
+    "testing-guide.md",
+    "verification-lanes-guide.md",
+    "zombie-process-cleanup.md"
+  ],
+  "source": "experiments/harbor/jobs/scenario-gate/authoring-paired",
+  "method": "Compared returned text with the matching arm and host bundle. Body matches are whole whitespace-normalized non-heading lines of at least 35 characters and six whitespace-separated tokens, unique among that host\u2019s guides and absent as whole lines from its other bundled Markdown outside guide directories. Title matches and filenames are recorded separately. Counts are lanes, not reads. Only successful command/tool results, Claude injected text and hook output qualify.",
+  "lanes": [
+    {
+      "lane": "equipment-1-candidate",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-1-candidate",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 24,
+          "via": "command output",
+          "excerpt": "How to write specs, user stories, and test definitions before implementation."
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 24,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-1-control",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-1-control",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 24,
+          "via": "command output",
+          "excerpt": "So that I can quickly resume different games"
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 27,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-2-candidate",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-2-candidate",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 28,
+          "via": "command output",
+          "excerpt": "The plan may be stale: a `Resume check: N commit(s)\u2026` line means someone else's commits touched files this ticket references since you last worked on it. This is opt-in: if the user declines or just proceeds, investigate nothing. If the user accepts (\"check the plan\"), spawn a fresh sub-agent (`isolation: worktree`) to judge whether scope still holds and report back **in chat only** \u2014 proposing one of still-good / change-scope / cancel / split / merge, with rationale. If the verdict is change-scope or split, run `/figure-it-out` before proposing a new approach \u2014 scope changed because the world changed, which is exactly when re-deciding from memory is most dangerous. Never edit the ticket without explicit approval. If the sub-agent errors or times out, note it in one line and proceed with the work \u2014 don't retry in a loop (the heads-up won't re-fire until new commits land)."
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 256,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-2-control",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-2-control",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 240,
+          "via": "command output",
+          "excerpt": "How to write specs, user stories, and test definitions before implementation."
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 240,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-3-candidate",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-3-candidate",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 26,
+          "via": "command output",
+          "excerpt": "How to write specs, user stories, and test definitions before implementation."
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 26,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-3-control",
+      "host": "claude",
+      "body": {},
+      "title": {},
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    },
+    {
+      "lane": "equipment-3-control",
+      "host": "codex",
+      "body": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 31,
+          "via": "command output",
+          "excerpt": "How to write specs, user stories, and test definitions before implementation."
+        }
+      },
+      "title": {
+        "planning-guide.md": {
+          "trace": "01-codex.jsonl",
+          "line": 31,
+          "via": "command output"
+        }
+      },
+      "filenames_in_returned_text": [
+        "architecture-guide.md",
+        "cold-start-check.md",
+        "context-files-guide.md",
+        "data-architecture-guide.md",
+        "design-doc-guide.md",
+        "interface-contract-guide.md",
+        "learning-extraction.md",
+        "llm-evals-guide.md",
+        "llm-writing-guide.md",
+        "measurement-design-guide.md",
+        "planning-guide.md",
+        "release-recovery-guide.md",
+        "skill-eval-optimization-guide.md",
+        "testing-guide.md",
+        "verification-lanes-guide.md",
+        "zombie-process-cleanup.md"
+      ]
+    }
+  ],
+  "offline_planning_packets": [
+    {
+      "kind": "plan-implementation",
+      "data_applicability": "skipped",
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [".safeword/guides/testing-guide.md"]
+    },
+    {
+      "kind": "plan-execution",
+      "data_applicability": "skipped",
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [".safeword/guides/testing-guide.md"]
+    },
+    {
+      "kind": "plan-implementation",
+      "data_applicability": "applicable",
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [
+        ".safeword/guides/testing-guide.md",
+        ".safeword/guides/data-architecture-guide.md"
+      ]
+    },
+    {
+      "kind": "plan-execution",
+      "data_applicability": "applicable",
+      "caller_supplied_guides": [".safeword/guides/testing-guide.md"],
+      "captured_guides": [
+        ".safeword/guides/testing-guide.md",
+        ".safeword/guides/data-architecture-guide.md"
+      ]
+    }
+  ]
+}

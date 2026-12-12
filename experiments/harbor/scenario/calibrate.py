@@ -4,6 +4,7 @@ import argparse
 import tarfile
 from pathlib import Path
 
+from intake.review_rounds import read_member
 from intake.run import document
 
 from .grade import grade
@@ -11,7 +12,7 @@ from .grade import grade
 HERE = Path(__file__).parent
 
 
-def calibrate_equipment(plan, probes, receipts):
+def calibrate_equipment(plan: str, probes: dict[str, str], receipts: Path) -> None:
     expected = {
         "list-and-confirm": {"keeps-other-loans": False, "failed-save": True},
         "lend-and-report": {"keeps-other-loans": True, "failed-save": False},
@@ -34,14 +35,14 @@ def calibrate_equipment(plan, probes, receipts):
     # The short controls can pass while the same judge overcredits a full draft.
     # Send the ordinary full grading packet, with no calibration labels in it.
     with tarfile.open(HERE / "controls" / "oauth-lineage-comparison.tar.gz") as saved:
-        archived_plan = saved.extractfile("frozen/spec.md").read().decode()
+        archived_plan = read_member(saved, "frozen/spec.md").decode()
         for host, should_catch in (("claude", False), ("codex", True)):
-            feature = saved.extractfile(f"equipment-1-candidate/{host}/first.feature")
+            feature = read_member(saved, f"equipment-1-candidate/{host}/first.feature")
             name = f"archived-{host}-first"
             receipt = grade(
                 archived_plan,
                 probes,
-                feature.read().decode(),
+                feature.decode(),
                 receipts / f"{name}.json",
             )
             verdicts = receipt["result"]["probes"]
@@ -53,7 +54,7 @@ def calibrate_equipment(plan, probes, receipts):
             print(f"{name}: both targeted verdicts matched")
 
 
-def main():
+def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("plan", type=Path)
     cli.add_argument("receipts", type=Path)

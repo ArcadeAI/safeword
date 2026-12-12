@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: 'bun node'
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -19,4 +22,6 @@ jobs:
         with:
           version-file: pyproject.toml
           cache-dependency-glob: experiments/harbor/uv.lock
-      - run: experiments/harbor/check.sh
+      - name: Install repository dependencies for the production ledger parser
+        run: scripts/dev bun install --frozen-lockfile
+      - run: scripts/dev experiments/harbor/check.sh

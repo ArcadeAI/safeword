@@ -295,12 +295,14 @@ describe('getQualityMessage — universal binary terminal (143 + F14BG2 + QSNKBB
       expect(message.toLowerCase()).toContain('open questions');
     });
 
-    it('define-behavior evidence cites AODI AND coverage AND behaviors-not-implementation', () => {
+    it('define-behavior evidence cites saved coverage, an observable outcome per Rule and the inherited scope edge', () => {
       const message = getQualityMessage('define-behavior');
-      expect(message).toContain('AODI');
-      expect(message.toLowerCase()).toMatch(/happy.*failure.*edge|coverage/);
-      expect(message.toLowerCase()).toContain('behaviors not implementation');
-      expect(message).toContain('authored against review-spec in Authoring mode');
+      expect(message).toContain('dimensions, saved scenario count');
+      expect(message).toContain('a falsifiable outcome for each Rule');
+      expect(message).toContain('out_of_scope');
+      expect(message).toContain(
+        'project and milestone non-goals, inherited from the parent for a child',
+      );
     });
 
     it('scenario-gate evidence requires a passing independent review-spec result', () => {

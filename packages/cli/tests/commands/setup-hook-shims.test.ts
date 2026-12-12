@@ -6,7 +6,7 @@
  * nudge suite (slice 4).
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   createTemporaryDirectory,
@@ -30,12 +30,15 @@ describe('setup: husky hook shims (ZJMZ50 slice 3)', () => {
   let dir: string;
 
   beforeEach(() => {
+    // These fixtures exercise hook files through the CLI. Package installation is tested separately.
+    vi.stubEnv('SAFEWORD_SKIP_INSTALL', '1');
     dir = createTemporaryDirectory();
     createTypeScriptProjectReadyForSetup(dir);
     initGitRepo(dir);
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     removeTemporaryDirectory(dir);
   });
 

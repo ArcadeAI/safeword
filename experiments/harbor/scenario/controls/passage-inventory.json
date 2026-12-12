@@ -1,0 +1,90 @@
+{
+  "accepted edits": [
+    "Keep the ledger example and literal headings. Put the source declaration in the permanent scaffold.",
+    "Keep proof placement, child scope and the literal Rule tag and name prefix. Trim duplicate style targets, selection/migration trivia and the blanket instruction to create a scenario for every technical constraint.",
+    "Keep the full shared rubric for free-form authoring and independent review.",
+    "Keep both worked ledger examples for now.",
+    "Replace the blanket technical-constraint sentence with the proof-placement rule.",
+    "Shorten the post-edit reminder and require inherited scope for a child.",
+    "Cut migration instructions and selector/parser details from ordinary drafting. Keep the one-line legacy rule.",
+    "Tighten the product-choice handoff.",
+    "Move the gate and specialist procedures to their own references."
+  ],
+  "high-value passages": [
+    "Planning guide Part 2, worked Init dry-run Markdown ledger",
+    "Ledger template scaffold and saved-source rules in the guide and phase file",
+    "Ticket, approved spec and linked parent spec",
+    "Dimensions and SCENARIOS steps for placing proof and compressing cases",
+    "SCENARIOS Rule lineage, legacy criterion form, applicable rejection, surface and demo tags",
+    "Handbook and BDD phase routing, mode selection, save-and-advance order",
+    "Review-spec tests for a do-nothing or constant implementation, one Rule per outcome, assertion strength, meaningful failure and real entry-point coverage",
+    "Feature readiness, first-write checks, phase provenance and transition record"
+  ],
+  "conditional passages": [
+    "SCENARIOS “Partition A/B” Gherkin and worked ledger",
+    "SCENARIOS OAuth lineage table and snippet",
+    "Template instruction for one literal `### Scenario:` heading per scenario",
+    "Review-spec AODI table, nuance on multiple assertions, determinism, false-alarm examples and ten cross-cutting checks",
+    "Shared severity rules about invented obligations and concrete failures",
+    "Personas, surfaces, principles, glossary and project config",
+    "Testing guide proof-level choice, BDD splitting checkpoint, ticket-system resume, elicit and optional spec self-review",
+    "Per-turn phase reminder and post-edit evidence reminder",
+    "Harbor’s neutral resume prompt"
+  ],
+  "low-value passages": [
+    "Planning guide Part 2 direction assigning a scenario to every technical constraint",
+    "Planning guide’s repeated 3–5-step target, one-pair shorthand and generic good/bad names",
+    "Review-spec Review mode dispatch, recovery, result contract and findings format; SCENARIOS Scenario Quality Gate section",
+    "SCENARIOS migration recipe, Cucumber selector, parser precedence example, duplicate doctor terminology",
+    "Planning guide Part 1 story formats, INVEST, sizing and catalogues; testing guide TDD mechanics and CI",
+    "Extra proposed authoring sentence and additional blocked-review reminder/layout variants"
+  ],
+  "individual edits pending evidence": [
+    "Shorter OAuth worked example",
+    "Handbook pointers to the planning and testing sections",
+    "Shorter Part 1 introduction in the planning guide",
+    "Ledger template’s implement-exit instruction",
+    "Gate procedure moved to its own reference"
+  ],
+  "drafting inputs": [
+    "Enter or resume",
+    "Recover the approved contract",
+    "Select and draft examples",
+    "Apply the rubric in the author's context",
+    "Format the saved work",
+    "Handle a conditional branch",
+    "Receive hook prompts",
+    "Enforce artifact order and record exit"
+  ],
+  "commands and phase coverage": [
+    "Ordinary entry and explicit commands",
+    "Conditional commands and skills",
+    "Guides, rubric, and saved files",
+    "Hooks, prompt text, and host delivery"
+  ],
+  "review and acceptance": [
+    "**1. Intake, upstream.** The author and user establish the product contract.",
+    "**2. Resume at define-behavior.** The author finds the ticket and its current phase.",
+    "**3. Define behavior.** The author writes the examples and progress ledger.",
+    "**4. Scenario gate, specialist first.** The author dispatches an independent reviewer.",
+    "**5. Scenario gate, general review and repairs.** A second independent reviewer reads the specialist-cleared revision when general review is configured.",
+    "**6. Scenario gate, human acceptance.** The author presents the reviewed set to the user."
+  ],
+  "conditional handoffs": [
+    "**Session entry and resume**",
+    "**Intake, scaffold and discovery**",
+    "**Intake exit, one-way decision**",
+    "**First ledger write**",
+    "**Scenario review or plan review, named continuation**",
+    "**Scenario gate, scope change or validated build uncertainty**",
+    "**Signoff interrupted by a Stop event**",
+    "**M3 evaluator changing a prompt**"
+  ],
+  "Harbor roles": [
+    "**Author in the focused ledger test**",
+    "**Relay acting for the simulated user**",
+    "**Reviewer in a repair replay**",
+    "**Transcript auditor**",
+    "**Offline scenario grader**"
+  ]
+}

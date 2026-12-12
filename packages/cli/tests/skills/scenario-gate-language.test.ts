@@ -9,11 +9,11 @@ const readRepoFile = (relativePath: string): string =>
   readFileSync(nodePath.join(repoRoot, relativePath), 'utf8');
 
 const scenarioGuides = [
-  'packages/cli/templates/skills/bdd/SCENARIOS.md',
-  '.safeword/skills/bdd/SCENARIOS.md',
-  '.claude/skills/bdd/SCENARIOS.md',
-  'packages/cli/codex-plugin/skills/bdd/references/SCENARIOS.md',
-  'plugin/skills/bdd/SCENARIOS.md',
+  'packages/cli/templates/skills/bdd/SCENARIO_GATE.md',
+  '.safeword/skills/bdd/SCENARIO_GATE.md',
+  '.claude/skills/bdd/SCENARIO_GATE.md',
+  'packages/cli/codex-plugin/skills/bdd/references/SCENARIO_GATE.md',
+  'plugin/skills/bdd/SCENARIO_GATE.md',
 ];
 
 describe('scenario gate decision language', () => {

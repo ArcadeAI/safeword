@@ -1,0 +1,10 @@
+{
+  "title": "Use the music studio service",
+  "slug": "studio-service",
+  "actor": "Studio member",
+  "exclusion": "Membership billing, equipment purchases and instructor assignments.",
+  "rules": [
+    {"name":"Reserve a rehearsal room","child":"room-reservations","action":"I reserve room B for Tuesday at noon","examples":[["room B is available on Tuesday at noon","I receive confirmation for room B at that time"],["another member holds room B at that time","I see that room B is unavailable and receive no reservation"]]},
+    {"name":"Report a broken mixer","child":"mixer-repairs","action":"I report the fault on mixer 7","examples":[["mixer 7 has no open repair request","I receive a new repair reference for mixer 7"],["mixer 7 already has repair reference ST42","I see reference ST42 and no second request is created"]]}
+  ]
+}

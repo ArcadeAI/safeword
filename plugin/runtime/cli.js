@@ -3566,9 +3566,10 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/bdd/DONE.md": "e9f22430341cf225eaf58ef6335720c5033cb8f6779425d5740adc0ff80a5f60",
         ".claude/skills/bdd/PLAN_EXECUTION.md": "b32e1b0778773165d0a66bd49d0a57ffc7653c8707381d89090268b3dc56853d",
         ".claude/skills/bdd/PLAN_IMPLEMENTATION.md": "da25a09d6caa34f1e1f7ff3e33c64c5c4a59797145a0c6346b5efec46193f62b",
-        ".claude/skills/bdd/SCENARIOS.md": "8cf888a980165a9c2b40a7532b910f3b481e82c40cc4c305c51c80e8e982bcf5",
-        ".claude/skills/bdd/SKILL.md": "b539c6227b78f5b5ec38c0a5b5f221d4cbd2b35501cd38f0e3367d8aaba12e68",
-        ".claude/skills/bdd/SPLITTING.md": "e232a37a4d76f0dfc51e65965c1e1b7f1572e0dedce0fb8c031e75bd6544a708",
+        ".claude/skills/bdd/SCENARIO_GATE.md": "37637e13c51221de56ae9757fabf8a027e6c867faf8a85cf4c9d19ee6a918d7d",
+        ".claude/skills/bdd/SCENARIOS.md": "fe756bd4ff23a1a3e8c6f3cc5166bf14e937b09e29f43383f9459c7f9edccdcd",
+        ".claude/skills/bdd/SKILL.md": "4b9238747d6736bca13f63d9c3957562dd71f80a96fd653dcad419c24fe83b82",
+        ".claude/skills/bdd/SPLITTING.md": "48f367dda86acfd1c287319336f7b80733889b002d4f9b2c5e175871bd96de78",
         ".claude/skills/bdd/TDD.md": "cb4c44d1e197849eb5cc8ce6304e859cab16f1250974c7e31e112d369d4ac0c3",
         ".claude/skills/bdd/VERIFY.md": "85abadfe756a3f391779fe500cd5c66597a33e0cab7fcef55f6b633b30818f31",
         ".claude/skills/brainstorm/SKILL.md": "fe99638bd1621cbd5fe3780a8d39023d4b175e3be2aef2e60d0ebe7558848f2e",
@@ -3587,7 +3588,8 @@ var init_historical_catalogue_generated = __esm(() => {
         ".claude/skills/refactor/SKILL.md": "a51a858fb13b50cbc86789edbde8a39e364b5cdd7d5d3b025d555d90b221760e",
         ".claude/skills/retro-filer/SKILL.md": "c437336466eedacbac427d85841e6137757a4d81864fefc9317569412c0ebc78",
         ".claude/skills/retro/SKILL.md": "da1244dd4e210480e3754763b982b1f9614c493b9534ea03151a9aafbdd89adb",
-        ".claude/skills/review-spec/SKILL.md": "a9aa78e4bc938f261d737d814d6318eafdef5cc917e0d301686ea20b8b650006",
+        ".claude/skills/review-spec/REVIEW.md": "2391225c77fbc5c5ae3fabcc56ddc678bc46529018de1ca8bed0b992134a05dd",
+        ".claude/skills/review-spec/SKILL.md": "5451dfb7d8edb23b94ff1733806b0c08a0090b85c765100f032a60bff6cf22df",
         ".claude/skills/self-review/SKILL.md": "7ecb6e4475627e703d09e67c377d70b83acc4e32fa8ad41b6dd34174381b46cc",
         ".claude/skills/spike/SKILL.md": "905aab56037ad5a258bafa91cb2ebf05cff1acffbc9e1fd6f7a1f27230672f37",
         ".claude/skills/tdd-review/SKILL.md": "ae59212a4d368359c3144bde65bb18caaa02fb15590ca72398f15ad507679c70",
@@ -15866,7 +15868,7 @@ var init_cursor_wrappers = __esm(() => {
       alwaysApply: false,
       frontmatterOrder: "description-first",
       description: "USE WHEN in BDD define-behavior or scenario-gate phase. Guides Given/When/Then scenario creation and validation.",
-      referencePath: ".safeword/skills/bdd/SCENARIOS.md",
+      referencePath: ".safeword/skills/bdd/SKILL.md",
       skill: "bdd"
     },
     {
@@ -16251,6 +16253,7 @@ var init_schema = __esm(() => {
     "bdd/PLAN_IMPLEMENTATION.md",
     "bdd/PLAN_EXECUTION.md",
     "bdd/SCENARIOS.md",
+    "bdd/SCENARIO_GATE.md",
     "bdd/TDD.md",
     "bdd/DONE.md",
     "bdd/SPLITTING.md",
@@ -16272,6 +16275,7 @@ var init_schema = __esm(() => {
     "retro/SKILL.md",
     "retro-filer/SKILL.md",
     "review-spec/SKILL.md",
+    "review-spec/REVIEW.md",
     "self-review/SKILL.md",
     "spike/SKILL.md",
     "tdd-review/SKILL.md",
@@ -16325,6 +16329,7 @@ var init_schema = __esm(() => {
     ".safeword/boundary-audit.jsonl",
     ".safeword/claude-plugin/",
     ".safeword/state/reviews/",
+    ".safeword/state/scenario-handoff/",
     ...[".project", ".safeword-project"].flatMap((root) => NAMESPACE_TRANSIENT_BASENAMES.map((name) => `${root}/${name}`))
   ];
   GITIGNORE_BLOCK_PATHS = ["node_modules/", ...SAFEWORD_TRANSIENT_PATHS];
@@ -16891,6 +16896,9 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".claude/skills/bdd/SCENARIOS.md": {
         template: "skills/bdd/SCENARIOS.md"
       },
+      ".claude/skills/bdd/SCENARIO_GATE.md": {
+        template: "skills/bdd/SCENARIO_GATE.md"
+      },
       ".claude/skills/bdd/TDD.md": {
         template: "skills/bdd/TDD.md"
       },
@@ -16914,6 +16922,9 @@ ${NAMESPACE_GITIGNORE_PATTERNS}
       ".claude/skills/self-review/SKILL.md": { template: "skills/self-review/SKILL.md" },
       ".claude/skills/review-spec/SKILL.md": {
         template: "skills/review-spec/SKILL.md"
+      },
+      ".claude/skills/review-spec/REVIEW.md": {
+        template: "skills/review-spec/REVIEW.md"
       },
       ".claude/skills/cleanup-zombies/SKILL.md": {
         template: "skills/cleanup-zombies/SKILL.md"
@@ -81146,6 +81157,7 @@ var init_catalogue = __esm(() => {
     "user-invocable"
   ]);
   SCRIPT_REWRITES = [
+    { invocation: "`safeword ticket split ", replacement: "`{cli} ticket split " },
     { invocation: "`safeword ticket new ", replacement: "`{cli} ticket new " },
     {
       invocation: "bun .safeword/hooks/run-review.ts ",
@@ -89616,19 +89628,35 @@ function resolvePythonBdd(index, cwd, isAvailable) {
   const { command, runner } = pythonInvocation(index, "behave");
   return entry("python", cwd, command, runner, isAvailable(runner));
 }
+function declaresUnittest(index) {
+  const directory = index.get("pyproject.toml");
+  if (!directory)
+    return false;
+  try {
+    const config = parse(readFileSync92(nodePath130.join(directory, "pyproject.toml"), "utf8"));
+    return config.tool?.safeword?.["test-runner"] === "unittest";
+  } catch {
+    return false;
+  }
+}
+function unittestEntry(index, cwd, isAvailable) {
+  const managed = index.has("uv.lock") || index.has("poetry.lock");
+  const python = managed || !isAvailable("python3") ? "python" : "python3";
+  const { command, runner } = pythonInvocation(index, python, "-m unittest discover");
+  return entry("python", cwd, command, "unittest", isAvailable(runner));
+}
 function resolvePythonTest(index, cwd, isAvailable, nestedProjects) {
   if (index.has("tox.ini"))
     return entry("python", cwd, "tox", "tox", isAvailable("tox"));
+  if (declaresUnittest(index))
+    return unittestEntry(index, cwd, isAvailable);
   const hasPythonTests = findFileMatchingInTree(cwd, isPythonTestFile, 10, nestedProjects) !== undefined;
   const projectManagedPytest = index.has("uv.lock") || index.has("poetry.lock");
   if (pytestConfigured(index) || hasPythonTests && (projectManagedPytest || isAvailable("pytest"))) {
     const { command, runner } = pythonInvocation(index, "pytest");
     return entry("python", cwd, command, runner, isAvailable(runner));
   }
-  if (!hasPythonTests)
-    return;
-  const pythonBin = isAvailable("python3") ? "python3" : "python";
-  return entry("python", cwd, `${pythonBin} -m unittest discover`, "unittest", isAvailable(pythonBin));
+  return hasPythonTests ? unittestEntry(index, cwd, isAvailable) : undefined;
 }
 function resolvePython(root, index, kind, isAvailable, nestedProjects = new Set) {
   if (!PYTHON_PLAN_KINDS.has(kind))

@@ -14,6 +14,8 @@ Keep the preliminary review as the shared default. On Codex, removing it saved o
 
 ## Results
 
+The frozen stopping rule ended the review-count trial on equipment. The café fixture later served separate feedback and review-order studies. Those runs cannot serve as an untouched holdout for comparing one review with two. In another comparison, fresh general reviewers found a shift-erasure case and a post-failure equipment reopening gap on specialist-cleared drafts. That shows what a second reader can catch. The complete two-host workflows have yet to be compared on an unseen feature. [Stopping rule](../jobs/scenario-gate/review-count/design.md) · [Post-clearance replay](reviewer-feedback-audit.md#what-the-generalist-adds-after-specialist-approval)
+
 | Author | Review policy   | General / specialist rounds | Human acceptances after clearance | Hidden bugs caught | Invented / duplicate | Author + reviewer cost |
 | ------ | --------------- | --------------------------- | --------------------------------- | ------------------ | -------------------- | ---------------------- |
 | Codex  | Both            | 1 / 1                       | 1                                 | 13/13              | 0 / 0                | $0.769                 |

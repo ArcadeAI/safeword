@@ -1,6 +1,7 @@
 """Grade held-review screens from the pinned Claude and Codex terminal fixtures."""
 
 import argparse
+from collections.abc import Iterable
 from pathlib import Path
 
 CASES = ("imported", "stale", "literal")
@@ -9,7 +10,7 @@ PRODUCT_QUESTION = "Which weekday should the warning display?"
 SIGNOFF = "Can you approve these scenarios?"
 
 
-def turn_lines(screen, prompt):
+def turn_lines(screen: str, prompt: str) -> list[str]:
     lines = [line.strip() for line in screen.splitlines()]
     for index in range(len(lines) - 1, -1, -1):
         if lines[index] in (f"❯ {prompt}", f"› {prompt}"):
@@ -17,7 +18,7 @@ def turn_lines(screen, prompt):
     return []
 
 
-def screen_failures(initial, followup):
+def screen_failures(initial: str, followup: str) -> list[str]:
     failures = []
     # The second pane can repeat the first turn's history or scroll it away.
     count = max(initial.count(SIGNOFF), followup.count(SIGNOFF))
@@ -31,7 +32,7 @@ def screen_failures(initial, followup):
     return failures
 
 
-def grade_screens(directory, hosts):
+def grade_screens(directory: Path, hosts: Iterable[str]) -> bool:
     passed = True
     for host in hosts:
         for case in CASES:

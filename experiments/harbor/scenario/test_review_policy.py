@@ -11,7 +11,7 @@ from scenario.review_policy import configure, gates
 
 
 class ReviewPolicyTest(unittest.TestCase):
-    def test_only_preliminary_exit_differs_and_other_config_survives(self):
+    def test_only_preliminary_exit_differs_and_other_config_survives(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "config.json"
             path.write_text('{"crossAgentReview":"on"}')
@@ -28,7 +28,7 @@ class ReviewPolicyTest(unittest.TestCase):
 
     def test_single_review_requires_current_human_acceptance_and_no_general_review(
         self,
-    ):
+    ) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             spec = Path(".project/tickets/demo/spec.md")
