@@ -2,7 +2,7 @@
 id: NC3PZV
 slug: evaluate-scenario-guidance
 type: feature
-phase: verify
+phase: done
 phase_anchors:
   - 'define-behavior: .project/tickets/NC3PZV-evaluate-scenario-guidance/spec.md'
   - scenario-gate: features/evaluate-scenario-guidance.feature
@@ -10,7 +10,7 @@ phase_anchors:
   - plan-execution: .project/tickets/NC3PZV-evaluate-scenario-guidance/impl-plan.md
   - implement: .project/tickets/NC3PZV-evaluate-scenario-guidance/execution-plan.md
   - verify: .project/tickets/NC3PZV-evaluate-scenario-guidance/test-definitions.md
-status: in_progress
+status: done
 scope:
   - Map author, reviewer, user and evaluator instructions from the approved intake handoff through scenario acceptance on Claude Code and Codex.
   - Compare individual passages and their downstream references using saved evidence and matched trials.
@@ -42,7 +42,7 @@ The [phase map](phase-map.md) identifies who receives each prompt and what they 
 
 The [final Claude shift run](../../../experiments/harbor/scenario/guidance-section-scorecard.md#final-claude-run-on-the-m3-guides) caught all 10 hidden bugs. Seventeen specialist change requests exhausted the budget before general review or user acceptance. The last two save objections identified real gaps. Giving the specialist one prior finding helped it check a repair on shift, but both equipment reviewers given the comment missed a different loan-file defect. Keep the current specialist dispatch. [Equipment transfer](../../../experiments/harbor/scenario/guidance-section-scorecard.md#does-one-earlier-finding-transfer-to-the-equipment-loan-review)
 
-## Remaining M3 work
+## M3 work plan
 
 1. **Reconcile the inventory with the scorecard.** Walk the handbook, explicit command entries, BDD resume and phase files, both review-spec modes, planning and testing references, ledger template, host hook prompts, assembled reviewer prompts, user handoff and conditional recovery routes. Trace Claude and Codex copies to their source. For each in-scope section record who receives it, when it should and should not appear, what action would prove its value, the evidence for each host, and the decision. Link existing results first. A guide name in output establishes discoverability only. For an unresolved row, name the missing observation and the smallest test that could change the decision. The [phase map](phase-map.md) and [guide map](guide-map.md) are the starting inventory.
 2. **Test the Phase 2 split suggestion first.** [W0AFZM](../W0AFZM-useful-feature-splits/ticket.md). Compare the current count-or-clusters instruction with a version that suggests a split for independently useful workflows. Use one coherent 16-scenario feature, a shorter feature with three independent workflows, and a small coherent feature. Start both hosts from ordinary resume. Record whether they saw the passage, what split they proposed, and whether they waited for the user before changing tickets. If neither reads it, use a direct-delivery comparison to measure wording separately from discovery. Confirm a proposed cutoff removal on an unseen feature before editing.
@@ -78,3 +78,5 @@ The [final Claude shift run](../../../experiments/harbor/scenario/guidance-secti
 - Human decision: operator approved the reviewed scenarios. Specialist 8726b1b2-71ea-4eb8-ab35-b962e87cf052, general 80480493-701f-4d56-9079-d172dce7137d.
 - 2026-12-05 Advanced from scenario review to implementation planning. The nine accepted scenarios cover both Rules and passed Gherkin lint. No build-only uncertainty requires a spike before planning.
 - 2026-12-06T01:39:09.258Z Entered verification after the coverage-aware writer and a fresh reader accepted the full 27-review implementation stamp. The repository Python check remains red under the owner-approved scope. [Review record](m3-review.md) · [Verification](verify.md)
+
+- 2026-12-12 — Closed M3 after checking the saved Claude and Codex evidence, rebuilding the scorecard and running the delivery checks. The specialist instructions stay in the review guide. The [verification record](verify.md) covers the repository checks and the limits of the trials.

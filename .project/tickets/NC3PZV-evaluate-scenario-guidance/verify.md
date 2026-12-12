@@ -62,3 +62,9 @@ All ten reviewed delivery checks ran after the integration, including the Docker
 The full dependency audit on December 12 found three moderate advisories in the website's CSS parser and four in Harbor's JSON dependency. In an isolated copy I tested css-what 8.1.0 with SVGO 4.1.0. Both supported Node versions, 22.23.2 and 24.18.1, produced byte-identical output to the previous parser for a styled SVG, and the website built all nine pages. Bun's audit passed. [CSS parser advisory](https://github.com/advisories/GHSA-4x64-245j-54h4)
 
 Updating the transitive LangSmith package from 0.15.0 to 0.16.12 replaced orjson with meteorjson. Harbor stays at 0.25.0 with its tracing integration enabled. Harbor's locked audit passed across 102 packages, and all five trial-evidence tests passed, including the completion-feedback integration. [LangSmith release](https://pypi.org/project/langsmith/0.16.12/)
+
+## Final M3 verification
+
+Both full local CLI test runs passed 12,455 tests with 15 skips each. The acceptance suite passed all 602 scenarios and 12,451 steps. All 54 proof tests passed. Harbor ran 133 tests with two skips. Builds and type checks passed, including strict Python checks across 99 and four sources. The [execution plan](execution-plan.md) records ten passing delivery checks, including the Docker controls and offline scorecard rebuild.
+
+The first combined run reported vulnerabilities in the user-installed Python scanner's own environment when it visited ignored Harbor trial directories. I reran the complete 32-command dependency check with the same pip-audit version in a fresh environment. It passed. The tracked checkout also passed all five dependency checks. Independent implementation review covered all 337 paths before these closing records were added.

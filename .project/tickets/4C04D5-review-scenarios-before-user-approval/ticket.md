@@ -105,3 +105,5 @@ On a held or stale final check, Codex can still display a signoff question if th
 - 2026-11-30 Adopted specialist-first as the product default. Reassessed all 11 specialist replies. All repeated the demo advisory, while the final reply still exposed two material gaps. [Assessment and next controls](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#specialist-feedback-and-the-chosen-default)
 
 - 2026-11-30 Completed the tighter specialist feedback comparison. Both prompts caught the equipment overwrite and missed the café queue omission. The candidate moved unchanged advice out of separate findings in all four reviews. Keep specialist-first and the current prompt. [Paired assessment](../../../experiments/harbor/scenario/reviewer-feedback-audit.md#paired-trial-of-tighter-specialist-feedback)
+
+- 2026-12-12 — Completed [M3](../NC3PZV-evaluate-scenario-guidance/ticket.md). The [scorecard](../../../experiments/harbor/scenario/guidance-section-scorecard.md) records which scenario instructions earned their place and which comparisons remain inconclusive. M2 retains both reviews under its stopping rule. M1 still owns the approval handoff.
