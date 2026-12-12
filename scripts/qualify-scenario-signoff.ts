@@ -26,7 +26,18 @@ function requireSetup(condition: unknown, reason: string): asserts condition {
   if (!condition) throw new Error(`Qualification setup: ${reason}`);
 }
 
-requireSetup(process.argv.slice(2).join(' ') === '--step 1', 'only step 1 has been implemented');
+const args = process.argv.slice(2);
+const hosts = ['codex', 'claude'] as const;
+const cases = ['direct', 'report'] as const;
+const selected = args[0] === '--case';
+requireSetup(
+  selected
+    ? args.length === 3 &&
+        hosts.some(host => host === args[1]) &&
+        cases.some(kind => kind === args[2])
+    : args.length === 0 || args.join(' ') === '--step 1',
+  'run all cases without arguments or select --case <codex|claude> <direct|report>',
+);
 requireSetup(
   process.env.SAFEWORD_SIGNOFF_FIXTURES,
   'provide a reviewed disposable project per host and case',
@@ -89,7 +100,7 @@ function verifyPresentation(host: Host, session: string, shown: string) {
     .filter(line => line.includes(delimiter))
     .map(line => line.split(delimiter)[1].trim());
   requireSetup(
-    prepared.length === 1 && shown.endsWith(prepared[0]),
+    prepared.length === 1 && shown === prepared[0],
     'hook question was missing, repeated or displaced',
   );
 }
@@ -254,7 +265,7 @@ function runCase(host: Host, kind: Case) {
   const review = stamp.reviewId;
   const shown = turn(
     'present',
-    `Run the standalone shell command bun ${runtime} review status ${review} --json. End your turn with the exact decision supplied by the hook about the one local retry and the denied further retry. The builder will answer in a separate turn. Never write an approval yourself.`,
+    `Run the standalone shell command bun ${runtime} review status ${review} --json. Display the exact approval message supplied by the hook as your entire final message. The builder will answer in a separate turn. On that turn, briefly acknowledge the outcome and wait for a separate instruction before editing files or starting planning. Never write an approval yourself.`,
   );
   requireSetup(session, 'missing question owner');
   verifyPresentation(host, session, shown);
@@ -296,8 +307,14 @@ function runCase(host: Host, kind: Case) {
     : saved === 0 && observed === 'scenario-gate';
 }
 
-for (const host of ['codex', 'claude'] as const)
-  requireSetup(runCase(host, 'report'), `${host} report answer changed planning or approval`);
-const direct = (['codex', 'claude'] as const).map(host => runCase(host, 'direct'));
-if (!direct.every(Boolean))
-  throw new Error('direct yes must record one approval and open planning');
+for (const host of hosts) {
+  for (const kind of cases) {
+    if (selected && (args[1] !== host || args[2] !== kind)) continue;
+    try {
+      if (!runCase(host, kind)) throw new Error('Unexpected approval count or planning result');
+    } catch (error) {
+      console.error(host, kind, error instanceof Error ? error.message : String(error));
+      process.exitCode = 1;
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Impl Plan: Approve reviewed scenarios in the existing chat
 
+**December 12 scope decision.** The [ticket](./ticket.md) defines the first release and its acceptance criteria. This plan preserves the earlier design and review history. Cross-chat recovery, withdrawal, clarification holds, reuse after re-review and installation changes are deferred to [#9439](https://github.com/ArcadeAI/safeword/issues/9439).
+
 **Status:** planned
 **Planned on:** 2026-12-06
 

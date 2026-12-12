@@ -28,7 +28,6 @@ import {
   recordCodexHookProof,
 } from '../codex-plugin/profile-proof.js';
 import { resolveCodexProjectDirectory } from '../codex-plugin/project-directory.js';
-import { recordScenarioStartup } from '../lifecycle/scenario-startup.js';
 import { generateOwnedPathsModule } from '../owned-paths.js';
 import { SAFEWORD_SCHEMA } from '../schema.js';
 import { hasSafewordProjectMarker, resolveNamespaceRoot } from '../utils/configured-paths.js';
@@ -1020,30 +1019,6 @@ function requireNativeProject(
   process.exit(event === 'pre-tool-use' ? 2 : 0);
 }
 
-function recordNativeProof(
-  projectDirectory: string,
-  normalized: SupportedCodexHookEvent,
-  input: CodexHookInput | undefined,
-): void {
-  try {
-    recordCodexHookProof(normalized, process.env, new Date(), {
-      projectDirectory,
-      sessionId: input?.session_id,
-    });
-    if (normalized === 'session-start' && input?.hook_event_name === 'SessionStart') {
-      recordScenarioStartup(
-        projectDirectory,
-        'codex',
-        nodePath.resolve(MODULE_DIRECTORY, '..'),
-        input.session_id,
-      );
-    }
-  } catch {
-    // Proof is advisory state. A read-only or malformed CODEX_HOME must never
-    // prevent the packaged hook itself from protecting the project.
-  }
-}
-
 export async function codexHook(
   event: string,
   options: { pluginHook?: boolean } = {},
@@ -1058,7 +1033,15 @@ export async function codexHook(
   const projectDirectory = resolveCodexProjectDirectory(input?.cwd ?? process.cwd());
   if (options.pluginHook === true) {
     requireNativeProject(input, normalized);
-    recordNativeProof(projectDirectory, normalized, input);
+    try {
+      recordCodexHookProof(normalized, process.env, new Date(), {
+        projectDirectory,
+        sessionId: input?.session_id,
+      });
+    } catch {
+      // Proof is advisory state. A read-only or malformed CODEX_HOME must never
+      // prevent the packaged hook itself from protecting the project.
+    }
     if (legacyCodexEventIsViable(projectDirectory, normalized)) return;
   }
   await CODEX_HOOK_RUNNERS[normalized](projectDirectory);

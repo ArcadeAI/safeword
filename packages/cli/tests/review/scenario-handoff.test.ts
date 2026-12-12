@@ -186,7 +186,7 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     const config = join(root, '.safeword/config.json');
     expect(act('prepare').status).toBe('review-needed');
     writeFileSync(config, JSON.stringify({ reviewGate: ['scenario-gate'] }));
-    expect(act('prepare').question).toContain(`Approve scenarios ${specialist}`);
+    expect(act('prepare').question).toContain('Reply: Yes.');
     writeFileSync(config, '{}');
     const general = await review('quality-review');
     const reply = `Approve scenarios ${general}`;
@@ -209,7 +209,8 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     expect(act('prepare')).toEqual(prepared);
     expect(act('stop', prepared.question).status).toBe('presented');
     expect(act('reply', 'Can you explain the boundary?').status).toBe('ordinary');
-    expect(act('prepare').status).toBe('outstanding');
+    expect(act('prepare')).toEqual(prepared);
+    expect(act('stop', prepared.question).status).toBe('presented');
     expect(act('reply', reply, 'second').status).toBe('unbound');
     updateSessionState(root, session('first'), state => {
       state.activeTicket = 'BBB222';
@@ -274,6 +275,58 @@ it.each(['relative', 'absolute', 'dot', 'symlink', 'target'])(
     expect(reviewJobStatus(root, general).data).toMatchObject({ status: 'stale' });
     await review('scenario-gate', 'request_changes');
     expect(act('prepare').status).toBe('review-needed');
+  },
+);
+
+it.each(['yes', 'GO!', 'do it', 'approved', 'Approve.'])(
+  'accepts "%s" only as the direct answer to the reviewed question',
+  async answer => {
+    const root = mkdtempSync(join(tmpdir(), 'safeword-direct-reply-'));
+    roots.push(root);
+    vi.stubEnv('SAFEWORD_REVIEW_KEY_ROOT', join(root, 'keys'));
+    const { review, ticket } = setupReviewProject(root);
+    await review('scenario-gate');
+    const general = await review('quality-review');
+    const { nativeScenarioEvent } = await import('../../src/review/scenario-handoff.js');
+    const event = (fields: Parameters<typeof nativeScenarioEvent>[1], owner = 'first') =>
+      nativeScenarioEvent(root, { session_id: owner, ...fields }, 'claude');
+    const present = () => {
+      const result = event({
+        hook_event_name: 'PostToolUse',
+        tool_input: { command: `safeword review status ${general}` },
+      });
+      expect(result.status).toBe('ready');
+      const question = result.context?.split('End with this exact block:\n\n', 2)[1];
+      if (!question) throw new Error('Missing reviewed scenario question');
+      return question;
+    };
+    const stop = (message: string) =>
+      event({ hook_event_name: 'Stop', last_assistant_message: message });
+    const submit = (prompt: string, owner?: string) =>
+      event({ hook_event_name: 'UserPromptSubmit', prompt }, owner);
+    const count = () =>
+      readFileSync(join(root, ticket), 'utf8').split('Human decision:').length - 1;
+    const prepared = present();
+    stop(`Previously asked:\n${prepared}`);
+    submit(answer);
+    expect(count()).toBe(0);
+    stop(present());
+    stop('Open the review report?');
+    submit(answer);
+    expect(count()).toBe(0);
+    stop(present());
+    submit('yes, but change the examples');
+    submit(answer);
+    expect(count()).toBe(0);
+    stop(present());
+    submit(answer, 'second');
+    expect(count()).toBe(0);
+    expect(submit(answer).status).toBe('accepted');
+    submit(answer);
+    expect(count()).toBe(1);
+    expect(event({ hook_event_name: 'ScenarioAcceptanceCheck', ticket_path: ticket }).status).toBe(
+      'accepted',
+    );
   },
 );
 
@@ -369,7 +422,7 @@ it('defers a launch-checkout reminder while Claude presents approval in a linked
   expect(prepared).toContain('**CONFIDENT**');
   const brief = prepared.slice(prepared.indexOf('**CONFIDENT**'));
   const reply = `Approve scenarios ${general}`;
-  expect(brief).toContain(reply);
+  expect(brief).toContain('Reply: Yes.');
   const stop = (message: string) =>
     hook('stop-retro-filing.ts', {
       hook_event_name: 'Stop',

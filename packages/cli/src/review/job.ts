@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
-import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   closeSync,
   existsSync,
@@ -15,6 +15,7 @@ import {
   writeFileSync,
   writeSync,
 } from 'node:fs';
+import { homedir } from 'node:os';
 import nodePath from 'node:path';
 
 import type { ProgressReporter } from '../cli-protocol/handler.js';
@@ -39,12 +40,6 @@ import {
 } from './contract.js';
 import { hostContinuationCompletion } from './coordinator.js';
 import { validateExecutionPlanOutput } from './execution-plan-output.js';
-import {
-  readOrCreateIntegrityKey,
-  reviewIntegrityKeyExists,
-  scenarioDecisionTag,
-} from './integrity-key.js';
-export { reviewIntegrityKeyExists, scenarioDecisionTag } from './integrity-key.js';
 import { intakeReceipt, needsIndependentIntakeReview } from './intake-receipt.js';
 import { type PlanningContractUse, prepareReviewPacket, toReviewPath } from './packet.js';
 import {
@@ -94,6 +89,48 @@ function jobPath(cwd: string, id: string): string {
   return nodePath.join(jobsDirectory(cwd), `${id}.json`);
 }
 
+function integrityKeyPath(): string {
+  const testRoot = process.env.SAFEWORD_REVIEW_KEY_ROOT;
+  const stateRoot =
+    process.env.NODE_ENV === 'test' && testRoot !== undefined
+      ? testRoot
+      : (process.env.XDG_STATE_HOME ?? nodePath.join(homedir(), '.local', 'state'));
+  return nodePath.join(stateRoot, 'safeword', 'review-integrity.key');
+}
+
+/** Whether review jobs can be authenticated without creating observe-time state. */
+export function reviewIntegrityKeyExists(): boolean {
+  return existsSync(integrityKeyPath());
+}
+
+function readOrCreateIntegrityKey(): Buffer {
+  const keyPath = integrityKeyPath();
+  try {
+    return decodeIntegrityKey(readFileSync(keyPath, 'utf8'));
+  } catch {
+    mkdirSync(nodePath.dirname(keyPath), { recursive: true, mode: 0o700 });
+    const key = randomBytes(32);
+    try {
+      const descriptor = openSync(keyPath, 'wx', 0o600);
+      try {
+        writeFileSync(descriptor, `${key.toString('hex')}\n`);
+      } finally {
+        closeSync(descriptor);
+      }
+      return key;
+    } catch (error) {
+      if (!isFileExistsError(error)) throw error;
+      return decodeIntegrityKey(readFileSync(keyPath, 'utf8'));
+    }
+  }
+}
+
+function decodeIntegrityKey(value: string): Buffer {
+  const encoded = value.trim();
+  if (!/^[a-f\d]{64}$/u.test(encoded)) throw new Error('invalid review integrity key');
+  return Buffer.from(encoded, 'hex');
+}
+
 function unsignedRecord(record: ReviewJobRecord): Omit<ReviewJobRecord, 'integrity'> {
   // eslint-disable-next-line sonarjs/no-unused-vars -- destructuring is the typed omission seam
   const { integrity: _integrity, ...unsigned } = record;
@@ -122,6 +159,14 @@ function hasValidIntegrity(cwd: string, record: ReviewJobRecord): boolean {
 function withRecordIntegrity(cwd: string, record: ReviewJobRecord): ReviewJobRecord {
   const unsigned = { ...record, integrity: undefined };
   return { ...unsigned, integrity: recordIntegrity(cwd, unsigned) };
+}
+
+export function scenarioDecisionTag(cwd: string, content: string): string {
+  return createHmac('sha256', readOrCreateIntegrityKey())
+    .update(realpathSync.native(cwd))
+    .update('\0scenario-handoff\0')
+    .update(content)
+    .digest('hex');
 }
 
 /** Bind a completed CKWE2D replay to the same profile-owned review key. */
@@ -1759,7 +1804,7 @@ export function readReviewRouteProofs(cwd: string): readonly ReviewRouteProof[] 
   const directory = jobsDirectory(cwd);
   // Status evidence is observational: without an existing integrity key it
   // cannot validate prior jobs and must not create state merely by reading.
-  if (!existsSync(directory) || !reviewIntegrityKeyExists()) return [];
+  if (!existsSync(directory) || !existsSync(integrityKeyPath())) return [];
   let entries: string[];
   try {
     entries = readdirSync(directory);

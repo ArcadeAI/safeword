@@ -71,3 +71,27 @@ evidence from the selected profile cannot establish that every profile able to
 open this checkout uses the selected runtime. The installer must keep the
 original protocol when the deployment cannot establish that boundary. No
 activation or scenario acceptance was claimed by this trial.
+
+## Same-chat first release, December 12
+
+The candidate on a disposable Linux installation used the four independently reviewed test projects
+from the baseline. No Soulless configuration was used. The final native runner checked the displayed
+hook question, the resumed user reply, the approval count on disk, and the result of a real edit to
+enter planning.
+
+| Local CLI | “yes” to the reviewed scenarios | “yes” to “Open the review report?” |
+| --- | --- | --- |
+| Codex CLI 0.173.0 | One approval, planning allowed | Zero approvals, planning refused |
+| Claude Code 2.1.337 | One approval, planning allowed | Zero approvals, planning refused |
+
+In the first attempt the Codex profile still trusted the earlier bundle. It returned review reports
+without presenting an approval question. After review of the candidate hooks in the disposable
+profile, both Codex cases reached the assertions. The initial Claude direct reply entered planning
+before the separate admission probe and timed out. The final trial requested an acknowledgment and
+a pause before editing. It completed all four assertions.
+
+The same-chat regression suite passed all 19 tests, including “go”, “do it”, “approved” and “Approve.”
+alongside “yes”. The live conversations used “yes”. The original broader feature had 33 unbound
+Cucumber examples; its [original text](./original-scenarios.feature) and ledger are retained.
+The replacement live feature covers the four cases above. [#9439](https://github.com/ArcadeAI/safeword/issues/9439)
+tracks the deferred work.

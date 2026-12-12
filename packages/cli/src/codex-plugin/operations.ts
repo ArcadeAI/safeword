@@ -125,15 +125,6 @@ function observeCodexPlugin(environment: NodeJS.ProcessEnv = process.env): Codex
   return pluginObservationFromList(run('codex', ['plugin', 'list', '--json'], environment));
 }
 
-export function selectedCodexPluginRoot(
-  environment: NodeJS.ProcessEnv = process.env,
-): string | undefined {
-  const plugin = observeCodexPlugin(environment);
-  if (!plugin.enabled || !codexPluginVersionMatchesPackage(plugin)) return;
-  const profile = environment.CODEX_HOME || nodePath.join(homedir(), '.codex');
-  return nodePath.join(profile, 'plugins/cache/safeword/safeword', SAFEWORD_SCHEMA.version);
-}
-
 function marketplaceListFromOutput(output: string): CodexMarketplaceList {
   let parsed: unknown;
   try {

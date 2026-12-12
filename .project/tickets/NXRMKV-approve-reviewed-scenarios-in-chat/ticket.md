@@ -10,15 +10,15 @@ phase_anchors:
   - implement: .project/tickets/NXRMKV-approve-reviewed-scenarios-in-chat/execution-plan.md
 status: in_progress
 scope:
-  - Authenticated scenario decisions in the existing Claude Code or Codex conversation.
-  - Reuse a recorded decision for demonstrably identical reviewed behavior and scope.
+  - Answer the reviewed scenario question directly in the same local Claude Code or Codex CLI conversation.
+  - Keep authenticated review, the existing approval record and full-phrase compatibility for previously presented requests.
 out_of_scope:
-  - Independently proving that a person typed a reply the owning host delivered as user input. Automated input can arrive through the same channel.
-  - Changes to independent review, other hosts, merge authority, or delivery of PR 9101. Plan acceptance changes only to wait while clarification of an approved scenario is pending.
+  - Cross-chat recovery, withdrawal, clarification holds, equivalent decisions after re-review and installation migration are tracked in issue 9439.
+  - Other hosts, cloud execution and merge authority.
 done_when:
-  - A builder can approve the presented current decision without copying an identifier.
-  - Reopening or independently reviewing identical decision inputs does not repeat an accepted question.
-  - A changed decision explains its difference before a fresh human answer can count.
+  - A direct affirmative to the displayed, current reviewed question saves one approval and permits planning on both local CLIs.
+  - The same affirmative to an intervening question saves no approval and planning remains blocked.
+  - A quoted question, a conditional answer, a different chat or a stale review cannot grant short-reply approval.
 product_plan_contract: v1
 parent: 4C04D5
 parent_job: scenario-approval.TBU1
@@ -30,7 +30,7 @@ parent_contract_digest: 7d53d2272b40ebeb7d502cb4a2e4b81746f11218eff69bfb4f33fd7a
 
 # Approve reviewed scenarios in the existing chat
 
-**Goal:** Accept the reviewed behavior in the existing chat and see what changed before another decision.
+**Goal:** Let a builder approve the reviewed scenarios by answering the question in the same chat.
 
 **See:** [spec.md](./spec.md) for personas, jobs-to-be-done, and outcomes.
 
@@ -48,3 +48,5 @@ parent_contract_digest: 7d53d2272b40ebeb7d502cb4a2e4b81746f11218eff69bfb4f33fd7a
 - Human decision: operator approved the reviewed scenarios. Specialist 826e6543-a4d7-4720-a2ed-26e10f14bf09, general 22fbd988-111d-42df-a8bc-89da64c2e39c.
 - Implementation scope: a scenario clarification pauses edits to the plan and forward phase transitions. Independent review and plan approval keep their existing authority. A completed review alone cannot advance the held ticket.
 - 2026-12-08: The builder chose to pause the entire plan acceptance and advance operation while a scenario clarification is outstanding. Reviews may finish. Keeping the original choice reuses scenario consent; a changed choice goes through review.
+
+- 2026-12-12: The builder narrowed the first release to a direct reply in the owning conversation. The earlier approved plans and their test history remain available. [Follow-up #9439](https://github.com/ArcadeAI/safeword/issues/9439) owns the deferred scenarios.

@@ -2,6 +2,14 @@
 
 Feature source: `features/approve-reviewed-scenarios-in-chat.feature`
 
+## First release
+
+The executable feature runs the real host qualification once for each example. The report control inserts “Open the review report?” before the same reply. The targeted scenario-handoff suite also checks short reply variants, current review, chat ownership and duplicate delivery.
+
+## Original test history
+
+The following ledger corresponds to the [original scenarios](./original-scenarios.feature). Its unchecked entries preserve outstanding work from the earlier scope. [#9439](https://github.com/ArcadeAI/safeword/issues/9439) tracks deferred behavior.
+
 ## Rule: scenario-approval.TBU1.NXRMKV.R1 — A direct answer accepts the decision the builder just saw
 
 ### Scenario: Approve the corrected behavior in the same chat

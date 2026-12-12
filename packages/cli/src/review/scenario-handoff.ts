@@ -44,6 +44,7 @@ interface Decision {
   owner: string;
   revision: Revision;
   stage: 'prepared' | 'presented' | 'recording' | 'accepted';
+  directReply?: boolean;
   logged?: string;
   originalTicket?: string;
 }
@@ -274,14 +275,15 @@ function acceptedResult(
 }
 
 function prepare(handoff: Handoff, revision: Revision, pending?: Decision): Result {
-  if (pending?.stage === 'presented') return { status: 'outstanding' };
+  if (pending?.stage === 'presented' && pending.directReply !== false)
+    return { status: 'outstanding' };
   save(handoff.cwd, handoff.pendingPath, {
     ticket: handoff.ticket,
     owner: handoff.owner,
     revision,
     stage: 'prepared',
   });
-  return { status: 'ready', question: question(revision) };
+  return { status: 'ready', question: question(handoff.cwd, revision) };
 }
 
 function onCurrentRevision(
@@ -296,14 +298,8 @@ function onCurrentRevision(
     JSON.stringify(pending.revision) === JSON.stringify(revision);
   if (action === 'prepare') return prepare(handoff, revision, same ? pending : undefined);
   if (!same) return defaultResult(action, text);
-  if (action === 'stop') {
-    if (text.trimEnd().endsWith(question(revision))) {
-      save(handoff.cwd, handoff.pendingPath, { ...pending, stage: 'presented' });
-      return { status: 'presented' };
-    }
-    return { status: 'ordinary' };
-  }
-  if (pending.stage === 'presented' && text === reply(revision))
+  if (action === 'stop') return observePresentation(handoff, pending, text);
+  if (pending.stage === 'presented' && isApproval(pending, text))
     return recordAcceptance(handoff, pending);
   return defaultResult(action, text);
 }
@@ -318,12 +314,45 @@ function defaultResult(action: Action, text: string): Result {
   return { status: 'ordinary' };
 }
 
+function isApproval(pending: Decision, text: string) {
+  return text === reply(pending.revision) || (pending.directReply === true && directApproval(text));
+}
+
+function directApproval(text: string): boolean {
+  return /^(?:yes|yep|yeah|go(?: ahead)?|do it|approved?|ok(?:ay)?)[.!]*$/iu.test(text.trim());
+}
+
+function observePresentation(handoff: Handoff, pending: Decision, text: string): Result {
+  if (pending.directReply === false || text.trim() !== question(handoff.cwd, pending.revision))
+    return { status: 'ordinary' };
+  save(handoff.cwd, handoff.pendingPath, { ...pending, stage: 'presented', directReply: true });
+  return { status: 'presented' };
+}
+
+function observeTurn(
+  handoff: Handoff,
+  pending: Decision | undefined,
+  action: Action,
+  text: string,
+) {
+  if (isReviewCheck(action)) return true;
+  // Consume the next turn before checking review currency. Restoring old files
+  // later must not make a displaced question answerable again.
+  if (
+    pending &&
+    pending.directReply !== false &&
+    (pending.directReply || pending.stage === 'prepared')
+  )
+    save(handoff.cwd, handoff.pendingPath, { ...pending, directReply: false });
+  if (action === 'stop') return pending !== undefined;
+  return approvalReply.test(text) || (pending?.directReply && directApproval(text));
+}
+
 function transition(handoff: Handoff, action: Action, text: string): Result {
   const { cwd, ticket, pendingPath, decisionPath, author } = handoff;
   const pending = load(cwd, pendingPath, ticket);
+  if (!observeTurn(handoff, pending, action, text)) return { status: 'ordinary' };
   const decision = load(cwd, decisionPath, ticket);
-  const ordinaryReply = action === 'reply' && !approvalReply.test(text);
-  if (ordinaryReply && !decision) return { status: 'ordinary' };
   const proof = reviewEvidence(cwd, ticket);
   if (decision?.logged && matches(cwd, ticket, decision, proof.evidence))
     return acceptedResult(handoff, decision, action, text);
@@ -336,12 +365,19 @@ function transition(handoff: Handoff, action: Action, text: string): Result {
 function reply(revision: Revision) {
   return `Approve scenarios ${revision.ids.at(-1)}`;
 }
-function question(revision: Revision) {
+function question(cwd: string, revision: Revision) {
+  const headings = readFileSync(path.resolve(cwd, revision.source), 'utf8')
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => /^(?:Feature|Scenario(?: Outline)?):\s+\S/u.test(line))
+    .map(line => line.slice(line.indexOf(':') + 1).trim())
+    .slice(0, 4);
+  const subject = headings.length > 0 ? headings.join(' · ') : revision.source;
   return [
     '**CONFIDENT** — Independent review cleared the saved scenarios.',
-    `**Decided:** The reviewed behavior is recorded in \`${revision.source}\`.`,
+    `**Decided:** ${subject}. The reviewed examples are in \`${revision.source}\`.`,
     '**Open:** human: approve the reviewed scenarios or request a change.',
-    `**Next:** Choice: accept the scenarios in \`${revision.source}\` or request a revision. Recommendation: approve if the examples cover the intended behavior and boundaries. Reason: independent review cleared this revision. Impact: acceptance records this version in the ticket work log. A change needs fresh review. Reply: Reply "${reply(revision)}" to approve these reviewed scenarios, or describe a change.`,
+    '**Next:** Choice: approve these reviewed scenarios for planning or request a change. Recommendation: approve if the examples cover the intended behavior. Reason: independent review cleared this revision. Impact: approval lets planning start. Reply: Yes.',
   ].join('\n\n');
 }
 
@@ -423,7 +459,7 @@ function prepareEvent(
 
 function eventContext(result: Result) {
   const contexts = {
-    ready: `Present the reviewed scenarios once. Put concrete examples and reviewer notes before the following decision brief. End with this exact block:\n\n${result.question ?? ''}`,
+    ready: `Present this as your entire final message so the user's next reply answers this question. End with this exact block:\n\n${result.question ?? ''}`,
     'review-needed':
       'Scenario approval is waiting for current, stamped independent review of the saved revision. Withhold signoff in chat and question tools. Continue review or ask the specific unresolved product question.',
     accepted:

@@ -18,7 +18,6 @@ import type { SafewordSchema } from '../schema.js';
 import { coordinateSelectedIntegrations, PRODUCTION_INTEGRATIONS } from './integrations.js';
 import { findEnclosingProject, nestedProjectRefused } from './nested-install.js';
 import { convergeSetup, createSetupPlan, type SetupPlanOptions } from './project-install.js';
-import { installWithScenarioSnapshot, reportScenarioUpgrade } from './scenario-upgrade.js';
 import { projectLifecycleSchema } from './schema.js';
 
 interface LifecycleInstallAdapters {
@@ -236,9 +235,7 @@ export async function installLifecycle(
   );
   if (blocked.length > 0) return combineInstallResults(agents, blocked);
 
-  const projectResult = await installWithScenarioSnapshot(invocation.cwd, agents, scope.value, () =>
-    installProjectSurface(invocation, agents),
-  );
+  const projectResult = await installProjectSurface(invocation, agents);
   const surfaces = await installAgentSurfaces(
     invocation.cwd,
     agents,
@@ -246,11 +243,7 @@ export async function installLifecycle(
     projectResult,
     adapters,
   );
-  const result = combineInstallResults(agents, [
-    { name: 'project', result: projectResult },
-    ...surfaces,
-  ]);
-  return scope.value === 'project' ? reportScenarioUpgrade(invocation.cwd, result) : result;
+  return combineInstallResults(agents, [{ name: 'project', result: projectResult }, ...surfaces]);
 }
 
 interface PreparedLifecycle {

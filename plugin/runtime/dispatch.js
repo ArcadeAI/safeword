@@ -126,17 +126,17 @@ var require_visit = __commonJS({
     visit3.BREAK = BREAK;
     visit3.SKIP = SKIP;
     visit3.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path2) {
-      const ctrl = callVisitor(key, node, visitor, path2);
+    function visit_(key, node, visitor, path) {
+      const ctrl = callVisitor(key, node, visitor, path);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visit_(key, ctrl, visitor, path2);
+        replaceNode(key, path, ctrl);
+        return visit_(key, ctrl, visitor, path);
       }
       if (typeof ctrl !== 'symbol') {
         if (identity.isCollection(node)) {
-          path2 = Object.freeze(path2.concat(node));
+          path = Object.freeze(path.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path2);
+            const ci = visit_(i, node.items[i], visitor, path);
             if (typeof ci === 'number') i = ci - 1;
             else if (ci === BREAK) return BREAK;
             else if (ci === REMOVE) {
@@ -145,11 +145,11 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path2 = Object.freeze(path2.concat(node));
-          const ck = visit_('key', node.key, visitor, path2);
+          path = Object.freeze(path.concat(node));
+          const ck = visit_('key', node.key, visitor, path);
           if (ck === BREAK) return BREAK;
           else if (ck === REMOVE) node.key = null;
-          const cv = visit_('value', node.value, visitor, path2);
+          const cv = visit_('value', node.value, visitor, path);
           if (cv === BREAK) return BREAK;
           else if (cv === REMOVE) node.value = null;
         }
@@ -166,17 +166,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path2) {
-      const ctrl = await callVisitor(key, node, visitor, path2);
+    async function visitAsync_(key, node, visitor, path) {
+      const ctrl = await callVisitor(key, node, visitor, path);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path2, ctrl);
-        return visitAsync_(key, ctrl, visitor, path2);
+        replaceNode(key, path, ctrl);
+        return visitAsync_(key, ctrl, visitor, path);
       }
       if (typeof ctrl !== 'symbol') {
         if (identity.isCollection(node)) {
-          path2 = Object.freeze(path2.concat(node));
+          path = Object.freeze(path.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path2);
+            const ci = await visitAsync_(i, node.items[i], visitor, path);
             if (typeof ci === 'number') i = ci - 1;
             else if (ci === BREAK) return BREAK;
             else if (ci === REMOVE) {
@@ -185,11 +185,11 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path2 = Object.freeze(path2.concat(node));
-          const ck = await visitAsync_('key', node.key, visitor, path2);
+          path = Object.freeze(path.concat(node));
+          const ck = await visitAsync_('key', node.key, visitor, path);
           if (ck === BREAK) return BREAK;
           else if (ck === REMOVE) node.key = null;
-          const cv = await visitAsync_('value', node.value, visitor, path2);
+          const cv = await visitAsync_('value', node.value, visitor, path);
           if (cv === BREAK) return BREAK;
           else if (cv === REMOVE) node.value = null;
         }
@@ -219,17 +219,17 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path2) {
-      if (typeof visitor === 'function') return visitor(key, node, path2);
-      if (identity.isMap(node)) return visitor.Map?.(key, node, path2);
-      if (identity.isSeq(node)) return visitor.Seq?.(key, node, path2);
-      if (identity.isPair(node)) return visitor.Pair?.(key, node, path2);
-      if (identity.isScalar(node)) return visitor.Scalar?.(key, node, path2);
-      if (identity.isAlias(node)) return visitor.Alias?.(key, node, path2);
+    function callVisitor(key, node, visitor, path) {
+      if (typeof visitor === 'function') return visitor(key, node, path);
+      if (identity.isMap(node)) return visitor.Map?.(key, node, path);
+      if (identity.isSeq(node)) return visitor.Seq?.(key, node, path);
+      if (identity.isPair(node)) return visitor.Pair?.(key, node, path);
+      if (identity.isScalar(node)) return visitor.Scalar?.(key, node, path);
+      if (identity.isAlias(node)) return visitor.Alias?.(key, node, path);
       return void 0;
     }
-    function replaceNode(key, path2, node) {
-      const parent = path2[path2.length - 1];
+    function replaceNode(key, path, node) {
+      const parent = path[path.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -821,10 +821,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path2, value) {
+    function collectionFromPath(schema, path, value) {
       let v = value;
-      for (let i = path2.length - 1; i >= 0; --i) {
-        const k = path2[i];
+      for (let i = path.length - 1; i >= 0; --i) {
+        const k = path[i];
         if (typeof k === 'number' && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -843,8 +843,8 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map(),
       });
     }
-    var isEmptyPath = path2 =>
-      path2 == null || (typeof path2 === 'object' && !!path2[Symbol.iterator]().next().done);
+    var isEmptyPath = path =>
+      path == null || (typeof path === 'object' && !!path[Symbol.iterator]().next().done);
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -877,10 +877,10 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path2, value) {
-        if (isEmptyPath(path2)) this.add(value);
+      addIn(path, value) {
+        if (isEmptyPath(path)) this.add(value);
         else {
-          const [key, ...rest] = path2;
+          const [key, ...rest] = path;
           const node = this.get(key, true);
           if (identity.isCollection(node)) node.addIn(rest, value);
           else if (node === void 0 && this.schema)
@@ -892,8 +892,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path2) {
-        const [key, ...rest] = path2;
+      deleteIn(path) {
+        const [key, ...rest] = path;
         if (rest.length === 0) return this.delete(key);
         const node = this.get(key, true);
         if (identity.isCollection(node)) return node.deleteIn(rest);
@@ -904,8 +904,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path2, keepScalar) {
-        const [key, ...rest] = path2;
+      getIn(path, keepScalar) {
+        const [key, ...rest] = path;
         const node = this.get(key, true);
         if (rest.length === 0) return !keepScalar && identity.isScalar(node) ? node.value : node;
         else return identity.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
@@ -928,8 +928,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path2) {
-        const [key, ...rest] = path2;
+      hasIn(path) {
+        const [key, ...rest] = path;
         if (rest.length === 0) return this.has(key);
         const node = this.get(key, true);
         return identity.isCollection(node) ? node.hasIn(rest) : false;
@@ -938,8 +938,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path2, value) {
-        const [key, ...rest] = path2;
+      setIn(path, value) {
+        const [key, ...rest] = path;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3565,8 +3565,8 @@ var require_Document = __commonJS({
         if (assertCollection(this.contents)) this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path2, value) {
-        if (assertCollection(this.contents)) this.contents.addIn(path2, value);
+      addIn(path, value) {
+        if (assertCollection(this.contents)) this.contents.addIn(path, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3639,13 +3639,13 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path2) {
-        if (Collection.isEmptyPath(path2)) {
+      deleteIn(path) {
+        if (Collection.isEmptyPath(path)) {
           if (this.contents == null) return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path2) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3660,13 +3660,13 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path2, keepScalar) {
-        if (Collection.isEmptyPath(path2))
+      getIn(path, keepScalar) {
+        if (Collection.isEmptyPath(path))
           return !keepScalar && identity.isScalar(this.contents)
             ? this.contents.value
             : this.contents;
         return identity.isCollection(this.contents)
-          ? this.contents.getIn(path2, keepScalar)
+          ? this.contents.getIn(path, keepScalar)
           : void 0;
       }
       /**
@@ -3678,9 +3678,9 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path2) {
-        if (Collection.isEmptyPath(path2)) return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path2) : false;
+      hasIn(path) {
+        if (Collection.isEmptyPath(path)) return this.contents !== void 0;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3697,13 +3697,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path2, value) {
-        if (Collection.isEmptyPath(path2)) {
+      setIn(path, value) {
+        if (Collection.isEmptyPath(path)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path2), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path2, value);
+          this.contents.setIn(path, value);
         }
       }
       /**
@@ -5753,9 +5753,9 @@ var require_cst_visit = __commonJS({
     visit3.BREAK = BREAK;
     visit3.SKIP = SKIP;
     visit3.REMOVE = REMOVE;
-    visit3.itemAtPath = (cst, path2) => {
+    visit3.itemAtPath = (cst, path) => {
       let item = cst;
-      for (const [field, index] of path2) {
+      for (const [field, index] of path) {
         const tok = item?.[field];
         if (tok && 'items' in tok) {
           item = tok.items[index];
@@ -5763,21 +5763,21 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit3.parentCollection = (cst, path2) => {
-      const parent = visit3.itemAtPath(cst, path2.slice(0, -1));
-      const field = path2[path2.length - 1][0];
+    visit3.parentCollection = (cst, path) => {
+      const parent = visit3.itemAtPath(cst, path.slice(0, -1));
+      const field = path[path.length - 1][0];
       const coll = parent?.[field];
       if (coll && 'items' in coll) return coll;
       throw new Error('Parent collection not found');
     };
-    function _visit(path2, item, visitor) {
-      let ctrl = visitor(item, path2);
+    function _visit(path, item, visitor) {
+      let ctrl = visitor(item, path);
       if (typeof ctrl === 'symbol') return ctrl;
       for (const field of ['key', 'value']) {
         const token = item[field];
         if (token && 'items' in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path2.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === 'number') i = ci - 1;
             else if (ci === BREAK) return BREAK;
             else if (ci === REMOVE) {
@@ -5785,10 +5785,10 @@ var require_cst_visit = __commonJS({
               i -= 1;
             }
           }
-          if (typeof ctrl === 'function' && field === 'key') ctrl = ctrl(item, path2);
+          if (typeof ctrl === 'function' && field === 'key') ctrl = ctrl(item, path);
         }
       }
-      return typeof ctrl === 'function' ? ctrl(item, path2) : ctrl;
+      return typeof ctrl === 'function' ? ctrl(item, path) : ctrl;
     }
     exports.visit = visit3;
   },
@@ -7458,14 +7458,14 @@ var require_dist = __commonJS({
 
 // claude-plugin/runtime/dispatch.ts
 import { spawnSync as spawnSync2 } from 'node:child_process';
-import { createHash as createHash7 } from 'node:crypto';
+import { createHash as createHash6 } from 'node:crypto';
 import {
-  existsSync as existsSync11,
+  existsSync as existsSync9,
   lstatSync as lstatSync6,
-  readFileSync as readFileSync10,
-  realpathSync as realpathSync7,
+  readFileSync as readFileSync8,
+  realpathSync as realpathSync5,
 } from 'node:fs';
-import nodePath13 from 'node:path';
+import nodePath12 from 'node:path';
 
 // ../../../node_modules/.bun/jsonc-parser@3.3.1/node_modules/jsonc-parser/lib/esm/impl/scanner.js
 function createScanner(text, ignoreTrivia = false) {
@@ -8305,12 +8305,12 @@ function parseTree(text, errors = [], options = ParseOptions.DEFAULT) {
   }
   return result;
 }
-function findNodeAtLocation(root, path2) {
+function findNodeAtLocation(root, path) {
   if (!root) {
     return void 0;
   }
   let node = root;
-  for (let segment of path2) {
+  for (let segment of path) {
     if (typeof segment === 'string') {
       if (node.type !== 'object' || !Array.isArray(node.children)) {
         return void 0;
@@ -8749,14 +8749,14 @@ function getNodeType(value) {
 
 // ../../../node_modules/.bun/jsonc-parser@3.3.1/node_modules/jsonc-parser/lib/esm/impl/edit.js
 function setProperty(text, originalPath, value, options) {
-  const path2 = originalPath.slice();
+  const path = originalPath.slice();
   const errors = [];
   const root = parseTree(text, errors);
   let parent = void 0;
   let lastSegment = void 0;
-  while (path2.length > 0) {
-    lastSegment = path2.pop();
-    parent = findNodeAtLocation(root, path2);
+  while (path.length > 0) {
+    lastSegment = path.pop();
+    parent = findNodeAtLocation(root, path);
     if (parent === void 0 && value !== void 0) {
       if (typeof lastSegment === 'string') {
         value = { [lastSegment]: value };
@@ -8985,8 +8985,8 @@ var ParseErrorCode;
   ParseErrorCode2[(ParseErrorCode2['InvalidEscapeCharacter'] = 15)] = 'InvalidEscapeCharacter';
   ParseErrorCode2[(ParseErrorCode2['InvalidCharacter'] = 16)] = 'InvalidCharacter';
 })(ParseErrorCode || (ParseErrorCode = {}));
-function modify(text, path2, value, options) {
-  return setProperty(text, path2, value, options);
+function modify(text, path, value, options) {
+  return setProperty(text, path, value, options);
 }
 function applyEdits(text, edits) {
   let sortedEdits = edits.slice(0).sort((a, b) => {
@@ -9035,12 +9035,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import nodePath2 from 'node:path';
-function writeDurableFile(path2, content, options) {
-  const directory = nodePath2.dirname(path2);
+function writeDurableFile(path, content, options) {
+  const directory = nodePath2.dirname(path);
   mkdirSync(directory, { recursive: true });
   const temporaryPath = nodePath2.join(
     directory,
-    `.${nodePath2.basename(path2)}-${process.pid}-${randomUUID()}.tmp`,
+    `.${nodePath2.basename(path)}-${process.pid}-${randomUUID()}.tmp`,
   );
   try {
     const descriptor = openSync(temporaryPath, 'wx', options.mode);
@@ -9051,17 +9051,17 @@ function writeDurableFile(path2, content, options) {
       closeSync(descriptor);
     }
     options.beforeRename?.();
-    durableRename(temporaryPath, path2);
+    durableRename(temporaryPath, path);
   } finally {
     rmSync(temporaryPath, { force: true });
   }
 }
-function writeDurableFileExclusive(path2, content, options) {
-  const directory = nodePath2.dirname(path2);
+function writeDurableFileExclusive(path, content, options) {
+  const directory = nodePath2.dirname(path);
   mkdirSync(directory, { recursive: true });
   const temporaryPath = nodePath2.join(
     directory,
-    `.${nodePath2.basename(path2)}-${process.pid}-${randomUUID()}.tmp`,
+    `.${nodePath2.basename(path)}-${process.pid}-${randomUUID()}.tmp`,
   );
   try {
     const descriptor = openSync(temporaryPath, 'wx', options.mode);
@@ -9071,7 +9071,7 @@ function writeDurableFileExclusive(path2, content, options) {
     } finally {
       closeSync(descriptor);
     }
-    linkSync(temporaryPath, path2);
+    linkSync(temporaryPath, path);
     let directoryDescriptor;
     try {
       directoryDescriptor = openSync(directory, 'r');
@@ -9100,108 +9100,9 @@ function durableRename(source, destination) {
   }
 }
 
-// lifecycle/scenario-startup.ts
-import { createHash } from 'node:crypto';
-import {
-  existsSync as existsSync3,
-  readFileSync as readFileSync3,
-  realpathSync as realpathSync2,
-} from 'node:fs';
-import path from 'node:path';
-
-// review/integrity-key.ts
-import { createHmac, randomBytes } from 'node:crypto';
-import {
-  closeSync as closeSync2,
-  existsSync as existsSync2,
-  mkdirSync as mkdirSync2,
-  openSync as openSync2,
-  readFileSync as readFileSync2,
-  realpathSync,
-  writeFileSync as writeFileSync2,
-} from 'node:fs';
-import { homedir } from 'node:os';
-import nodePath3 from 'node:path';
-function integrityKeyPath() {
-  const testRoot = process.env.SAFEWORD_REVIEW_KEY_ROOT;
-  const stateRoot =
-    process.env.NODE_ENV === 'test' && testRoot !== void 0
-      ? testRoot
-      : (process.env.XDG_STATE_HOME ?? nodePath3.join(homedir(), '.local', 'state'));
-  return nodePath3.join(stateRoot, 'safeword', 'review-integrity.key');
-}
-function readOrCreateIntegrityKey() {
-  const keyPath = integrityKeyPath();
-  try {
-    return decodeIntegrityKey(readFileSync2(keyPath, 'utf8'));
-  } catch {
-    mkdirSync2(nodePath3.dirname(keyPath), { recursive: true, mode: 448 });
-    const key = randomBytes(32);
-    try {
-      const descriptor = openSync2(keyPath, 'wx', 384);
-      try {
-        writeFileSync2(
-          descriptor,
-          `${key.toString('hex')}
-`,
-        );
-      } finally {
-        closeSync2(descriptor);
-      }
-      return key;
-    } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
-      return decodeIntegrityKey(readFileSync2(keyPath, 'utf8'));
-    }
-  }
-}
-function decodeIntegrityKey(value) {
-  const encoded = value.trim();
-  if (!/^[a-f\d]{64}$/u.test(encoded)) throw new Error('invalid review integrity key');
-  return Buffer.from(encoded, 'hex');
-}
-function scenarioDecisionTag(cwd, content) {
-  return createHmac('sha256', readOrCreateIntegrityKey())
-    .update(realpathSync.native(cwd))
-    .update('\0scenario-handoff\0')
-    .update(content)
-    .digest('hex');
-}
-
-// lifecycle/scenario-startup.ts
-var SCENARIO_UPGRADE_DIRECTORY = '.safeword/state/scenario-upgrade';
-var SCENARIO_UPGRADE_PENDING = path.join(SCENARIO_UPGRADE_DIRECTORY, 'pending.json');
-var digest = content => createHash('sha256').update(content).digest('hex');
-function bundleIdentity(host, plugin) {
-  const root = realpathSync2(plugin);
-  return {
-    host,
-    bundle_root: root,
-    runtime_sha256: digest(readFileSync3(path.join(root, 'runtime/cli.js'))),
-    manifest_sha256: digest(
-      readFileSync3(path.join(root, host === 'claude' ? 'hooks/hooks.json' : 'hooks.json')),
-    ),
-  };
-}
-function recordScenarioStartup(cwd, host, plugin, session) {
-  const pending = path.join(cwd, SCENARIO_UPGRADE_PENDING);
-  if (!session?.trim() || !existsSync3(pending)) return;
-  const record2 = {
-    ...bundleIdentity(host, plugin),
-    snapshot_sha256: digest(readFileSync3(pending)),
-    recorded_at: /* @__PURE__ */ new Date().toISOString(),
-  };
-  const tag = scenarioDecisionTag(cwd, `startup-v2\0${JSON.stringify(record2)}`);
-  writeDurableFile(
-    path.join(cwd, SCENARIO_UPGRADE_DIRECTORY, `${host}-startup.json`),
-    JSON.stringify({ ...record2, tag }),
-    { mode: 384 },
-  );
-}
-
 // claude-plugin/asset-integrity.ts
 var import_yaml = __toESM(require_dist(), 1);
-import { createHash as createHash2 } from 'node:crypto';
+import { createHash } from 'node:crypto';
 function canonicalValue(value) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -9222,14 +9123,14 @@ function canonicalValue(value) {
   }
   throw new TypeError('Skill metadata must contain JSON-compatible values.');
 }
-function claudeSkillSha256(path2, content) {
-  if (!/^skills\/[^/]+\/SKILL\.md$/u.test(path2)) return void 0;
+function claudeSkillSha256(path, content) {
+  if (!/^skills\/[^/]+\/SKILL\.md$/u.test(path)) return void 0;
   const text = content.toString();
   if (Buffer.isBuffer(content) && !Buffer.from(text).equals(content)) {
-    throw new TypeError(`Skill is not valid UTF-8: ${path2}`);
+    throw new TypeError(`Skill is not valid UTF-8: ${path}`);
   }
   const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(text);
-  if (header === null) throw new TypeError(`Skill front matter is missing: ${path2}`);
+  if (header === null) throw new TypeError(`Skill front matter is missing: ${path}`);
   const document = (0, import_yaml.parseDocument)(header[1] ?? '', {
     uniqueKeys: true,
     version: '1.2',
@@ -9240,15 +9141,15 @@ function claudeSkillSha256(path2, content) {
     document.warnings.length > 0 ||
     !(0, import_yaml.isMap)(document.contents)
   ) {
-    throw new TypeError(`Skill front matter is invalid: ${path2}`);
+    throw new TypeError(`Skill front matter is invalid: ${path}`);
   }
   const metadata = canonicalValue(document.toJS({ mapAsMap: true, maxAliasCount: 0 }));
-  return createHash2('sha256')
+  return createHash('sha256')
     .update(JSON.stringify([metadata, text.slice(header[0].length)]))
     .digest('hex');
 }
 function claudeAssetMatches(asset, content) {
-  if (createHash2('sha256').update(content).digest('hex') === asset.sha256) return true;
+  if (createHash('sha256').update(content).digest('hex') === asset.sha256) return true;
   if (typeof asset.skill_sha256 !== 'string' || !/^[\da-f]{64}$/u.test(asset.skill_sha256)) {
     return false;
   }
@@ -9256,25 +9157,25 @@ function claudeAssetMatches(asset, content) {
 }
 
 // claude-plugin/cleanup.ts
-import { createHash as createHash6, randomUUID as randomUUID3 } from 'node:crypto';
+import { createHash as createHash5, randomUUID as randomUUID3 } from 'node:crypto';
 import {
-  closeSync as closeSync4,
+  closeSync as closeSync3,
   constants as fsConstants2,
-  existsSync as existsSync10,
+  existsSync as existsSync8,
   fchmodSync,
   fstatSync as fstatSync2,
   fsyncSync as fsyncSync2,
   ftruncateSync,
   lstatSync as lstatSync5,
-  mkdirSync as mkdirSync5,
-  openSync as openSync4,
-  readFileSync as readFileSync9,
+  mkdirSync as mkdirSync4,
+  openSync as openSync3,
+  readFileSync as readFileSync7,
   readSync as readSync2,
   renameSync as renameSync3,
   rmdirSync as rmdirSync2,
   writeSync,
 } from 'node:fs';
-import nodePath12 from 'node:path';
+import nodePath11 from 'node:path';
 
 // cli-protocol/result.ts
 var EMPTY_EFFECTS = {
@@ -9302,29 +9203,29 @@ function createResult(input) {
 }
 
 // claude-plugin/cleanup-target.ts
-import { existsSync as existsSync4, lstatSync } from 'node:fs';
-import nodePath4 from 'node:path';
+import { existsSync as existsSync2, lstatSync } from 'node:fs';
+import nodePath3 from 'node:path';
 function containedClaudeCleanupPath(cwd, relative) {
   if (
     relative === '' ||
-    nodePath4.isAbsolute(relative) ||
+    nodePath3.isAbsolute(relative) ||
     relative.split(/[\\/]/u).includes('..')
   ) {
     throw new Error(`Unsafe Claude cleanup target: ${relative}`);
   }
-  const root = nodePath4.resolve(cwd);
-  const target = nodePath4.resolve(root, relative);
-  if (!target.startsWith(`${root}${nodePath4.sep}`)) {
+  const root = nodePath3.resolve(cwd);
+  const target = nodePath3.resolve(root, relative);
+  if (!target.startsWith(`${root}${nodePath3.sep}`)) {
     throw new Error(`Unsafe Claude cleanup target: ${relative}`);
   }
   return target;
 }
 function assertSafeClaudeCleanupTarget(cwd, relative) {
   const target = containedClaudeCleanupPath(cwd, relative);
-  let cursor = nodePath4.resolve(cwd);
+  let cursor = nodePath3.resolve(cwd);
   for (const segment of relative.split(/[\\/]/u)) {
-    cursor = nodePath4.join(cursor, segment);
-    if (!existsSync4(cursor)) continue;
+    cursor = nodePath3.join(cursor, segment);
+    if (!existsSync2(cursor)) continue;
     const metadata = lstatSync(cursor);
     if (metadata.isSymbolicLink()) {
       throw new Error(`Unsafe symlinked Claude cleanup target: ${relative}`);
@@ -9337,7 +9238,7 @@ function assertSafeClaudeCleanupTarget(cwd, relative) {
 }
 
 // claude-plugin/historical-ownership.ts
-import { createHash as createHash3 } from 'node:crypto';
+import { createHash as createHash2 } from 'node:crypto';
 
 // utils/hooks.ts
 function normalizeSafewordHookCommands(value) {
@@ -11449,7 +11350,7 @@ var CLAUDE_HISTORICAL_CATALOGUE = {
 
 // claude-plugin/historical-ownership.ts
 function sha256(content) {
-  return createHash3('sha256').update(content).digest('hex');
+  return createHash2('sha256').update(content).digest('hex');
 }
 function compareKeys(left, right) {
   if (left === right) return 0;
@@ -11477,12 +11378,12 @@ function acceptedHookFingerprints(event) {
   return acceptedReleases().flatMap(release => release.hooks[event] ?? []);
 }
 function isAcceptedHistoricalFile(relativePath, content) {
-  const digest3 = sha256(content);
-  return acceptedReleases().some(release => release.files[relativePath] === digest3);
+  const digest2 = sha256(content);
+  return acceptedReleases().some(release => release.files[relativePath] === digest2);
 }
 function isAcceptedHistoricalHookFile(relativePath, content) {
-  const digest3 = sha256(content);
-  return acceptedReleases().some(release => release.hook_files[relativePath] === digest3);
+  const digest2 = sha256(content);
+  return acceptedReleases().some(release => release.hook_files[relativePath] === digest2);
 }
 function isAcceptedHistoricalHook(event, entry) {
   const canonical = JSON.stringify(stable(normalizeSafewordHookCommands(entry)));
@@ -11497,11 +11398,11 @@ function cataloguedClaudeLegacyPaths() {
 
 // claude-plugin/legacy-classifier.ts
 import {
-  existsSync as existsSync5,
+  existsSync as existsSync3,
   lstatSync as lstatSync2,
-  readFileSync as readFileSync4,
+  readFileSync as readFileSync2,
 } from 'node:fs';
-import nodePath5 from 'node:path';
+import nodePath4 from 'node:path';
 function referencesLegacyHook(value) {
   if (typeof value === 'string') return value.includes('.safeword/hooks/');
   if (Array.isArray(value)) return value.some(child => referencesLegacyHook(child));
@@ -11512,25 +11413,25 @@ function observeFiles(cwd) {
   const recognizedFiles = [];
   const conflictingFiles = [];
   for (const relativePath of cataloguedClaudeLegacyPaths()) {
-    const path2 = nodePath5.join(cwd, relativePath);
-    if (!existsSync5(path2)) continue;
+    const path = nodePath4.join(cwd, relativePath);
+    if (!existsSync3(path)) continue;
     try {
       const safePath = assertSafeClaudeCleanupTarget(cwd, relativePath);
       const regular = lstatSync2(safePath).isFile();
-      if (regular && isAcceptedHistoricalFile(relativePath, readFileSync4(safePath))) {
+      if (regular && isAcceptedHistoricalFile(relativePath, readFileSync2(safePath))) {
         recognizedFiles.push(relativePath);
       } else {
         conflictingFiles.push(relativePath);
       }
     } catch {
-      if (existsSync5(path2)) conflictingFiles.push(relativePath);
+      if (existsSync3(path)) conflictingFiles.push(relativePath);
     }
   }
   return { recognizedFiles, conflictingFiles };
 }
 function observeSettings(cwd) {
-  const settingsPath = nodePath5.join(cwd, '.claude/settings.json');
-  if (!existsSync5(settingsPath)) return { recognizedHooks: [], conflictingHooks: [] };
+  const settingsPath = nodePath4.join(cwd, '.claude/settings.json');
+  if (!existsSync3(settingsPath)) return { recognizedHooks: [], conflictingHooks: [] };
   if (!lstatSync2(settingsPath).isFile()) {
     return {
       recognizedHooks: [],
@@ -11539,7 +11440,7 @@ function observeSettings(cwd) {
     };
   }
   const errors = [];
-  const settings = parse2(readFileSync4(settingsPath, 'utf8'), errors, {
+  const settings = parse2(readFileSync2(settingsPath, 'utf8'), errors, {
     allowTrailingComma: true,
     disallowComments: false,
   });
@@ -11574,29 +11475,29 @@ function observeClaudeLegacy(cwd) {
 }
 
 // claude-plugin/migration-state.ts
-import { createHash as createHash5, randomUUID as randomUUID2 } from 'node:crypto';
+import { createHash as createHash4, randomUUID as randomUUID2 } from 'node:crypto';
 import {
   cpSync,
-  existsSync as existsSync9,
-  mkdirSync as mkdirSync4,
-  readFileSync as readFileSync8,
+  existsSync as existsSync7,
+  mkdirSync as mkdirSync3,
+  readFileSync as readFileSync6,
   renameSync as renameSync2,
   rmSync as rmSync3,
 } from 'node:fs';
-import nodePath11 from 'node:path';
+import nodePath10 from 'node:path';
 
 // claude-plugin/inventory.ts
 import {
-  closeSync as closeSync3,
+  closeSync as closeSync2,
   constants as fsConstants,
   fstatSync,
   lstatSync as lstatSync3,
-  openSync as openSync3,
+  openSync as openSync2,
   readdirSync,
   readSync,
-  realpathSync as realpathSync3,
+  realpathSync,
 } from 'node:fs';
-import nodePath6 from 'node:path';
+import nodePath5 from 'node:path';
 var CLAUDE_PLUGIN_ID = 'safeword@safeword';
 var CLAUDE_MIGRATION_SCHEMA = {
   data: {
@@ -11670,17 +11571,17 @@ function readSmallDescriptor(descriptor) {
     ? void 0
     : buffer.subarray(0, offset).toString('utf8');
 }
-function readSmallMetadataFile(path2) {
+function readSmallMetadataFile(path) {
   let descriptor;
   try {
-    const linkedBefore = lstatSync3(path2);
+    const linkedBefore = lstatSync3(path);
     if (!isSmallRegularMetadata(linkedBefore)) return void 0;
-    descriptor = openSync3(
-      path2,
+    descriptor = openSync2(
+      path,
       fsConstants.O_RDONLY | fsConstants.O_NONBLOCK | (fsConstants.O_NOFOLLOW ?? 0),
     );
     const opened = fstatSync(descriptor);
-    const linkedAfter = lstatSync3(path2);
+    const linkedAfter = lstatSync3(path);
     if (!isSameSmallMetadata(linkedBefore, opened, linkedAfter)) return void 0;
     const content = readSmallDescriptor(descriptor);
     const final = fstatSync(descriptor);
@@ -11690,7 +11591,7 @@ function readSmallMetadataFile(path2) {
   } catch {
     return void 0;
   } finally {
-    if (descriptor !== void 0) closeSync3(descriptor);
+    if (descriptor !== void 0) closeSync2(descriptor);
   }
 }
 function isLeaseRecord(value, expectedPid) {
@@ -11719,19 +11620,19 @@ function leaseMarkerPid(name) {
   if (!LEASE_PID.test(pid) || !LEASE_TEMP_SUFFIX.test(suffix)) return void 0;
   return pid;
 }
-function vanishedDuringScan(path2) {
+function vanishedDuringScan(path) {
   try {
-    lstatSync3(path2);
+    lstatSync3(path);
     return false;
   } catch (error) {
     return error.code === 'ENOENT';
   }
 }
-function isClaudeLeaseMarker(path2, name) {
+function isClaudeLeaseMarker(path, name) {
   const pid = leaseMarkerPid(name);
   if (pid === void 0) return false;
-  const content = readSmallMetadataFile(path2);
-  if (content === void 0) return name.includes(LEASE_TEMP_INFIX) && vanishedDuringScan(path2);
+  const content = readSmallMetadataFile(path);
+  if (content === void 0) return name.includes(LEASE_TEMP_INFIX) && vanishedDuringScan(path);
   try {
     return isLeaseRecord(JSON.parse(content), Number(pid));
   } catch {
@@ -11746,9 +11647,9 @@ function isClaudeCacheMetadataFile(logicalDirectory, physicalPath, entry) {
 }
 function directoryIdentity(physicalDirectory, logicalDirectory, canonicalRoot) {
   const metadata = lstatSync3(physicalDirectory);
-  const canonical = realpathSync3(physicalDirectory);
+  const canonical = realpathSync(physicalDirectory);
   const insideRoot =
-    canonical === canonicalRoot || canonical.startsWith(`${canonicalRoot}${nodePath6.sep}`);
+    canonical === canonicalRoot || canonical.startsWith(`${canonicalRoot}${nodePath5.sep}`);
   if (!metadata.isDirectory() || !insideRoot) {
     throw new Error(`Claude plugin cache traversal escaped its root: ${logicalDirectory || '.'}`);
   }
@@ -11756,7 +11657,7 @@ function directoryIdentity(physicalDirectory, logicalDirectory, canonicalRoot) {
 }
 function claudeNativePayloadFiles(root) {
   const files = [];
-  const canonicalRoot = realpathSync3(root);
+  const canonicalRoot = realpathSync(root);
   const visit3 = (physicalDirectory, logicalDirectory) => {
     const before = directoryIdentity(physicalDirectory, logicalDirectory, canonicalRoot);
     const entries = readdirSync(physicalDirectory, { withFileTypes: true });
@@ -11769,9 +11670,9 @@ function claudeNativePayloadFiles(root) {
       throw new Error(`Claude plugin cache changed during traversal: ${logicalDirectory || '.'}`);
     }
     for (const entry of entries) {
-      const physicalPath = nodePath6.join(physicalDirectory, entry.name);
+      const physicalPath = nodePath5.join(physicalDirectory, entry.name);
       const logicalPath =
-        logicalDirectory === '' ? entry.name : nodePath6.posix.join(logicalDirectory, entry.name);
+        logicalDirectory === '' ? entry.name : nodePath5.posix.join(logicalDirectory, entry.name);
       if (isClaudeCacheMetadataFile(logicalDirectory, physicalPath, entry)) continue;
       if (entry.isDirectory()) visit3(physicalPath, logicalPath);
       else files.push(logicalPath);
@@ -11782,52 +11683,52 @@ function claudeNativePayloadFiles(root) {
 }
 
 // claude-plugin/plugin-data.ts
-import { createHash as createHash4 } from 'node:crypto';
-import { homedir as homedir2 } from 'node:os';
-import nodePath10 from 'node:path';
+import { createHash as createHash3 } from 'node:crypto';
+import { homedir } from 'node:os';
+import nodePath9 from 'node:path';
 
 // claude-plugin/project-root.ts
 import { spawnSync } from 'node:child_process';
 
 // ../templates/hooks/lib/project-directory.ts
 import {
-  existsSync as existsSync7,
-  readFileSync as readFileSync6,
-  realpathSync as realpathSync5,
-  writeFileSync as writeFileSync3,
+  existsSync as existsSync5,
+  readFileSync as readFileSync4,
+  realpathSync as realpathSync3,
+  writeFileSync as writeFileSync2,
 } from 'node:fs';
-import nodePath8 from 'node:path';
+import nodePath7 from 'node:path';
 
 // ../templates/hooks/lib/namespace-root.ts
 import {
-  existsSync as existsSync6,
+  existsSync as existsSync4,
   lstatSync as lstatSync4,
-  readFileSync as readFileSync5,
+  readFileSync as readFileSync3,
   readlinkSync,
-  realpathSync as realpathSync4,
+  realpathSync as realpathSync2,
   statSync,
 } from 'node:fs';
-import nodePath7 from 'node:path';
+import nodePath6 from 'node:path';
 function hasSafewordProjectMarker(projectDirectory) {
   return ['enrolled', 'SAFEWORD.md'].some(marker =>
-    existsSync6(nodePath7.join(projectDirectory, '.safeword', marker)),
+    existsSync4(nodePath6.join(projectDirectory, '.safeword', marker)),
   );
 }
-function canonicalPathForGate(path2, seen = /* @__PURE__ */ new Set()) {
-  if (seen.has(path2)) return path2;
-  seen.add(path2);
+function canonicalPathForGate(path, seen = /* @__PURE__ */ new Set()) {
+  if (seen.has(path)) return path;
+  seen.add(path);
   try {
-    return realpathSync4(path2);
+    return realpathSync2(path);
   } catch {
     try {
-      if (lstatSync4(path2).isSymbolicLink()) {
-        const target = readlinkSync(path2);
-        return canonicalPathForGate(nodePath7.resolve(nodePath7.dirname(path2), target), seen);
+      if (lstatSync4(path).isSymbolicLink()) {
+        const target = readlinkSync(path);
+        return canonicalPathForGate(nodePath6.resolve(nodePath6.dirname(path), target), seen);
       }
     } catch {}
-    const parent = nodePath7.dirname(path2);
-    if (parent === path2) return path2;
-    return nodePath7.join(canonicalPathForGate(parent, seen), nodePath7.basename(path2));
+    const parent = nodePath6.dirname(path);
+    if (parent === path) return path;
+    return nodePath6.join(canonicalPathForGate(parent, seen), nodePath6.basename(path));
   }
 }
 
@@ -11843,9 +11744,9 @@ function resolveProjectDirectory(input) {
     return lexical !== void 0 && real !== void 0 && isSameDirectory(lexical, real) ? lexical : real;
   };
   if (input.editedFile) {
-    const file = nodePath8.resolve(baseDirectory(launchDirectory, input.cwd), input.editedFile);
-    const realDirectory = nodePath8.dirname(canonicalPathForGate(file));
-    const fileOwner = owner(nodePath8.dirname(file), realDirectory);
+    const file = nodePath7.resolve(baseDirectory(launchDirectory, input.cwd), input.editedFile);
+    const realDirectory = nodePath7.dirname(canonicalPathForGate(file));
+    const fileOwner = owner(nodePath7.dirname(file), realDirectory);
     if (fileOwner !== void 0) return fileOwner;
     if (!insideGitTree(realDirectory)) return launchDirectory;
   }
@@ -11854,7 +11755,7 @@ function resolveProjectDirectory(input) {
   return owner(cwd, canonicalPathForGate(cwd)) ?? launchDirectory;
 }
 function baseDirectory(launchDirectory, cwd) {
-  return cwd ? nodePath8.resolve(launchDirectory, cwd) : launchDirectory;
+  return cwd ? nodePath7.resolve(launchDirectory, cwd) : launchDirectory;
 }
 function enrolledWorkingTree(launchDirectory, start) {
   const directory = nearestGitTree(start);
@@ -11865,15 +11766,15 @@ function insideGitTree(start) {
   return nearestGitTree(start) !== void 0;
 }
 function nearestGitTree(start) {
-  for (let directory = start; ; directory = nodePath8.dirname(directory)) {
-    if (existsSync7(nodePath8.join(directory, '.git'))) return directory;
-    if (nodePath8.dirname(directory) === directory) return void 0;
+  for (let directory = start; ; directory = nodePath7.dirname(directory)) {
+    if (existsSync5(nodePath7.join(directory, '.git'))) return directory;
+    if (nodePath7.dirname(directory) === directory) return void 0;
   }
 }
 function isSameDirectory(left, right) {
-  if (nodePath8.resolve(left) === nodePath8.resolve(right)) return true;
+  if (nodePath7.resolve(left) === nodePath7.resolve(right)) return true;
   try {
-    return realpathSync5(left) === realpathSync5(right);
+    return realpathSync3(left) === realpathSync3(right);
   } catch {
     return false;
   }
@@ -11882,23 +11783,23 @@ function isSameDirectory(left, right) {
 // utils/fs.ts
 import {
   chmodSync,
-  existsSync as existsSync8,
-  mkdirSync as mkdirSync3,
+  existsSync as existsSync6,
+  mkdirSync as mkdirSync2,
   readdirSync as readdirSync2,
-  readFileSync as readFileSync7,
-  realpathSync as realpathSync6,
+  readFileSync as readFileSync5,
+  realpathSync as realpathSync4,
   rmdirSync,
   rmSync as rmSync2,
   statSync as statSync2,
-  writeFileSync as writeFileSync4,
+  writeFileSync as writeFileSync3,
 } from 'node:fs';
-import nodePath9 from 'node:path';
+import nodePath8 from 'node:path';
 var __dirname = import.meta.dirname;
-function canonicalDirectory(path2) {
-  if (typeof path2 !== 'string' || path2.trim() === '') return void 0;
+function canonicalDirectory(path) {
+  if (typeof path !== 'string' || path.trim() === '') return void 0;
   try {
-    if (!statSync2(path2).isDirectory()) return void 0;
-    return nodePath9.normalize(realpathSync6(path2));
+    if (!statSync2(path).isDirectory()) return void 0;
+    return nodePath8.normalize(realpathSync4(path));
   } catch {
     return void 0;
   }
@@ -11930,7 +11831,7 @@ function canonicalClaudeProjectRoot(cwd) {
 // claude-plugin/plugin-data.ts
 function claudeConfigDirectory(environment = process.env) {
   const configured = (environment.CLAUDE_CONFIG_DIR ?? '').trim();
-  return configured === '' ? nodePath10.join(homedir2(), '.claude') : configured;
+  return configured === '' ? nodePath9.join(homedir(), '.claude') : configured;
 }
 function claudePluginDataId(pluginId = CLAUDE_PLUGIN_ID) {
   return pluginId.replaceAll(/[^\w-]/gu, '-');
@@ -11938,24 +11839,24 @@ function claudePluginDataId(pluginId = CLAUDE_PLUGIN_ID) {
 function claudePluginDataDirectory(environment = process.env) {
   const exported = (environment.CLAUDE_PLUGIN_DATA ?? '').trim();
   if (exported !== '') return exported;
-  return nodePath10.join(
+  return nodePath9.join(
     claudeConfigDirectory(environment),
     CLAUDE_MIGRATION_SCHEMA.data.pluginsRoot,
     claudePluginDataId(),
   );
 }
 function claudeProjectDigest(canonicalProjectRoot) {
-  return createHash4('sha256').update(canonicalProjectRoot).digest('hex');
+  return createHash3('sha256').update(canonicalProjectRoot).digest('hex');
 }
 function claudeProofDirectory(environment = process.env) {
-  return nodePath10.join(
+  return nodePath9.join(
     claudePluginDataDirectory(environment),
     CLAUDE_MIGRATION_SCHEMA.data.proofs,
   );
 }
 function claudeProjectStateDirectory(cwd) {
   const canonical = canonicalClaudeProjectRoot(cwd);
-  return nodePath10.join(
+  return nodePath9.join(
     claudePluginDataDirectory(),
     CLAUDE_MIGRATION_SCHEMA.data.projectState,
     claudeProjectDigest(canonical),
@@ -11972,10 +11873,10 @@ function createClaudePluginMode(marker) {
 }
 var PROCESS_SESSION_ID = `process-${randomUUID2()}`;
 function migrationSessionDigest(sessionId, fallbackSessionId) {
-  return digest2(sessionId?.trim() || fallbackSessionId);
+  return digest(sessionId?.trim() || fallbackSessionId);
 }
-function digest2(value) {
-  return createHash5('sha256').update(value).digest('hex');
+function digest(value) {
+  return createHash4('sha256').update(value).digest('hex');
 }
 var adopted = /* @__PURE__ */ new Set();
 function relocateLegacyState(
@@ -12006,16 +11907,16 @@ function adoptLegacyProjectState(cwd, directory) {
   if (adopted.has(directory)) return;
   adopted.add(directory);
   for (const key of CLAUDE_ADOPTED_LEGACY_STATE) {
-    const legacy = nodePath11.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]);
-    if (!existsSync9(legacy)) continue;
-    const destination = nodePath11.join(directory, CLAUDE_MIGRATION_SCHEMA.state[key]);
+    const legacy = nodePath10.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]);
+    if (!existsSync7(legacy)) continue;
+    const destination = nodePath10.join(directory, CLAUDE_MIGRATION_SCHEMA.state[key]);
     try {
-      if (existsSync9(adoptionReceipt(directory, key)) || existsSync9(destination)) {
+      if (existsSync7(adoptionReceipt(directory, key)) || existsSync7(destination)) {
         recordAdoption(directory, key);
         rmSync3(legacy, { recursive: true, force: true });
         continue;
       }
-      mkdirSync4(directory, { recursive: true, mode: 448 });
+      mkdirSync3(directory, { recursive: true, mode: 448 });
       const sourceRemains = relocateLegacyState(legacy, destination);
       recordAdoption(directory, key);
       if (sourceRemains) rmSync3(legacy, { recursive: true, force: true });
@@ -12023,7 +11924,7 @@ function adoptLegacyProjectState(cwd, directory) {
   }
 }
 function adoptionReceipt(directory, key) {
-  return nodePath11.join(directory, `.adopted-${CLAUDE_MIGRATION_SCHEMA.state[key]}`);
+  return nodePath10.join(directory, `.adopted-${CLAUDE_MIGRATION_SCHEMA.state[key]}`);
 }
 function recordAdoption(directory, key) {
   try {
@@ -12037,18 +11938,18 @@ function stateDirectory(cwd) {
 }
 function claudeProjectStatePath(cwd, key) {
   const directory = stateDirectory(cwd);
-  const adoptedPath = nodePath11.join(directory, CLAUDE_MIGRATION_SCHEMA.state[key]);
-  if (existsSync9(adoptedPath)) return adoptedPath;
-  if (existsSync9(adoptionReceipt(directory, key))) return adoptedPath;
-  const legacy = nodePath11.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]);
-  return existsSync9(legacy) ? legacy : adoptedPath;
+  const adoptedPath = nodePath10.join(directory, CLAUDE_MIGRATION_SCHEMA.state[key]);
+  if (existsSync7(adoptedPath)) return adoptedPath;
+  if (existsSync7(adoptionReceipt(directory, key))) return adoptedPath;
+  const legacy = nodePath10.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]);
+  return existsSync7(legacy) ? legacy : adoptedPath;
 }
 function removeClaudeProjectState(cwd, key) {
-  rmSync3(nodePath11.join(stateDirectory(cwd), CLAUDE_MIGRATION_SCHEMA.state[key]), {
+  rmSync3(nodePath10.join(stateDirectory(cwd), CLAUDE_MIGRATION_SCHEMA.state[key]), {
     recursive: true,
     force: true,
   });
-  rmSync3(nodePath11.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]), {
+  rmSync3(nodePath10.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy[key]), {
     recursive: true,
     force: true,
   });
@@ -12056,10 +11957,10 @@ function removeClaudeProjectState(cwd, key) {
 function attemptsPath(cwd) {
   return claudeProjectStatePath(cwd, 'attemptsDirectory');
 }
-function exclusiveRecord(path2, value) {
+function exclusiveRecord(path, value) {
   try {
     writeDurableFileExclusive(
-      path2,
+      path,
       `${JSON.stringify(value)}
 `,
       { mode: 384 },
@@ -12072,11 +11973,11 @@ function exclusiveRecord(path2, value) {
 }
 function initialSessionDigest(cwd, sessionDigest) {
   const directory = attemptsPath(cwd);
-  mkdirSync4(directory, { recursive: true, mode: 448 });
-  const path2 = nodePath11.join(directory, 'initial-session-v1.json');
-  exclusiveRecord(path2, { schema_version: 1, session_digest: sessionDigest });
+  mkdirSync3(directory, { recursive: true, mode: 448 });
+  const path = nodePath10.join(directory, 'initial-session-v1.json');
+  exclusiveRecord(path, { schema_version: 1, session_digest: sessionDigest });
   try {
-    const value = JSON.parse(readFileSync8(path2, 'utf8'));
+    const value = JSON.parse(readFileSync6(path, 'utf8'));
     return value.schema_version === 1 && validDigest(value.session_digest)
       ? value.session_digest
       : '';
@@ -12093,14 +11994,14 @@ function claimClaudeMigrationAttempt(
   const sessionDigest = migrationSessionDigest(sessionId, fallbackSessionId);
   const initialSession = initialSessionDigest(cwd, sessionDigest) === sessionDigest;
   const limit = initialSession ? 3 : 1;
-  const directory = nodePath11.join(
+  const directory = nodePath10.join(
     attemptsPath(cwd),
     kind === 'recovery' && !initialSession ? 'recoveries' : 'launches',
   );
-  mkdirSync4(directory, { recursive: true, mode: 448 });
+  mkdirSync3(directory, { recursive: true, mode: 448 });
   for (let slot = 1; slot <= limit; slot += 1) {
     if (
-      exclusiveRecord(nodePath11.join(directory, `${sessionDigest}-${String(slot)}.json`), {
+      exclusiveRecord(nodePath10.join(directory, `${sessionDigest}-${String(slot)}.json`), {
         schema_version: 1,
         session_digest: sessionDigest,
         slot,
@@ -12119,29 +12020,29 @@ function claimClaudeMigrationAdvisory(
 ) {
   if (!validDigest(stateDigest))
     throw new TypeError('Claude migration advisory digest is invalid.');
-  const directory = nodePath11.join(attemptsPath(cwd), 'advisories');
-  mkdirSync4(directory, { recursive: true, mode: 448 });
+  const directory = nodePath10.join(attemptsPath(cwd), 'advisories');
+  mkdirSync3(directory, { recursive: true, mode: 448 });
   const sessionDigest = migrationSessionDigest(sessionId, fallbackSessionId);
-  return exclusiveRecord(nodePath11.join(directory, `${sessionDigest}-${stateDigest}.json`), {
+  return exclusiveRecord(nodePath10.join(directory, `${sessionDigest}-${stateDigest}.json`), {
     schema_version: 1,
     session_digest: sessionDigest,
     state_digest: stateDigest,
   });
 }
 function advisoryStateDigest(advisory) {
-  return digest2(advisory);
+  return digest(advisory);
 }
 function claudeWatchedSettingsDigest(cwd) {
   const configDirectory = claudeConfigDirectory();
   const paths = [
-    nodePath11.join(cwd, '.claude/settings.json'),
-    nodePath11.join(configDirectory, 'settings.json'),
+    nodePath10.join(cwd, '.claude/settings.json'),
+    nodePath10.join(configDirectory, 'settings.json'),
   ];
-  const hash = createHash5('sha256');
-  for (const path2 of paths) {
-    hash.update(path2);
+  const hash = createHash4('sha256');
+  for (const path of paths) {
+    hash.update(path);
     hash.update('\0');
-    hash.update(existsSync9(path2) ? readFileSync8(path2) : '<absent>');
+    hash.update(existsSync7(path) ? readFileSync6(path) : '<absent>');
     hash.update('\0');
   }
   return hash.digest('hex');
@@ -12170,8 +12071,8 @@ function validPluginMode(value) {
 }
 function readClaudePluginMode(cwd) {
   try {
-    const path2 = markerPath(cwd);
-    const value = JSON.parse(readFileSync8(path2, 'utf8'));
+    const path = markerPath(cwd);
+    const value = JSON.parse(readFileSync6(path, 'utf8'));
     return validPluginMode(value) ? value : void 0;
   } catch {
     return void 0;
@@ -12211,12 +12112,12 @@ function writeClaudeMigrationAttention(cwd, attention) {
   );
 }
 function removeLegacyClaudePluginMode(cwd) {
-  rmSync3(nodePath11.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy.pluginMarker), { force: true });
+  rmSync3(nodePath10.join(cwd, CLAUDE_MIGRATION_SCHEMA.legacy.pluginMarker), { force: true });
 }
 
 // claude-plugin/cleanup.ts
 function sha2562(content) {
-  return createHash6('sha256').update(content).digest('hex');
+  return createHash5('sha256').update(content).digest('hex');
 }
 function containsJsonComments(content) {
   let found = false;
@@ -12225,9 +12126,9 @@ function containsJsonComments(content) {
 }
 function settingsMutation(cwd, legacy) {
   const relative = '.claude/settings.json';
-  const path2 = nodePath12.join(cwd, relative);
-  if (!existsSync10(path2) || legacy.recognizedHooks.length === 0) return void 0;
-  const original = readFileSync9(path2, 'utf8');
+  const path = nodePath11.join(cwd, relative);
+  if (!existsSync8(path) || legacy.recognizedHooks.length === 0) return void 0;
+  const original = readFileSync7(path, 'utf8');
   return { path: relative, content: contractHistoricalClaudeSettings(original) };
 }
 function contractHistoricalClaudeSettings(original) {
@@ -12284,8 +12185,8 @@ function settingsMutationFromContent(original, recognizedHooks) {
 }
 function claudeLegacyMutations(cwd) {
   const legacy = observeClaudeLegacy(cwd);
-  const files = legacy.recognizedFiles.map(path2 => ({
-    path: path2,
+  const files = legacy.recognizedFiles.map(path => ({
+    path,
     content: null,
   }));
   const settings = settingsMutation(cwd, legacy);
@@ -12296,8 +12197,8 @@ function transactionPath(cwd) {
   return claudeProjectStatePath(cwd, 'transaction');
 }
 function writeTransaction(cwd, transaction) {
-  const path2 = transactionPath(cwd);
-  mkdirSync5(nodePath12.dirname(path2), { recursive: true, mode: 448 });
+  const path = transactionPath(cwd);
+  mkdirSync4(nodePath11.dirname(path), { recursive: true, mode: 448 });
   const content = `${JSON.stringify(transaction, void 0, 2)}
 `;
   if (
@@ -12306,15 +12207,15 @@ function writeTransaction(cwd, transaction) {
   ) {
     throw new Error('Claude cleanup transaction exceeds its recoverable size limit.');
   }
-  writeDurableFileExclusive(path2, content, {
+  writeDurableFileExclusive(path, content, {
     mode: 384,
   });
 }
 function entryFor(cwd, mutation) {
-  const path2 = assertSafeClaudeCleanupTarget(cwd, mutation.path);
-  const before = readFileSync9(path2);
+  const path = assertSafeClaudeCleanupTarget(cwd, mutation.path);
+  const before = readFileSync7(path);
   const after = mutation.content === null ? null : Buffer.from(mutation.content);
-  const mode = lstatSync5(path2).mode & 511;
+  const mode = lstatSync5(path).mode & 511;
   return {
     path: mutation.path,
     before_sha256: sha2562(before),
@@ -12328,8 +12229,8 @@ function entryFor(cwd, mutation) {
     }),
   };
 }
-function observedSha(path2) {
-  return existsSync10(path2) ? sha2562(readFileSync9(path2)) : null;
+function observedSha(path) {
+  return existsSync8(path) ? sha2562(readFileSync7(path)) : null;
 }
 function sameFile(left, right) {
   return left.dev === right.dev && left.ino === right.ino;
@@ -12346,18 +12247,18 @@ function isValidOpenCleanupTarget(snapshot) {
   );
 }
 function openCleanupTarget(root, relative, flags) {
-  const path2 = assertSafeClaudeCleanupTarget(root, relative);
-  const parentPath = nodePath12.dirname(path2);
-  const targetBefore = lstatSync5(path2);
+  const path = assertSafeClaudeCleanupTarget(root, relative);
+  const parentPath = nodePath11.dirname(path);
+  const targetBefore = lstatSync5(path);
   const parentBefore = lstatSync5(parentPath);
-  const parentDescriptor = openSync4(
+  const parentDescriptor = openSync3(
     parentPath,
     fsConstants2.O_RDONLY | (fsConstants2.O_DIRECTORY ?? 0) | (fsConstants2.O_NOFOLLOW ?? 0),
   );
   let descriptor;
   try {
-    descriptor = openSync4(path2, flags | (fsConstants2.O_NOFOLLOW ?? 0));
-    const targetAfter = lstatSync5(path2);
+    descriptor = openSync3(path, flags | (fsConstants2.O_NOFOLLOW ?? 0));
+    const targetAfter = lstatSync5(path);
     const parentAfter = lstatSync5(parentPath);
     const opened = fstatSync2(descriptor);
     const openedParent = fstatSync2(parentDescriptor);
@@ -12373,10 +12274,10 @@ function openCleanupTarget(root, relative, flags) {
     ) {
       throw new Error(`Claude cleanup target changed during validation: ${relative}`);
     }
-    return { descriptor, parentDescriptor, path: path2, target: opened, parent: parentAfter };
+    return { descriptor, parentDescriptor, path, target: opened, parent: parentAfter };
   } catch (error) {
-    if (descriptor !== void 0) closeSync4(descriptor);
-    closeSync4(parentDescriptor);
+    if (descriptor !== void 0) closeSync3(descriptor);
+    closeSync3(parentDescriptor);
     throw error;
   }
 }
@@ -12385,8 +12286,8 @@ function quarantineOpenTarget(root, opened, quarantinePath, beforeQuarantine) {
     throw new Error('Atomic Claude cleanup quarantine is unavailable on this platform.');
   }
   const safeQuarantinePath = containedClaudeCleanupPath(root, quarantinePath);
-  const quarantineDirectory = nodePath12.dirname(safeQuarantinePath);
-  mkdirSync5(quarantineDirectory, { recursive: true, mode: 448 });
+  const quarantineDirectory = nodePath11.dirname(safeQuarantinePath);
+  mkdirSync4(quarantineDirectory, { recursive: true, mode: 448 });
   beforeQuarantine?.();
   renameSync3(opened.path, safeQuarantinePath);
   const quarantined = lstatSync5(safeQuarantinePath);
@@ -12399,12 +12300,12 @@ function quarantineOpenTarget(root, opened, quarantinePath, beforeQuarantine) {
   fsyncSync2(opened.descriptor);
 }
 function revalidateOpenTarget(root, relative, opened) {
-  const path2 = assertSafeClaudeCleanupTarget(root, relative);
-  const target = lstatSync5(path2);
-  const parent = lstatSync5(nodePath12.dirname(path2));
+  const path = assertSafeClaudeCleanupTarget(root, relative);
+  const target = lstatSync5(path);
+  const parent = lstatSync5(nodePath11.dirname(path));
   const descriptor = fstatSync2(opened.descriptor);
   if (
-    path2 !== opened.path ||
+    path !== opened.path ||
     !sameFile(opened.target, descriptor) ||
     !sameFile(descriptor, target) ||
     !sameFile(opened.parent, parent) ||
@@ -12449,15 +12350,15 @@ function writeImage(root, relative, expectedSha256, content, options) {
     fchmodSync(opened.descriptor, options.mode ?? 420);
     fsyncSync2(opened.descriptor);
   } finally {
-    closeSync4(opened.descriptor);
-    closeSync4(opened.parentDescriptor);
+    closeSync3(opened.descriptor);
+    closeSync3(opened.parentDescriptor);
   }
 }
 function applyEntries(cwd, entries, shouldDefer = () => false, beforeQuarantine) {
   for (const entry of entries) {
     if (shouldDefer()) return false;
-    const path2 = assertSafeClaudeCleanupTarget(cwd, entry.path);
-    if (observedSha(path2) !== entry.before_sha256) {
+    const path = assertSafeClaudeCleanupTarget(cwd, entry.path);
+    if (observedSha(path) !== entry.before_sha256) {
       throw new Error(`Claude cleanup target changed after planning: ${entry.path}`);
     }
     writeImage(cwd, entry.path, entry.before_sha256, entry.after_base64, {
@@ -12472,10 +12373,10 @@ function pruneEmptyLegacyDirectories(cwd, entries) {
   const candidates = /* @__PURE__ */ new Set();
   for (const entry of entries) {
     if (entry.after_sha256 !== null) continue;
-    let directory = nodePath12.dirname(entry.path);
+    let directory = nodePath11.dirname(entry.path);
     while (directory === '.claude' || directory.startsWith('.claude/')) {
       candidates.add(directory);
-      directory = nodePath12.dirname(directory);
+      directory = nodePath11.dirname(directory);
     }
   }
   const deepestFirst = [...candidates].toSorted(
@@ -12516,11 +12417,11 @@ function waitForPluginMode(cwd, deadline, now) {
   const pause = new Int32Array(new SharedArrayBuffer(4));
   const maximumChecks = 25;
   for (let checks = 0; checks < maximumChecks && now() < deadline; checks += 1) {
-    if (existsSync10(marker)) return true;
+    if (existsSync8(marker)) return true;
     const remaining = Math.max(1, deadline - now());
     Atomics.wait(pause, 0, 0, Math.min(20, remaining));
   }
-  return existsSync10(marker);
+  return existsSync8(marker);
 }
 function writeAutomaticPluginMode(cwd, transaction) {
   const pluginMode = transaction.plugin_mode;
@@ -12648,7 +12549,7 @@ function planCleanupEntries(projectRoot, mutations) {
   try {
     return mutations.map(mutation => entryFor(projectRoot, mutation));
   } catch (error) {
-    if (existsSync10(transactionPath(projectRoot))) return void 0;
+    if (existsSync8(transactionPath(projectRoot))) return void 0;
     throw error;
   }
 }
@@ -12660,7 +12561,7 @@ function performAutomaticMigration(projectRoot, options, now) {
       unresolvedPaths: [],
     };
   }
-  if (existsSync10(transactionPath(projectRoot)))
+  if (existsSync8(transactionPath(projectRoot)))
     return concurrentMigrationResult(projectRoot, options, now);
   const legacy = observeClaudeLegacy(projectRoot);
   const unresolved = unresolvedPaths(legacy);
@@ -12746,16 +12647,16 @@ function isSafeTransactionMetadata(metadata) {
     metadata.size <= MAX_CLAUDE_TRANSACTION_BYTES
   );
 }
-function readTransactionBytes(path2) {
+function readTransactionBytes(path) {
   let descriptor;
   try {
-    const before = lstatSync5(path2);
-    descriptor = openSync4(
-      path2,
+    const before = lstatSync5(path);
+    descriptor = openSync3(
+      path,
       fsConstants2.O_RDONLY | fsConstants2.O_NONBLOCK | (fsConstants2.O_NOFOLLOW ?? 0),
     );
     const opened = fstatSync2(descriptor);
-    const after = lstatSync5(path2);
+    const after = lstatSync5(path);
     if (!isTransactionFile(before, opened, after)) throw new Error('Unsafe transaction file.');
     const buffer = Buffer.alloc(MAX_CLAUDE_TRANSACTION_BYTES + 1);
     let offset = 0;
@@ -12767,13 +12668,13 @@ function readTransactionBytes(path2) {
     const final = fstatSync2(descriptor);
     if (
       offset > MAX_CLAUDE_TRANSACTION_BYTES ||
-      !isTransactionFile(before, final, lstatSync5(path2))
+      !isTransactionFile(before, final, lstatSync5(path))
     ) {
       throw new Error('Unsafe transaction file.');
     }
     return buffer.subarray(0, offset);
   } finally {
-    if (descriptor !== void 0) closeSync4(descriptor);
+    if (descriptor !== void 0) closeSync3(descriptor);
   }
 }
 function record(value) {
@@ -12819,10 +12720,10 @@ function hasValidBeforeImage(entry, before) {
     entry.before_mode <= 511
   );
 }
-function deterministicAfterImage(path2, before) {
-  if (path2 === '.claude/settings.json')
+function deterministicAfterImage(path, before) {
+  if (path === '.claude/settings.json')
     return contractHistoricalClaudeSettings(before.toString('utf8'));
-  if (cataloguedClaudeLegacyPaths().includes(path2) && isAcceptedHistoricalFile(path2, before)) {
+  if (cataloguedClaudeLegacyPaths().includes(path) && isAcceptedHistoricalFile(path, before)) {
     return null;
   }
   return void 0;
@@ -12843,7 +12744,7 @@ function hasValidQuarantinePath(entry, deleting) {
   return (
     entry.quarantine_path.startsWith('.safeword/claude-plugin/quarantine/') &&
     entry.quarantine_path.endsWith('.retired') &&
-    !nodePath12.isAbsolute(entry.quarantine_path) &&
+    !nodePath11.isAbsolute(entry.quarantine_path) &&
     !entry.quarantine_path.split('/').includes('..')
   );
 }
@@ -12885,7 +12786,7 @@ function hasValidPluginModeMetadata(pluginMode) {
   return (
     typeof pluginMode.plugin_version === 'string' &&
     Array.isArray(pluginMode.unresolved_paths) &&
-    pluginMode.unresolved_paths.every(path2 => typeof path2 === 'string') &&
+    pluginMode.unresolved_paths.every(path => typeof path === 'string') &&
     (pluginMode.advisory === void 0 || typeof pluginMode.advisory === 'string')
   );
 }
@@ -12986,9 +12887,9 @@ function ensureQuarantinePaths(projectRoot, transaction) {
   );
   return upgraded;
 }
-function interruptedAfterImage(path2, entry) {
+function interruptedAfterImage(path, entry) {
   if (entry.after_base64 === null) return false;
-  const current = readFileSync9(path2);
+  const current = readFileSync7(path);
   const after = Buffer.from(entry.after_base64, 'base64');
   return current.length < after.length && after.subarray(0, current.length).equals(current);
 }
@@ -12997,14 +12898,14 @@ function pendingRecoveryEntries(projectRoot, transaction) {
   for (const entry of transaction.entries) {
     if (entry.quarantine_path !== void 0) {
       const quarantine = assertSafeClaudeCleanupTarget(projectRoot, entry.quarantine_path);
-      if (existsSync10(quarantine) && lstatSync5(quarantine).size > 0) {
+      if (existsSync8(quarantine) && lstatSync5(quarantine).size > 0) {
         throw new Error(
           `Claude recovery preserved unverified bytes at ${entry.quarantine_path}; inspect and move or remove that file before retrying recovery`,
         );
       }
     }
-    const path2 = assertSafeClaudeCleanupTarget(projectRoot, entry.path);
-    const current = observedSha(path2);
+    const path = assertSafeClaudeCleanupTarget(projectRoot, entry.path);
+    const current = observedSha(path);
     const source = entry.before_sha256;
     const destination = entry.after_sha256;
     if (current === destination) continue;
@@ -13012,7 +12913,7 @@ function pendingRecoveryEntries(projectRoot, transaction) {
       pending.push({ entry, expectedSha256: source });
       continue;
     }
-    if (current !== null && interruptedAfterImage(path2, entry)) {
+    if (current !== null && interruptedAfterImage(path, entry)) {
       pending.push({ entry, expectedSha256: current });
       continue;
     }
@@ -13047,7 +12948,7 @@ function recoverClaudeCleanup(cwd) {
   } catch (error) {
     return cleanupFailure(error);
   }
-  if (!existsSync10(transactionPath(projectRoot))) {
+  if (!existsSync8(transactionPath(projectRoot))) {
     return createResult({
       state: 'healthy',
       data: { command: 'claude recover', classification: 'plugin-mode' },
@@ -13076,11 +12977,11 @@ function recoverClaudeCleanup(cwd) {
 }
 
 // claude-plugin/runtime/dispatch.ts
-function parseSettings(path2) {
-  if (!existsSync11(path2)) return void 0;
+function parseSettings(path) {
+  if (!existsSync9(path)) return void 0;
   try {
     const errors = [];
-    const parsed = parse2(readFileSync10(path2, 'utf8'), errors, {
+    const parsed = parse2(readFileSync8(path, 'utf8'), errors, {
       allowTrailingComma: true,
       disallowComments: false,
     });
@@ -13098,12 +12999,12 @@ function acceptedLegacyHookReference(value, projectRoot) {
   const reference = /\.safeword\/hooks\/[^\s"';&|)]+/u.exec(value)?.[0];
   if (reference === void 0) return false;
   try {
-    const hooksRoot = nodePath13.resolve(projectRoot, '.safeword/hooks');
-    const target = nodePath13.resolve(projectRoot, reference);
-    if (!target.startsWith(`${hooksRoot}${nodePath13.sep}`)) return false;
-    if (realpathSync7(hooksRoot) !== hooksRoot || realpathSync7(target) !== target) return false;
+    const hooksRoot = nodePath12.resolve(projectRoot, '.safeword/hooks');
+    const target = nodePath12.resolve(projectRoot, reference);
+    if (!target.startsWith(`${hooksRoot}${nodePath12.sep}`)) return false;
+    if (realpathSync5(hooksRoot) !== hooksRoot || realpathSync5(target) !== target) return false;
     return (
-      lstatSync6(target).isFile() && isAcceptedHistoricalHookFile(reference, readFileSync10(target))
+      lstatSync6(target).isFile() && isAcceptedHistoricalHookFile(reference, readFileSync8(target))
     );
   } catch {
     return false;
@@ -13119,9 +13020,9 @@ function acceptedLegacyHookFile(value, projectRoot) {
 }
 function viableLegacyAuthority(event, projectRoot) {
   const settingsPaths = /* @__PURE__ */ new Set([
-    nodePath13.join(projectRoot, '.claude/settings.json'),
-    nodePath13.join(projectRoot, '.claude/settings.local.json'),
-    nodePath13.join(claudeConfigDirectory(), 'settings.json'),
+    nodePath12.join(projectRoot, '.claude/settings.json'),
+    nodePath12.join(projectRoot, '.claude/settings.local.json'),
+    nodePath12.join(claudeConfigDirectory(), 'settings.json'),
   ]);
   return [...settingsPaths].some(settingsPath => {
     const settings = parseSettings(settingsPath);
@@ -13143,7 +13044,7 @@ function requiredEnvironment(name) {
   return value;
 }
 function readIdentity(pluginRoot) {
-  const value = JSON.parse(readFileSync10(nodePath13.join(pluginRoot, 'identity.json'), 'utf8'));
+  const value = JSON.parse(readFileSync8(nodePath12.join(pluginRoot, 'identity.json'), 'utf8'));
   if (
     value.schema_version !== 1 ||
     typeof value.plugin_version !== 'string' ||
@@ -13158,7 +13059,7 @@ function assertSafeInventoryAsset(asset) {
   const pathSegments = typeof asset.path === 'string' ? asset.path.split(/[\\/]/u) : [];
   if (
     typeof asset.path !== 'string' ||
-    nodePath13.isAbsolute(asset.path) ||
+    nodePath12.isAbsolute(asset.path) ||
     pathSegments.includes('..') ||
     !/^[\da-f]{64}$/u.test(asset.sha256 ?? '')
   ) {
@@ -13167,7 +13068,7 @@ function assertSafeInventoryAsset(asset) {
 }
 function verifyInventoryAsset(pluginRoot, asset) {
   assertSafeInventoryAsset(asset);
-  const assetPath = nodePath13.join(pluginRoot, asset.path);
+  const assetPath = nodePath12.join(pluginRoot, asset.path);
   let isFile;
   try {
     isFile = lstatSync6(assetPath).isFile();
@@ -13180,8 +13081,8 @@ function verifyInventoryAsset(pluginRoot, asset) {
   if (!isFile) {
     throw new Error(`Safeword Claude plugin asset is not a regular file: ${asset.path}`);
   }
-  const content = readFileSync10(assetPath);
-  const actualDigest = createHash7('sha256').update(content).digest('hex');
+  const content = readFileSync8(assetPath);
+  const actualDigest = createHash6('sha256').update(content).digest('hex');
   if (!claudeAssetMatches(asset, content)) {
     throw new Error(
       `Safeword Claude plugin asset failed integrity validation: ${asset.path} (${actualDigest})`,
@@ -13190,8 +13091,8 @@ function verifyInventoryAsset(pluginRoot, asset) {
   return content;
 }
 function verifyInventory(pluginRoot, identity) {
-  const inventoryContent = readFileSync10(nodePath13.join(pluginRoot, 'inventory.json'), 'utf8');
-  const inventoryDigest = createHash7('sha256').update(inventoryContent).digest('hex');
+  const inventoryContent = readFileSync8(nodePath12.join(pluginRoot, 'inventory.json'), 'utf8');
+  const inventoryDigest = createHash6('sha256').update(inventoryContent).digest('hex');
   if (inventoryDigest !== identity.inventory_sha256) {
     throw new Error('Safeword Claude plugin inventory does not match its bundled identity.');
   }
@@ -13220,7 +13121,7 @@ function verifyInventory(pluginRoot, identity) {
     ...CLAUDE_NATIVE_METADATA_FILES,
   ]);
   const unexpectedPath = claudeNativePayloadFiles(pluginRoot).find(
-    path2 => !expectedPaths.has(path2),
+    path => !expectedPaths.has(path),
   );
   if (unexpectedPath !== void 0) {
     throw new Error(`Safeword Claude plugin contains an unlisted asset: ${unexpectedPath}`);
@@ -13228,15 +13129,15 @@ function verifyInventory(pluginRoot, identity) {
   return verifiedAssets;
 }
 function verifyManifest(pluginRoot, identity) {
-  const manifest = readFileSync10(nodePath13.join(pluginRoot, 'hooks', 'hooks.json'));
-  const digest3 = createHash7('sha256').update(manifest).digest('hex');
-  if (digest3 !== identity.hook_manifest_sha256) {
+  const manifest = readFileSync8(nodePath12.join(pluginRoot, 'hooks', 'hooks.json'));
+  const digest2 = createHash6('sha256').update(manifest).digest('hex');
+  if (digest2 !== identity.hook_manifest_sha256) {
     throw new Error('Safeword Claude plugin hook manifest does not match its bundled identity.');
   }
 }
 function writeDurableRecord(pluginData, filename, record2) {
   writeDurableFile(
-    nodePath13.join(pluginData, filename),
+    nodePath12.join(pluginData, filename),
     `${JSON.stringify(record2, void 0, 2)}
 `,
     {
@@ -13247,8 +13148,6 @@ function writeDurableRecord(pluginData, filename, record2) {
 function recordExecutionProof(event, pluginRoot, identity, input) {
   if (event !== 'SessionStart' && event !== 'UserPromptSubmit') return;
   const projectRoot = canonicalClaudeProjectRoot(input.cwd ?? process.cwd());
-  if (event === 'SessionStart' && input.hook_event_name === event)
-    recordScenarioStartup(projectRoot, 'claude', pluginRoot, input.session_id);
   writeDurableRecord(claudeProofDirectory(), `${claudeProjectDigest(projectRoot)}.json`, {
     schema_version: 2,
     project_root: projectRoot,
@@ -13342,7 +13241,7 @@ function eventMatcherSubject(event, input) {
   const subject = input[field];
   return {
     supported: true,
-    value: event === 'FileChanged' && subject ? nodePath13.basename(subject) : subject,
+    value: event === 'FileChanged' && subject ? nodePath12.basename(subject) : subject,
   };
 }
 function eventEntryMatches(event, entry, input) {
@@ -13508,8 +13407,8 @@ function stableJson(value) {
     .map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`)
     .join(',')}}`;
 }
-function scopeDeclaration(path2) {
-  const settings = parseSettings(path2);
+function scopeDeclaration(path) {
+  const settings = parseSettings(path);
   const enabledPlugins = settings?.enabledPlugins;
   const marketplaces = settings?.extraKnownMarketplaces;
   return {
@@ -13525,8 +13424,8 @@ function scopeDeclaration(path2) {
   };
 }
 function incompatibleScopeOverlap(projectRoot) {
-  const project = scopeDeclaration(nodePath13.join(projectRoot, '.claude/settings.json'));
-  const user = scopeDeclaration(nodePath13.join(claudeConfigDirectory(), 'settings.json'));
+  const project = scopeDeclaration(nodePath12.join(projectRoot, '.claude/settings.json'));
+  const user = scopeDeclaration(nodePath12.join(claudeConfigDirectory(), 'settings.json'));
   return (
     project.enabled &&
     user.enabled &&
@@ -13558,9 +13457,7 @@ function scopeOverlapExecution(context, identity, catalogueSha256) {
   return advisoryExecution(context, advisory, stateDigest);
 }
 function automaticMigrationAttemptKind(projectRoot) {
-  return existsSync11(claudeProjectStatePath(projectRoot, 'transaction'))
-    ? 'recovery'
-    : 'migration';
+  return existsSync9(claudeProjectStatePath(projectRoot, 'transaction')) ? 'recovery' : 'migration';
 }
 function automaticMigrationProjectRoot(event, hookCwd) {
   if (event !== 'UserPromptSubmit') return void 0;
@@ -13771,7 +13668,7 @@ function executeConfiguredHooks(input) {
   }
 }
 function exposePackagedSafewordContext(pluginRoot) {
-  process.env.SAFEWORD_PACKAGED_CONTEXT_PATH = nodePath13.join(
+  process.env.SAFEWORD_PACKAGED_CONTEXT_PATH = nodePath12.join(
     pluginRoot,
     'resources',
     'SAFEWORD.md',
@@ -13809,10 +13706,10 @@ function mainUnsafe(event, mode, command) {
   if (mode !== '--event-group' && command.length === 0) {
     throw new Error('A direct hook command is required.');
   }
-  const pluginRoot = realpathSync7(requiredEnvironment('CLAUDE_PLUGIN_ROOT'));
-  process.env.SAFEWORD_PLUGIN_CLI = nodePath13.join(pluginRoot, 'runtime', 'cli.js');
+  const pluginRoot = realpathSync5(requiredEnvironment('CLAUDE_PLUGIN_ROOT'));
+  process.env.SAFEWORD_PLUGIN_CLI = nodePath12.join(pluginRoot, 'runtime', 'cli.js');
   exposePackagedSafewordContext(pluginRoot);
-  const standardInput = readFileSync10(0);
+  const standardInput = readFileSync8(0);
   const hookInput = parseHookInput(standardInput);
   const projectRoot = canonicalClaudeProjectRoot(hookInput.cwd ?? process.cwd());
   const verification = verifyPlugin(event, pluginRoot);

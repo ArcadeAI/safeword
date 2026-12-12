@@ -47,13 +47,7 @@ export function scenarioAction(cwd: string, event: ScenarioEvent) {
       if (hasScenarioStatusCheck(event)) return 'prepare';
       break;
     case 'Stop':
-      if (
-        typeof event.last_assistant_message === 'string' &&
-        event.last_assistant_message
-          .trimEnd()
-          .endsWith('to approve these reviewed scenarios, or describe a change.')
-      )
-        return 'stop';
+      if (existsSync(path.join(cwd, '.safeword/state/scenario-handoff'))) return 'stop';
       break;
     case 'UserPromptSubmit':
       if (
