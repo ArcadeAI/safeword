@@ -145,6 +145,7 @@ describe('test runner with a mise-pinned project', () => {
     );
     originalEnvironment = {
       PATH: process.env.PATH,
+      GOROOT: process.env.GOROOT,
       SAFEWORD_CLI: process.env.SAFEWORD_CLI,
       SAFEWORD_PLUGIN_CLI: process.env.SAFEWORD_PLUGIN_CLI,
       SAFEWORD_FAKE_TOOLS: process.env.SAFEWORD_FAKE_TOOLS,
@@ -164,6 +165,35 @@ describe('test runner with a mise-pinned project', () => {
   });
 
   const globalConfig = { file: path.join(homedir(), '.config/mise/config.toml'), tools: ['bun'] };
+
+  it.each([
+    { tool: 'go', rootName: 'host-go', resolution: 'ok', keepsHostRoot: false },
+    { tool: 'go', rootName: 'pinned', resolution: 'ok', keepsHostRoot: true },
+    { tool: 'bun', rootName: 'host-go', resolution: 'ok', keepsHostRoot: true },
+    { tool: 'go', rootName: 'host-go', resolution: 'fails', keepsHostRoot: true },
+  ] as const)(
+    'handles $rootName GOROOT when the project pins $tool and resolution is $resolution',
+    ({ tool, rootName, resolution, keepsHostRoot }) => {
+      const hostRoot = path.join(root, rootName);
+      process.env.GOROOT = hostRoot;
+      installFakeMise(
+        [
+          { file: 'mise.toml', tools: [tool] },
+          { ...globalConfig, tools: ['go'] },
+        ],
+        resolution,
+      );
+      writeFileSync(
+        path.join(project, 'print-path.cjs'),
+        "console.log('GO_ROOT=' + (process.env.GOROOT ?? 'unset'));",
+      );
+
+      const result = runTests(project);
+      expect(result.passed, result.output).toBe(true);
+      expect(result.output).toContain(`GO_ROOT=${keepsHostRoot ? hostRoot : 'unset'}`);
+      expect(process.env.GOROOT).toBe(hostRoot);
+    },
+  );
 
   it('puts the pinned tool directories ahead of a stale PATH entry', () => {
     // A pin only in mise.local.toml still counts: mise, not a file-name list, decides.

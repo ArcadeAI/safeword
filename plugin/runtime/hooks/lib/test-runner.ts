@@ -126,19 +126,19 @@ function runMise(projectDirectory: string, command: string[]): MiseResult {
 }
 
 /**
- * Whether a config mise loads for this project pins tools and lives inside it. mise also loads
+ * Collect tool names only from mise configs within this project. mise also loads
  * parent and global configs; those are the user's defaults, not the project's pins. Asking mise
  * covers every file name it supports (`mise.local.toml`, `mise.<env>.toml`, `.tool-versions`, …).
  */
-function projectPinsTools(projectDirectory: string, configList: string): boolean {
+function projectPinnedTools(projectDirectory: string, configList: string): string[] {
   const projectRoot = realpathSync(projectDirectory);
   const configs = JSON.parse(configList) as { path?: unknown; tools?: unknown }[];
-  return configs.some(
-    config =>
-      typeof config.path === 'string' &&
-      config.path.startsWith(projectRoot + path.sep) &&
-      Array.isArray(config.tools) &&
-      config.tools.length > 0,
+  return configs.flatMap(config =>
+    typeof config.path === 'string' &&
+    config.path.startsWith(projectRoot + path.sep) &&
+    Array.isArray(config.tools)
+      ? config.tools.filter((tool): tool is string => typeof tool === 'string')
+      : [],
   );
 }
 
@@ -158,8 +158,10 @@ function pinnedToolchainEnvironment(projectDirectory: string): ToolchainEnvironm
   const configList = runMise(projectDirectory, ['config', 'ls', '--json']);
   // No mise installed: nothing can honor a pin, and the PATH stays as it was.
   if (!configList.ok) return configList.missing ? { environment } : notApplied(configList.detail);
+  let pinnedTools: string[];
   try {
-    if (!projectPinsTools(projectDirectory, configList.stdout)) return { environment };
+    pinnedTools = projectPinnedTools(projectDirectory, configList.stdout);
+    if (pinnedTools.length === 0) return { environment };
   } catch (error) {
     return notApplied(`Unreadable mise config list: ${(error as Error).message}`);
   }
@@ -169,12 +171,19 @@ function pinnedToolchainEnvironment(projectDirectory: string): ToolchainEnvironm
     .split('\n')
     .map(line => line.trim())
     .filter(Boolean);
-  return {
-    environment: {
-      ...environment,
-      PATH: [...pinnedDirectories, environment.PATH].filter(Boolean).join(path.delimiter),
-    },
+  const pinnedEnvironment: NodeJS.ProcessEnv = {
+    ...environment,
+    PATH: [...pinnedDirectories, environment.PATH].filter(Boolean).join(path.delimiter),
   };
+  // Go can find its own installation. A host GOROOT can pair the pinned compiler with another SDK.
+  if (
+    pinnedTools.includes('go') &&
+    environment.GOROOT &&
+    !pinnedDirectories.includes(path.join(environment.GOROOT, 'bin'))
+  ) {
+    delete pinnedEnvironment.GOROOT;
+  }
+  return { environment: pinnedEnvironment };
 }
 
 /**
