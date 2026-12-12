@@ -95,3 +95,9 @@ alongside “yes”. The live conversations used “yes”. The original broader
 Cucumber examples; its [original text](./original-scenarios.feature) and ledger are retained.
 The replacement live feature covers the four cases above. [#9439](https://github.com/ArcadeAI/safeword/issues/9439)
 tracks the deferred work.
+
+The live Cucumber entry point also passed all four examples (188 steps). In its first run the ordinary
+acceptance-lane sandbox selected an unauthenticated Claude profile, so two examples failed before the
+question. The live fixture now accepts an explicit `claudeConfig` alongside `codexHome`. The rerun
+used the authenticated profile in the disposable VM. Production behavior and ordinary acceptance-lane
+isolation were unchanged.

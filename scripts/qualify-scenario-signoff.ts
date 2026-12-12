@@ -51,6 +51,7 @@ const profile = JSON.parse(read(path.join(fixtures, 'qualification.json'))) as {
   codexHome: string;
   codexRuntime: string;
   claudePlugin: string;
+  claudeConfig?: string;
   codexModel: string;
   codexCatalog: string;
 };
@@ -62,7 +63,7 @@ function transcript(host: Host, session: string) {
     host === 'codex'
       ? path.join(profile.codexHome, 'sessions', '*', '*', '*', `*-${session}.jsonl`)
       : path.join(
-          process.env.CLAUDE_CONFIG_DIR ?? path.join(homedir(), '.claude'),
+          profile.claudeConfig ?? process.env.CLAUDE_CONFIG_DIR ?? path.join(homedir(), '.claude'),
           'projects',
           '*',
           session + '.jsonl',
@@ -224,7 +225,12 @@ function runCase(host: Host, kind: Case) {
           ];
     const run = spawnSync(host, args, {
       cwd,
-      env: host === 'codex' ? { ...process.env, CODEX_HOME: profile.codexHome } : process.env,
+      env: {
+        ...process.env,
+        ...(host === 'codex'
+          ? { CODEX_HOME: profile.codexHome }
+          : { CLAUDE_CONFIG_DIR: profile.claudeConfig ?? process.env.CLAUDE_CONFIG_DIR }),
+      },
       encoding: 'utf8',
       timeout: 180000,
       maxBuffer: 16 * 1024 * 1024,
