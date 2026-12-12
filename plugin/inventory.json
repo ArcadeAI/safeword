@@ -463,7 +463,7 @@
     },
     {
       "path": "runtime/hooks/lib/test-runner.ts",
-      "sha256": "67e9ae33fe24cad88a53b935f478de843c1707c0aaa37134db31e38364a03f69"
+      "sha256": "30246f28336173c0393b4557184cddfb34b6ebb345a4c7f6563ca0488fea5a61"
     },
     {
       "path": "runtime/hooks/lib/ticket-close.ts",
@@ -1471,7 +1471,7 @@
     },
     {
       "path": "templates/hooks/lib/test-runner.ts",
-      "sha256": "67e9ae33fe24cad88a53b935f478de843c1707c0aaa37134db31e38364a03f69"
+      "sha256": "30246f28336173c0393b4557184cddfb34b6ebb345a4c7f6563ca0488fea5a61"
     },
     {
       "path": "templates/hooks/lib/ticket-close.ts",
