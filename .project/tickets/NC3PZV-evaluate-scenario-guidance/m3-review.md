@@ -156,3 +156,9 @@ On `c37ee4488`, the coordinator credited 28 independent Claude approvals with ze
 | Split evidence 2 | `443c2ddd-c421-4c0e-8960-9f35ad5f816a` |
 
 At `7046e015b`, the ten delivery commands updated their private approval counter. Claude approved that exact file in `76cfc0c2-692a-4028-baca-acfaf8cb722e`. The coordinator reported 29 current contributions. With the independently reviewed timeout fix in [PR 9125](https://github.com/ArcadeAI/safeword/pull/9125), the native writer stamped aggregate `9efe84c3d6e6564d6a57e1c8b7e1b92d192fe2e4673f13eb26357ef7090ad695` and a fresh process accepted it. [Final revision and checks](https://github.com/ArcadeAI/safeword/pull/8719)
+
+## Scope of the planning-step review
+
+Review `a14e05c4-a493-49cf-a782-904af57f0458` found that a planning test constructs its own scope-change authority and calls a helper directly. That test establishes the helper's behavior. End-to-end proof of where the authority originated remains open on main. The original test and the direct call are visible in the [base revision](https://github.com/ArcadeAI/safeword/blob/eae0a106203a3cbfe6e9cb49e7a156725e89bd05/steps/plan-implementation-phase.steps.ts#L1672). The helper and its acceptance feature have identical bytes on both revisions.
+
+M3 changed one line in that step file. The test for the scenario-gate exit now reads `SCENARIO_GATE.md`, where M3 moved the checklist. The [changed scenario](../../../features/plan-implementation-phase.feature#L68) ran successfully, including both assertions about the phase transition. It does not exercise product scope expansion. To reproduce the comparison, run `git diff eae0a1062...ce50903f8 -- steps/plan-implementation-phase.steps.ts`. The M3 evaluator's full acceptance run passed all 37 examples and 1,861 steps. The scorecard rebuilt from the saved controls, and all 72 scenario unit tests passed.
